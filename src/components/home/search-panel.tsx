@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { BUDGET_RANGES, CONCEPTS, SERVICE_NEEDS } from "@/lib/wedding-options";
@@ -22,11 +22,10 @@ export function SearchPanel({ cities }: { cities: City[] }) {
   const [cityId, setCityId] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const districts = useDistricts(cityId);
-  const city = useMemo(() => cities.find((c) => String(c.id) === cityId), [cities, cityId]);
   const active = TABS.find((t) => t.key === tab)!;
 
   // Sekmeye göre form hedefi
-  const action = tab === "salon" ? (city ? `/${city.slug}/dugun-salonlari` : "/kategori/dugun-mekanlari") : tab === "alisveris" ? "/kategoriler" : "/plan";
+  const action = tab === "salon" ? "/ara" : tab === "alisveris" ? "/kategoriler" : "/plan";
 
   return (
     <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(168_45_96/0.35)] backdrop-blur sm:p-4">
@@ -50,6 +49,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
       </div>
       <form action={action} method="get" className="flex flex-col gap-2.5 lg:flex-row lg:items-stretch">
         <input type="hidden" name="mod" value={tab} />
+        {tab === "salon" && <input type="hidden" name="kategori" value="dugun-mekanlari" />}
         <label className={cn(field, "lg:flex-[1.5]")}>
           <Icon name="MapPin" className="size-5 shrink-0 text-ink" />
           <span className="min-w-0 flex-1">

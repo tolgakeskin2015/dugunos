@@ -304,11 +304,19 @@ export async function updateBusinessProfile(_: ActionState, fd: FormData): Promi
         email: z.string().trim().toLowerCase().email("Geçerli e-posta girin."),
         website: z.string().trim().url("Geçerli adres girin (https://…)").or(z.literal("")).optional(),
         address: z.string().trim().min(10, "Adres girin.").max(500),
+        priceFrom: z.string().trim().max(30).optional(),
+        priceUnit: z.enum(["kisi", "paket", "saat", "gun", "adet"]).or(z.literal("")).optional(),
+        capacity: z.coerce.number().int().min(1).max(20000).optional().or(z.literal("").transform(() => undefined)),
       })
       .safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
-    const d = parsed.data;
-    await db.update(s.businesses).set({ ...d, description: d.description || null, website: d.website || null }).where(eq(s.businesses.id, ctx.businessId));
+    const { priceFrom: priceRaw, priceUnit, capacity, ...d } = parsed.data;
+    const priceFrom = priceRaw ? parseTRYToKurus(priceRaw) : null;
+    if (priceRaw && priceFrom === null) return { fieldErrors: { priceFrom: "Rakamla yazın (ör. 850)." } };
+    await db
+      .update(s.businesses)
+      .set({ ...d, description: d.description || null, website: d.website || null, ...(fd.has("priceFrom") ? { priceFrom, priceUnit: priceFrom ? priceUnit || "paket" : null, capacity: capacity ?? null } : {}) })
+      .where(eq(s.businesses.id, ctx.businessId));
     const logo = fd.get("logo");
     if (logo instanceof File && logo.size > 0) {
       const asset = await storeUpload(logo, { purpose: "logo", ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "public", allow: ["image"] });

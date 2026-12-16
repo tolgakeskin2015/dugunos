@@ -50,6 +50,13 @@
       "when": 1797448585343,
       "tag": "0006_quotes_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797449092512,
+      "tag": "0007_search_fields",
+      "breakpoints": true
     }
   ]
 }

@@ -41,6 +41,9 @@ async function main() {
     await db.delete(s.reviews).where(inArray(s.reviews.businessId, ids));
     await db.delete(s.payments).where(inArray(s.payments.businessId, ids));
     await db.delete(s.reservations).where(inArray(s.reservations.businessId, ids));
+    await db.delete(s.bids).where(inArray(s.bids.businessId, ids));
+    await db.delete(s.tenders).where(inArray(s.tenders.businessId, ids));
+    await db.delete(s.conversations).where(inArray(s.conversations.businessId, ids));
     await db.delete(s.appointments).where(inArray(s.appointments.businessId, ids));
     await db.delete(s.customers).where(inArray(s.customers.businessId, ids));
     await db.delete(s.packages).where(inArray(s.packages.ownerBusinessId, ids));
@@ -65,12 +68,12 @@ async function main() {
 
   // ───── İşletmeler ─────
   const BIZ = [
-    { key: "salon", name: "Demo Kristal Davet Salonu", cat: "dugun-salonlari", city: 34, dist: "Kadıköy", owner: ["Murat", "Demir"] },
-    { key: "gelinlik", name: "Demo Beyaz Rüya Gelinlik", cat: "gelinlik", city: 34, dist: "Şişli", owner: ["Selin", "Arslan"] },
-    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotografci", city: 35, dist: "Konak", owner: ["Can", "Yıldız"] },
-    { key: "org", name: "Demo Fethiye Kır Düğünü Organizasyon", cat: "kir-dugunu", city: 48, dist: "Fethiye", owner: ["Deniz", "Kaya"] },
+    { key: "salon", name: "Demo Kristal Davet Salonu", cat: "dugun-salonlari", city: 34, dist: "Kadıköy", owner: ["Murat", "Demir"], price: 850, unit: "kisi" },
+    { key: "gelinlik", name: "Demo Beyaz Rüya Gelinlik", cat: "gelinlik", city: 34, dist: "Şişli", owner: ["Selin", "Arslan"], price: 25000, unit: "adet" },
+    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotografci", city: 35, dist: "Konak", owner: ["Can", "Yıldız"], price: 30000, unit: "paket" },
+    { key: "org", name: "Demo Fethiye Kır Düğünü Organizasyon", cat: "kir-dugunu", city: 48, dist: "Fethiye", owner: ["Deniz", "Kaya"], price: 1200, unit: "kisi", capacity: 400 },
     { key: "kuyumcu", name: "Demo Altın Halka Kuyumculuk", cat: "alyans", city: 6, dist: "Çankaya", owner: ["Ayşe", "Çelik"] },
-  ];
+  ] as { key: string; name: string; cat: string; city: number; dist: string; owner: string[]; price?: number; unit?: string; capacity?: number }[];
   const created: Record<string, { id: string; ownerId: string }> = {};
   for (const b of BIZ) {
     const category = (await cat(b.cat)) ?? (await db.select().from(s.categories).where(sql`${s.categories.parentId} is not null`).limit(1))[0];
@@ -91,6 +94,9 @@ async function main() {
         districtId: d.id,
         address: "Demo adres – gerçek bir işletme değildir.",
         description: "Bu bir DEMO işletmedir. Sistemin nasıl çalıştığını göstermek için oluşturulmuştur; gerçek bir firma değildir.",
+        priceFrom: b.price ? TL(b.price) : null,
+        priceUnit: b.unit ?? null,
+        capacity: b.capacity ?? null,
         primaryCategoryId: category.id,
         status: "approved",
         verifiedAt: new Date(),

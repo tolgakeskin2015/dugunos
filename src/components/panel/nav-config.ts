@@ -16,7 +16,7 @@ export const COUPLE_NAV: NavItem[] = [
   { href: "/panel/ev-kurma", label: "Ev Kurma Merkezim", icon: "Sofa", soon: true },
   { href: "/panel/belgeler", label: "Belgeler & Sözleşmeler", icon: "Files", scope: "documents", soon: true },
   { href: "/panel/odemeler", label: "Ödemelerim", icon: "CreditCard", scope: "payments" },
-  { href: "/panel/favoriler", label: "Favorilerim", icon: "Heart", soon: true },
+  { href: "/panel/favoriler", label: "Favorilerim", icon: "Heart" },
   { href: "/panel/mesajlar", label: "Mesajlarım", icon: "MessageSquare", scope: "offers", badgeKey: "messages" },
   { href: "/panel/notlar", label: "Notlarım", icon: "StickyNote" },
   { href: "/panel/asistan", label: "Yapay Zekâ Asistanı", icon: "Bot", soon: true },

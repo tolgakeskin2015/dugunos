@@ -14,6 +14,10 @@ import { isDemoEnv } from "@/lib/env";
 import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
 import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews";
 import { QuoteRequestForm } from "@/components/quotes/request-form";
+import { FavoriteButton } from "@/components/search/result-card";
+import { formatTRY } from "@/lib/money";
+import { PRICE_UNIT_LABEL } from "@/lib/search";
+import { businessResponseHours } from "@/server/queries/search";
 import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { getCities } from "@/server/queries/public";
 
@@ -55,6 +59,11 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
+  const [responseHours, favRow] = await Promise.all([
+    businessResponseHours(b.id),
+    viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
+  ]);
+  const isFav = favRow.length > 0;
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
   const canRequest = Boolean(cc && hasCoupleScope(cc, "offers") && (cc.role === "partner" || cc.canEdit));
   const [cities, project] = canRequest
@@ -88,9 +97,13 @@ export default async function BusinessProfile({ params }: P) {
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <span className="inline-flex items-center gap-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-4" />Belgeleri doğrulanmış işletme</span>
             {r.rating ? <span className="inline-flex items-center gap-1"><Icon name="Star" className="size-4 text-warning" />{r.rating.avg.toFixed(1)} · {r.rating.n} doğrulanmış değerlendirme</span> : <span className="text-muted">Henüz değerlendirme yok</span>}
+            {b.priceFrom !== null && <span>{formatTRY(b.priceFrom)}&apos;den başlayan{b.priceUnit ? ` (${PRICE_UNIT_LABEL[b.priceUnit] ?? b.priceUnit})` : ""}</span>}
+            {b.capacity !== null && <span>{b.capacity.toLocaleString("tr-TR")} kişiye kadar</span>}
+            {responseHours !== null && <span>Genellikle {responseHours < 1 ? "1 saatten kısa sürede" : `${responseHours} saatte`} teklif verir</span>}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-end gap-2">
+          <FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} />
           <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`}><Icon name="Phone" className="size-4" />Ara</ButtonLink>
           <ButtonLink href={`mailto:${b.email}`} variant="outline"><Icon name="Mail" className="size-4" />E-posta gönder</ButtonLink>
         </div>
