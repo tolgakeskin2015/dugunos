@@ -34,9 +34,7 @@ export async function storeUpload(
   if (!sig || !allowed) throw new UploadError(`Desteklenmeyen dosya türü (${meta.allow.includes("pdf") ? "JPG, PNG, WEBP veya PDF" : "JPG, PNG veya WEBP"} yükleyin).`);
   const now = new Date();
   const key = `${meta.accessLevel}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}.${sig.ext}`;
-  const full = path.resolve(env.STORAGE_DIR, key);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buf, { mode: 0o640 });
+  await putObject(key, buf, sig.mime);
   const [row] = await db
     .insert(mediaAssets)
     .values({
@@ -55,17 +53,61 @@ export async function storeUpload(
   return row;
 }
 
-export async function readStored(key: string) {
+// ───────────── Sürücüler: yerel disk (geliştirme) ve S3 uyumlu nesne depolama (canlı) ─────────────
+
+function localPath(key: string) {
   const root = path.resolve(env.STORAGE_DIR);
   const full = path.resolve(root, key);
   if (!full.startsWith(root + path.sep)) throw new Error("Geçersiz anahtar");
-  return readFile(full);
+  return full;
+}
+
+let s3: import("@aws-sdk/client-s3").S3Client | null = null;
+async function s3Client() {
+  const { S3Client } = await import("@aws-sdk/client-s3");
+  s3 ??= new S3Client({
+    endpoint: env.S3_ENDPOINT,
+    region: env.S3_REGION,
+    forcePathStyle: env.S3_FORCE_PATH_STYLE === "true",
+    credentials: { accessKeyId: env.S3_ACCESS_KEY_ID!, secretAccessKey: env.S3_SECRET_ACCESS_KEY! },
+  });
+  return s3;
+}
+
+/** Kova (bucket) herkese kapalı olmalıdır; dosyalar yalnızca /api/v1/media üzerinden yetki kontrolüyle sunulur. */
+async function putObject(key: string, body: Buffer, contentType: string) {
+  if (env.STORAGE_DRIVER === "s3") {
+    const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+    await (await s3Client()).send(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: body, ContentType: contentType }));
+    return;
+  }
+  const full = localPath(key);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, body, { mode: 0o640 });
+}
+
+export async function readStored(key: string): Promise<Buffer> {
+  if (env.STORAGE_DRIVER === "s3") {
+    const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+    const r = await (await s3Client()).send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    if (!r.Body) throw new Error("Boş nesne");
+    return Buffer.from(await r.Body.transformToByteArray());
+  }
+  return readFile(localPath(key));
 }
 
 export async function deleteStored(key: string) {
-  const root = path.resolve(env.STORAGE_DIR);
-  const full = path.resolve(root, key);
-  if (!full.startsWith(root + path.sep)) return;
+  if (env.STORAGE_DRIVER === "s3") {
+    const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
+    await (await s3Client()).send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    return;
+  }
+  let full: string;
+  try {
+    full = localPath(key);
+  } catch {
+    return;
+  }
   await rm(full, { force: true });
 }
 

@@ -1,0 +1,33 @@
+name: Veritabanı göçü (elle)
+
+# Canlı/staging veritabanına şema değişikliklerini uygular. Yalnızca elle başlatılır;
+# DATABASE_URL ilgili GitHub ortamının (environment) gizli değişkeninden okunur.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Hedef ortam"
+        type: choice
+        options: [staging, production]
+        required: true
+      seed:
+        description: "Temel verileri de yükle (il/ilçe, kategoriler, roller). Demo veri YÜKLENMEZ."
+        type: boolean
+        default: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - if: ${{ inputs.seed }}
+        run: npm run db:seed
