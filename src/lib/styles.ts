@@ -13,6 +13,20 @@ export const STYLE_TAGS = {
   samimi: "Küçük ve samimi",
 } as const;
 export type StyleTag = keyof typeof STYLE_TAGS;
+
+/** Stil testinde her tarzın kısa tarifi ve renk tonu */
+export const STYLE_HINTS: Record<StyleTag, { text: string; swatch: [string, string] }> = {
+  klasik: { text: "Beyaz çiçekler, kristal avizeler, zamansız bir şıklık.", swatch: ["#F7F1EA", "#C9B79C"] },
+  modern: { text: "Net çizgiler, cesur ışık, şehir manzarası.", swatch: ["#E9E9EC", "#30202B"] },
+  minimalist: { text: "Az ama öz: sade masa, yeşillik, bol boşluk.", swatch: ["#FFFFFF", "#D9D4CC"] },
+  bohem: { text: "Kuru otlar, makrome, rahat ve özgür bir hava.", swatch: ["#F1E3D3", "#B7835A"] },
+  rustik: { text: "Ahşap masalar, bağ evi, açık havada akşam.", swatch: ["#EADBC8", "#7A5A3A"] },
+  sahil: { text: "Gün batımı, deniz esintisi, yalın ayak dans.", swatch: ["#E3F0F4", "#3E7C8C"] },
+  luks: { text: "Büyük salon, canlı orkestra, göz alıcı detaylar.", swatch: ["#F4DCE5", "#A82D60"] },
+  vintage: { text: "Dantel, eski fotoğraflar, nostaljik dokunuşlar.", swatch: ["#F2E6E0", "#9C6B6B"] },
+  geleneksel: { text: "Kına, davul zurna, aile büyükleriyle bir arada.", swatch: ["#FBE7D3", "#B5432F"] },
+  samimi: { text: "Az davetli, uzun sofra, herkesle tek tek sohbet.", swatch: ["#FCF9F7", "#16834B"] },
+};
 export const isStyleTag = (v: string): v is StyleTag => v in STYLE_TAGS;
 export const cleanStyleTags = (vals: unknown[]): StyleTag[] => [...new Set(vals.map(String).filter(isStyleTag))].slice(0, 5);
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -25,6 +26,7 @@ import { DealCard } from "@/components/public/deal-card";
 import { RealWeddingCard } from "@/components/public/real-wedding-card";
 import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
 import { todayISO } from "@/lib/dates";
+import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -126,6 +128,18 @@ export default async function BusinessProfile({ params }: P) {
           <Card>
             <CardHeader title="Hakkında" icon="Info" />
             <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>
+            {(b.styleTags.length > 0 || Object.keys(b.attributes).length > 0) && (
+              <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
+                {b.styleTags.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-1.5"><span className="mr-1 font-medium text-ink">Tarz:</span>
+                    {b.styleTags.filter(isStyleTag).map((t) => <Link key={t} href={`/ara?stil=${t}`} className="rounded-full bg-powder-50 px-2.5 py-0.5 text-brand hover:underline">{STYLE_TAGS[t]}</Link>)}
+                  </p>
+                )}
+                {(Object.keys(GELINLIK_ATTRIBUTES) as (keyof typeof GELINLIK_ATTRIBUTES)[]).filter((g) => b.attributes[g]?.length).map((g) => (
+                  <p key={g}><span className="mr-1 font-medium text-ink">{GELINLIK_ATTRIBUTES[g].label}:</span>{b.attributes[g].map((v) => (GELINLIK_ATTRIBUTES[g].options as Record<string, string>)[v]).filter(Boolean).join(", ")}</p>
+                ))}
+              </div>
+            )}
           </Card>
           {r.gallery.length > 0 && (
             <Card>

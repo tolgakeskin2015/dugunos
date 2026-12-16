@@ -35,7 +35,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
         .innerJoin(couples, eq(couples.id, realWeddings.coupleId))
         .where(and(eq(realWeddings.status, "published"), eq(couples.isDemo, false))),
     ]);
-    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/kampanyalar", "/gercek-dugunler", "/akademi"];
+    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/kampanyalar", "/gercek-dugunler", "/stil-testi", "/akademi"];
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),

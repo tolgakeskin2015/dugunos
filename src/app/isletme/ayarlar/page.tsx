@@ -4,6 +4,9 @@ import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } f
 import { AccountSections } from "@/components/account/account-sections";
 import { updateBusinessProfile } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
+import { saveBusinessStyle } from "@/server/actions/business-style";
+import { isBridalBusiness } from "@/server/queries/business-style";
+import { GELINLIK_ATTRIBUTES, STYLE_TAGS } from "@/lib/styles";
 
 export const metadata = { title: "Firma Ayarları" };
 const STATUS = { pending: ["İnceleniyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "neutral"] } as const;
@@ -12,6 +15,8 @@ export default async function SettingsPage() {
   const ctx = await requireBusiness();
   const b = ctx.business;
   const canEdit = ctx.role === "owner" || ctx.role === "manager";
+  const bridal = await isBridalBusiness(b.id);
+  const chip = "flex cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-line has-[:checked]:bg-powder-50 has-[:checked]:text-brand has-[:checked]:ring-brand";
   const [label, tone] = STATUS[b.status as keyof typeof STATUS] ?? ["—", "neutral"];
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -39,6 +44,32 @@ export default async function SettingsPage() {
           {canEdit && <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>}
         </ActionForm>
         <p className="border-t border-line px-5 py-3 text-xs text-muted">Vergi numarası ve yasal unvan değişiklikleri güvenlik nedeniyle destek talebiyle yapılır.</p>
+      </Card>
+      <Card id="tarz">
+        <CardHeader title="Tarz ve özellikler" icon="Palette" />
+        <ActionForm action={saveBusinessStyle} className="space-y-4 px-5 pb-5">
+          <p className="text-sm text-muted">
+            Sizi en iyi anlatan en fazla 5 tarzı seçin. Çiftler aramada tarza göre filtreler; stil testi de bu bilgilerle öneri yapar. Önerilerde ücretli öne çıkarma yoktur, bu yüzden yalnızca gerçekten sunduğunuz tarzları seçin.
+          </p>
+          <fieldset disabled={!canEdit} className="flex flex-wrap gap-2">
+            <legend className="sr-only">Tarzlar</legend>
+            {Object.entries(STYLE_TAGS).map(([k, v]) => (
+              <label key={k} className={chip}><input type="checkbox" name="styleTags" value={k} defaultChecked={b.styleTags.includes(k)} className="accent-[#A82D60]" />{v}</label>
+            ))}
+          </fieldset>
+          {bridal &&
+            (Object.keys(GELINLIK_ATTRIBUTES) as (keyof typeof GELINLIK_ATTRIBUTES)[]).map((g) => (
+              <fieldset key={g} disabled={!canEdit}>
+                <legend className="mb-2 text-sm font-medium text-ink">{GELINLIK_ATTRIBUTES[g].label} <span className="font-normal text-muted">(koleksiyonunuzda olanlar)</span></legend>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(GELINLIK_ATTRIBUTES[g].options).map(([k, v]) => (
+                    <label key={k} className={chip}><input type="checkbox" name={`attr_${g}`} value={k} defaultChecked={(b.attributes[g] ?? []).includes(k)} className="accent-[#A82D60]" />{v}</label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          {canEdit && <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Kaydet</SubmitButton><FormAlert /></div>}
+        </ActionForm>
       </Card>
       <AccountSections viewer={ctx.viewer} />
     </div>
