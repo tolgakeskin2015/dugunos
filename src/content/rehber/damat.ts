@@ -246,6 +246,7 @@ Damatlığı düğünden sonra özel davetlerde tekrar giyecekseniz satın almak
     metaTitle: "Damat Bohçası Nedir? İçindekiler Listesi ve Hazırlama",
     description: "Damat bohçası nedir, kim hazırlar, ne zaman verilir? Damat bohçasına konacaklar listesi, bohça sunumu ve yöresel farklılıklar hakkında pratik rehber.",
     audience: "damat",
+    topic: "ceyiz",
     keywords: ["damat bohçası", "damat bohçası içine neler konur", "damat bohçası listesi", "bohça hazırlama"],
     image: "/images/kategori/ceyiz.webp",
     published: "2026-12-16",

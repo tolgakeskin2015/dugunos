@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AUDIENCES, readingMinutes, type Guide } from "@/content/rehber";
+import { AUDIENCES, TOPICS, readingMinutes, type Guide } from "@/content/rehber";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
@@ -38,7 +38,11 @@ export function GuideGrid({ items, priorityFirst }: { items: Guide[]; priorityFi
 }
 
 export function AudienceTabs({ active }: { active?: string }) {
-  const items = [{ href: "/rehber", label: "Tümü", key: "" }, ...Object.values(AUDIENCES).map((a) => ({ href: `/rehber/${a.slug}`, label: a.title.replace("Çiftler İçin Düğün Planlama Rehberi", "Çift Rehberi"), key: a.slug }))];
+  const items = [
+    { href: "/rehber", label: "Tümü", key: "" },
+    ...Object.values(AUDIENCES).map((a) => ({ href: `/rehber/${a.slug}`, label: `${a.label} rehberi`, key: a.slug })),
+    ...Object.values(TOPICS).map((t) => ({ href: `/rehber/${t.slug}`, label: t.label.charAt(0).toUpperCase() + t.label.slice(1), key: t.slug })),
+  ];
   return (
     <nav aria-label="Rehber bölümleri" className="flex flex-wrap gap-2">
       {items.map((it) => (

@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { businesses, categories, cities, contentPages, districts } from "@/db/schema";
 import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
-import { AUDIENCES, GUIDES } from "@/content/rehber";
+import { AUDIENCES, GUIDES, TOPICS } from "@/content/rehber";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +35,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       { url: `${base}/rehber`, lastModified: new Date(GUIDES.map((g) => g.updated).sort().at(-1)!) },
-      ...Object.keys(AUDIENCES).map((a) => ({ url: `${base}/rehber/${a}` })),
+      ...[...Object.keys(AUDIENCES), ...Object.keys(TOPICS)].map((a) => ({ url: `${base}/rehber/${a}` })),
       ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), images: [`${base}${g.image}`] })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),

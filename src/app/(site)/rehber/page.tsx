@@ -3,7 +3,7 @@ import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { contentPages } from "@/db/schema";
-import { AUDIENCES, GUIDES, guidesFor } from "@/content/rehber";
+import { AUDIENCES, GUIDES, TOPICS, guidesFor, guidesForTopic } from "@/content/rehber";
 import { Breadcrumbs } from "@/components/public/listing";
 import { AudienceTabs, GuideGrid, JsonLd, PlanCtaBox } from "@/components/public/guide";
 import { Card } from "@/components/ui/card";
@@ -46,6 +46,20 @@ export default async function GuideHub() {
           <GuideGrid items={guidesFor(a)} priorityFirst={idx === 0} />
         </section>
       ))}
+      <section aria-labelledby="konular" className="space-y-4">
+        <h2 id="konular" className="font-serif text-2xl font-semibold text-plum">Konulara göre</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Object.values(TOPICS).map((t) => (
+            <Link key={t.slug} href={`/rehber/${t.slug}`}>
+              <Card className="h-full p-5 hover:shadow-[var(--shadow-card)]">
+                <h3 className="font-semibold text-ink">{t.title}</h3>
+                <p className="mt-1 text-sm text-muted">{t.description}</p>
+                <p className="mt-3 text-sm font-semibold text-brand">{guidesForTopic(t.slug as keyof typeof TOPICS).length} rehber</p>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </section>
       {extra.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-serif text-2xl font-semibold text-plum">Diğer yazılar</h2>

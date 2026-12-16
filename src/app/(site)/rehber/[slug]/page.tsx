@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AUDIENCES, GUIDES, getGuide, guidesFor, isAudience, readingMinutes, relatedGuides, type Audience, type Guide } from "@/content/rehber";
+import { AUDIENCES, GUIDES, TOPICS, getGuide, guidesFor, guidesForTopic, isAudience, isTopic, readingMinutes, relatedGuides, type Guide } from "@/content/rehber";
 import { ContentPage, getPublishedPage } from "@/components/public/content-page";
 import { Breadcrumbs } from "@/components/public/listing";
 import { Markdown, tableOfContents } from "@/components/public/markdown";
@@ -16,13 +16,13 @@ import { env } from "@/lib/env";
 type P = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return [...Object.keys(AUDIENCES), ...GUIDES.map((g) => g.slug)].map((slug) => ({ slug }));
+  return [...Object.keys(AUDIENCES), ...Object.keys(TOPICS), ...GUIDES.map((g) => g.slug)].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
-  if (isAudience(slug)) {
-    const a = AUDIENCES[slug];
+  if (isAudience(slug) || isTopic(slug)) {
+    const a = isAudience(slug) ? AUDIENCES[slug] : TOPICS[slug];
     return { title: `${a.title}: Evlilik Hazırlığı İçin Rehberler`, description: a.description, alternates: { canonical: `/rehber/${slug}` }, openGraph: { title: a.title, description: a.description, url: `/rehber/${slug}` } };
   }
   const g = getGuide(slug);
@@ -42,7 +42,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function Page({ params }: P) {
   const { slug } = await params;
-  if (isAudience(slug)) return <AudienceHub audience={slug} />;
+  if (isAudience(slug)) return <Hub info={AUDIENCES[slug]} items={guidesFor(slug)} />;
+  if (isTopic(slug)) return <Hub info={TOPICS[slug]} items={guidesForTopic(slug)} />;
   const g = getGuide(slug);
   if (g) return <GuideArticle g={g} />;
   // Yöneticinin panelden eklediği rehber yazıları
@@ -51,9 +52,7 @@ export default async function Page({ params }: P) {
   return <ContentPage page={p} crumbs={[{ label: "Ana Sayfa", href: "/" }, { label: "Rehber", href: "/rehber" }]} />;
 }
 
-function AudienceHub({ audience }: { audience: Audience }) {
-  const a = AUDIENCES[audience];
-  const items = guidesFor(audience);
+function Hub({ info: a, items }: { info: { slug: string; title: string; description: string; intro: string }; items: Guide[] }) {
   const base = env.APP_URL;
   return (
     <div className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6">

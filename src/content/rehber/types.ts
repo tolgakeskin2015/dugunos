@@ -1,4 +1,5 @@
 export type Audience = "gelin" | "damat" | "cift";
+export type Topic = "hukuk" | "ceyiz" | "kina";
 
 export type Guide = {
   slug: string;
@@ -9,6 +10,8 @@ export type Guide = {
   /** Meta açıklama, ~150–160 karakter. */
   description: string;
   audience: Audience;
+  /** Konu kümesi (varsa /rehber/<konu> merkez sayfasında da listelenir). */
+  topic?: Topic;
   /** Hedeflenen ana arama ifadesi ve yakın ifadeler (iç kullanım, sayfada gösterilmez). */
   keywords: string[];
   /** Kart görseli / Open Graph görseli (public altında). */
@@ -50,5 +53,29 @@ export const AUDIENCES: Record<Audience, { slug: string; label: string; title: s
     title: "Çiftler İçin Düğün Planlama Rehberi",
     description: "Nikâh için gerekli belgeler, düğün hazırlık listesi, bütçe planlama, salon ve fotoğrafçı seçimi, davetiye ve balayı: çiftlerin birlikte okuyacağı rehberler.",
     intro: "Nikâh başvurusundan bütçeye, salon seçiminden balayına kadar gelin ve damadın birlikte karar vereceği konular. Her rehberin sonunda ücretsiz planlama araçlarımıza geçebilirsiniz.",
+  },
+};
+
+export const TOPICS: Record<Topic, { slug: string; label: string; title: string; description: string; intro: string }> = {
+  hukuk: {
+    slug: "hukuk",
+    label: "Hukuk",
+    title: "Evlilik ve Hukuk Rehberi",
+    description: "Nikâh belgeleri, mal rejimi, soyadı, yabancıyla evlilik, dinî ve resmî nikâh, nişan bozulması ve düğün takıları: evlilikle ilgili hukuki konular sade bir dille.",
+    intro: "Evlilik bir kutlama olduğu kadar hukuki bir sözleşmedir. Nikâhtan önce ve sonra bilmeniz gereken resmî işlemleri ve hakları sade bir dille özetledik. Bu yazılar genel bilgilendirme amaçlıdır; kişisel durumunuz için bir avukata danışın.",
+  },
+  ceyiz: {
+    slug: "ceyiz",
+    label: "Çeyiz",
+    title: "Çeyiz ve Ev Kurma Rehberi",
+    description: "Mutfak, banyo ve yatak odası çeyiz listeleri, beyaz eşya ve küçük ev aletleri seçimi, nevresim ve ev tekstili, çeyiz serme geleneği: yeni evi kurarken ihtiyacınız olan her şey.",
+    intro: "Yeni bir ev kurmak heyecanlı ama uzun bir alışveriş listesi demek. Odalara ve ürün gruplarına bölünmüş listelerle hiçbir şeyi unutmayın, gereksiz alışverişten kaçının.",
+  },
+  kina: {
+    slug: "kina",
+    label: "Kına ve bekârlığa veda",
+    title: "Kına Gecesi ve Bekârlığa Veda Rehberi",
+    description: "Kına gecesi nasıl yapılır, kına oyunları, kınalık ve bindallı seçimi, kına tepsisi ve keseleri, ikramlar; gelin ve damat için bekârlığa veda partisi fikirleri.",
+    intro: "Düğün öncesinin en eğlenceli geceleri: geleneksel kına gecesinden arkadaşlarla bekârlığa vedaya kadar fikirler, hazırlık listeleri ve programlar.",
   },
 };

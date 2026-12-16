@@ -1,12 +1,17 @@
 import { CIFT_GUIDES } from "./cift";
 import { DAMAT_GUIDES } from "./damat";
 import { GELIN_GUIDES } from "./gelin";
-import { AUDIENCES, type Audience, type Guide } from "./types";
+import { AUDIENCES, TOPICS, type Audience, type Guide, type Topic } from "./types";
+import { EK_DAMAT } from "./ek-damat";
+import { EK_HUKUK } from "./ek-hukuk";
+import { EK_KINA } from "./ek-kina";
+import { EK_CEYIZ } from "./ek-ceyiz";
+import { EK_CIFT } from "./ek-cift";
 
-export { AUDIENCES };
-export type { Audience, Guide };
+export { AUDIENCES, TOPICS };
+export type { Audience, Guide, Topic };
 
-export const GUIDES: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES];
+export const GUIDES: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT];
 
 const BY_SLUG = new Map(GUIDES.map((g) => [g.slug, g]));
 
@@ -41,4 +46,12 @@ export function isAudience(s: string): s is Audience {
 export function guidesForCategory(slugs: string[], limit = 3) {
   const hrefs = new Set(slugs.map((s) => `/kategori/${s}`));
   return GUIDES.filter((g) => g.services.some((s) => hrefs.has(s.href))).slice(0, limit);
+}
+
+export function guidesForTopic(topic: Topic) {
+  return GUIDES.filter((g) => g.topic === topic);
+}
+
+export function isTopic(s: string): s is Topic {
+  return s in TOPICS;
 }

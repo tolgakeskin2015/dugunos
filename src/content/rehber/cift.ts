@@ -12,6 +12,7 @@ export const CIFT_GUIDES: Guide[] = [
     metaTitle: "Nikâh İçin Gerekli Belgeler 2026: Evlenme Başvurusu Rehberi",
     description: "Nikâh başvurusu için gerekli belgeler: kimlik, sağlık raporu, vesikalık fotoğraf, evlenme beyannamesi. Başvuru nereye yapılır, şahit şartları, süreler ve müftülük nikâhı.",
     audience: "cift",
+    topic: "hukuk",
     keywords: ["nikah için gerekli belgeler", "evlenme başvurusu", "nikah başvurusu nereye yapılır", "evlilik sağlık raporu", "nikah şahidi şartları"],
     image: "/images/hero-cift.webp",
     published: "2026-12-16",
