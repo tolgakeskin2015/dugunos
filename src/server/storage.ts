@@ -1,0 +1,72 @@
+import "server-only";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { db } from "@/db";
+import { mediaAssets } from "@/db/schema";
+import { env } from "@/lib/env";
+import { sha256 } from "@/lib/crypto";
+
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] = [
+  { mime: "image/jpeg", ext: "jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { mime: "image/png", ext: "png", test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  { mime: "image/webp", ext: "webp", test: (b) => b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP" },
+  { mime: "application/pdf", ext: "pdf", test: (b) => b.subarray(0, 5).toString() === "%PDF-" },
+];
+
+export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document";
+
+/**
+ * Dosya yükleme güvenliği: boyut sınırı, içerik imzasına (magic bytes) göre tür doğrulaması,
+ * tahmin edilemez depolama anahtarı ve özet (sha256). Dosya adları asla yol olarak kullanılmaz.
+ */
+export async function storeUpload(
+  file: File,
+  meta: { purpose: UploadPurpose; ownerUserId: string; businessId?: string; coupleId?: string; accessLevel: "public" | "private"; allow: ("image" | "pdf")[] },
+) {
+  if (!(file instanceof File) || file.size === 0) throw new UploadError("Dosya seçilmedi.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("Dosya 10 MB'den büyük olamaz.");
+  const buf = Buffer.from(await file.arrayBuffer());
+  const sig = SIGNATURES.find((s) => s.test(buf));
+  const allowed = sig && ((sig.mime.startsWith("image/") && meta.allow.includes("image")) || (sig.mime === "application/pdf" && meta.allow.includes("pdf")));
+  if (!sig || !allowed) throw new UploadError(`Desteklenmeyen dosya türü (${meta.allow.includes("pdf") ? "JPG, PNG, WEBP veya PDF" : "JPG, PNG veya WEBP"} yükleyin).`);
+  const now = new Date();
+  const key = `${meta.accessLevel}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}.${sig.ext}`;
+  const full = path.resolve(env.STORAGE_DIR, key);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, buf, { mode: 0o640 });
+  const [row] = await db
+    .insert(mediaAssets)
+    .values({
+      ownerUserId: meta.ownerUserId,
+      businessId: meta.businessId,
+      coupleId: meta.coupleId,
+      accessLevel: meta.accessLevel,
+      purpose: meta.purpose,
+      storageKey: key,
+      mimeType: sig.mime,
+      sizeBytes: buf.length,
+      sha256: sha256(buf),
+      originalName: file.name.slice(0, 255),
+    })
+    .returning();
+  return row;
+}
+
+export async function readStored(key: string) {
+  const root = path.resolve(env.STORAGE_DIR);
+  const full = path.resolve(root, key);
+  if (!full.startsWith(root + path.sep)) throw new Error("Geçersiz anahtar");
+  return readFile(full);
+}
+
+export async function deleteStored(key: string) {
+  const root = path.resolve(env.STORAGE_DIR);
+  const full = path.resolve(root, key);
+  if (!full.startsWith(root + path.sep)) return;
+  await rm(full, { force: true });
+}
+
+export class UploadError extends Error {}

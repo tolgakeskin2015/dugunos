@@ -1,0 +1,289 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Donut, ProgressBar } from "@/components/ui/charts";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Icon } from "@/components/ui/icon";
+import { countdown } from "@/lib/budget";
+import { formatDate, formatTime, relativeDue, todayISO } from "@/lib/dates";
+import { formatTRY } from "@/lib/money";
+import { buildSuggestions } from "@/lib/suggestions";
+import { toggleTask } from "@/server/actions/couple";
+import { hasCoupleScope, requireCouple } from "@/server/authz";
+import { getBudgetData, getDashboardExtras, getProject, getTasks, readiness } from "@/server/queries/couple";
+import { getSiteContent } from "@/server/queries/public";
+import { db } from "@/db";
+import { count } from "drizzle-orm";
+import { guests } from "@/db/schema";
+import { eq } from "drizzle-orm";
+
+type Tile = { label: string; slug: string; image: string; icon: string };
+
+export default async function CoupleOverview({ searchParams }: { searchParams: Promise<{ yetki?: string; hosgeldin?: string }> }) {
+  const sp = await searchParams;
+  const base = await requireCouple();
+  const ctx = { ...base, projectId: base.projectId! };
+  const canBudget = hasCoupleScope(ctx, "budget") || ctx.scopes.some((x) => x.startsWith("budget:"));
+  const canTasks = hasCoupleScope(ctx, "tasks");
+  const [{ project, cityName, districtName }, tasks, budget, extras, tiles, [{ n: guestTotal }]] = await Promise.all([
+    getProject(ctx),
+    canTasks ? getTasks(ctx) : Promise.resolve([]),
+    canBudget ? getBudgetData(ctx) : Promise.resolve(null),
+    getDashboardExtras(ctx),
+    getSiteContent<Tile[]>("home.categoryTiles"),
+    db.select({ n: count() }).from(guests).where(eq(guests.projectId, ctx.projectId)),
+  ]);
+  const cd = countdown(project.weddingDate, project.weddingTime ?? "20:00");
+  const ready = readiness(tasks);
+  const today = todayISO();
+  const openTasks = tasks.filter((t) => t.status !== "done");
+  const shownTasks = [...tasks.filter((t) => t.status === "done").slice(-3), ...openTasks].slice(0, 7);
+  const overdue = openTasks.filter((t) => t.dueDate && t.dueDate < today).length;
+  const suggestions = budget
+    ? buildSuggestions({ summary: budget.summary, overdueTasks: overdue, hasDate: !!project.weddingDate, partnerCount: extras.partnerCount, guestCount: guestTotal, plannedGuests: project.guestCount })
+    : [];
+
+  // Takvim: randevular + ödeme tarihleri + adım tarihleri (gerçek verilerden)
+  const agenda = [
+    ...extras.appointments.map((a) => ({ date: a.startsAt.toISOString().slice(0, 10), title: a.title, sub: `${a.businessName} – ${formatTime(a.startsAt)}`, icon: "CalendarCheck" })),
+    ...(budget?.expenses ?? [])
+      .filter((e) => e.status !== "cancelled" && e.dueDate && e.dueDate >= today)
+      .map((e) => ({ date: e.dueDate!, title: `Ödeme: ${e.title}`, sub: e.vendorName ?? "Ödeme tarihi", icon: "CreditCard" })),
+    ...openTasks.filter((t) => t.dueDate && t.dueDate >= today).map((t) => ({ date: t.dueDate!, title: t.title, sub: "Planlama adımı", icon: "ListChecks" })),
+  ]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 4);
+
+  const sum = budget?.summary;
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-5">
+      {sp.yetki === "yok" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Bu bölümü görüntüleme yetkiniz yok. Erişim için eşlerden biriyle iletişime geçin.</p>}
+
+      {/* Karşılama + geri sayım */}
+      <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
+        <Card className="relative overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/panel-cift.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover md:block" />
+          <div className="absolute inset-y-0 right-0 hidden w-[55%] bg-gradient-to-r from-white via-white/40 to-transparent md:block" />
+          <div className="relative p-6 md:max-w-[56%]">
+            <h1 className="font-serif text-[32px] leading-tight font-semibold text-plum">Merhaba {ctx.coupleName} 👋</h1>
+            <p className="mt-1 text-lg text-ink">
+              {cd ? (
+                cd.past ? (
+                  "Düğün tarihiniz geride kaldı. Mutluluklar!"
+                ) : (
+                  <>
+                    Hayalinizdeki düğüne <strong>{cd.days} gün</strong> kaldı.
+                  </>
+                )
+              ) : (
+                <Link href="/panel/ayarlar#plan" className="text-brand underline">
+                  Düğün tarihinizi belirleyin
+                </Link>
+              )}
+            </p>
+            {canTasks && (
+              <div className="mt-5 rounded-2xl border border-line bg-white/90 p-4">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-semibold text-ink">Hazırlık Durumunuz</span>
+                  <span className="text-3xl font-bold text-brand">%{ready}</span>
+                </div>
+                <ProgressBar value={ready} className="mt-2" />
+                <p className="mt-1.5 text-xs text-muted">
+                  {tasks.filter((t) => t.status === "done").length} / {tasks.filter((t) => t.status !== "skipped").length} planlama adımı tamamlandı
+                </p>
+              </div>
+            )}
+          </div>
+        </Card>
+        <Card className="p-5">
+          <div className="flex items-center gap-3">
+            <Icon name="CalendarHeart" className="size-9 text-brand" strokeWidth={1.5} />
+            <div>
+              <p className="text-sm text-muted">Düğün Tarihiniz</p>
+              <p className="text-xl font-semibold text-ink">{project.weddingDate ? formatDate(project.weddingDate) : "Belirlenmedi"}</p>
+              {(cityName || districtName) && <p className="text-xs text-muted">{[districtName, cityName].filter(Boolean).join(", ")}</p>}
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+            {[
+              [cd?.days, "Gün"],
+              [cd?.hours, "Saat"],
+              [cd?.minutes, "Dakika"],
+            ].map(([v, l]) => (
+              <div key={l as string} className="rounded-xl border border-line py-2">
+                <p className="text-2xl font-bold text-brand">{v ?? "—"}</p>
+                <p className="text-xs text-muted">{l}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {/* Kategori karoları */}
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-10">
+        {tiles.slice(0, 9).map((t) => (
+          <Link key={t.slug} href={`/kategori/${t.slug}`} className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.image} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" />
+            <span className="block px-1.5 py-2 text-center text-[13px] leading-tight font-semibold text-ink">{t.label}</span>
+          </Link>
+        ))}
+        <Link href="/kategoriler" className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-white p-3 text-center text-sm font-semibold text-ink hover:bg-powder-50">
+          <Icon name="LayoutGrid" className="size-7 text-brand" /> Tüm Kategoriler <Icon name="ArrowRight" className="size-4 text-brand" />
+        </Link>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-12">
+        {/* Planlama adımları */}
+        {canTasks && (
+          <Card className="xl:col-span-4">
+            <CardHeader title="Düğün Planlama Adımlarım" icon="ClipboardList" action={{ label: "Tümünü Gör", href: "/panel/planlama" }} />
+            {shownTasks.length === 0 ? (
+              <EmptyState compact icon="ListChecks" title="Henüz adım yok" text="Planlama adımlarınızı ekleyin." action={<ButtonLink href="/panel/planlama" size="sm">Adım Ekle</ButtonLink>} />
+            ) : (
+              <ul className="px-3 pb-4">
+                {shownTasks.map((t) => {
+                  const rel = t.status === "done" ? null : relativeDue(t.dueDate);
+                  return (
+                    <li key={t.id} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${rel?.label === "Bugün" ? "bg-brand-50" : ""}`}>
+                      <form action={toggleTask}>
+                        <input type="hidden" name="id" value={t.id} />
+                        <button aria-label={t.status === "done" ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"} className="grid">
+                          <Icon name={t.status === "done" ? "CheckCircle2" : "Circle"} className={`size-6 ${t.status === "done" ? "text-success" : "text-brand"}`} />
+                        </button>
+                      </form>
+                      <span className={`flex-1 text-[15px] ${t.status === "done" ? "text-muted line-through decoration-muted/40" : "text-ink"}`}>{t.title}</span>
+                      {rel && <Badge tone={rel.tone}>{rel.label}</Badge>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        )}
+
+        {/* Bütçe */}
+        {sum && (
+          <Card className="xl:col-span-3">
+            <CardHeader title="Bütçe Takibim" icon="Wallet" />
+            <div className="flex flex-col items-center gap-4 px-5 pb-5 sm:flex-row xl:flex-col">
+              <Donut
+                size={140}
+                segments={[
+                  { value: sum.spent, color: "#c2185b", label: "Harcanan" },
+                  { value: sum.planned, color: "#f3a6c3", label: "Planlanan" },
+                  { value: Math.max(sum.available, 0), color: "#16834B", label: "Kalan" },
+                ]}
+              >
+                <div>
+                  <p className="text-lg font-bold text-ink">{formatTRY(sum.total)}</p>
+                  <p className="text-xs text-muted">Toplam Bütçe</p>
+                </div>
+              </Donut>
+              <div className="w-full space-y-2 text-sm">
+                {[
+                  ["Harcanan", sum.spent, "bg-[#c2185b]"],
+                  ["Planlanan", sum.planned, "bg-[#f3a6c3]"],
+                  ["Kalan", sum.available, "bg-success"],
+                ].map(([l, v, c]) => (
+                  <div key={l as string} className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 text-ink">
+                      <span className={`size-2.5 rounded-full ${c}`} />
+                      {l}
+                    </span>
+                    <span className={`font-semibold ${(v as number) < 0 ? "text-red-700" : "text-ink"}`}>{formatTRY(v as number)}</span>
+                  </div>
+                ))}
+                <ButtonLink href="/panel/butce" variant="outline" size="sm" className="mt-2 w-full">
+                  Detaylı Bütçe Gör <Icon name="ArrowRight" className="size-4" />
+                </ButtonLink>
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* Akıllı öneriler */}
+        <Card className="xl:col-span-3">
+          <CardHeader title="DüğünOS Akıllı Öneriler" icon="BrainCircuit" />
+          <div className="px-5 pb-5">
+            {suggestions.length === 0 ? (
+              <p className="rounded-xl border border-line p-3 text-sm text-muted">Şu an için bir öneri yok. Planınız yolunda görünüyor.</p>
+            ) : (
+              <ul className="space-y-2">
+                {suggestions.slice(0, 3).map((s, i) => (
+                  <li key={i}>
+                    <Link href={s.href} className={`block rounded-xl border p-3 text-sm ${s.tone === "warning" ? "border-amber-200 bg-amber-50/60 text-amber-900" : "border-line text-ink hover:bg-powder-50"}`}>
+                      {s.text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-[11px] text-muted">Öneriler planınızdaki verilerden kural tabanlı üretilir. Yapay zekâ asistanı Faz 4&apos;te eklenecektir.</p>
+          </div>
+        </Card>
+
+        {/* Hızlı işlemler */}
+        <Card className="xl:col-span-2">
+          <CardHeader title="Hızlı İşlemler" icon="Sparkles" />
+          <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+            {[
+              ["Teklif Al", "FileText", "/panel/teklifler"],
+              ["Harcama Ekle", "Receipt", "/panel/butce#harcama-ekle"],
+              ["Misafir Ekle", "UserPlus", "/panel/misafirler"],
+              ["Ödemelerim", "CreditCard", "/panel/odemeler"],
+            ].map(([l, i, h]) => (
+              <Link key={l} href={h} className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-3 text-center text-[13px] font-medium text-ink hover:border-brand/40 hover:bg-powder-50">
+                <Icon name={i} className="size-6 text-brand" />
+                {l}
+              </Link>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-12">
+        <Card className="xl:col-span-5">
+          <CardHeader title="Son Tekliflerim" icon="FileText" action={{ label: "Tüm Teklifler", href: "/panel/teklifler" }} />
+          <EmptyState
+            compact
+            icon="Gavel"
+            title="Henüz teklif yok"
+            text="Komple Evlilik İhale Merkezi ile tek talepte tüm ihtiyaçlarınız için teklif alabileceksiniz (Faz 2). Şimdilik kategorilerden işletmeleri inceleyebilirsiniz."
+            action={<ButtonLink href="/kategoriler" size="sm" variant="outline">İşletmeleri Keşfet</ButtonLink>}
+          />
+        </Card>
+        <Card className="xl:col-span-4">
+          <CardHeader title="Size Özel Evlilik Paketleri" icon="Gift" action={{ label: "Tüm Paketler", href: "/paketler" }} />
+          <EmptyState compact icon="Package" title="Paket önerisi henüz yok" text="Bölgenizdeki doğrulanmış işletmeler paket yayımladıkça bütçenize uygun olanlar burada listelenir." />
+        </Card>
+        <Card className="xl:col-span-3">
+          <CardHeader title="Takvimim" icon="Calendar" />
+          {agenda.length === 0 ? (
+            <EmptyState compact icon="Calendar" title="Yaklaşan etkinlik yok" text="Randevular, ödeme tarihleri ve planlama adımları burada görünür." />
+          ) : (
+            <ul className="space-y-2 px-4 pb-4">
+              {agenda.map((a, i) => (
+                <li key={i} className="flex items-center gap-3">
+                  <span className="grid w-12 shrink-0 rounded-xl bg-powder-50 py-1.5 text-center leading-tight">
+                    <span className="text-lg font-bold text-brand">{formatDate(a.date, { day: "numeric" })}</span>
+                    <span className="text-xs text-ink">{formatDate(a.date, { month: "short" })}</span>
+                  </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line px-3 py-2">
+                    <Icon name={a.icon} className="size-5 shrink-0 text-brand" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{a.title}</span>
+                      <span className="block truncate text-xs text-muted">{a.sub}</span>
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #a82d60;
+  --color-brand-600: #93244f;
+  --color-brand-700: #7c1e43;
+  --color-brand-50: #fbeff4;
+  --color-powder: #f4dce5;
+  --color-powder-50: #fbf1f5;
+  --color-ivory: #fcf9f7;
+  --color-plum: #30202b;
+  --color-plum-800: #4a2639;
+  --color-success: #16834b;
+  --color-warning: #e9a23b;
+  --color-ink: #2b1d27;
+  --color-muted: #6f5f69;
+  --color-line: #efe3e8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(48 32 43 / 0.04), 0 6px 20px -6px rgb(168 45 96 / 0.12);
+  --shadow-soft: 0 1px 2px rgb(48 32 43 / 0.05);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Panellerin koyu mürdüm–pembe sol menüsü */
+.sidebar-surface {
+  background: linear-gradient(180deg, #5a1d3d 0%, #8b2552 45%, #a82d60 100%);
+}
+
+.brand-gradient {
+  background: linear-gradient(90deg, #a82d60 0%, #c2407a 100%);
+}
+
+.hero-fade {
+  background: linear-gradient(90deg, rgb(252 249 247) 0%, rgb(252 249 247 / 0.92) 38%, rgb(252 249 247 / 0) 70%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

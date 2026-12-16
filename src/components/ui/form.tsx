@@ -1,0 +1,104 @@
+"use client";
+import { createContext, use, useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
+import { cn } from "@/lib/cn";
+import type { ActionState } from "@/lib/action";
+import { buttonClass } from "./button";
+
+export const inputClass =
+  "block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none disabled:bg-stone-50";
+
+export function Label({ htmlFor, children, hint }: { htmlFor?: string; children: ReactNode; hint?: string }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-ink">
+      {children}
+      {hint && <span className="ml-1 font-normal text-muted">{hint}</span>}
+    </label>
+  );
+}
+
+const FormStateContext = createContext<ActionState>(undefined);
+
+export function Field({ label, name, error, hint, children, className }: { label: string; name: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
+  const state = use(FormStateContext);
+  error = error ?? state?.fieldErrors?.[name];
+  return (
+    <div className={className}>
+      <Label htmlFor={name} hint={hint}>
+        {label}
+      </Label>
+      {children}
+      {error && (
+        <p id={`${name}-error`} className="mt-1 text-[13px] text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Input(props: ComponentProps<"input">) {
+  return <input {...props} id={props.id ?? props.name} className={cn(inputClass, props.className)} />;
+}
+export function Textarea(props: ComponentProps<"textarea">) {
+  return <textarea rows={4} {...props} id={props.id ?? props.name} className={cn(inputClass, props.className)} />;
+}
+export function Select(props: ComponentProps<"select">) {
+  return <select {...props} id={props.id ?? props.name} className={cn(inputClass, "pr-8", props.className)} />;
+}
+
+export function SubmitButton({ children, variant = "primary", size = "md", className, pendingText = "Kaydediliyor…" }: { children: ReactNode; variant?: Parameters<typeof buttonClass>[0]; size?: Parameters<typeof buttonClass>[1]; className?: string; pendingText?: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} className={buttonClass(variant, size, className)}>
+      {pending ? pendingText : children}
+    </button>
+  );
+}
+
+export function FormAlert({ state: explicit }: { state?: ActionState }) {
+  const ctx = use(FormStateContext);
+  const state = explicit ?? ctx;
+  if (!state) return null;
+  if (state.error)
+    return (
+      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        {state.error}
+      </div>
+    );
+  if (state.ok && state.message)
+    return (
+      <div role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-success">
+        {state.message}
+      </div>
+    );
+  return null;
+}
+
+/** Sunucu eylemine bağlı form. Alan hataları Field bileşenlerinde, genel uyarı FormAlert'te gösterilir. */
+export function ActionForm({
+  action,
+  children,
+  className,
+  resetOnSuccess = false,
+  id,
+}: {
+  action: (state: ActionState, fd: FormData) => Promise<ActionState>;
+  children: ReactNode;
+  className?: string;
+  resetOnSuccess?: boolean;
+  id?: string;
+}) {
+  const [state, formAction] = useActionState(action, undefined);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (resetOnSuccess && state?.ok) ref.current?.reset();
+  }, [state, resetOnSuccess]);
+  return (
+    <FormStateContext value={state}>
+      <form ref={ref} id={id} action={formAction} className={className} noValidate>
+        {children}
+      </form>
+    </FormStateContext>
+  );
+}
