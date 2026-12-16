@@ -135,3 +135,23 @@ export async function deleteReplyTemplate(fd: FormData) {
   await db.delete(s.businessReplyTemplates).where(and(eq(s.businessReplyTemplates.id, id), eq(s.businessReplyTemplates.businessId, ctx.businessId)));
   revalidatePath("/isletme/mesajlar");
 }
+
+// ───────────── Otomatik karşılama ─────────────
+
+export async function saveAutoReply(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertBusiness(["owner", "manager"]);
+    const enabled = fd.get("enabled") === "on";
+    const body = String(fd.get("body") ?? "").trim();
+    if (body.length > 2000) return { fieldErrors: { body: "En fazla 2000 karakter." } };
+    if (enabled && body.length < 20) return { fieldErrors: { body: "Açmak için en az 20 karakterlik bir karşılama metni yazın." } };
+    const { text, masked } = maskContactInfo(body);
+    if (masked) return { fieldErrors: { body: "Telefon, e-posta veya bağlantı yazmayın; teklif kabul edilince iletişim bilgileri zaten paylaşılır." } };
+    await db.update(s.businesses).set({ autoReplyEnabled: enabled, autoReplyBody: text || null, updatedAt: new Date() }).where(eq(s.businesses.id, ctx.businessId));
+    await audit({ actorUserId: ctx.viewer.id, action: "business.auto_reply", entityType: "business", entityId: ctx.businessId, metadata: { enabled } });
+    revalidatePath("/isletme/mesajlar");
+    return { ok: true, message: enabled ? "Otomatik karşılama açık." : "Otomatik karşılama kapalı." };
+  } catch (e) {
+    return fail(e);
+  }
+}

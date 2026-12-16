@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { BID_STATUS } from "@/lib/quotes";
 import { requireBusiness } from "@/server/authz";
-import { listBusinessTenders } from "@/server/queries/quotes";
+import { FOLLOW_UP_DAYS, listBusinessTenders, listFollowUps } from "@/server/queries/quotes";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -24,7 +24,7 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
   const ctx = await requireBusiness();
   const { sekme } = await searchParams;
   const tab = TABS.find((t) => t.key === sekme)?.key ?? "yeni";
-  const all = await listBusinessTenders(ctx.businessId);
+  const [all, followUps] = await Promise.all([listBusinessTenders(ctx.businessId), listFollowUps(ctx.businessId)]);
   const groups = {
     yeni: all.filter((t) => t.status === "invited" && t.requestStatus === "open"),
     teklif: all.filter((t) => t.status === "bid" && t.bidStatus === "submitted" && t.requestStatus === "open"),
@@ -43,6 +43,25 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
           <Link key={t.key} href={`/isletme/teklifler?sekme=${t.key}`} className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.key ? "brand-gradient text-white" : "bg-white ring-1 ring-line"}`}>{t.label} ({groups[t.key].length})</Link>
         ))}
       </nav>
+      {tab !== "kapanan" && followUps.length > 0 && (
+        <Card className="border-l-4 border-l-[#E9A23B] p-5">
+          <h2 className="font-semibold text-ink">Takip bekleyen teklifler ({followUps.length})</h2>
+          <p className="text-sm text-muted">
+            Teklif göndereli {FOLLOW_UP_DAYS} günden fazla oldu, çift henüz yazmadı. Kısa ve nazik bir takip mesajı çoğu zaman kararı hızlandırır; mesaj ekranındaki &ldquo;Hazır yanıt&rdquo; ile tek tıkla ekleyebilirsiniz.
+          </p>
+          <ul className="mt-3 divide-y divide-line">
+            {followUps.map((f) => (
+              <li key={f.tenderId} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span>
+                  <span className="font-medium text-ink">{f.couple}</span> · {f.category}
+                  {f.eventDate ? ` · ${formatDate(f.eventDate)}` : ""} · teklif {f.submittedAt ? formatDate(f.submittedAt) : ""}
+                </span>
+                <Link href={`/isletme/teklifler/${f.tenderId}#mesajlar`} className="font-medium text-brand hover:underline">Takip mesajı yaz</Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {lost.length > 0 && (
         <Card className="p-5">
           <h2 className="font-semibold text-ink">Tercih edilmeyen tekliflerin nedenleri</h2>

@@ -55,7 +55,7 @@ export async function getThread(requestId: string, businessId: string) {
   const [conv] = await db.select({ id: s.conversations.id }).from(s.conversations).where(and(eq(s.conversations.contextType, "request"), eq(s.conversations.contextId, requestId), eq(s.conversations.businessId, businessId)));
   if (!conv) return { conversationId: null, messages: [] };
   const msgs = await db
-    .select({ id: s.messages.id, body: s.messages.body, masked: s.messages.masked, createdAt: s.messages.createdAt, senderId: s.messages.senderUserId, accountType: s.users.accountType, first: s.userProfiles.firstName })
+    .select({ id: s.messages.id, body: s.messages.body, masked: s.messages.masked, automated: s.messages.automated, createdAt: s.messages.createdAt, senderId: s.messages.senderUserId, accountType: s.users.accountType, first: s.userProfiles.firstName })
     .from(s.messages)
     .innerJoin(s.users, eq(s.users.id, s.messages.senderUserId))
     .leftJoin(s.userProfiles, eq(s.userProfiles.userId, s.messages.senderUserId))
@@ -156,4 +156,44 @@ export async function unreadMessageCount(opts: { coupleId?: string; businessId?:
     where ${scope} and c.context_type = 'request' and m.sender_user_id <> ${opts.userId}
       and m.created_at > coalesce((select p.last_read_at from conversation_participants p where p.conversation_id = c.id and p.user_id = ${opts.userId}), 'epoch')`);
   return Number(r?.n ?? 0);
+}
+
+export const FOLLOW_UP_DAYS = 3;
+
+/**
+ * Takip bekleyen teklifler: gönderilmiş, talep hâlâ açık, en az FOLLOW_UP_DAYS gün geçmiş
+ * ve teklif gönderildikten sonra çift hiç yazmamış.
+ */
+export async function listFollowUps(businessId: string) {
+  return db
+    .select({
+      tenderId: s.tenders.id,
+      couple: s.couples.displayName,
+      category: s.categories.name,
+      eventDate: s.requests.eventDate,
+      submittedAt: s.bids.submittedAt,
+    })
+    .from(s.bids)
+    .innerJoin(s.requests, eq(s.requests.id, s.bids.requestId))
+    .innerJoin(s.tenders, and(eq(s.tenders.requestId, s.bids.requestId), eq(s.tenders.businessId, s.bids.businessId)))
+    .innerJoin(s.couples, eq(s.couples.id, s.requests.coupleId))
+    .innerJoin(s.requestItems, eq(s.requestItems.requestId, s.requests.id))
+    .innerJoin(s.categories, eq(s.categories.id, s.requestItems.categoryId))
+    .where(
+      and(
+        eq(s.bids.businessId, businessId),
+        eq(s.bids.status, "submitted"),
+        eq(s.requests.status, "open"),
+        sql`${s.bids.submittedAt} < now() - make_interval(days => ${FOLLOW_UP_DAYS})`,
+        sql`not exists (
+          select 1 from messages m
+          join conversations c on c.id = m.conversation_id
+          join users u on u.id = m.sender_user_id
+          where c.context_type = 'request' and c.context_id = ${s.bids.requestId} and c.business_id = ${businessId}
+            and u.account_type = 'couple' and m.created_at > ${s.bids.submittedAt}
+        )`,
+      ),
+    )
+    .orderBy(asc(s.bids.submittedAt))
+    .limit(20);
 }
