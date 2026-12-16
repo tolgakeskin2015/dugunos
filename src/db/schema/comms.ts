@@ -1,4 +1,5 @@
-import { boolean, index, jsonb, pgTable, primaryKey, text, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, jsonb, pgTable, primaryKey, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createdAt, id, ts } from "./_common";
 import { users } from "./identity";
 import { businesses } from "./business";
@@ -18,7 +19,11 @@ export const conversations = pgTable(
     lastMessageAt: ts("last_message_at"),
     createdAt: createdAt(),
   },
-  (t) => [index("conversations_couple_idx").on(t.coupleId), index("conversations_business_idx").on(t.businessId)],
+  (t) => [
+    index("conversations_couple_idx").on(t.coupleId),
+    index("conversations_business_idx").on(t.businessId),
+    uniqueIndex("conversations_context_uq").on(t.contextType, t.contextId, t.businessId).where(sql`context_id is not null`),
+  ],
 );
 
 export const conversationParticipants = pgTable(
@@ -46,6 +51,8 @@ export const messages = pgTable(
       .notNull()
       .references(() => users.id),
     body: text("body").notNull(),
+    /** İletişim bilgisi maskelendi mi (teklif kabulünden önce) */
+    masked: boolean("masked").notNull().default(false),
     attachments: jsonb("attachments").$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
   },

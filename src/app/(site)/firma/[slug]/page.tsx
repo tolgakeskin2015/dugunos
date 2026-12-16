@@ -13,6 +13,9 @@ import { Breadcrumbs } from "@/components/public/listing";
 import { isDemoEnv } from "@/lib/env";
 import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
 import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews";
+import { QuoteRequestForm } from "@/components/quotes/request-form";
+import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
+import { getCities } from "@/server/queries/public";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -51,6 +54,12 @@ export default async function BusinessProfile({ params }: P) {
   const r = await load((await params).slug);
   if (!r) notFound();
   const { b, city, district, category } = r;
+  const viewer = await getViewer();
+  const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
+  const canRequest = Boolean(cc && hasCoupleScope(cc, "offers") && (cc.role === "partner" || cc.canEdit));
+  const [cities, project] = canRequest
+    ? await Promise.all([getCities(), cc!.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, cc!.projectId)).then((x) => x[0]) : Promise.resolve(undefined)])
+    : [[], undefined];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -133,9 +142,29 @@ export default async function BusinessProfile({ params }: P) {
               <ul className="flex flex-wrap gap-2 px-5 pb-5 text-sm">{r.areas.map((a, i) => <li key={i} className="rounded-full bg-powder-50 px-3 py-1">{a.district ? `${a.district}, ` : ""}{a.city}</li>)}</ul>
             </Card>
           )}
-          <Card className="p-5 text-sm">
-            <p className="font-semibold">Teklif al</p>
-            <p className="mt-1 text-muted">DüğünOS üzerinden teklif isteme ve karşılaştırma Faz 2&apos;de açılacak. Şimdilik işletmeyle doğrudan iletişime geçebilirsiniz.</p>
+          <Card id="teklif-al" className="p-5 text-sm">
+            <p className="font-serif text-xl font-semibold text-plum">Ücretsiz teklif alın</p>
+            {canRequest ? (
+              <div className="mt-3">
+                <QuoteRequestForm
+                  tree={[]}
+                  cities={cities}
+                  businessId={b.id}
+                  fixedCategory={{ id: category.id, name: category.name }}
+                  defaults={{ cityId: project?.cityId ?? city.id, districtId: project?.cityId ? project.districtId : district.id, eventDate: project?.weddingDate, guestCount: project?.guestCount }}
+                />
+              </div>
+            ) : viewer ? (
+              <p className="mt-1 text-muted">Teklif talebini çift hesabıyla oluşturabilirsiniz.</p>
+            ) : (
+              <div className="mt-2 space-y-3">
+                <p className="text-muted">Tarihinizi ve ihtiyacınızı yazın, {b.displayName} size platform üzerinden teklif göndersin. İletişim bilgileriniz siz kabul edene kadar paylaşılmaz.</p>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink href={`/kayit/cift?next=/firma/${b.slug}%23teklif-al`} size="sm">Ücretsiz kayıt ol</ButtonLink>
+                  <ButtonLink href={`/giris?next=/firma/${b.slug}%23teklif-al`} size="sm" variant="outline">Giriş yap</ButtonLink>
+                </div>
+              </div>
+            )}
           </Card>
         </div>
       </div>

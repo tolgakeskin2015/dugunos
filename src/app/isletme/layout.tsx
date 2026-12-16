@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { unreadMessageCount } from "@/server/queries/quotes";
 import { redirect } from "next/navigation";
-import { count, and, eq } from "drizzle-orm";
+import { count, and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { tenders } from "@/db/schema";
 import { PanelShell, initials } from "@/components/panel/shell";
@@ -19,7 +20,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
   if (viewer.accountType !== "business") redirect(panelHref(viewer));
   const ctx = await getBusinessContext();
   if (!ctx) redirect("/kayit/isletme");
-  const [unread, [t]] = await Promise.all([unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited")))]);
+  const [unread, [t], msgs] = await Promise.all([unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id })]);
   const b = ctx.business;
   return (
     <PanelShell
@@ -27,7 +28,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       subtitle="İşletme Yönetim Paneli"
       nav={BUSINESS_NAV}
       topNav={BUSINESS_TOPNAV}
-      badges={{ tenders: t.n }}
+      badges={{ tenders: t.n, messages: msgs }}
       unread={unread}
       user={{ name: `${viewer.firstName} ${viewer.lastName}`, role: `İşletme ${BUSINESS_ROLE_LABELS[ctx.role]}`, initials: initials(`${viewer.firstName} ${viewer.lastName}`) }}
       identity={

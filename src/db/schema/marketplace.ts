@@ -131,6 +131,8 @@ export const requests = pgTable(
       .references(() => cities.id),
     districtId: integer("district_id").references(() => districts.id),
     eventDate: date("event_date", { mode: "string" }),
+    /** Tarih esnekliği: exact | flexible (± birkaç gün) | undecided */
+    dateFlex: varchar("date_flex", { length: 16 }).notNull().default("exact"),
     guestCount: integer("guest_count"),
     totalBudget: money("total_budget"),
     notes: text("notes"),
@@ -175,6 +177,7 @@ export const tenders = pgTable(
     notifiedAt: ts("notified_at"),
     viewedAt: ts("viewed_at"),
     status: varchar("status", { length: 16 }).notNull().default("invited"), // invited | declined | bid
+    declineReason: text("decline_reason"),
   },
   (t) => [uniqueIndex("tenders_request_business_uq").on(t.requestId, t.businessId), index("tenders_business_idx").on(t.businessId)],
 );
