@@ -96,7 +96,7 @@ export default async function GiftLedgerPage({ searchParams }: { searchParams: P
           <Field label="Tür" name="kind"><Select name="kind" defaultValue="altin">{Object.entries(GIFT_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field label="Takı türü" name="goldType" hint="Altın / takı için"><Select name="goldType" defaultValue="ceyrek"><option value="">—</option>{Object.entries(GOLD_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field label="Adet" name="quantity" hint="Altın / takı için"><Input name="quantity" type="number" min={1} max={500} defaultValue={1} /></Field>
-          <div className="grid grid-cols-[1fr_90px] gap-2">
+          <div className="grid grid-cols-[1fr_104px] gap-2">
             <Field label="Tutar" name="amount" hint="Para için"><Input name="amount" inputMode="decimal" placeholder="ör. 2.500" /></Field>
             <Field label="Birim" name="currency"><Select name="currency" defaultValue="TRY"><option>TRY</option><option>EUR</option><option>USD</option><option>GBP</option></Select></Field>
           </div>
@@ -132,7 +132,7 @@ export default async function GiftLedgerPage({ searchParams }: { searchParams: P
                 <form action={giftAction}>
                   <input type="hidden" name="id" value={r.id} />
                   <input type="hidden" name="op" value={r.thankedAt ? "unthanked" : "thanked"} />
-                  <button className="rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-line hover:text-brand">{r.thankedAt ? "Geri al" : "Teşekkür edildi"}</button>
+                  <button className="rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-line hover:text-brand">{r.thankedAt ? "Geri al" : "Teşekkür ettim"}</button>
                 </form>
                 <form action={giftAction}>
                   <input type="hidden" name="id" value={r.id} />
