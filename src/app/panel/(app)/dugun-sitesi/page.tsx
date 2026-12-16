@@ -12,6 +12,8 @@ import { saveWeddingSite, setWeddingSitePublished, updateWeddingDateTime } from 
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
 import { getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
+import { allGuestbook, listEventRows, listEvents } from "@/server/queries/wedding-extras";
+import { EventsCard, GuestExperienceCard, GuestbookModeration } from "@/components/wedding/panel-extras";
 
 export const metadata = { title: "Düğün Sitesi ve Davetiye" };
 
@@ -21,6 +23,7 @@ export default async function WeddingSitePage() {
   const canEdit = ctx.role === "partner" || ctx.canEdit;
   const [inv, { project, cityName, districtName }, guests] = await Promise.all([getCoupleWeddingSite(ctx.projectId), getProject(ctx), listGuestsForProject(ctx.projectId)]);
   const sum = summarizeRsvp(guests);
+  const [events, eventRows, entries] = await Promise.all([listEvents(ctx.projectId), listEventRows(ctx.projectId), inv ? allGuestbook(inv.id) : Promise.resolve([])]);
   const url = inv ? `${env.APP_URL}/dugun/${inv.slug}` : null;
   const names = ctx.coupleName.split("&").map((x) => x.trim());
 
@@ -158,6 +161,13 @@ export default async function WeddingSitePage() {
           </Card>
         </div>
       </div>
+      <EventsCard events={events} guests={guests} rows={eventRows} canEdit={canEdit} />
+      {inv && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <GuestExperienceCard inv={inv} canEditMoney={ctx.role === "partner"} />
+          <GuestbookModeration entries={entries} canEdit={canEdit} />
+        </div>
+      )}
     </div>
   );
 }
