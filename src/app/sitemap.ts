@@ -5,6 +5,7 @@ import { businesses, categories, cities, contentPages, districts } from "@/db/sc
 import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
 import { AUDIENCES, GUIDES, TOPICS } from "@/content/rehber";
+import { TOOLS } from "@/content/araclar";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/akademi"];
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
+      { url: `${base}/araclar` },
+      ...TOOLS.map((t) => ({ url: `${base}/araclar/${t.slug}` })),
       { url: `${base}/rehber`, lastModified: new Date(GUIDES.map((g) => g.updated).sort().at(-1)!) },
       ...[...Object.keys(AUDIENCES), ...Object.keys(TOPICS)].map((a) => ({ url: `${base}/rehber/${a}` })),
       ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), images: [`${base}${g.image}`] })),

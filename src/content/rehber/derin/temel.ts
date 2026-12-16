@@ -101,7 +101,7 @@ Davetli listesi için [davetli listesi nasıl hazırlanır](/rehber/davetli-list
 - **Posta veya kargo:** Şehir dışındaki misafirler için. Kargo süresini hesaba katın.
 - **Dijital gönderim:** Hızlı ve takibi kolaydır. Ayrıntılar için [dijital davetiye](/rehber/dijital-davetiye) rehberimize bakın.
 
-Hazır davetiye metinleri için [davetiye sözleri](/rehber/davetiye-sozleri), tarih duyurusu için [save the date fikirleri](/rehber/save-the-date-fikirleri) yazılarımıza göz atın.`,
+Metninizi hemen oluşturmak için ücretsiz [davetiye metni oluşturucu](/araclar/davetiye-metni-olusturucu) aracımızı kullanabilirsiniz. Hazır davetiye metinleri için [davetiye sözleri](/rehber/davetiye-sozleri), tarih duyurusu için [save the date fikirleri](/rehber/save-the-date-fikirleri) yazılarımıza göz atın.`,
 
   "damadin-yapilacaklar-listesi": `## Damadın düğün bütçesindeki rolü
 
@@ -109,7 +109,7 @@ Birçok damat, düğün masraflarının önemli bir bölümünü üstlenir veya 
 
 - Düğün bütçesini gelinle birlikte, kalem kalem planlayın.
 - Ailelerin katkılarını ve beklentilerini önceden konuşun.
-- Harcamaları ortak bir listede takip edin; DüğünOS'taki ücretsiz bütçe aracı bu iş için tasarlandı.
+- Harcamaları ortak bir listede takip edin; üyeliksiz [düğün bütçesi planlayıcı](/araclar/dugun-butcesi-planlayici) ile başlayabilir, eşinizle ortak takip için DüğünOS çift hesabındaki bütçe aracını kullanabilirsiniz.
 - Kapora ve ödeme tarihlerini bir takvimde tutun.
 
 Masrafların geleneksel paylaşımı için [damat tarafı ne alır](/rehber/damat-tarafi-ne-alir), genel bütçe için [düğün bütçesi nasıl hazırlanır](/rehber/dugun-butcesi-nasil-hazirlanir) rehberlerimize bakın.
@@ -390,4 +390,12 @@ Kına gecesinin masraflarını hangi tarafın karşılayacağı yöreden yöreye
 ## Damat tarafının kınası
 
 Bazı yörelerde damadın da kına gecesi yapılır. Damadın serçe parmağına veya avucuna küçük bir kına yakılır, arkadaşları ve akrabalarıyla eğlenilir. Gelin ve damat kınasının aynı gece, farklı mekânlarda yapılması da yaygındır. Ailenizin geleneklerine göre planlayın.`,
+
+  "dugun-butcesi-nasil-hazirlanir": `## Ücretsiz bütçe planlayıcı
+
+Bu rehberdeki adımları uygulamak için [düğün bütçesi planlayıcı](/araclar/dugun-butcesi-planlayici) aracımızı üyelik olmadan kullanabilirsiniz. Mekândan balayına kadar hazır kalemlere tahmini tutarlarınızı girin, listede olmayan kalemleri ekleyin; planlanan toplamı ve kalan bütçeyi anında görün. Tutarlar yalnızca tarayıcınızda saklanır.`,
+
+  "davetiye-sozleri": `## Kendi metninizi oluşturun
+
+Bu örneklerden yola çıkarak isimleriniz, tarihiniz ve mekânınızla hazır bir metin istiyorsanız ücretsiz [davetiye metni oluşturucu](/araclar/davetiye-metni-olusturucu) aracımızı kullanın. Davetiye türünü ve üslubu seçin, bilgileri girin, metni tek tıkla kopyalayın.`,
 };

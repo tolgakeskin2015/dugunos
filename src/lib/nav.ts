@@ -13,6 +13,7 @@ export const PUBLIC_NAV = [
       { label: "Düğün rehberi", href: "/rehber" },
       { label: "Gelin rehberi", href: "/rehber/gelin" },
       { label: "Damat rehberi", href: "/rehber/damat" },
+      { label: "Ücretsiz araçlar", href: "/araclar" },
     ],
   },
   {

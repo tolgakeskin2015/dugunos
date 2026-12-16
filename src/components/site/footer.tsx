@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 
 const COLS = [
-  { title: "Çiftler", links: [["Çiftler İçin", "/ciftler-icin"], ["Kategoriler", "/kategoriler"], ["Evlilik Paketleri", "/paketler"], ["Düğün Rehberi", "/rehber"], ["Nikâh Belgeleri", "/rehber/nikah-icin-gerekli-belgeler"], ["Düğün Hazırlık Listesi", "/rehber/dugun-hazirlik-listesi"], ["Ücretsiz Kayıt", "/kayit/cift"]] },
+  { title: "Çiftler", links: [["Çiftler İçin", "/ciftler-icin"], ["Kategoriler", "/kategoriler"], ["Evlilik Paketleri", "/paketler"], ["Düğün Rehberi", "/rehber"], ["Nikâh Belgeleri", "/rehber/nikah-icin-gerekli-belgeler"], ["Düğün Hazırlık Listesi", "/rehber/dugun-hazirlik-listesi"], ["Ücretsiz Araçlar", "/araclar"], ["Ücretsiz Kayıt", "/kayit/cift"]] },
   { title: "İşletmeler", links: [["İşletmeler İçin", "/isletmeler-icin"], ["İşletme Kaydı", "/kayit/isletme"], ["Çözümler", "/cozumler"], ["Akademi", "/akademi"]] },
   { title: "Yasal", links: [["KVKK Aydınlatma Metni", "/yasal/kvkk-aydinlatma-metni"], ["Çerez Politikası", "/yasal/cerez-politikasi"], ["Kullanım Koşulları", "/yasal/kullanim-kosullari"], ["Çerez Tercihleri", "/cerez-tercihleri"]] },
 ];
