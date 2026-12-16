@@ -10,6 +10,9 @@ export const PUBLIC_NAV = [
       { label: "Ortak çift hesabı", href: "/ciftler-icin#ortak-hesap" },
       { label: "Bütçe yönetimi", href: "/ciftler-icin#butce" },
       { label: "Kategorileri keşfet", href: "/kategoriler" },
+      { label: "Düğün rehberi", href: "/rehber" },
+      { label: "Gelin rehberi", href: "/rehber/gelin" },
+      { label: "Damat rehberi", href: "/rehber/damat" },
     ],
   },
   {
