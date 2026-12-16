@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createdAt, id, money, ts, updatedAt } from "./_common";
 import { users } from "./identity";
@@ -229,6 +229,8 @@ export const guests = pgTable(
     rsvpStatus: varchar("rsvp_status", { length: 16 }).notNull().default("pending"), // pending | yes | no | maybe
     mealPreference: varchar("meal_preference", { length: 64 }),
     tableLabel: varchar("table_label", { length: 32 }),
+    /** Masa planındaki masası (masa silinirse misafir yerleşmemiş olur) */
+    seatingTableId: uuid("seating_table_id").references(() => seatingTables.id, { onDelete: "set null" }),
     note: text("note"),
     /** Misafire özel davetiye bağlantısı anahtarı (yalnızca LCV yetkisi verir; tahmin edilemez, yenilenebilir) */
     inviteToken: varchar("invite_token", { length: 64 })
@@ -270,6 +272,15 @@ export const invitations = pgTable(
     rsvpDeadline: date("rsvp_deadline", { mode: "string" }),
     /** Sayfada tarih/saat ve mekân gösterilsin mi (misafire özel bağlantıda her zaman gösterilir) */
     showDetailsPublicly: boolean("show_details_publicly").notNull().default(false),
+    /** Misafire özel bağlantıda masa numarası gösterilsin mi */
+    showTableToGuests: boolean("show_table_to_guests").notNull().default(false),
+    /** Dijital anı defteri (misafir mesajları; çift onaylamadan görünmez) */
+    guestbookEnabled: boolean("guestbook_enabled").notNull().default(true),
+    /** Hediye / takı bölümü: yalnızca misafire özel bağlantıda gösterilir */
+    giftEnabled: boolean("gift_enabled").notNull().default(false),
+    giftMessage: text("gift_message"),
+    giftIban: varchar("gift_iban", { length: 34 }),
+    giftAccountName: varchar("gift_account_name", { length: 120 }),
     publishedAt: ts("published_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -288,3 +299,78 @@ export const seatingPlans = pgTable("seating_plans", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** Masa planı: her masa bir kapasiteye sahiptir; misafirler guests.seating_table_id ile yerleşir. */
+export const seatingTables = pgTable(
+  "seating_tables",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => weddingProjects.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 40 }).notNull(),
+    shape: varchar("shape", { length: 12 }).notNull().default("round"), // round | rect | head
+    capacity: integer("capacity").notNull().default(10),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("seating_tables_name_uq").on(t.projectId, t.name)],
+);
+
+/** Türk düğününün ayrı günleri: nişan, kına, nikâh, düğün, after party… */
+export const weddingEvents = pgTable(
+  "wedding_events",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => weddingProjects.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 16 }).notNull(), // soz | nisan | kina | nikah | dugun | after | diger
+    title: varchar("title", { length: 120 }).notNull(),
+    eventDate: date("event_date", { mode: "string" }),
+    eventTime: varchar("event_time", { length: 5 }),
+    venueName: varchar("venue_name", { length: 200 }),
+    venueAddress: text("venue_address"),
+    mapUrl: text("map_url"),
+    /** true: tüm misafirler davetli (istisnalar guest_event_rsvps.invited=false); false: yalnızca seçilenler */
+    allGuests: boolean("all_guests").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("wedding_events_project_idx").on(t.projectId)],
+);
+
+/** Misafirin etkinlik bazında davet ve katılım bilgisi */
+export const guestEventRsvps = pgTable(
+  "guest_event_rsvps",
+  {
+    guestId: uuid("guest_id")
+      .notNull()
+      .references(() => guests.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => weddingEvents.id, { onDelete: "cascade" }),
+    invited: boolean("invited").notNull().default(true),
+    status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | yes | no | maybe
+    attendingCount: integer("attending_count"),
+    respondedAt: ts("responded_at"),
+  },
+  (t) => [primaryKey({ columns: [t.guestId, t.eventId] }), index("guest_event_rsvps_event_idx").on(t.eventId)],
+);
+
+/** Dijital anı defteri: yalnızca kişiye özel bağlantısı olan misafir yazabilir; çift onaylayınca sitede görünür. */
+export const guestbookEntries = pgTable(
+  "guestbook_entries",
+  {
+    id: id(),
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => invitations.id, { onDelete: "cascade" }),
+    guestId: uuid("guest_id").references(() => guests.id, { onDelete: "set null" }),
+    authorName: varchar("author_name", { length: 120 }).notNull(),
+    message: text("message").notNull(),
+    status: varchar("status", { length: 12 }).notNull().default("pending"), // pending | approved | hidden
+    createdAt: createdAt(),
+  },
+  (t) => [index("guestbook_invitation_idx").on(t.invitationId, t.status)],
+);

@@ -13,7 +13,7 @@ export const COUPLE_NAV: NavItem[] = [
   { href: "/panel/dugun-gunu", label: "Düğün Günüm", icon: "CalendarHeart", scope: "wedding_day", soon: true },
   { href: "/panel/balayi", label: "Balayı Planım", icon: "Plane", scope: "honeymoon", soon: true },
   { href: "/panel/sanal-studyo", label: "Sanal Gelinlik Stüdyosu", icon: "WandSparkles", soon: true },
-  { href: "/panel/salon-tasarimi", label: "Salon Tasarımım", icon: "LayoutGrid", soon: true },
+  { href: "/panel/salon-tasarimi", label: "Masa Planı", icon: "LayoutGrid", scope: "guests" },
   { href: "/panel/ev-kurma", label: "Ev Kurma Merkezim", icon: "Sofa", soon: true },
   { href: "/panel/belgeler", label: "Belgeler & Sözleşmeler", icon: "Files", scope: "documents", soon: true },
   { href: "/panel/odemeler", label: "Ödemelerim", icon: "CreditCard", scope: "payments" },
