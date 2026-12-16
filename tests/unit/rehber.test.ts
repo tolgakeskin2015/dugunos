@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUDIENCES, GUIDES, TOPICS, getGuide, readingMinutes } from "@/content/rehber";
+import { AUDIENCES, DERIN_SLUGS, GUIDES, TOPICS, getGuide, readingMinutes } from "@/content/rehber";
 import { tableOfContents } from "@/components/public/markdown";
 
 describe("rehber içerikleri", () => {
@@ -14,6 +14,10 @@ describe("rehber içerikleri", () => {
       for (const r of g.related) expect(getGuide(r), `${g.slug} → ${r}`).not.toBeNull();
       for (const m of g.body.matchAll(/\]\(\/rehber\/([a-z0-9-]+)\)/g)) expect(getGuide(m[1]) ?? AUDIENCES[m[1] as keyof typeof AUDIENCES] ?? TOPICS[m[1] as keyof typeof TOPICS], `${g.slug} → ${m[1]}`).toBeTruthy();
     }
+  });
+
+  it("derinleştirme bölümleri var olan yazılara bağlı", () => {
+    for (const s of DERIN_SLUGS) expect(getGuide(s), s).not.toBeNull();
   });
 
   it("SEO alanları makul uzunlukta", () => {
