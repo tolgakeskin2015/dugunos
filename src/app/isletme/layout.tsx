@@ -49,7 +49,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
                 </form>
               ))}
             <Link href="/isletme/ayarlar" className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Firma ayarları</Link>
-            {b.status === "approved" && <Link href={`/isletme-profili/${b.slug}`} className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Pazaryeri profilini gör</Link>}
+            {b.status === "approved" && <Link href={`/firma/${b.slug}`} className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Pazaryeri profilini gör</Link>}
           </div>
         </details>
       }

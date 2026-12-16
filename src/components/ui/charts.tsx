@@ -35,7 +35,13 @@ export function AreaChart({ data, height = 170, format }: { data: { label: strin
     padL = 48,
     padB = 24,
     padT = 14;
-  const max = Math.max(...data.map((d) => d.value), 1);
+  if (data.every((d) => d.value === 0))
+    return (
+      <div className="grid place-items-center rounded-xl border border-dashed border-line text-center text-sm text-muted" style={{ height }}>
+        <span>Tahsilat kaydettikçe aylık ciro grafiği burada oluşur.</span>
+      </div>
+    );
+  const max = Math.max(...data.map((d) => d.value), 100);
   const nice = Math.pow(10, Math.floor(Math.log10(max))) * Math.ceil(max / Math.pow(10, Math.floor(Math.log10(max))));
   const x = (i: number) => padL + (i * (W - padL - 10)) / Math.max(data.length - 1, 1);
   const y = (v: number) => padT + (1 - v / nice) * (H - padT - padB);
