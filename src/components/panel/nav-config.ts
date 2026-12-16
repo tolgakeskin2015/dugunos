@@ -12,7 +12,7 @@ export const COUPLE_NAV: NavItem[] = [
   { href: "/panel/dugun-sitesi", label: "Düğün Sitesi & Davetiye", icon: "MailOpen", scope: "guests" },
   { href: "/panel/fotograflar", label: "Misafir Fotoğrafları", icon: "Image", scope: "guests" },
   { href: "/panel/hediye-defteri", label: "Takı & Hediye Defteri", icon: "Coins", scope: "partner_only" },
-  { href: "/panel/dugun-gunu", label: "Düğün Günüm", icon: "CalendarHeart", scope: "wedding_day", soon: true },
+  { href: "/panel/dugun-gunu", label: "Düğün Günüm", icon: "CalendarHeart", scope: "wedding_day" },
   { href: "/panel/balayi", label: "Balayı Planım", icon: "Plane", scope: "honeymoon", soon: true },
   { href: "/panel/sanal-studyo", label: "Sanal Gelinlik Stüdyosu", icon: "WandSparkles", soon: true },
   { href: "/panel/salon-tasarimi", label: "Masa Planı", icon: "LayoutGrid", scope: "guests" },

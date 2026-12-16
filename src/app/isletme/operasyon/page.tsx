@@ -10,14 +10,16 @@ import { BUSINESS_ROLE_LABELS } from "@/lib/permissions";
 import { addBusinessTask, toggleBusinessTask } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessTasks } from "@/server/queries/business";
+import { listBusinessDayTasks } from "@/server/queries/day-plan";
 
 export const metadata = { title: "Operasyon & Görevler" };
 
 export default async function OperationsPage() {
   const ctx = await requireBusiness();
-  const [tasks, team] = await Promise.all([
+  const [tasks, team, dayTasks] = await Promise.all([
     getBusinessTasks(ctx.businessId, 200),
     db.select({ id: s.businessMembers.userId, firstName: s.userProfiles.firstName, lastName: s.userProfiles.lastName, role: s.businessMembers.role, title: s.businessMembers.title }).from(s.businessMembers).innerJoin(s.userProfiles, eq(s.userProfiles.userId, s.businessMembers.userId)).where(eq(s.businessMembers.businessId, ctx.businessId)),
+    listBusinessDayTasks(ctx.businessId),
   ]);
   const open = tasks.filter((t) => t.status !== "done");
   const done = tasks.filter((t) => t.status === "done");
@@ -26,6 +28,21 @@ export default async function OperationsPage() {
       <h1 className="font-serif text-3xl font-semibold text-plum">Operasyon & Görevler</h1>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
+          {dayTasks.length > 0 && (
+            <Card>
+              <CardHeader title="Çiftlerin düğün günü akışındaki görevleriniz" icon="CalendarHeart" />
+              <p className="px-5 text-sm text-muted">Rezervasyonu onaylı çiftler, düğün günü programlarında size bu adımları atadı. Saat değişirse burada güncel hâlini görürsünüz.</p>
+              <ul className="divide-y divide-line px-5 pb-3">
+                {dayTasks.map((d) => (
+                  <li key={d.id} className="py-3 text-sm">
+                    <p className="font-semibold text-ink"><span className="mr-2 tabular-nums text-brand">{d.startTime}{d.endTime ? `–${d.endTime}` : ""}</span>{d.title}</p>
+                    <p className="text-muted">{d.couple} · {formatDate(d.day ?? d.weddingDate)}{d.location ? ` · ${d.location}` : ""}</p>
+                    {d.notes && <p className="mt-0.5 text-ink/80">{d.notes}</p>}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card>
             <CardHeader title={`Açık görevler (${open.length})`} icon="ClipboardList" />
             <ActionForm action={addBusinessTask} resetOnSuccess className="grid gap-3 px-5 pb-4 sm:grid-cols-[1fr_160px_120px_auto] sm:items-end">
