@@ -85,6 +85,13 @@
       "when": 1797455123217,
       "tag": "0011_stories_photos_ai",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797455929756,
+      "tag": "0012_gifts_dayplan",
+      "breakpoints": true
     }
   ]
 }

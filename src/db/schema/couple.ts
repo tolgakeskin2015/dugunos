@@ -93,10 +93,12 @@ export const weddingProjects = pgTable(
     needsAnalysis: jsonb("needs_analysis").$type<Record<string, unknown>>().notNull().default({}),
     onboardingCompletedAt: ts("onboarding_completed_at"),
     status: varchar("status", { length: 24 }).notNull().default("planning"), // planning | completed | cancelled
+    /** Düğün günü akışının salt okunur paylaşım anahtarı (firmalar ve yakınlar için); null = paylaşım kapalı */
+    dayPlanKey: varchar("day_plan_key", { length: 48 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("wedding_projects_couple_idx").on(t.coupleId)],
+  (t) => [index("wedding_projects_couple_idx").on(t.coupleId), uniqueIndex("wedding_projects_day_plan_key_uq").on(t.dayPlanKey)],
 );
 
 export const weddingTasks = pgTable(
@@ -445,4 +447,53 @@ export const realWeddingVendors = pgTable(
     businessId: uuid("business_id").notNull(),
   },
   (t) => [primaryKey({ columns: [t.realWeddingId, t.businessId] }), index("real_wedding_vendors_business_idx").on(t.businessId)],
+);
+
+/**
+ * Takı & hediye defteri: kim ne taktı / hediye etti. Yalnızca çift (partner) görür; aileyle paylaşılmaz.
+ * kind: altin | para | hediye | diger. Altında goldType + quantity, parada amount (kuruş).
+ */
+export const giftRecords = pgTable(
+  "gift_records",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => weddingProjects.id, { onDelete: "cascade" }),
+    guestId: uuid("guest_id").references(() => guests.id, { onDelete: "set null" }),
+    giverName: varchar("giver_name", { length: 160 }).notNull(),
+    kind: varchar("kind", { length: 12 }).notNull(),
+    goldType: varchar("gold_type", { length: 16 }), // ceyrek | yarim | tam | cumhuriyet | ata | gram | bilezik | set | diger
+    quantity: integer("quantity"),
+    amount: money("amount"),
+    currency: varchar("currency", { length: 3 }).notNull().default("TRY"),
+    description: varchar("description", { length: 300 }),
+    eventId: uuid("event_id").references(() => weddingEvents.id, { onDelete: "set null" }),
+    thankedAt: ts("thanked_at"),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("gift_records_project_idx").on(t.projectId)],
+);
+
+/** Düğün günü akışı: saat saat program, sorumlu kişi ve (isteğe bağlı) rezervasyonlu firma. */
+export const dayPlanItems = pgTable(
+  "day_plan_items",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => weddingProjects.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }),
+    startTime: varchar("start_time", { length: 5 }).notNull(),
+    endTime: varchar("end_time", { length: 5 }),
+    title: varchar("title", { length: 160 }).notNull(),
+    location: varchar("location", { length: 200 }),
+    responsible: varchar("responsible", { length: 120 }),
+    businessId: uuid("business_id"),
+    notes: varchar("notes", { length: 500 }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("day_plan_items_project_idx").on(t.projectId, t.day, t.startTime), index("day_plan_items_business_idx").on(t.businessId)],
 );
