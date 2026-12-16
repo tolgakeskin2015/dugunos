@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Breadcrumbs, BusinessGrid, CityFilter } from "@/components/public/listing";
+import { getCities } from "@/server/queries/public";
+import { loadListing } from "@/server/queries/listing";
+
+type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ il?: string }> };
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { slug } = await params;
+  const l = await loadListing(slug);
+  if (!l) return {};
+  return {
+    title: `${l.category.name} | Türkiye`,
+    description: l.category.description ?? `${l.category.name} hizmeti veren doğrulanmış işletmeler DüğünOS'ta.`,
+    alternates: { canonical: `/kategori/${slug}` },
+    // İçeriği olmayan sayfalar indekslenmez
+    robots: l.businesses.length === 0 ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function CategoryPage({ params, searchParams }: P) {
+  const { slug } = await params;
+  const { il } = await searchParams;
+  if (il && /^[a-z0-9-]+$/.test(il)) redirect(`/${il}/${slug}`);
+  const [l, cities] = await Promise.all([loadListing(slug), getCities()]);
+  if (!l) notFound();
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
+      <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Kategoriler", href: "/kategoriler" }, ...(l.parent ? [{ label: l.parent.name, href: `/kategori/${l.parent.slug}` }] : []), { label: l.category.name }]} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-4xl font-semibold text-plum">{l.category.name}</h1>
+          {l.category.description && <p className="mt-1 max-w-2xl text-muted">{l.category.description}</p>}
+        </div>
+        <CityFilter action={`/kategori/${slug}`} cities={cities} />
+      </div>
+      {l.siblings.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {l.siblings.map((c) => (
+            <li key={c.id}><Link href={`/kategori/${c.slug}`} className={`inline-block rounded-full px-3 py-1.5 text-sm ${c.id === l.category.id ? "brand-gradient text-white" : "bg-white text-ink ring-1 ring-line hover:text-brand"}`}>{c.name}</Link></li>
+          ))}
+        </ul>
+      )}
+      <BusinessGrid items={l.businesses} emptyTitle="Bu kategoride henüz doğrulanmış işletme yok" emptyText="DüğünOS yeni yayında. İşletmeler doğrulandıkça burada listelenecek. İhtiyacınızı plana ekleyin; uygun işletmeler katıldığında haberdar olun." />
+    </div>
+  );
+}

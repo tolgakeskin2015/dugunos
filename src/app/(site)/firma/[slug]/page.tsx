@@ -1,0 +1,145 @@
+import type { Metadata } from "next";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { and, avg, count, desc, eq, isNull } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { DemoBadge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Icon } from "@/components/ui/icon";
+import { Breadcrumbs } from "@/components/public/listing";
+import { formatDate } from "@/lib/dates";
+import { isDemoEnv } from "@/lib/env";
+
+type P = { params: Promise<{ slug: string }> };
+
+const load = cache(async (slug: string) => {
+  const [row] = await db
+    .select({ b: s.businesses, city: s.cities, district: s.districts, category: s.categories })
+    .from(s.businesses)
+    .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
+    .innerJoin(s.districts, eq(s.districts.id, s.businesses.districtId))
+    .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
+    .where(and(eq(s.businesses.slug, slug), eq(s.businesses.status, "approved"), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)))
+    .limit(1);
+  if (!row) return null;
+  const id = row.b.id;
+  const [gallery, areas, [rating], reviews] = await Promise.all([
+    db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).limit(12),
+    db.select({ city: s.cities.name, district: s.districts.name }).from(s.serviceAreas).innerJoin(s.cities, eq(s.cities.id, s.serviceAreas.cityId)).leftJoin(s.districts, eq(s.districts.id, s.serviceAreas.districtId)).where(eq(s.serviceAreas.businessId, id)),
+    db.select({ avg: avg(s.reviews.rating), n: count() }).from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))),
+    db.select().from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))).orderBy(desc(s.reviews.createdAt)).limit(10),
+  ]);
+  return { ...row, gallery, areas, rating: rating.n > 0 ? { avg: Number(rating.avg), n: rating.n } : null, reviews };
+});
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const r = await load((await params).slug);
+  if (!r) return { title: "İşletme bulunamadı" };
+  return {
+    title: `${r.b.displayName} – ${r.category.name}, ${r.district.name}/${r.city.name}`,
+    description: r.b.description?.slice(0, 160) ?? `${r.b.displayName}: ${r.city.name} ${r.category.name.toLocaleLowerCase("tr")} hizmeti.`,
+    alternates: { canonical: `/firma/${r.b.slug}` },
+    robots: r.b.isDemo ? { index: false } : undefined,
+  };
+}
+
+export default async function BusinessProfile({ params }: P) {
+  const r = await load((await params).slug);
+  if (!r) notFound();
+  const { b, city, district, category } = r;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: b.displayName,
+    description: b.description ?? undefined,
+    telephone: b.phone,
+    url: b.website ?? undefined,
+    address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: district.name, addressRegion: city.name, addressCountry: "TR" },
+    // Yalnızca gerçek, doğrulanmış değerlendirmeler varsa puan bildirilir
+    ...(r.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: r.rating.avg.toFixed(1), reviewCount: r.rating.n } } : {}),
+  };
+  return (
+    <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
+      {!b.isDemo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: category.name, href: `/${city.slug}/${category.slug}` }, { label: b.displayName }]} />
+      <Card className="flex flex-wrap items-center gap-5 p-6">
+        {b.logoAssetId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/api/v1/media/${b.logoAssetId}`} alt={`${b.displayName} logosu`} className="size-24 rounded-2xl object-cover ring-1 ring-line" />
+        ) : (
+          <span className="grid size-24 place-items-center rounded-2xl bg-powder font-serif text-4xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="flex flex-wrap items-center gap-3 font-serif text-3xl font-semibold text-plum">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
+          <p className="text-muted">{category.name} · {district.name}, {city.name}</p>
+          <div className="mt-2 flex flex-wrap gap-3 text-sm">
+            <span className="inline-flex items-center gap-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-4" />Belgeleri doğrulanmış işletme</span>
+            {r.rating ? <span className="inline-flex items-center gap-1"><Icon name="Star" className="size-4 text-warning" />{r.rating.avg.toFixed(1)} · {r.rating.n} doğrulanmış değerlendirme</span> : <span className="text-muted">Henüz değerlendirme yok</span>}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`}><Icon name="Phone" className="size-4" />Ara</ButtonLink>
+          <ButtonLink href={`mailto:${b.email}`} variant="outline"><Icon name="Mail" className="size-4" />E-posta gönder</ButtonLink>
+        </div>
+      </Card>
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Hakkında" icon="Info" />
+            <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>
+          </Card>
+          {r.gallery.length > 0 && (
+            <Card>
+              <CardHeader title="Galeri" icon="Image" />
+              <div className="grid grid-cols-2 gap-2 px-5 pb-5 sm:grid-cols-3">
+                {r.gallery.map((g) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={g.id} src={`/api/v1/media/${g.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                ))}
+              </div>
+            </Card>
+          )}
+          <Card>
+            <CardHeader title="Değerlendirmeler" icon="Star" />
+            {r.reviews.length === 0 ? (
+              <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan çiftler değerlendirme yazabilir." />
+            ) : (
+              <ul className="divide-y divide-line px-5 pb-3">
+                {r.reviews.map((rv) => (
+                  <li key={rv.id} className="py-3 text-sm">
+                    <span className="font-semibold">{"★".repeat(rv.rating)}{"☆".repeat(5 - rv.rating)}</span> <span className="text-xs text-muted">{formatDate(rv.createdAt)}</span>
+                    {rv.body && <p className="mt-1">{rv.body}</p>}
+                    {rv.businessReply && <p className="mt-2 rounded-lg bg-powder-50 p-2 text-muted"><strong>İşletmenin yanıtı:</strong> {rv.businessReply}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="İletişim" icon="MapPin" />
+            <dl className="space-y-2 px-5 pb-5 text-sm">
+              <div><dt className="text-muted">Adres</dt><dd>{b.address}</dd></div>
+              <div><dt className="text-muted">Telefon</dt><dd>{b.phone}</dd></div>
+              {b.website && <div><dt className="text-muted">Web</dt><dd><a href={b.website} rel="nofollow noopener" target="_blank" className="text-brand hover:underline">{b.website.replace(/^https?:\/\//, "")}</a></dd></div>}
+            </dl>
+          </Card>
+          {r.areas.length > 0 && (
+            <Card>
+              <CardHeader title="Hizmet bölgeleri" icon="Map" />
+              <ul className="flex flex-wrap gap-2 px-5 pb-5 text-sm">{r.areas.map((a, i) => <li key={i} className="rounded-full bg-powder-50 px-3 py-1">{a.district ? `${a.district}, ` : ""}{a.city}</li>)}</ul>
+            </Card>
+          )}
+          <Card className="p-5 text-sm">
+            <p className="font-semibold">Teklif al</p>
+            <p className="mt-1 text-muted">DüğünOS üzerinden teklif isteme ve karşılaştırma Faz 2&apos;de açılacak. Şimdilik işletmeyle doğrudan iletişime geçebilirsiniz.</p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
