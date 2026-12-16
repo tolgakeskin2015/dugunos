@@ -1,6 +1,8 @@
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
+import { FileInput } from "@/components/ui/file-input";
+import { directUploadsEnabled } from "@/server/storage";
 import { AccountSections } from "@/components/account/account-sections";
 import { updateBusinessProfile } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
@@ -35,7 +37,7 @@ export default async function SettingsPage() {
           </Field>
           <Field label="En yüksek misafir kapasitesi" name="capacity" hint="Mekânlar için. Salon/alan kaynaklarınız varsa en büyük kapasite otomatik kullanılır."><Input name="capacity" type="number" min={1} max={20000} defaultValue={b.capacity ?? ""} disabled={!canEdit} /></Field>
           <Field label="Adres" name="address" className="sm:col-span-2"><Textarea name="address" rows={2} defaultValue={b.address ?? ""} disabled={!canEdit} /></Field>
-          <Field label="Logo" name="logo" hint="JPG, PNG veya WEBP · en fazla 10 MB" className="sm:col-span-2"><Input name="logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={!canEdit} /></Field>
+          <Field label="Logo" name="logo" hint="JPG, PNG veya WEBP · en fazla 10 MB" className="sm:col-span-2"><FileInput direct={directUploadsEnabled()} name="logo" accept="image/jpeg,image/png,image/webp" disabled={!canEdit} /></Field>
           {canEdit && <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>}
         </ActionForm>
         <p className="border-t border-line px-5 py-3 text-xs text-muted">Vergi numarası ve yasal unvan değişiklikleri güvenlik nedeniyle destek talebiyle yapılır.</p>

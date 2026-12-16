@@ -1,11 +1,11 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { db } from "@/db";
 import { mediaAssets } from "@/db/schema";
 import { env } from "@/lib/env";
-import { sha256 } from "@/lib/crypto";
+import { safeEqual, sha256 } from "@/lib/crypto";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -112,3 +112,59 @@ export async function deleteStored(key: string) {
 }
 
 export class UploadError extends Error {}
+
+// ───────────── Doğrudan yükleme (sunucusuz ortamın istek boyutu sınırını aşmak için) ─────────────
+//
+// Tarayıcı dosyayı imzalı adresle doğrudan nesne depolamadaki geçici "staging/" alanına yükler; form yalnızca
+// imzalı bir bilet gönderir. Sunucu bileti doğrular, dosyayı depolamadan okur ve storeUpload ile AYNI
+// doğrulamalardan (boyut, içerik imzası) geçirir; ardından geçici nesneyi siler.
+
+export const directUploadsEnabled = () => env.STORAGE_DRIVER === "s3";
+
+const ticketSig = (payload: string) => createHmac("sha256", env.DATA_ENCRYPTION_KEY).update(`upload:${payload}`).digest("base64url");
+
+export function signUploadTicket(t: { key: string; name: string; size: number }) {
+  const payload = Buffer.from(JSON.stringify(t)).toString("base64url");
+  return `${payload}.${ticketSig(payload)}`;
+}
+
+export function verifyUploadTicket(ticket: string): { key: string; name: string; size: number } | null {
+  const [payload, sig] = ticket.split(".");
+  if (!payload || !sig || !safeEqual(sig, ticketSig(payload))) return null;
+  try {
+    const t = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof t.key !== "string" || !/^staging\/[0-9a-f-]{36}$/.test(t.key)) return null;
+    return { key: t.key, name: String(t.name ?? "dosya").slice(0, 255), size: Number(t.size) };
+  } catch {
+    return null;
+  }
+}
+
+export async function presignStagingUpload(size: number, contentType: string) {
+  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+  const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
+  const key = `staging/${randomUUID()}`;
+  // Boyut imzaya dahildir: farklı büyüklükte dosya depolama tarafından reddedilir
+  const url = await getSignedUrl(await s3Client(), new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, ContentLength: size, ContentType: contentType }), { expiresIn: 600 });
+  return { key, url };
+}
+
+/**
+ * Formdaki dosyaları toplar: doğrudan gönderilen File nesneleri ve `${name}__staged` biletleri.
+ * Dönen dosyalar storeUpload'a verilir; geçici nesneler `cleanup` ile silinir.
+ */
+export async function collectFormFiles(fd: FormData, name: string) {
+  const files = fd.getAll(name).filter((f): f is File => f instanceof File && f.size > 0);
+  const staged: string[] = [];
+  for (const v of fd.getAll(`${name}__staged`)) {
+    if (typeof v !== "string") continue;
+    const t = verifyUploadTicket(v);
+    if (!t) throw new UploadError("Yükleme bileti geçersiz. Dosyayı yeniden seçin.");
+    if (t.size > MAX_UPLOAD_BYTES) throw new UploadError("Dosya 10 MB'den büyük olamaz.");
+    const buf = await readStored(t.key).catch(() => null);
+    if (!buf) throw new UploadError("Dosya yüklenemedi. Lütfen yeniden seçin.");
+    staged.push(t.key);
+    files.push(new File([new Uint8Array(buf)], t.name));
+  }
+  return { files, cleanup: () => Promise.all(staged.map((k) => deleteStored(k).catch(() => {}))) };
+}
