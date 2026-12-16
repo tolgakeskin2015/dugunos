@@ -31,9 +31,13 @@ export function starterItems(ceremony: string | null | undefined) {
   return STARTER_PLAN.map((s, i) => ({ ...s, startTime: fromMinutes(base + s.offset), order: i }));
 }
 
-/** Gün + saat sırası; gün yoksa en sona değil, düğün gününe ait sayılır. */
+/** 05:00'ten önceki saatler gece yarısını geçen kapanış gibi önceki günün devamı sayılır. */
+export const NIGHT_CUTOFF = 5 * 60;
+const dayMinutes = (t: string) => (toMinutes(t) < NIGHT_CUTOFF ? toMinutes(t) + 1440 : toMinutes(t));
+
+/** Gün + saat sırası; gün yoksa düğün gününe ait sayılır. Gece 00:00–04:59 arası günün sonuna dizilir. */
 export function sortPlan<T extends { day: string | null; startTime: string }>(items: T[], weddingDay: string | null) {
-  return [...items].sort((a, b) => (a.day ?? weddingDay ?? "").localeCompare(b.day ?? weddingDay ?? "") || a.startTime.localeCompare(b.startTime));
+  return [...items].sort((a, b) => (a.day ?? weddingDay ?? "").localeCompare(b.day ?? weddingDay ?? "") || dayMinutes(a.startTime) - dayMinutes(b.startTime));
 }
 
 /** Aynı sorumlu/firmada çakışan saatleri bulur (bitiş saati olanlar için). */

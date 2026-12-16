@@ -80,5 +80,7 @@ describe("düğün günü akışı", () => {
   it("günsüz maddeler düğün gününe göre sıralanır", () => {
     const s = sortPlan([{ day: "2027-06-21", startTime: "09:00" }, { day: null, startTime: "20:00" }, { day: "2027-06-19", startTime: "21:00" }], "2027-06-20");
     expect(s.map((x) => x.day)).toEqual(["2027-06-19", null, "2027-06-21"]);
+    const night = sortPlan([{ day: null, startTime: "00:30" }, { day: null, startTime: "20:00" }, { day: null, startTime: "08:00" }], null);
+    expect(night.map((x) => x.startTime)).toEqual(["08:00", "20:00", "00:30"]);
   });
 });
