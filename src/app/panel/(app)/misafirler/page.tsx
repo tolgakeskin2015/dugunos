@@ -1,31 +1,45 @@
-import { asc, eq } from "drizzle-orm";
-import { db } from "@/db";
-import { guests } from "@/db/schema";
+import Link from "next/link";
 import { Card, CardHeader } from "@/components/ui/card";
+import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
+import { CopyButton } from "@/components/wedding/copy-button";
+import { env } from "@/lib/env";
+import { formatDate } from "@/lib/dates";
+import { RSVP_LABEL, inviteMessage, summarizeRsvp, whatsappShareUrl } from "@/lib/wedding-site";
 import { addGuest, deleteGuest, setGuestRsvp } from "@/server/actions/couple";
+import { regenerateGuestLink } from "@/server/actions/wedding-site";
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
+import { getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
 
 export const metadata = { title: "Misafir Listesi" };
-const RSVP = { pending: "Yanıt bekleniyor", yes: "Katılacak", no: "Katılmayacak", maybe: "Belki" } as const;
+const SIDE: Record<string, string> = { gelin: "Gelin", damat: "Damat", ortak: "Ortak" };
 
 export default async function GuestsPage() {
   const base = await requireCouple("guests");
   const ctx = { ...base, projectId: base.projectId! };
-  const [list, { project }] = await Promise.all([db.select().from(guests).where(eq(guests.projectId, ctx.projectId)).orderBy(asc(guests.fullName)), getProject(ctx)]);
+  const [list, { project }, site] = await Promise.all([listGuestsForProject(ctx.projectId), getProject(ctx), getCoupleWeddingSite(ctx.projectId)]);
   const canEdit = ctx.role === "partner" || ctx.canEdit;
-  const total = list.reduce((s, g) => s + g.partySize, 0);
-  const yes = list.filter((g) => g.rsvpStatus === "yes").reduce((s, g) => s + g.partySize, 0);
+  const sum = summarizeRsvp(list);
+  const live = !!site?.isPublic;
+  const meals = list.filter((g) => g.mealPreference && g.rsvpStatus !== "no");
+
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Misafir Listesi</h1>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-serif text-3xl font-semibold text-plum">Misafir Listesi</h1>
+        <div className="flex flex-wrap gap-2">
+          {list.length > 0 && <a href="/panel/misafirler/liste.csv" className={buttonClass("outline", "sm")}><Icon name="FileUp" className="size-4" />Excel / CSV indir</a>}
+          <Link href="/panel/dugun-sitesi" className={buttonClass("soft", "sm")}><Icon name="MailOpen" className="size-4" />Online davetiye</Link>
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-4">
         {[
-          ["Toplam kişi", total, "Users"],
-          ["Katılacak", yes, "CheckCircle2"],
+          ["Davetli kişi", sum.invitedPeople, "Users"],
+          ["Gelecek kişi", sum.yesPeople, "CheckCircle2"],
+          ["Yanıt bekleyen hane", sum.pendingHouseholds, "Hourglass"],
           ["Hedef misafir", project.guestCount ?? "—", "Target"],
         ].map(([l, v, i]) => (
           <Card key={l as string} className="flex items-center gap-4 p-5">
@@ -37,62 +51,104 @@ export default async function GuestsPage() {
           </Card>
         ))}
       </div>
+      {sum.maybePeople > 0 && <p className="text-sm text-muted">Ayrıca {sum.maybePeople} kişi &quot;belki&quot; dedi.</p>}
+
+      {!live && list.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand-50 px-5 py-4 text-sm">
+          <p className="text-ink/80"><Icon name="Info" className="mr-1.5 inline size-4 text-brand" />Misafirlerinize kişiye özel davetiye bağlantısı göndermek için önce düğün sitenizi oluşturup yayına alın.</p>
+          <Link href="/panel/dugun-sitesi" className={buttonClass("primary", "sm")}>Düğün sitesini hazırla</Link>
+        </div>
+      )}
+
       {canEdit && (
         <Card className="p-5">
-          <ActionForm action={addGuest} resetOnSuccess className="grid gap-3 sm:grid-cols-6 sm:items-end">
+          <ActionForm action={addGuest} resetOnSuccess className="grid gap-3 sm:grid-cols-8 sm:items-end">
             <Field label="Ad soyad" name="fullName" className="sm:col-span-2"><Input name="fullName" required /></Field>
             <Field label="Taraf" name="side">
               <Select name="side" defaultValue="ortak"><option value="gelin">Gelin</option><option value="damat">Damat</option><option value="ortak">Ortak</option></Select>
             </Field>
             <Field label="Grup" name="groupName"><Input name="groupName" placeholder="Aile, iş…" /></Field>
-            <Field label="Kişi" name="partySize"><Input name="partySize" type="number" min={1} defaultValue={1} /></Field>
+            <Field label="Kişi" name="partySize"><Input name="partySize" type="number" min={1} max={20} defaultValue={1} /></Field>
+            <Field label="Telefon" name="phone" className="sm:col-span-2"><Input name="phone" type="tel" inputMode="tel" placeholder="05xx…" /></Field>
             <SubmitButton>Ekle</SubmitButton>
-            <div className="sm:col-span-6"><FormAlert /></div>
+            <div className="sm:col-span-8"><FormAlert /></div>
           </ActionForm>
-          <p className="mt-3 text-xs text-muted">Misafir bilgileri yalnızca düğün planınız için kullanılır; reklam veya başka amaçlarla paylaşılmaz.</p>
+          <p className="mt-3 text-xs text-muted">Telefon isteğe bağlıdır ve yalnızca davetiyeyi WhatsApp ile kendi telefonunuzdan göndermeniz için kullanılır. Misafir bilgileri reklam veya başka amaçlarla paylaşılmaz.</p>
         </Card>
       )}
+
       <Card>
         <CardHeader title={`Misafirler (${list.length})`} icon="Users" />
         {list.length === 0 ? (
-          <EmptyState icon="UserPlus" title="Misafir listeniz boş" text="Misafirlerinizi ekleyin; katılım durumlarını buradan takip edin. Dijital davetiye ve LCV Faz 3'te eklenecek." />
+          <EmptyState icon="UserPlus" title="Misafir listeniz boş" text="Misafirlerinizi ekleyin; her birine kişiye özel online davetiye gönderin ve katılım yanıtlarını buradan takip edin." />
         ) : (
           <div className="overflow-x-auto px-5 pb-4">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ad soyad</th><th className="font-medium">Taraf</th><th className="font-medium">Grup</th><th className="font-medium">Kişi</th><th className="font-medium">Katılım</th><th /></tr></thead>
+            <table className="w-full min-w-[860px] text-sm">
+              <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ad soyad</th><th className="font-medium">Taraf / grup</th><th className="font-medium">Kişi</th><th className="font-medium">Katılım</th><th className="font-medium">Davetiye</th><th /></tr></thead>
               <tbody>
-                {list.map((g) => (
-                  <tr key={g.id} className="border-b border-line/60">
-                    <td className="py-2.5 font-medium">{g.fullName}</td>
-                    <td className="capitalize">{g.side ?? "—"}</td>
-                    <td>{g.groupName ?? "—"}</td>
-                    <td>{g.partySize}</td>
-                    <td>
-                      {canEdit ? (
-                        <form action={setGuestRsvp} className="flex gap-1">
-                          <input type="hidden" name="id" value={g.id} />
-                          {(Object.keys(RSVP) as (keyof typeof RSVP)[]).map((k) => (
-                            <button key={k} name="rsvp" value={k} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${g.rsvpStatus === k ? "brand-gradient text-white" : "bg-stone-100 text-stone-600 hover:bg-powder-50"}`}>
-                              {RSVP[k]}
-                            </button>
-                          ))}
-                        </form>
-                      ) : (
-                        RSVP[g.rsvpStatus as keyof typeof RSVP]
-                      )}
-                    </td>
-                    <td className="text-right">
-                      {canEdit && (
-                        <form action={deleteGuest}><input type="hidden" name="id" value={g.id} /><button aria-label="Misafiri sil" className="grid size-8 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-700"><Icon name="Trash2" className="size-4" /></button></form>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {list.map((g) => {
+                  const link = site ? `${env.APP_URL}/dugun/${site.slug}/${g.inviteToken}` : null;
+                  return (
+                    <tr key={g.id} className="border-b border-line/60 align-top">
+                      <td className="py-2.5">
+                        <p className="font-medium">{g.fullName}</p>
+                        {g.rsvpMessage && <p className="mt-0.5 max-w-xs text-xs text-ink/70">“{g.rsvpMessage}”</p>}
+                        {g.mealPreference && <p className="mt-0.5 text-xs text-muted">Yemek: {g.mealPreference}</p>}
+                      </td>
+                      <td className="py-2.5">{SIDE[g.side ?? ""] ?? "—"}{g.groupName ? <span className="text-muted"> · {g.groupName}</span> : null}</td>
+                      <td className="py-2.5">{g.rsvpStatus === "yes" || g.rsvpStatus === "maybe" ? `${g.attendingCount ?? g.partySize} / ${g.partySize}` : g.partySize}</td>
+                      <td className="py-2.5">
+                        {canEdit ? (
+                          <form action={setGuestRsvp} className="flex flex-wrap gap-1">
+                            <input type="hidden" name="id" value={g.id} />
+                            {(Object.keys(RSVP_LABEL) as (keyof typeof RSVP_LABEL)[]).map((k) => (
+                              <button key={k} name="rsvp" value={k} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${g.rsvpStatus === k ? "brand-gradient text-white" : "bg-stone-100 text-stone-600 hover:bg-powder-50"}`}>
+                                {RSVP_LABEL[k]}
+                              </button>
+                            ))}
+                          </form>
+                        ) : (
+                          RSVP_LABEL[g.rsvpStatus as keyof typeof RSVP_LABEL]
+                        )}
+                        {g.rsvpAt && <p className="mt-1 text-xs text-muted">{g.rsvpSource === "guest" ? "Misafir yanıtladı" : "Siz işaretlediniz"} · {formatDate(g.rsvpAt, { day: "numeric", month: "short" })}</p>}
+                      </td>
+                      <td className="py-2.5">
+                        {link && live ? (
+                          <div className="flex items-center gap-0.5">
+                            <CopyButton value={link} label={`${g.fullName} için davetiye bağlantısını kopyala`} />
+                            <a href={whatsappShareUrl(inviteMessage({ guestName: g.fullName.split(" ")[0], coupleTitle: site!.title, link }), g.phone)} target="_blank" rel="noopener noreferrer" aria-label={`${g.fullName} kişisine WhatsApp ile gönder`} title="WhatsApp ile gönder" className="grid size-8 place-items-center rounded-full text-success hover:bg-green-50"><Icon name="Send" className="size-4" /></a>
+                            {canEdit && (
+                              <form action={regenerateGuestLink}><input type="hidden" name="id" value={g.id} /><button aria-label="Bağlantıyı yenile" title="Bağlantıyı yenile (eski bağlantı çalışmaz)" className="grid size-8 place-items-center rounded-full text-muted hover:bg-powder-50 hover:text-brand"><Icon name="RefreshCw" className="size-4" /></button></form>
+                            )}
+                            {g.inviteViewedAt && <span className="ml-1 text-xs text-muted" title={`İlk açılış: ${formatDate(g.inviteViewedAt)}`}>Açıldı</span>}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted">Site yayında değil</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-right">
+                        {canEdit && (
+                          <form action={deleteGuest}><input type="hidden" name="id" value={g.id} /><button aria-label="Misafiri sil" className="grid size-8 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-700"><Icon name="Trash2" className="size-4" /></button></form>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </Card>
+
+      {meals.length > 0 && (
+        <Card>
+          <CardHeader title="Yemek tercihleri ve alerjiler" icon="Info" />
+          <ul className="grid gap-2 px-5 pb-5 text-sm sm:grid-cols-2">
+            {meals.map((g) => <li key={g.id} className="rounded-xl bg-ivory px-3 py-2"><span className="font-medium">{g.fullName}:</span> {g.mealPreference}</li>)}
+          </ul>
+          <p className="px-5 pb-4 text-xs text-muted">Bu listeyi yalnızca ikram firmanızla, ihtiyaç kadar paylaşın.</p>
+        </Card>
+      )}
     </div>
   );
 }

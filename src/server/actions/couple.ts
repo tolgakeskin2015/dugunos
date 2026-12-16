@@ -463,12 +463,13 @@ export async function addGuest(_: ActionState, fd: FormData): Promise<ActionStat
         fullName: z.string().trim().min(2, "Ad soyad girin.").max(200),
         side: z.enum(["gelin", "damat", "ortak"]).default("ortak"),
         groupName: z.string().trim().max(80).optional(),
-        phone: z.string().trim().max(32).optional(),
+        phone: z.string().trim().max(32).regex(/^[0-9+()\s-]*$/, "Geçerli bir telefon girin.").optional(),
+        email: z.string().trim().max(320).email("Geçerli bir e-posta girin.").or(z.literal("")).optional(),
         partySize: z.coerce.number().int().min(1, "En az 1 kişi.").max(20),
       })
       .safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
-    await db.insert(s.guests).values({ projectId: ctx.projectId, ...parsed.data, groupName: parsed.data.groupName || null, phone: parsed.data.phone || null });
+    await db.insert(s.guests).values({ projectId: ctx.projectId, ...parsed.data, groupName: parsed.data.groupName || null, phone: parsed.data.phone || null, email: parsed.data.email || null });
     revalidatePath("/panel/misafirler");
     return { ok: true };
   } catch (e) {
@@ -480,7 +481,10 @@ export async function setGuestRsvp(fd: FormData) {
   const ctx = await assertCouple("guests", { edit: true });
   const id = z.string().uuid().parse(fd.get("id"));
   const rsvp = z.enum(["pending", "yes", "no", "maybe"]).parse(fd.get("rsvp"));
-  await db.update(s.guests).set({ rsvpStatus: rsvp }).where(and(eq(s.guests.id, id), eq(s.guests.projectId, ctx.projectId)));
+  await db
+    .update(s.guests)
+    .set({ rsvpStatus: rsvp, rsvpSource: rsvp === "pending" ? null : "couple", rsvpAt: rsvp === "pending" ? null : new Date(), attendingCount: rsvp === "no" ? 0 : null })
+    .where(and(eq(s.guests.id, id), eq(s.guests.projectId, ctx.projectId)));
   revalidatePath("/panel/misafirler");
 }
 

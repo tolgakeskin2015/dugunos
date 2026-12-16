@@ -107,6 +107,15 @@ Sahte yorumu yapısal olarak imkânsız kılmak için yorum yalnızca **gerçek 
 
 Rezervasyon başına tek yorum (veritabanı tekil indeksi), puan 1–5 (CHECK kısıtı), tüm kararlar denetim kaydında. Profilde yazar adı maskelenir (Elif Y.).
 
+## Düğün sitesi ve online davetiye (LCV)
+
+- Çift `/panel/dugun-sitesi` ekranında sayfa adresi, mesaj, hikâye, mekân, harita bağlantısı (yalnızca Google/Apple/Yandex Haritalar), gün akışı, son yanıt tarihi ve tema seçer; tarih ve saat de buradan güncellenebilir.
+- Sayfa taslak olarak oluşur; çift "Yayına al" demeden hiçbir bağlantı açılmaz. Yayındaki sayfalar `noindex` ve `no-referrer` ile sunulur, robots.txt `/dugun/` yolunu kapatır.
+- Genel sayfa `/dugun/[adres]`: tarih ve mekân varsayılan olarak gizlidir; istenirse erişim koduyla korunur (kod özetlenerek saklanır, 15 dakikada 10 deneme sınırı).
+- Kişiye özel bağlantı `/dugun/[adres]/[anahtar]`: her misafirin tahmin edilemez anahtarı vardır, yalnızca kendi yanıtını görür ve değiştirir. Gelecek kişi sayısı davetiye kontenjanını aşamaz. Anahtar panelden yenilenebilir; eski bağlantı geçersiz olur. Takvim dosyası (`takvim.ics`) da bu bağlantıyla alınır.
+- Yanıtlar misafir listesine işlenir ve eşlere bildirim gider. Misafir listesi Excel uyumlu CSV olarak indirilebilir (formül enjeksiyonuna karşı korumalı).
+- Davetiye WhatsApp paylaşım bağlantısıyla çiftin kendi telefonundan gönderilir; DüğünOS toplu SMS veya e-posta göndermez (ücretli servis yok).
+
 ## Tasarım
 
 Üç referans tasarım (ana sayfa, işletme paneli, çift paneli) yerleşim olarak birebir uygulanmıştır. Bilinçli farklar:
@@ -129,13 +138,14 @@ Rezervasyon başına tek yorum (veritabanı tekil indeksi), puan 1–5 (CHECK k�
 | Yönetim paneli: kontrol merkezi, işletme onayları, işletme ve çift yönetimi, kategori ve alt kategori, 81 il / ilçe ve SEO yayını, ana sayfa içerik yönetimi, içerik ve SEO sayfaları, abonelik (ücretlendirme kapalı), destek ve KVKK talepleri, yetkilendirme, denetim kayıtları | ✅ |
 | Herkese açık: kategoriler, il / ilçe / kategori SEO sayfaları, firma profili (JSON-LD), yasal metinler, çerez tercihleri, sitemap, robots | ✅ |
 | Veritabanı, yetkilendirme, kategori ve il altyapısı, demo verileri | ✅ |
+| Öne çekilenler: doğrulanmış değerlendirmeler, teklif iste ve gizli teklif, site içi mesajlaşma, akıllı arama ve müsaitlik, favoriler ve karşılaştırma, düğün sitesi ve online davetiye (LCV) | ✅ |
 
 ### Sonraki fazlar
 
 | Faz | Kapsam |
 |---|---|
-| Faz 2 | Teklif ve ihale merkezi, teklif karşılaştırma, paket ve hizmet yönetimi, çift–işletme rezervasyon akışı (çift onayı), sözleşme ve e-imza, online ödeme (lisanslı ödeme kuruluşu), mesajlaşma, doğrulanmış yorumlar, favoriler |
-| Faz 3 | İşletmeler arası iş ortaklığı ve ortak paketler, düğün günü canlı operasyon, çeyiz ve ev kurma, balayı (turizm API'leri, Tatilliyoruz entegrasyonu), dijital davetiye ve LCV, raporlar |
+| Faz 2 | Paket ve hizmet yönetimi, sözleşme ve e-imza, online ödeme (lisanslı ödeme kuruluşu), işletmeler arası ihale |
+| Faz 3 | İşletmeler arası iş ortaklığı ve ortak paketler, düğün günü canlı operasyon, çeyiz ve ev kurma, balayı (turizm API'leri, Tatilliyoruz entegrasyonu), raporlar |
 | Faz 4 | Yapay zekâ asistanları (çift ve işletme), sanal gelinlik stüdyosu, 3D salon tasarımı |
 | Faz 5 | Mobil uygulamalar, gelişmiş analitik, ölçekleme |
 

@@ -9,6 +9,7 @@ export const COUPLE_NAV: NavItem[] = [
   { href: "/panel/satin-alimlar", label: "Satın Alımlarım", icon: "ShoppingBag", scope: "purchases", soon: true },
   { href: "/panel/ceyiz", label: "Çeyiz Listem", icon: "Gift", scope: "trousseau", soon: true },
   { href: "/panel/misafirler", label: "Misafir Listesi", icon: "Users", scope: "guests" },
+  { href: "/panel/dugun-sitesi", label: "Düğün Sitesi & Davetiye", icon: "MailOpen", scope: "guests" },
   { href: "/panel/dugun-gunu", label: "Düğün Günüm", icon: "CalendarHeart", scope: "wedding_day", soon: true },
   { href: "/panel/balayi", label: "Balayı Planım", icon: "Plane", scope: "honeymoon", soon: true },
   { href: "/panel/sanal-studyo", label: "Sanal Gelinlik Stüdyosu", icon: "WandSparkles", soon: true },

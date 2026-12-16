@@ -1,4 +1,5 @@
 import { boolean, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createdAt, id, money, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { cities, districts } from "./geo";
@@ -229,9 +230,20 @@ export const guests = pgTable(
     mealPreference: varchar("meal_preference", { length: 64 }),
     tableLabel: varchar("table_label", { length: 32 }),
     note: text("note"),
+    /** Misafire özel davetiye bağlantısı anahtarı (yalnızca LCV yetkisi verir; tahmin edilemez, yenilenebilir) */
+    inviteToken: varchar("invite_token", { length: 64 })
+      .notNull()
+      .default(sql`replace(gen_random_uuid()::text, '-', '')`),
+    /** Misafirin kendi bildirdiği katılacak kişi sayısı (partySize üst sınırdır) */
+    attendingCount: integer("attending_count"),
+    rsvpMessage: text("rsvp_message"),
+    rsvpAt: ts("rsvp_at"),
+    /** LCV misafir tarafından mı, çift tarafından mı girildi */
+    rsvpSource: varchar("rsvp_source", { length: 16 }), // guest | couple
+    inviteViewedAt: ts("invite_viewed_at"),
     createdAt: createdAt(),
   },
-  (t) => [index("guests_project_idx").on(t.projectId)],
+  (t) => [index("guests_project_idx").on(t.projectId), uniqueIndex("guests_invite_token_uq").on(t.inviteToken)],
 );
 
 /** Dijital davetiye / düğün sayfası */
@@ -251,10 +263,18 @@ export const invitations = pgTable(
     venueAddress: text("venue_address"),
     mapUrl: text("map_url"),
     theme: varchar("theme", { length: 32 }).notNull().default("klasik"),
+    /** Çiftin hikâyesi / kısa not */
+    story: text("story"),
+    /** Gün akışı: [{ time: "19:00", label: "Nikâh" }] */
+    programme: jsonb("programme").$type<{ time: string; label: string }[]>().notNull().default([]),
+    rsvpDeadline: date("rsvp_deadline", { mode: "string" }),
+    /** Sayfada tarih/saat ve mekân gösterilsin mi (misafire özel bağlantıda her zaman gösterilir) */
+    showDetailsPublicly: boolean("show_details_publicly").notNull().default(false),
     publishedAt: ts("published_at"),
     createdAt: createdAt(),
+    updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("invitations_slug_uq").on(t.slug)],
+  (t) => [uniqueIndex("invitations_slug_uq").on(t.slug), uniqueIndex("invitations_project_uq").on(t.projectId)],
 );
 
 export const seatingPlans = pgTable("seating_plans", {

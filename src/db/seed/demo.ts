@@ -200,7 +200,21 @@ async function main() {
     { projectId: project.id, fullName: "Demo Hatice Yılmaz", side: "gelin", groupName: "Aile", partySize: 2, rsvpStatus: "yes" },
     { projectId: project.id, fullName: "Demo Mehmet Kaya", side: "damat", groupName: "Aile", partySize: 4, rsvpStatus: "yes" },
     { projectId: project.id, fullName: "Demo Ofis Arkadaşları", side: "ortak", groupName: "İş", partySize: 12, rsvpStatus: "pending" },
+    { projectId: project.id, fullName: "Demo Zehra Demir", side: "gelin", groupName: "Arkadaşlar", partySize: 2, rsvpStatus: "maybe", attendingCount: 1, rsvpSource: "guest", rsvpAt: day(-2), rsvpMessage: "İzin alabilirsem geleceğim!", mealPreference: "Vejetaryen" },
   ]);
+  // Demo düğün sitesi (yalnızca demo ortamında; adres "demo-" ile başlar)
+  await db.insert(s.invitations).values({
+    projectId: project.id,
+    slug: "demo-elif-ahmet",
+    title: "Elif & Ahmet",
+    message: "Hayatımızın en özel gününde sizi de aramızda görmekten mutluluk duyarız.",
+    venueName: "Demo Fethiye Kır Düğünü",
+    venueAddress: "Fethiye, Muğla (demo adres)",
+    programme: [{ time: "19:00", label: "Karşılama" }, { time: "20:00", label: "Nikâh töreni" }, { time: "20:30", label: "Yemek ve eğlence" }],
+    showDetailsPublicly: false,
+    isPublic: true,
+    publishedAt: new Date(),
+  });
 
   console.log(`✓ Demo verileri yüklendi (${APP_ENV}).`);
   console.log(`  Çift: elif@${DOMAIN} / ahmet@${DOMAIN}`);
