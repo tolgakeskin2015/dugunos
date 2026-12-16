@@ -169,13 +169,15 @@ Rezervasyon başına tek yorum (veritabanı tekil indeksi), puan 1–5 (CHECK k�
 | 19 | Yapay zekâ gerçek veriyi kullanır | Faz 4 (şimdilik kural tabanlı öneriler, etiketli) | — |
 | 20 | Demo veri canlıda gerçek gibi gösterilmez | ✅ | demo betiği ortam kontrolü, `is_demo` filtreleri |
 
+Yayın adımları: [docs/YAYIN.md](docs/YAYIN.md)
+
 ## Gerekli dış hizmetler (proje sahibi onayı gerekir)
 
 | Hizmet | Neden | Ne zaman |
 |---|---|---|
 | Sunucu ve yönetilen PostgreSQL (Türkiye'de veya KVKK'ya uygun bölgede) | Canlı ortam | Yayın öncesi |
 | SMTP / e-posta hizmeti | Davet, şifre sıfırlama, bildirim e-postaları (şimdilik sunucu günlüğüne yazılıyor) | Yayın öncesi |
-| S3 uyumlu nesne depolama | Belge ve fotoğraflar (şimdilik yerel disk sürücüsü) | Yayın öncesi |
+| S3 uyumlu nesne depolama | Belge ve fotoğraflar (sürücü hazır: STORAGE_DRIVER=s3; Supabase Storage, R2 veya S3) | Yayın öncesi |
 | Yedekleme | Günlük veritabanı ve dosya yedeği | Yayın öncesi |
 | Hukuki inceleme | KVKK aydınlatma, çerez politikası, kullanım koşulları taslakları | Yayın öncesi |
 | Lisanslı ödeme kuruluşu | Online ödeme (DüğünOS müşteri parası tutmaz) | Faz 2 |
