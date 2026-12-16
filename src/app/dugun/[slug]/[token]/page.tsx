@@ -83,6 +83,15 @@ export default async function GuestInvitePage({ params }: Props) {
           />
         </div>
       </section>
+      {invitation.photoUploadEnabled && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-white p-6 shadow-soft">
+          <div>
+            <h2 className="font-serif text-2xl font-semibold text-plum">Fotoğraf paylaş</h2>
+            <p className="text-sm text-muted">Düğünde çektiğiniz fotoğrafları çiftle paylaşın, misafir galerisine göz atın.</p>
+          </div>
+          <a href={`/dugun/${slug}/fotograf?t=${token}`} className="inline-flex h-10 items-center gap-2 rounded-full brand-gradient px-5 text-sm font-semibold text-white"><Icon name="Camera" className="size-4" />Fotoğraf yükle</a>
+        </section>
+      )}
       {invitation.giftEnabled && <GiftSection message={invitation.giftMessage} iban={invitation.giftIban} accountName={invitation.giftAccountName} theme={invitation.theme} />}
       {invitation.guestbookEnabled && (
         <section className="rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
