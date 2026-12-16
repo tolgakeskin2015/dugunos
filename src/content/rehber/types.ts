@@ -1,5 +1,5 @@
 export type Audience = "gelin" | "damat" | "cift";
-export type Topic = "hukuk" | "ceyiz" | "kina";
+export type Topic = "hukuk" | "ceyiz" | "kina" | "gelinlik" | "guzellik" | "mekan";
 
 export type Guide = {
   slug: string;
@@ -77,5 +77,26 @@ export const TOPICS: Record<Topic, { slug: string; label: string; title: string;
     title: "Kına Gecesi ve Bekârlığa Veda Rehberi",
     description: "Kına gecesi nasıl yapılır, kına oyunları, kınalık ve bindallı seçimi, kına tepsisi ve keseleri, ikramlar; gelin ve damat için bekârlığa veda partisi fikirleri.",
     intro: "Düğün öncesinin en eğlenceli geceleri: geleneksel kına gecesinden arkadaşlarla bekârlığa vedaya kadar fikirler, hazırlık listeleri ve programlar.",
+  },
+  gelinlik: {
+    slug: "gelinlik",
+    label: "Gelinlik",
+    title: "Gelinlik ve Gelin Aksesuarları Rehberi",
+    description: "A kesim, prenses, balık ve sade gelinlik modelleri, tesettür ve büyük beden seçimi, nikâh elbisesi, gelin ayakkabısı, duvak, taç ve buket: gelin görünümünün tüm parçaları.",
+    intro: "Gelinlik seçimi düğün hazırlığının en heyecanlı adımlarından biri. Vücut tipinize, düğün mekânına ve tarzınıza uygun modeli bulmanız için kesimleri, kumaşları ve aksesuarları tek tek anlattık.",
+  },
+  guzellik: {
+    slug: "guzellik",
+    label: "Saç ve makyaj",
+    title: "Gelin Saçı, Makyaj ve Bakım Rehberi",
+    description: "Gelin saçı modelleri, kısa saç ve tesettür gelin başı, doğal gelin makyajı, düğün öncesi cilt bakımı ve güzellik takvimi, nişan saçı ve makyajı için uygulanabilir öneriler.",
+    intro: "Düğün günü fotoğraflarda ve aynada kendinizi iyi hissetmeniz için saç, makyaj ve bakım hazırlığını aylar öncesinden planlayın. Deneme randevularından cilt bakımı takvimine kadar her adımı burada bulacaksınız.",
+  },
+  mekan: {
+    slug: "mekan",
+    label: "Mekân ve organizasyon",
+    title: "Düğün Mekânı ve Organizasyon Rehberi",
+    description: "Kır, otel, tekne ve kış düğünü, küçük düğün ve nikâh yemeği, salon mu kır mı kararı, nişan mekânı seçimi: düğün mekânını seçerken sormanız gereken her şey.",
+    intro: "Mekân, düğünün tarihini, bütçesini ve davetli sayısını belirleyen ilk karardır. Farklı mekân türlerinin artı ve eksilerini, sözleşmeden önce sormanız gereken soruları ve organizasyon ipuçlarını derledik.",
   },
 };

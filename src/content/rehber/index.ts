@@ -7,11 +7,14 @@ import { EK_HUKUK } from "./ek-hukuk";
 import { EK_KINA } from "./ek-kina";
 import { EK_CEYIZ } from "./ek-ceyiz";
 import { EK_CIFT } from "./ek-cift";
+import { EK_GELINLIK } from "./ek-gelinlik";
+import { EK_GUZELLIK } from "./ek-guzellik";
+import { EK_MEKAN } from "./ek-mekan";
 
 export { AUDIENCES, TOPICS };
 export type { Audience, Guide, Topic };
 
-export const GUIDES: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT];
+export const GUIDES: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN];
 
 const BY_SLUG = new Map(GUIDES.map((g) => [g.slug, g]));
 
