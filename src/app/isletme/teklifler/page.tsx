@@ -7,6 +7,10 @@ import { formatTRY } from "@/lib/money";
 import { BID_STATUS } from "@/lib/quotes";
 import { requireBusiness } from "@/server/authz";
 import { listBusinessTenders } from "@/server/queries/quotes";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { rejectBreakdown } from "@/lib/deals";
 
 export const metadata = { title: "Teklif Talepleri" };
 
@@ -27,6 +31,7 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
     kapanan: all.filter((t) => !(t.status === "invited" && t.requestStatus === "open") && !(t.status === "bid" && t.bidStatus === "submitted" && t.requestStatus === "open")),
   };
   const list = groups[tab];
+  const lost = tab === "kapanan" ? rejectBreakdown(await db.select({ rejectReason: s.bids.rejectReason }).from(s.bids).where(and(eq(s.bids.businessId, ctx.businessId), eq(s.bids.status, "rejected")))) : [];
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
@@ -38,6 +43,21 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
           <Link key={t.key} href={`/isletme/teklifler?sekme=${t.key}`} className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.key ? "brand-gradient text-white" : "bg-white ring-1 ring-line"}`}>{t.label} ({groups[t.key].length})</Link>
         ))}
       </nav>
+      {lost.length > 0 && (
+        <Card className="p-5">
+          <h2 className="font-semibold text-ink">Tercih edilmeyen tekliflerin nedenleri</h2>
+          <p className="text-sm text-muted">Çiftlerin teklifi reddederken seçtiği nedenler. Fiyat ve tarih esnekliğinizi bu verilere göre ayarlayabilirsiniz.</p>
+          <ul className="mt-3 space-y-2">
+            {lost.map((r) => (
+              <li key={r.key} className="grid grid-cols-[180px_1fr_60px] items-center gap-3 text-sm">
+                <span className="truncate">{r.label}</span>
+                <span className="h-2 rounded-full bg-powder-50"><span className="block h-2 rounded-full bg-brand" style={{ width: `${r.pct}%` }} /></span>
+                <span className="text-right text-muted">{r.count} · %{r.pct}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {list.length === 0 ? (
         <EmptyState icon="Gavel" title="Bu listede talep yok" text="Firma profiliniz ve hizmet bölgeleriniz eksiksizse, bölgenizdeki çiftlerin talepleri buraya düşer." />
       ) : (

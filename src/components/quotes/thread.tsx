@@ -1,10 +1,11 @@
 import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
 import { formatDate, formatTime } from "@/lib/dates";
 import { sendMessage } from "@/server/actions/quotes";
+import { TemplatePicker, type FilledTemplate } from "@/components/quotes/template-picker";
 
 type Msg = { id: string; body: string; masked: boolean; createdAt: Date; senderId: string; accountType: string; first: string | null };
 
-export function MessageThread({ messages, viewerId, requestId, businessId, businessName, canSend, contactOpen }: { messages: Msg[]; viewerId: string; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean }) {
+export function MessageThread({ messages, viewerId, requestId, businessId, businessName, canSend, contactOpen, templates }: { messages: Msg[]; viewerId: string; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean; templates?: FilledTemplate[] }) {
   return (
     <section id="mesajlar" className="space-y-3">
       <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-2xl bg-ivory p-3">
@@ -27,6 +28,7 @@ export function MessageThread({ messages, viewerId, requestId, businessId, busin
         <ActionForm action={sendMessage} resetOnSuccess className="space-y-2">
           <input type="hidden" name="requestId" value={requestId} />
           <input type="hidden" name="businessId" value={businessId} />
+          {templates && <TemplatePicker templates={templates} target="body" />}
           <Textarea name="body" rows={2} maxLength={4000} required placeholder="Mesajınızı yazın…" aria-label="Mesaj" />
           <div className="flex flex-wrap items-center gap-3">
             <SubmitButton size="sm" pendingText="Gönderiliyor…">Gönder</SubmitButton>

@@ -79,3 +79,18 @@ export const notifications = pgTable(
   },
   (t) => [index("notifications_user_idx").on(t.userId, t.readAt, t.createdAt)],
 );
+
+/** İşletmenin hazır yanıt şablonları ({cift}, {tarih}, {misafir} alanları gönderilmeden önce doldurulur). */
+export const businessReplyTemplates = pgTable(
+  "business_reply_templates",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 80 }).notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reply_templates_business_idx").on(t.businessId)],
+);

@@ -45,7 +45,7 @@ export const BUSINESS_NAV: NavItem[] = [
   { href: "/isletme/belgeler", label: "Sözleşmeler & Belgeler", icon: "Files" },
   { href: "/isletme/finans", label: "Ödeme & Finans", icon: "Wallet" },
   { href: "/isletme/is-ortaklari", label: "Tedarikçiler & İş Ortakları", icon: "Handshake", soon: true },
-  { href: "/isletme/pazarlama", label: "Pazarlama & Reklam", icon: "Megaphone", soon: true },
+  { href: "/isletme/pazarlama", label: "Kampanyalar", icon: "Megaphone" },
   { href: "/isletme/raporlar", label: "Raporlar & Analiz", icon: "BarChart3", soon: true },
   { href: "/isletme/asistan", label: "Yapay Zekâ Asistanı", icon: "Bot", soon: true },
   { href: "/isletme/ayarlar", label: "Firma Ayarları", icon: "Settings" },

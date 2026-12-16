@@ -30,7 +30,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
         .where(and(eq(cities.isActive, true), eq(cities.seoEnabled, true), eq(districts.isActive, true), eq(districts.seoEnabled, true)))
         .orderBy(asc(cities.id), asc(districts.name)),
     ]);
-    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/akademi"];
+    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/kampanyalar", "/akademi"];
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),

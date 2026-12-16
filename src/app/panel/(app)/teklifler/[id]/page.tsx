@@ -8,6 +8,7 @@ import { Stars } from "@/components/reviews/review-ui";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { BID_STATUS, REQUEST_STATUS, compareBids } from "@/lib/quotes";
+import { REJECT_REASONS } from "@/lib/deals";
 import { cancelQuoteRequest, respondToBid } from "@/server/actions/quotes";
 import { requireCouple } from "@/server/authz";
 import { getCoupleRequest, getThread, markRead } from "@/server/queries/quotes";
@@ -89,7 +90,21 @@ export default async function RequestDetail({ params, searchParams }: P) {
                     {b.live && isPartner && !accepted && (
                       <>
                         <form action={respondToBid}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="decision" value="accept" /><button className="rounded-full bg-success px-3 py-1.5 text-xs font-semibold text-white">Teklifi kabul et</button></form>
-                        <form action={respondToBid}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="decision" value="reject" /><button className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold">Reddet</button></form>
+                        <details className="relative">
+                          <summary className="cursor-pointer list-none rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold">Reddet</summary>
+                          <form action={respondToBid} className="absolute right-0 z-10 mt-2 w-72 space-y-2 rounded-2xl border border-line bg-white p-3 text-left shadow-soft">
+                            <input type="hidden" name="id" value={b.id} />
+                            <input type="hidden" name="decision" value="reject" />
+                            <label className="block text-xs font-medium text-ink">Neden? <span className="font-normal text-muted">(işletmeye iletilir, isteğe bağlı)</span>
+                              <select name="reason" className="mt-1 w-full rounded-lg border border-line px-2 py-1.5 text-sm" defaultValue="">
+                                <option value="">Belirtmek istemiyorum</option>
+                                {Object.entries(REJECT_REASONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                              </select>
+                            </label>
+                            <input name="note" maxLength={300} placeholder="Kısa not (isteğe bağlı)" className="w-full rounded-lg border border-line px-2 py-1.5 text-sm" aria-label="Not" />
+                            <button className="w-full rounded-full bg-stone-800 px-3 py-1.5 text-xs font-semibold text-white">Teklifi reddet</button>
+                          </form>
+                        </details>
                       </>
                     )}
                   </div>

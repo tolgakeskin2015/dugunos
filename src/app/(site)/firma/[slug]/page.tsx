@@ -20,6 +20,9 @@ import { PRICE_UNIT_LABEL } from "@/lib/search";
 import { businessResponseHours } from "@/server/queries/search";
 import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { getCities } from "@/server/queries/public";
+import { liveDealsForBusiness } from "@/server/queries/deals";
+import { DealCard } from "@/components/public/deal-card";
+import { todayISO } from "@/lib/dates";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -59,9 +62,10 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
-  const [responseHours, favRow] = await Promise.all([
+  const [responseHours, favRow, deals] = await Promise.all([
     businessResponseHours(b.id),
     viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
+    liveDealsForBusiness(b.id),
   ]);
   const isFav = favRow.length > 0;
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
@@ -110,6 +114,12 @@ export default async function BusinessProfile({ params }: P) {
       </Card>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
+          {deals.length > 0 && (
+            <Card>
+              <CardHeader title="Güncel kampanyalar" icon="Tag" />
+              <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">{deals.map((d) => <DealCard key={d.id} d={d} today={todayISO()} />)}</div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Hakkında" icon="Info" />
             <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>

@@ -71,6 +71,13 @@
       "when": 1797453224212,
       "tag": "0009_couple_extras",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797453779612,
+      "tag": "0010_deals_templates",
+      "breakpoints": true
     }
   ]
 }

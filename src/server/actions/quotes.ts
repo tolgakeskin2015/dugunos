@@ -10,6 +10,7 @@ import { audit } from "@/lib/audit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
+import { REJECT_REASONS, type RejectReason } from "@/lib/deals";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
@@ -144,8 +145,15 @@ export async function respondToBid(fd: FormData) {
   if (!row || row.bid.status !== "submitted") throw new AuthzError("Teklif bulunamadı veya artık geçerli değil.");
   if (accept && row.bid.validUntil && row.bid.validUntil < new Date()) throw new AuthzError("Bu teklifin geçerlilik süresi dolmuş.");
   if (!accept) {
-    await db.update(s.bids).set({ status: "rejected" }).where(eq(s.bids.id, id));
-    await notifyBusiness(row.bid.businessId, { type: "new_bid", title: "Teklifiniz çift tarafından reddedildi", link: "/isletme/teklifler" });
+    const reason = z.enum(Object.keys(REJECT_REASONS) as [RejectReason, ...RejectReason[]]).nullable().catch(null).parse(fd.get("reason") || null);
+    const note = maskContactInfo(String(fd.get("note") ?? "").trim().slice(0, 300)).text.slice(0, 300) || null;
+    await db.update(s.bids).set({ status: "rejected", rejectReason: reason, rejectNote: note }).where(eq(s.bids.id, id));
+    const [tender] = await db.select({ id: s.tenders.id }).from(s.tenders).where(and(eq(s.tenders.requestId, row.req.id), eq(s.tenders.businessId, row.bid.businessId)));
+    await notifyBusiness(row.bid.businessId, {
+      type: "new_bid",
+      title: reason ? `Teklifiniz tercih edilmedi: ${REJECT_REASONS[reason]}` : "Teklifiniz çift tarafından reddedildi",
+      link: tender ? `/isletme/teklifler/${tender.id}` : "/isletme/teklifler",
+    });
     await audit({ actorUserId: ctx.viewer.id, action: "bid.reject", entityType: "bid", entityId: id });
     revalidatePath("/panel", "layout");
     return;
