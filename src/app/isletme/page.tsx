@@ -77,13 +77,13 @@ export default async function BusinessOverview() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
         {kpis.map((k) => (
-          <Card key={k.label} className="flex items-center gap-3 p-4">
-            <Icon name={k.icon} className="size-10 shrink-0 text-brand" strokeWidth={1.5} />
+          <Card key={k.label} className="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
+            <Icon name={k.icon} className="size-8 shrink-0 text-brand sm:size-10" strokeWidth={1.5} />
             <div className="min-w-0">
               <p className="truncate text-sm text-ink">{k.label}</p>
-              <p className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold text-plum">{k.value} {k.extra}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2 text-xl font-bold sm:text-2xl text-plum">{k.value} {k.extra}</p>
               {k.hint && <p className="truncate text-xs text-muted">{k.hint}</p>}
             </div>
           </Card>
