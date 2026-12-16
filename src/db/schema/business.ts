@@ -186,3 +186,23 @@ export const bookableResources = pgTable(
   },
   (t) => [index("bookable_resources_business_idx").on(t.businessId)],
 );
+
+/** İşletme içi görevler (Görevler / Personel modülü) */
+export const businessTasks = pgTable(
+  "business_tasks",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 200 }).notNull(),
+    dueAt: ts("due_at"),
+    status: varchar("status", { length: 16 }).notNull().default("todo"), // todo | done
+    assigneeUserId: uuid("assignee_user_id").references(() => users.id, { onDelete: "set null" }),
+    reservationId: uuid("reservation_id"),
+    createdBy: uuid("created_by").references(() => users.id),
+    completedAt: ts("completed_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("business_tasks_business_idx").on(t.businessId, t.status, t.dueAt)],
+);

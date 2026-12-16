@@ -102,3 +102,20 @@ export function ActionForm({
     </FormStateContext>
   );
 }
+
+/** Form içindeki son eylem sonucunu okur. */
+export function useFormResult() {
+  return use(FormStateContext);
+}
+
+export function CopyableResult({ field, label }: { field: string; label: string }) {
+  const state = use(FormStateContext);
+  const value = state?.data?.[field];
+  if (typeof value !== "string") return null;
+  return (
+    <div className="rounded-xl border border-line bg-ivory p-3">
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <input readOnly value={value} onFocus={(e) => e.currentTarget.select()} className="mt-1 w-full bg-transparent text-sm text-ink" aria-label={label} />
+    </div>
+  );
+}

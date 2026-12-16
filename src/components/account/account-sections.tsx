@@ -1,0 +1,56 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { userProfiles } from "@/db/schema";
+import { Card, CardHeader } from "@/components/ui/card";
+import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
+import { NOTIFICATION_TYPES } from "@/lib/notification-types";
+import { requestAccountDeletion, saveNotificationPrefs } from "@/server/actions/account";
+import type { Viewer } from "@/lib/auth/session";
+import { TwoFactorSettings } from "./security-settings";
+
+export async function AccountSections({ viewer }: { viewer: Viewer }) {
+  const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, viewer.id));
+  const types = NOTIFICATION_TYPES.filter((t) => t.audience.includes(viewer.accountType));
+  const prefs = profile?.notificationPrefs?.email ?? {};
+  return (
+    <>
+      <Card>
+        <CardHeader title="Güvenlik" icon="ShieldCheck" />
+        <div className="px-5 pb-5">
+          <TwoFactorSettings enabled={viewer.totpEnabled} />
+        </div>
+      </Card>
+      <Card>
+        <CardHeader title="Bildirim tercihleri" icon="Bell" />
+        <ActionForm action={saveNotificationPrefs} className="px-5 pb-5">
+          <FormAlert />
+          <p className="mb-3 text-sm text-muted">Sistem içi bildirimler her zaman panelinizde görünür. Aşağıdan hangi bildirimlerin e-posta ile de gönderileceğini seçin.</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {types.map((t) => (
+              <label key={t.key} className="flex items-center gap-2 text-sm">
+                <input type="hidden" name="types" value={t.key} />
+                <input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-[#A82D60]" /> {t.label}
+              </label>
+            ))}
+          </div>
+          <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
+            <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-[#A82D60]" />
+            <span>Kampanya ve duyurular için ticari elektronik ileti almak istiyorum <span className="text-muted">(ayrı izin; istediğiniz zaman geri alabilirsiniz)</span></span>
+          </label>
+          <SubmitButton className="mt-4">Kaydet</SubmitButton>
+        </ActionForm>
+      </Card>
+      <Card>
+        <CardHeader title="Hesabı kapat ve verilerimi sil" icon="Trash2" />
+        <ActionForm action={requestAccountDeletion} className="space-y-3 px-5 pb-5">
+          <p className="text-sm text-muted">
+            KVKK kapsamında hesabınızın ve kişisel verilerinizin silinmesini talep edebilirsiniz. Hesabınız hemen kapatılır; yasal saklama yükümlülüğü bulunan kayıtlar (ör. fatura) süresi dolunca silinir.
+          </p>
+          <FormAlert />
+          <Field label="Onaylamak için şifreniz" name="password"><Input name="password" type="password" autoComplete="current-password" className="max-w-sm" /></Field>
+          <SubmitButton variant="danger">Hesabımı Kapat</SubmitButton>
+        </ActionForm>
+      </Card>
+    </>
+  );
+}

@@ -22,6 +22,13 @@
       "when": 1797429085339,
       "tag": "0002_auth_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797430009348,
+      "tag": "0003_business_tasks",
+      "breakpoints": true
     }
   ]
 }
