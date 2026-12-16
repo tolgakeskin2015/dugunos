@@ -53,6 +53,8 @@ export const messages = pgTable(
     body: text("body").notNull(),
     /** İletişim bilgisi maskelendi mi (teklif kabulünden önce) */
     masked: boolean("masked").notNull().default(false),
+    /** İşletmenin otomatik karşılama mesajı (arayüzde "otomatik yanıt" olarak gösterilir) */
+    automated: boolean("automated").notNull().default(false),
     attachments: jsonb("attachments").$type<string[]>().notNull().default([]),
     createdAt: createdAt(),
   },

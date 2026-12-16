@@ -22,6 +22,8 @@ import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { getCities } from "@/server/queries/public";
 import { liveDealsForBusiness } from "@/server/queries/deals";
 import { DealCard } from "@/components/public/deal-card";
+import { RealWeddingCard } from "@/components/public/real-wedding-card";
+import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
 import { todayISO } from "@/lib/dates";
 
 type P = { params: Promise<{ slug: string }> };
@@ -62,10 +64,11 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
-  const [responseHours, favRow, deals] = await Promise.all([
+  const [responseHours, favRow, deals, stories] = await Promise.all([
     businessResponseHours(b.id),
     viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
     liveDealsForBusiness(b.id),
+    listPublishedRealWeddings({ businessId: b.id, limit: 4 }),
   ]);
   const isFav = favRow.length > 0;
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
@@ -133,6 +136,12 @@ export default async function BusinessProfile({ params }: P) {
                   <img key={g.id} src={`/api/v1/media/${g.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
                 ))}
               </div>
+            </Card>
+          )}
+          {stories.length > 0 && (
+            <Card>
+              <CardHeader title="Yer aldığı gerçek düğünler" icon="Camera" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
             </Card>
           )}
           <Card>

@@ -11,6 +11,7 @@ export const PUBLIC_NAV = [
       { label: "Bütçe yönetimi", href: "/ciftler-icin#butce" },
       { label: "Kategorileri keşfet", href: "/kategoriler" },
       { label: "Kampanyalar", href: "/kampanyalar" },
+      { label: "Gerçek düğünler", href: "/gercek-dugunler" },
     ],
   },
   {

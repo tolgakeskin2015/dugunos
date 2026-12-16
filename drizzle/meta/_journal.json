@@ -78,6 +78,13 @@
       "when": 1797453779612,
       "tag": "0010_deals_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797455123217,
+      "tag": "0011_stories_photos_ai",
+      "breakpoints": true
     }
   ]
 }

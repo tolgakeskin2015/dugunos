@@ -281,6 +281,9 @@ export const invitations = pgTable(
     giftMessage: text("gift_message"),
     giftIban: varchar("gift_iban", { length: 34 }),
     giftAccountName: varchar("gift_account_name", { length: 120 }),
+    /** Misafir fotoğraf yükleme (QR kodlu bağlantı anahtarı; yenilenebilir) */
+    photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(false),
+    photoUploadKey: varchar("photo_upload_key", { length: 40 }),
     publishedAt: ts("published_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -373,4 +376,73 @@ export const guestbookEntries = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("guestbook_invitation_idx").on(t.invitationId, t.status)],
+);
+
+/** Misafirlerin yüklediği düğün fotoğrafları. Dosya özeldir; çift onaylayınca misafir galerisinde görünür. */
+export const guestPhotos = pgTable(
+  "guest_photos",
+  {
+    id: id(),
+    invitationId: uuid("invitation_id")
+      .notNull()
+      .references(() => invitations.id, { onDelete: "cascade" }),
+    mediaId: uuid("media_id").notNull(),
+    guestId: uuid("guest_id").references(() => guests.id, { onDelete: "set null" }),
+    uploaderName: varchar("uploader_name", { length: 120 }),
+    status: varchar("status", { length: 12 }).notNull().default("pending"), // pending | approved | hidden
+    createdAt: createdAt(),
+  },
+  (t) => [index("guest_photos_invitation_idx").on(t.invitationId, t.status)],
+);
+
+/** Gerçek düğün hikâyesi: çift yazar, DüğünOS ekibi onaylar, rezervasyonu olan firmalar etiketlenir. */
+export const realWeddings = pgTable(
+  "real_weddings",
+  {
+    id: id(),
+    coupleId: uuid("couple_id")
+      .notNull()
+      .references(() => couples.id, { onDelete: "cascade" }),
+    slug: varchar("slug", { length: 140 }).notNull(),
+    title: varchar("title", { length: 140 }).notNull(),
+    story: text("story").notNull().default(""),
+    cityId: smallint("city_id").references(() => cities.id),
+    weddingDate: date("wedding_date", { mode: "string" }),
+    guestCount: integer("guest_count"),
+    styleTags: jsonb("style_tags").$type<string[]>().notNull().default([]),
+    coverMediaId: uuid("cover_media_id"),
+    status: varchar("status", { length: 12 }).notNull().default("draft"), // draft | submitted | published | rejected
+    reviewNote: text("review_note"),
+    consentAt: ts("consent_at"),
+    publishedAt: ts("published_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("real_weddings_slug_uq").on(t.slug), uniqueIndex("real_weddings_couple_uq").on(t.coupleId), index("real_weddings_status_idx").on(t.status, t.publishedAt)],
+);
+
+export const realWeddingPhotos = pgTable(
+  "real_wedding_photos",
+  {
+    id: id(),
+    realWeddingId: uuid("real_wedding_id")
+      .notNull()
+      .references(() => realWeddings.id, { onDelete: "cascade" }),
+    mediaId: uuid("media_id").notNull(),
+    caption: varchar("caption", { length: 200 }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("real_wedding_photos_idx").on(t.realWeddingId)],
+);
+
+/** Hikâyede etiketlenen firmalar: yalnızca çiftin onaylı/tamamlanmış rezervasyonu olan firmalar. */
+export const realWeddingVendors = pgTable(
+  "real_wedding_vendors",
+  {
+    realWeddingId: uuid("real_wedding_id")
+      .notNull()
+      .references(() => realWeddings.id, { onDelete: "cascade" }),
+    businessId: uuid("business_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.realWeddingId, t.businessId] }), index("real_wedding_vendors_business_idx").on(t.businessId)],
 );
