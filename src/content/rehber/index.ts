@@ -11,11 +11,15 @@ import { EK_GELINLIK } from "./ek-gelinlik";
 import { EK_GUZELLIK } from "./ek-guzellik";
 import { EK_MEKAN } from "./ek-mekan";
 import { DERIN } from "./derin";
+import { EK_FOTOGRAF } from "./ek-fotograf";
+import { EK_DAVETIYE } from "./ek-davetiye";
+import { EK_BALAYI } from "./ek-balayi";
+import { EK_ORGANIZASYON } from "./ek-organizasyon";
 
 export { AUDIENCES, TOPICS };
 export type { Audience, Guide, Topic };
 
-const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN];
+const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN, ...EK_FOTOGRAF, ...EK_DAVETIYE, ...EK_BALAYI, ...EK_ORGANIZASYON];
 
 /** Derinleştirme bölümleri (derin/*.ts) yazının sonuna eklenir. */
 export const GUIDES: Guide[] = ALL.map((g) => (DERIN[g.slug] ? { ...g, body: `${g.body.trimEnd()}\n\n${DERIN[g.slug].trim()}` } : g));

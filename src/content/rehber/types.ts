@@ -1,5 +1,5 @@
 export type Audience = "gelin" | "damat" | "cift";
-export type Topic = "hukuk" | "ceyiz" | "kina" | "gelinlik" | "guzellik" | "mekan";
+export type Topic = "hukuk" | "ceyiz" | "kina" | "gelinlik" | "guzellik" | "mekan" | "fotograf" | "davetiye" | "balayi";
 
 export type Guide = {
   slug: string;
@@ -98,5 +98,26 @@ export const TOPICS: Record<Topic, { slug: string; label: string; title: string;
     title: "Düğün Mekânı ve Organizasyon Rehberi",
     description: "Kır, otel, tekne ve kış düğünü, küçük düğün ve nikâh yemeği, salon mu kır mı kararı, nişan mekânı seçimi: düğün mekânını seçerken sormanız gereken her şey.",
     intro: "Mekân, düğünün tarihini, bütçesini ve davetli sayısını belirleyen ilk karardır. Farklı mekân türlerinin artı ve eksilerini, sözleşmeden önce sormanız gereken soruları ve organizasyon ipuçlarını derledik.",
+  },
+  fotograf: {
+    slug: "fotograf",
+    label: "Fotoğraf ve video",
+    title: "Düğün Fotoğrafı ve Video Rehberi",
+    description: "Düğün fotoğrafçısı seçimi, dış çekim fikirleri, düğün klibi ve video, save the date çekimi: düğününüzün hatıralarını en güzel şekilde saklamak için bilmeniz gerekenler.",
+    intro: "Düğün günü birkaç saat sürer, fotoğraflar ve videolar ise ömür boyu kalır. Fotoğrafçı seçiminden dış çekim mekânına, klip planlamasından teslim sürelerine kadar her adımı derledik.",
+  },
+  davetiye: {
+    slug: "davetiye",
+    label: "Davetiye ve mesajlar",
+    title: "Davetiye, Davet Metinleri ve Tebrik Mesajları",
+    description: "Düğün ve nişan davetiyesi sözleri, dijital davetiye, davetiye gönderme zamanı ve evlilik tebrik mesajları: davet ve kutlama metinleri için hazır örnekler ve ipuçları.",
+    intro: "Davetiye, misafirlerinizin düğününüzle ilk karşılaşmasıdır. Klasik, modern ve dinî davetiye metinlerinden dijital davete, tebrik mesajlarına kadar kullanıma hazır örnekler hazırladık.",
+  },
+  balayi: {
+    slug: "balayi",
+    label: "Balayı",
+    title: "Balayı Planlama Rehberi",
+    description: "Yurt içi balayı rotaları, yurt dışı balayı planlaması, balayı valizi listesi ve bütçe ipuçları: düğün yorgunluğunu atacağınız tatili kolayca planlamanız için rehberler.",
+    intro: "Düğün telaşının ardından gelen balayı, evliliğin ilk anılarının biriktiği yolculuktur. Rota seçiminden belge hazırlığına ve valiz listesine kadar planlamanın her adımı burada.",
   },
 };
