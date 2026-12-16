@@ -52,7 +52,7 @@ export default async function HomePage() {
           {/* Mobil görsel */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={hero.imageUrl} alt="Gelin ve damat" className="mt-6 aspect-[16/9] w-full rounded-3xl object-cover md:hidden" />
-          <div className="absolute top-40 right-6 hidden size-36 place-items-center rounded-full border-2 border-amber-300/80 bg-plum/85 p-5 xl:right-10 text-center lg:grid">
+          <div className="absolute top-24 left-[54%] hidden size-32 place-items-center rounded-full border-2 border-amber-300/80 bg-plum/85 p-4 text-center lg:grid">
             <div>
               <Icon name="Crown" className="mx-auto size-6 text-amber-300" />
               <p className="mt-1 font-serif text-lg leading-tight font-semibold text-white">{hero.badge}</p>

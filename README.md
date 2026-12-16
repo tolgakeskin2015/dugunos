@@ -87,7 +87,7 @@ tests/                 unit/, integration/, e2e/
 - Referanslardaki örnek sayılar (20.000+ çift, 4.9/5 puan vb.) **gösterilmez**; tüm sayılar gerçek kayıtlardan hesaplanır, yönetici panelindeki eşiklerin altındaki metrikler gizlenir.
 - **®** işareti marka tescili tamamlanana kadar kullanılmaz.
 - Henüz geliştirilmemiş modüller menüde saat simgesiyle ve sayfalarında "Geliştirme aşamasında · Faz N" etiketiyle gösterilir; çalışıyormuş gibi sunulmaz.
-- Görseller şimdilik referans tasarımlardan kırpılmıştır (düşük çözünürlük). Ana sayfa görselleri yönetim panelinden (Ana Sayfa Yönetimi) yüksek çözünürlüklü, lisanslı fotoğraflarla değiştirilmelidir.
+- Görseller yapay zekâ ile üretilmiştir (kişiler kurgusaldır, gerçek müşteri olarak sunulmaz). Ana sayfa görseli yönetim panelinden (Ana Sayfa Yönetimi) değiştirilebilir.
 
 ## Faz durumu
 
@@ -146,4 +146,3 @@ tests/                 unit/, integration/, e2e/
 | SMS / WhatsApp Business | Bildirim ve doğrulama | Faz 2 |
 | Turizm API'leri (Tatilliyoruz vb.) | Balayı modülü | Faz 3 |
 | Yapay zekâ sağlayıcısı | Asistanlar (`AI_PROVIDER`, anahtar yalnızca sunucuda) | Faz 4 |
-| Yüksek çözünürlüklü, lisanslı fotoğraflar | Ana sayfa ve kategori görselleri | Yayın öncesi |
