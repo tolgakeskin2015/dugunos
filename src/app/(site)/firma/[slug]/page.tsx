@@ -26,6 +26,7 @@ import { DealCard } from "@/components/public/deal-card";
 import { RealWeddingCard } from "@/components/public/real-wedding-card";
 import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
 import { todayISO } from "@/lib/dates";
+import { MIN_REVIEWS_FOR_SUMMARY } from "@/server/review-summary";
 import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
 
 type P = { params: Promise<{ slug: string }> };
@@ -165,6 +166,13 @@ export default async function BusinessProfile({ params }: P) {
             ) : (
               <div className="px-5 pb-3">
                 <ReviewSummary s={r.summary} />
+                {b.reviewSummary && r.summary.count >= MIN_REVIEWS_FOR_SUMMARY && (
+                  <div className="mt-4 rounded-xl bg-powder-50 p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand"><Icon name="Sparkles" className="size-3.5" /> Yapay zekâ özeti</p>
+                    <p className="mt-1 text-sm leading-6 text-ink">{b.reviewSummary}</p>
+                    <p className="mt-1 text-xs text-muted">Yayınlanmış doğrulanmış değerlendirmelerden otomatik oluşturuldu; yorumların yerini tutmaz. Firma bu metni değiştiremez.</p>
+                  </div>
+                )}
                 <div className="mt-4 divide-y divide-line border-t border-line">
                   {r.reviews.map((rv) => <ReviewItem key={rv.id} r={rv} businessName={b.displayName} />)}
                 </div>

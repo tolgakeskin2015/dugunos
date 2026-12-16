@@ -26,3 +26,11 @@ vi.mock("next/navigation", () => ({
     throw Object.assign(new Error("NOT_FOUND"), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
   },
 }));
+
+// after(): testlerde istek kapsamı yok; görevi hemen (beklemeden) çalıştır
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: unknown) => {
+    void (typeof task === "function" ? Promise.resolve().then(task as () => unknown) : task);
+  },
+}));

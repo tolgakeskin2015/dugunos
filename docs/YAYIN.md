@@ -14,6 +14,7 @@ Canlı ortam (APP_ENV=production) eksik ayarla açılmaz: https adresi, nesne de
 - [ ] PostgreSQL 16+ (otomatik günlük yedek açık). Uygulama için havuzlu adres (DATABASE_URL), göç için doğrudan adres (DATABASE_URL_DIRECT)
 - [ ] Nesne depolama kovası: **herkese kapalı** (dosyalar yalnızca /api/v1/media üzerinden yetki kontrolüyle sunulur)
 - [ ] Ortam değişkenleri (.env.example): APP_ENV=production, APP_URL=https://dugunos.com, DATA_ENCRYPTION_KEY (`openssl rand -base64 32`, ayrıca güvenli yerde saklanmalı; kaybı 2FA anahtarlarını okunamaz yapar), STORAGE_DRIVER=s3 ve S3_*, SMTP_URL, MAIL_FROM
+- [ ] (İsteğe bağlı, ücretli — onay gerekir) ANTHROPIC_API_KEY: firma sayfalarında 5+ doğrulanmış yorum için "Yapay zekâ özeti". Anahtar yoksa özellik hiç görünmez.
 - [ ] GitHub ortamları (staging, production) ve gizli değişken DATABASE_URL_DIRECT
 - [ ] Vercel seçilirse: istek gövdesi sınırı 4,5 MB'tır; kayıt formundaki belge yüklemeleri doğrudan depolamaya (imzalı adres) taşınmalıdır
 
