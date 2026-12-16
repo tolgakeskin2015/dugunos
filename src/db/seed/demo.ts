@@ -38,6 +38,7 @@ async function main() {
   const demoCouples = await db.select({ id: s.couples.id }).from(s.couples).where(eq(s.couples.isDemo, true));
   if (demoBiz.length) {
     const ids = demoBiz.map((b) => b.id);
+    await db.delete(s.reviews).where(inArray(s.reviews.businessId, ids));
     await db.delete(s.payments).where(inArray(s.payments.businessId, ids));
     await db.delete(s.reservations).where(inArray(s.reservations.businessId, ids));
     await db.delete(s.appointments).where(inArray(s.appointments.businessId, ids));
@@ -160,6 +161,12 @@ async function main() {
   await db.insert(s.coupleMembers).values([
     { coupleId: couple.id, userId: elif.id, role: "partner", relationLabel: "gelin" },
     { coupleId: couple.id, userId: ahmet.id, role: "partner", relationLabel: "damat" },
+  ]);
+  // Değerlendirme akışını denemek için: tamamlanmış ve çiftin onayladığı bir hizmet (yorum YAZILMAMIŞ),
+  // bir de salonun çifte gönderdiği onay daveti. Demo ortamında sahte yorum üretilmez.
+  await db.insert(s.reservations).values([
+    { businessId: created.gelinlik.id, coupleId: couple.id, title: "Demo nişanlık dikimi ve provası", startsAt: day(-14, 14), endsAt: day(-14, 16), totalAmount: TL(45000), status: "completed", confirmedByBusinessAt: day(-40), confirmedByCoupleAt: day(-39) },
+    { businessId: created.salon.id, title: "Demo Elif & Ahmet nişan yemeği", startsAt: day(30, 19), endsAt: day(30, 23), guestCount: 120, totalAmount: TL(150000), status: "confirmed", inviteEmail: elif.email.toLowerCase(), inviteSentAt: new Date() },
   ]);
   const fethiye = await district(48, "Fethiye");
   const weddingDate = isoDay(150);

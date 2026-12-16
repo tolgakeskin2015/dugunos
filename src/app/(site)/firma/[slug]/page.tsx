@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { and, avg, count, desc, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { DemoBadge } from "@/components/ui/badge";
@@ -10,8 +10,9 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { Breadcrumbs } from "@/components/public/listing";
-import { formatDate } from "@/lib/dates";
 import { isDemoEnv } from "@/lib/env";
+import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
+import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -26,13 +27,13 @@ const load = cache(async (slug: string) => {
     .limit(1);
   if (!row) return null;
   const id = row.b.id;
-  const [gallery, areas, [rating], reviews] = await Promise.all([
+  const [gallery, areas, summary, reviews] = await Promise.all([
     db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).limit(12),
     db.select({ city: s.cities.name, district: s.districts.name }).from(s.serviceAreas).innerJoin(s.cities, eq(s.cities.id, s.serviceAreas.cityId)).leftJoin(s.districts, eq(s.districts.id, s.serviceAreas.districtId)).where(eq(s.serviceAreas.businessId, id)),
-    db.select({ avg: avg(s.reviews.rating), n: count() }).from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))),
-    db.select().from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))).orderBy(desc(s.reviews.createdAt)).limit(10),
+    getReviewSummary(id),
+    listPublishedReviews(id, 20),
   ]);
-  return { ...row, gallery, areas, rating: rating.n > 0 ? { avg: Number(rating.avg), n: rating.n } : null, reviews };
+  return { ...row, gallery, areas, rating: summary ? { avg: summary.average, n: summary.count } : null, summary, reviews };
 });
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -104,18 +105,16 @@ export default async function BusinessProfile({ params }: P) {
           )}
           <Card>
             <CardHeader title="Değerlendirmeler" icon="Star" />
-            {r.reviews.length === 0 ? (
-              <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan çiftler değerlendirme yazabilir." />
+            {r.reviews.length === 0 || !r.summary ? (
+              <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan ve rezervasyonunu kendi hesabından onaylayan çiftler değerlendirme yazabilir." />
             ) : (
-              <ul className="divide-y divide-line px-5 pb-3">
-                {r.reviews.map((rv) => (
-                  <li key={rv.id} className="py-3 text-sm">
-                    <span className="font-semibold">{"★".repeat(rv.rating)}{"☆".repeat(5 - rv.rating)}</span> <span className="text-xs text-muted">{formatDate(rv.createdAt)}</span>
-                    {rv.body && <p className="mt-1">{rv.body}</p>}
-                    {rv.businessReply && <p className="mt-2 rounded-lg bg-powder-50 p-2 text-muted"><strong>İşletmenin yanıtı:</strong> {rv.businessReply}</p>}
-                  </li>
-                ))}
-              </ul>
+              <div className="px-5 pb-3">
+                <ReviewSummary s={r.summary} />
+                <div className="mt-4 divide-y divide-line border-t border-line">
+                  {r.reviews.map((rv) => <ReviewItem key={rv.id} r={rv} businessName={b.displayName} />)}
+                </div>
+                <p className="pt-3 text-xs text-muted">Değerlendirmeler yalnızca tamamlanmış ve çift tarafından onaylanmış rezervasyonlar için yazılabilir; yayından önce DüğünOS ekibi tarafından denetlenir. İşletmeler değerlendirmeleri silemez veya değiştiremez.</p>
+              </div>
             )}
           </Card>
         </div>

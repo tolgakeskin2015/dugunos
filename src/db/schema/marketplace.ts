@@ -1,4 +1,5 @@
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createdAt, id, money, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { cities, districts } from "./geo";
@@ -291,6 +292,9 @@ export const reservations = pgTable(
     confirmedByBusinessAt: ts("confirmed_by_business_at"),
     cancelledAt: ts("cancelled_at"),
     cancellationReason: text("cancellation_reason"),
+    /** İşletmenin çifti bu rezervasyona bağlamak için davet ettiği e-posta. Çift kabul edince coupleId dolar. */
+    inviteEmail: varchar("invite_email", { length: 320 }),
+    inviteSentAt: ts("invite_sent_at"),
     createdBy: uuid("created_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -448,7 +452,12 @@ export const deliveries = pgTable(
   (t) => [index("deliveries_business_idx").on(t.businessId, t.scheduledAt)],
 );
 
-/** Yalnızca tamamlanmış rezervasyon/sipariş sahipleri yorum yapabilir (doğrulanmış değerlendirme). */
+export type ReviewCriteria = Partial<Record<"kalite" | "iletisim" | "zamanlama" | "fiyat" | "sozlesme", number>>;
+
+/**
+ * Doğrulanmış değerlendirme: yalnızca işletmenin tamamladığı ve çiftin kendi hesabından onayladığı
+ * rezervasyon (veya teslim edilmiş sipariş) için, çift başına bir kez yazılabilir. Yayın öncesi yönetici denetiminden geçer.
+ */
 export const reviews = pgTable(
   "reviews",
   {
@@ -459,19 +468,54 @@ export const reviews = pgTable(
     authorUserId: uuid("author_user_id")
       .notNull()
       .references(() => users.id),
+    coupleId: uuid("couple_id").references(() => couples.id, { onDelete: "cascade" }),
     reservationId: uuid("reservation_id").references(() => reservations.id),
     orderId: uuid("order_id").references(() => orders.id),
     rating: smallint("rating").notNull(),
+    criteria: jsonb("criteria").$type<ReviewCriteria>(),
+    recommend: boolean("recommend"),
+    title: varchar("title", { length: 120 }),
     body: text("body"),
-    status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | published | rejected
+    status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | published | rejected | hidden
     moderatedBy: uuid("moderated_by").references(() => users.id),
+    moderatedAt: ts("moderated_at"),
+    moderationNote: text("moderation_note"),
+    /** Otomatik kontrol bulguları (iletişim bilgisi, bağlantı vb.) — yöneticiye gösterilir */
+    flags: jsonb("flags").$type<string[]>().notNull().default([]),
+    publishedAt: ts("published_at"),
     businessReply: text("business_reply"),
+    businessRepliedAt: ts("business_replied_at"),
+    businessReplyBy: uuid("business_reply_by").references(() => users.id),
     createdAt: createdAt(),
+    updatedAt: updatedAt(),
   },
   (t) => [
     index("reviews_business_idx").on(t.businessId, t.status),
-    uniqueIndex("reviews_reservation_uq").on(t.authorUserId, t.reservationId),
+    uniqueIndex("reviews_reservation_uq").on(t.reservationId).where(sql`reservation_id is not null`),
+    uniqueIndex("reviews_order_uq").on(t.orderId).where(sql`order_id is not null`),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+    check("reviews_has_source", sql`${t.reservationId} is not null or ${t.orderId} is not null`),
   ],
+);
+
+/** Yoruma itiraz / şikâyet (işletme veya kullanıcı). Yönetici sonuçlandırır. */
+export const reviewReports = pgTable(
+  "review_reports",
+  {
+    id: id(),
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    reporterUserId: uuid("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
+    businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+    reason: varchar("reason", { length: 32 }).notNull(), // not_customer | false_info | personal_data | offensive | other
+    details: text("details"),
+    status: varchar("status", { length: 16 }).notNull().default("open"), // open | upheld | dismissed
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+    resolvedAt: ts("resolved_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("review_reports_status_idx").on(t.status), uniqueIndex("review_reports_once_uq").on(t.reviewId, t.reporterUserId)],
 );
 
 export const favorites = pgTable(

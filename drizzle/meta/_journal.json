@@ -36,6 +36,13 @@
       "when": 1797442091654,
       "tag": "0004_seo_geo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797447842845,
+      "tag": "0005_reviews",
+      "breakpoints": true
     }
   ]
 }

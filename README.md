@@ -95,6 +95,18 @@ N varsayılan 3'tür ve aynı ekrandan değiştirilir. Koşulu sağlamayan sayfa
 Her sayfa gerçek veriyle dolar: bölgedeki doğrulanmış işletme sayıları, kategori seçim rehberi (Kategori Yönetimi'nden düzenlenir), ülke genelinde geçerli nikâh başvurusu bilgisi, ilçe/komşu il bağlantıları. Yönetici her sayfaya yerel metin, başlık ve meta açıklama yazabilir. Uydurma istatistik veya yerel kurum bilgisi gösterilmez.
 Site haritası `generateSitemaps` ile bölünmüştür: `/sitemap/0.xml` genel sayfalar + açık il/ilçeler, `/sitemap/1.xml` … `/sitemap/81.xml` o ilin indekslenebilir kategori sayfaları (plaka koduna göre). `robots.txt` hepsini listeler; canlı ortam dışında tüm site kapalıdır.
 
+## Doğrulanmış değerlendirmeler
+
+Sahte yorumu yapısal olarak imkânsız kılmak için yorum yalnızca **gerçek bir hizmete** bağlı yazılır:
+
+1. İşletme, Rezervasyon & Takvim ekranında rezervasyonu çiftin e-postasına davet eder.
+2. Çift kendi hesabından "Benim rezervasyonum, onayla" der (canlıda e-posta doğrulaması şart). Başka e-postanın sahibi kabul edemez.
+3. İşletme hizmeti "Tamamlandı" yapar. Çift (aile üyesi/planlamacı değil) 365 gün içinde değerlendirme yazar: genel puan + 5 kriter (kalite, iletişim, zamanlama, fiyat/performans, sözleşmeye uyum) + tavsiye.
+4. Yorum **yönetici denetiminden** geçer (Yönetim › Yorum Denetimi). Telefon, e-posta, bağlantı, kimlik no gibi içerikler otomatik işaretlenir.
+5. İşletme yorumu silemez/değiştiremez; herkese açık yanıt verebilir ve itiraz edebilir. İtiraz kabul edilirse yorum yayından kalkar.
+
+Rezervasyon başına tek yorum (veritabanı tekil indeksi), puan 1–5 (CHECK kısıtı), tüm kararlar denetim kaydında. Profilde yazar adı maskelenir (Elif Y.).
+
 ## Tasarım
 
 Üç referans tasarım (ana sayfa, işletme paneli, çift paneli) yerleşim olarak birebir uygulanmıştır. Bilinçli farklar:

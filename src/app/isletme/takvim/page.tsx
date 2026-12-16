@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/icon";
 import { formatDate, formatTime } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { addAppointment, addResource, createReservation, setReservationStatus } from "@/server/actions/business";
+import { inviteCoupleToReservation } from "@/server/actions/reviews";
 import { requireBusiness } from "@/server/authz";
 import { getCalendarItems } from "@/server/queries/business";
 
@@ -72,7 +73,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                         <td className="py-2.5 whitespace-nowrap">{formatDate(r.startsAt, { day: "numeric", month: "short" })}<span className="block text-xs text-muted">{formatTime(r.startsAt)}–{formatTime(r.endsAt)}</span></td>
                         <td className="font-medium">{r.title}</td>
                         <td>{r.resourceName ?? "—"}</td>
-                        <td>{r.customerName ?? "—"}</td>
+                        <td>
+                          {r.customerName ?? "—"}
+                          {r.coupleId ? (
+                            <span className="mt-1 flex items-center gap-1 text-xs text-success"><Icon name="ShieldCheck" className="size-3.5" />Çift hesabından onaylandı</span>
+                          ) : canManage && r.status !== "cancelled" ? (
+                            <details className="mt-1 text-xs">
+                              <summary className="cursor-pointer text-brand">{r.inviteEmail ? `Davet gönderildi (${r.inviteEmail})` : "Çifti DüğünOS hesabına bağla"}</summary>
+                              <ActionForm action={inviteCoupleToReservation} className="mt-2 flex flex-wrap items-start gap-2">
+                                <input type="hidden" name="id" value={r.id} />
+                                <Input name="email" type="email" required defaultValue={r.inviteEmail ?? r.customerEmail ?? ""} placeholder="cift@ornek.com" className="h-9 w-52 text-xs" aria-label="Çiftin e-posta adresi" />
+                                <SubmitButton size="sm" pendingText="Gönderiliyor…">Davet et</SubmitButton>
+                                <div className="basis-full"><FormAlert /></div>
+                              </ActionForm>
+                              <p className="mt-1 max-w-64 text-muted">Çift onaylayınca rezervasyon hesabına eklenir; hizmet tamamlanınca doğrulanmış değerlendirme yazabilir.</p>
+                            </details>
+                          ) : null}
+                        </td>
                         <td>{r.totalAmount ? formatTRY(r.totalAmount) : "—"}</td>
                         <td><Badge tone={STATUS[r.status]?.tone ?? "neutral"}>{STATUS[r.status]?.label ?? r.status}</Badge></td>
                         <td className="text-right">

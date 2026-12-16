@@ -11,5 +11,8 @@ export const NOTIFICATION_TYPES: { key: string; label: string; audience: ("coupl
   { key: "delivery_delayed", label: "Teslimat gecikmesi", audience: ["couple", "business"] },
   { key: "wedding_day_task", label: "Düğün günü görev bildirimi", audience: ["couple", "business"] },
   { key: "invite_accepted", label: "Davet kabul edildi", audience: ["couple"] },
+  { key: "review_invite", label: "Hizmet onayı ve değerlendirme daveti", audience: ["couple"] },
+  { key: "review_status", label: "Değerlendirme durumu", audience: ["couple"] },
+  { key: "new_review", label: "Yeni değerlendirme", audience: ["business"] },
   { key: "business_status", label: "İşletme başvuru durumu", audience: ["business"] },
 ];
