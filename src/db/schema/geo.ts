@@ -21,6 +21,8 @@ export const districts = pgTable(
     name: varchar("name", { length: 96 }).notNull(),
     slug: varchar("slug", { length: 96 }).notNull(),
     isActive: boolean("is_active").notNull().default(true),
+    /** İlçe sayfalarının arama motorlarına açılması (il de açık olmalı). */
+    seoEnabled: boolean("seo_enabled").notNull().default(false),
   },
   (t) => [uniqueIndex("districts_city_slug_uq").on(t.cityId, t.slug), index("districts_city_idx").on(t.cityId)],
 );

@@ -9,6 +9,7 @@ import { scriptDb } from "./client";
 import * as s from "../schema";
 import cities from "./cities.json";
 import { CATEGORY_TREE } from "./categories";
+import { CATEGORY_GUIDES } from "./guides";
 import { DEFAULT_SITE_CONTENT } from "./site-content";
 import { ADMIN_PERMISSIONS, ADMIN_ROLES } from "../../lib/permissions";
 
@@ -43,7 +44,10 @@ async function main() {
         .onConflictDoNothing();
     }
   }
-  console.log("✓ kategoriler");
+  for (const [slug, guide] of Object.entries(CATEGORY_GUIDES)) {
+    await db.update(s.categories).set({ seoGuide: guide }).where(sql`${s.categories.slug} = ${slug} and ${s.categories.seoGuide} is null`);
+  }
+  console.log("✓ kategoriler ve seçim rehberleri");
 
   // Yönetici izinleri ve rolleri
   for (const [key, description] of Object.entries(ADMIN_PERMISSIONS)) {

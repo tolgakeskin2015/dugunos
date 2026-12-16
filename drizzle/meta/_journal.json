@@ -29,6 +29,13 @@
       "when": 1797430009348,
       "tag": "0003_business_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797442091654,
+      "tag": "0004_seo_geo",
+      "breakpoints": true
     }
   ]
 }

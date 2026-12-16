@@ -29,6 +29,8 @@ export const categories = pgTable(
     /** Turizm gibi yetki belgesi gerektiren kategoriler */
     requiresLicense: boolean("requires_license").notNull().default(false),
     /** Kategoriye özel filtre ve ürün özellikleri */
+    /** Kategori seçim rehberi (markdown). Alt kategoriler, boşsa ana kategorininkini kullanır. */
+    seoGuide: text("seo_guide"),
     attributeSchema: jsonb("attribute_schema").$type<CategoryAttribute[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

@@ -80,6 +80,21 @@ tests/                 unit/, integration/, e2e/
 - Güvenlik başlıkları (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); API anahtarları yalnızca sunucuda
 - Canlı ortam dışındaki kurulumlar `robots.txt` ile arama motorlarına kapalıdır; içeriği olmayan il/kategori sayfaları `noindex`
 
+## Arama motorları: 81 il ve tüm ilçeler
+
+Tüm Türkiye sayfaları hazırdır; yayını **Yönetim › İl ve İlçe Yönetimi** ekranından açılır/kapatılır (tek tuşla tüm Türkiye, il bazında ilçeler, tek tek ilçe). Her değişiklik denetim kaydına yazılır.
+
+| Sayfa | Adres | İndekslenme koşulu |
+|---|---|---|
+| İl | `/istanbul` | İl SEO açık |
+| İlçe | `/istanbul/kadikoy` | İl ve ilçe SEO açık |
+| İl + kategori | `/istanbul/dugun-salonlari` | İl açık **ve** (en az N doğrulanmış işletme **veya** yerel metin) |
+| İlçe + kategori | `/istanbul/kadikoy/dugun-salonlari` | İl ve ilçe açık **ve** (en az N işletme **veya** yerel metin) |
+
+N varsayılan 3'tür ve aynı ekrandan değiştirilir. Koşulu sağlamayan sayfalar ziyaretçiye açıktır ama `noindex` kalır; böylece içeriği zayıf sayfalar toplu yayınlanmaz.
+Her sayfa gerçek veriyle dolar: bölgedeki doğrulanmış işletme sayıları, kategori seçim rehberi (Kategori Yönetimi'nden düzenlenir), ülke genelinde geçerli nikâh başvurusu bilgisi, ilçe/komşu il bağlantıları. Yönetici her sayfaya yerel metin, başlık ve meta açıklama yazabilir. Uydurma istatistik veya yerel kurum bilgisi gösterilmez.
+Site haritası `generateSitemaps` ile bölünmüştür: `/sitemap/0.xml` genel sayfalar + açık il/ilçeler, `/sitemap/1.xml` … `/sitemap/81.xml` o ilin indekslenebilir kategori sayfaları (plaka koduna göre). `robots.txt` hepsini listeler; canlı ortam dışında tüm site kapalıdır.
+
 ## Tasarım
 
 Üç referans tasarım (ana sayfa, işletme paneli, çift paneli) yerleşim olarak birebir uygulanmıştır. Bilinçli farklar:

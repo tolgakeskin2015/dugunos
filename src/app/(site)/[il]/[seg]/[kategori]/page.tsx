@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GeoListing } from "@/components/public/geo-listing";
+import { GeoCategoryPage, geoCategoryMetadata } from "@/components/public/geo-category-page";
 import { getDistricts } from "@/server/queries/public";
 import { getCityBySlug, getDistrictBySlug, loadListing } from "@/server/queries/listing";
 
@@ -20,13 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { il, seg, kategori } = await params;
   const r = await load(il, seg, kategori);
   if (!r) return {};
-  const indexable = r.city.seoEnabled && r.l.businesses.length > 0;
-  return {
-    title: `${r.district.name} ${r.l.category.name} | ${r.city.name}`,
-    description: `${r.district.name}, ${r.city.name} bölgesinde hizmet veren doğrulanmış ${r.l.category.name.toLocaleLowerCase("tr")} işletmeleri.`,
-    alternates: { canonical: `/${r.city.slug}/${r.district.slug}/${r.l.category.slug}` },
-    robots: indexable ? undefined : { index: false, follow: true },
-  };
+  return geoCategoryMetadata(r.city, r.district, r.l);
 }
 
 export default async function DistrictCategoryPage({ params }: P) {
@@ -34,5 +28,5 @@ export default async function DistrictCategoryPage({ params }: P) {
   const r = await load(il, seg, kategori);
   if (!r) notFound();
   const districts = await getDistricts(r.city.id);
-  return <GeoListing l={r.l} city={r.city} district={r.district} districts={districts} />;
+  return <GeoCategoryPage city={r.city} district={r.district} l={r.l} districts={districts} />;
 }

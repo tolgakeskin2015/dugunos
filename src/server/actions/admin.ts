@@ -73,6 +73,7 @@ const categorySchema = z.object({
   icon: z.string().trim().max(64).optional(),
   moduleKey: z.string().trim().max(32).default("genel"),
   sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  seoGuide: z.string().max(8000).optional(),
 });
 
 export async function saveCategory(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -91,13 +92,14 @@ export async function saveCategory(_: ActionState, fd: FormData): Promise<Action
       name: d.name,
       slug,
       parentId: d.parentId || null,
-      description: d.description || null,
+      ...(fd.has("description") ? { description: d.description || null } : {}),
       icon: d.icon || null,
       moduleKey: d.moduleKey || "genel",
       sortOrder: d.sortOrder,
       isActive: bool(fd.get("isActive")),
       showOnHome: bool(fd.get("showOnHome")),
       requiresLicense: bool(fd.get("requiresLicense")),
+      ...(fd.has("seoGuide") ? { seoGuide: d.seoGuide?.trim() || null } : {}),
     };
     const [row] = id
       ? await db.update(s.categories).set(values).where(eq(s.categories.id, id)).returning()

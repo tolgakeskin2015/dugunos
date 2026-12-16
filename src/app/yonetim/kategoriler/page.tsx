@@ -2,7 +2,7 @@ import { asc, count } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
-import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { saveCategory } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
 
@@ -23,6 +23,9 @@ function CategoryForm({ c, parents }: { c?: Cat; parents: Cat[] }) {
       <Field label="Modül" name="moduleKey"><Select name="moduleKey" defaultValue={c?.moduleKey ?? "genel"}>{MODULES.map((m) => <option key={m}>{m}</option>)}</Select></Field>
       <Field label="Sıra" name="sortOrder"><Input name="sortOrder" type="number" defaultValue={c?.sortOrder ?? 0} /></Field>
       <Field label="İkon (lucide)" name="icon" className="sm:col-span-2"><Input name="icon" defaultValue={c?.icon ?? ""} /></Field>
+      <Field label="Seçim rehberi (il/ilçe sayfalarında gösterilir, markdown)" name="seoGuide" className="sm:col-span-6" hint="Alt kategori boş bırakılırsa ana kategorinin rehberi kullanılır. Fiyat veya istatistik yazmayın.">
+        <Textarea name="seoGuide" rows={c?.parentId ? 3 : 5} defaultValue={c?.seoGuide ?? ""} />
+      </Field>
       <div className="flex flex-wrap gap-4 text-sm sm:col-span-3">
         <label className="flex items-center gap-1.5"><input type="checkbox" name="isActive" defaultChecked={c ? c.isActive : true} /> Aktif</label>
         <label className="flex items-center gap-1.5"><input type="checkbox" name="showOnHome" defaultChecked={c?.showOnHome} /> Ana sayfada</label>

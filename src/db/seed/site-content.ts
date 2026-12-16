@@ -1,5 +1,7 @@
 /** Ana sayfa varsayılan içerikleri. Yönetici panelinden düzenlenir; kod değişikliği gerekmez. */
 export const DEFAULT_SITE_CONTENT: Record<string, unknown> = {
+  /** İl/ilçe + kategori sayfalarının arama motorlarına açılması için gereken en az doğrulanmış işletme sayısı. */
+  "seo.geo": { minFirms: 3 },
   "home.hero": {
     eyebrow: "Yapay zekâ destekli evlilik platformu",
     titleLine1: "Hayalinizdeki Düğün,",

@@ -156,3 +156,16 @@ export const contentPages = pgTable("content_pages", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/**
+ * İl / ilçe / kategori sayfalarına yöneticinin yazdığı yerel içerik.
+ * path örnekleri: "istanbul", "istanbul/kadikoy", "istanbul/dugun-salonlari", "istanbul/kadikoy/dugun-salonlari"
+ */
+export const seoTexts = pgTable("seo_texts", {
+  path: varchar("path", { length: 300 }).primaryKey(),
+  title: varchar("title", { length: 200 }),
+  metaDescription: varchar("meta_description", { length: 320 }),
+  intro: text("intro").notNull().default(""),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: updatedAt(),
+});

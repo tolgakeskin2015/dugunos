@@ -20,7 +20,10 @@ function inline(text: string, key: string): ReactNode[] {
 }
 
 export function Markdown({ source }: { source: string }) {
-  const blocks = source.replace(/\r/g, "").split(/\n{2,}/);
+  // Paragrafın hemen altındaki listeyi (boş satır olmadan) ayrı blok say
+  const lines = source.replace(/\r/g, "").split("\n");
+  const normalized = lines.map((l, i) => (i > 0 && /^[-*] /.test(l) && lines[i - 1].trim() && !/^[-*] /.test(lines[i - 1]) ? `\n${l}` : l)).join("\n");
+  const blocks = normalized.split(/\n{2,}/);
   return (
     <div className="space-y-4 leading-relaxed text-ink">
       {blocks.map((b, i) => {

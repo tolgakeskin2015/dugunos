@@ -1,10 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Breadcrumbs, BusinessGrid } from "./listing";
 import type { loadListing } from "@/server/queries/listing";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
 
-export function GeoListing({ l, city, district, districts }: { l: Listing; city: { name: string; slug: string }; district?: { name: string; slug: string }; districts: { name: string; slug: string }[] }) {
+export function GeoListing({ l, city, district, districts, title, intro, children }: { l: Listing; city: { name: string; slug: string }; district?: { name: string; slug: string }; districts: { name: string; slug: string }[]; title?: string | null; intro?: ReactNode; children?: ReactNode }) {
   const place = district ? `${district.name}, ${city.name}` : city.name;
   const json = {
     "@context": "https://schema.org",
@@ -19,11 +20,12 @@ export function GeoListing({ l, city, district, districts }: { l: Listing; city:
         items={[
           { label: "Ana Sayfa", href: "/" },
           { label: city.name, href: `/${city.slug}` },
-          ...(district ? [{ label: district.name, href: `/${city.slug}/${l.category.slug}` }] : []),
+          ...(district ? [{ label: district.name, href: `/${city.slug}/${district.slug}` }] : []),
           { label: l.category.name },
         ]}
       />
-      <h1 className="font-serif text-4xl font-semibold text-plum">{place} {l.category.name}</h1>
+      <h1 className="font-serif text-4xl font-semibold text-plum">{title || `${place} ${l.category.name}`}</h1>
+      {intro}
       <form className="flex flex-wrap items-center gap-2" action={`/${city.slug}/${l.category.slug}`} method="get">
         <label htmlFor="ilce" className="text-sm text-muted">İlçe</label>
         <select id="ilce" name="ilce" defaultValue={district?.slug ?? ""} className="h-10 rounded-full border border-line bg-white px-4 text-sm">
@@ -40,6 +42,7 @@ export function GeoListing({ l, city, district, districts }: { l: Listing; city:
         </ul>
       )}
       <BusinessGrid items={l.businesses} emptyTitle={`${place} için henüz doğrulanmış ${l.category.name.toLocaleLowerCase("tr")} işletmesi yok`} emptyText="Bu bölgede hizmet veren işletmeler doğrulandıkça burada listelenecek." />
+      {children}
     </div>
   );
 }
