@@ -83,7 +83,7 @@ export default async function BusinessOverview() {
             <Icon name={k.icon} className="size-10 shrink-0 text-brand" strokeWidth={1.5} />
             <div className="min-w-0">
               <p className="truncate text-sm text-ink">{k.label}</p>
-              <p className="flex items-baseline gap-2 text-2xl font-bold text-plum">{k.value} {k.extra}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2 text-2xl font-bold text-plum">{k.value} {k.extra}</p>
               {k.hint && <p className="truncate text-xs text-muted">{k.hint}</p>}
             </div>
           </Card>

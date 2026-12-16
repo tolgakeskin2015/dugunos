@@ -28,7 +28,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           </a>
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader title={`Müşteriler (${list.length})`} icon="UserRound" />
           {list.length === 0 ? (

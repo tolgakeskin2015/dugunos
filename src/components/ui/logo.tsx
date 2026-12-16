@@ -22,7 +22,7 @@ export function Logo({ subtitle = "Evlilik Sektörünün Dijital İşletim Siste
       <LogoMark className="h-10 w-11 shrink-0" light={light} />
       <span className="leading-none">
         <span className={cn("block font-serif text-[26px] font-bold tracking-tight", light ? "text-white" : "text-brand")}>DüğünOS</span>
-        {subtitle && <span className={cn("mt-1 block text-[11px] font-medium whitespace-nowrap", light ? "text-white/85" : "text-plum/80")}>{subtitle}</span>}
+        {subtitle && <span className={cn("mt-1 hidden text-[11px] sm:block font-medium whitespace-nowrap", light ? "text-white/85" : "text-plum/80")}>{subtitle}</span>}
       </span>
     </Link>
   );

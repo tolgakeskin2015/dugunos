@@ -85,7 +85,7 @@ export default async function BusinessProfile({ params }: P) {
           <ButtonLink href={`mailto:${b.email}`} variant="outline"><Icon name="Mail" className="size-4" />E-posta gönder</ButtonLink>
         </div>
       </Card>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           <Card>
             <CardHeader title="Hakkında" icon="Info" />

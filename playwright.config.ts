@@ -19,6 +19,6 @@ export default defineConfig({
   },
   projects: [
     { name: "masaustu", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testIgnore: /mobil/ },
-    { name: "mobil", use: { ...devices["Pixel 7"] }, testMatch: /mobil/ },
+    { name: "mobil", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: /mobil/ },
   ],
 });

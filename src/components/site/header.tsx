@@ -50,10 +50,15 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <ButtonLink href="/giris" variant="outline" className="hidden sm:inline-flex">
-                Giriş Yap
+              <span className="hidden sm:contents">
+                <ButtonLink href="/giris" variant="outline">
+                  Giriş Yap
+                </ButtonLink>
+              </span>
+              <ButtonLink href="/kayit" className="px-4 sm:px-5">
+                <span className="sm:hidden">Kayıt Ol</span>
+                <span className="hidden sm:inline">Ücretsiz Kayıt Ol</span>
               </ButtonLink>
-              <ButtonLink href="/kayit">Ücretsiz Kayıt Ol</ButtonLink>
             </>
           )}
           <details className="relative xl:hidden">

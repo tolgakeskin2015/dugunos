@@ -61,7 +61,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
       {sp.yetki === "yok" && <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Bu bölümü görüntüleme yetkiniz yok. Erişim için eşlerden biriyle iletişime geçin.</p>}
 
       {/* Karşılama + geri sayım */}
-      <div className="grid gap-5 xl:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card className="relative overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/panel-cift.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover md:block" />

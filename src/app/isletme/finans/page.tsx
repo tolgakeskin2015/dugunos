@@ -53,7 +53,7 @@ export default async function FinancePage() {
         ))}
       </div>
       <p className="rounded-xl bg-powder-50 px-4 py-3 text-sm text-ink"><Icon name="Info" className="mr-1 inline size-4 text-brand" />DüğünOS müşteri parası tutmaz. Burada kaydettiğiniz tahsilatlar sizin kayıtlarınızdır; online ödeme altyapısı lisanslı bir ödeme kuruluşu ile Faz 2&apos;de bağlanacaktır.</p>
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader title="Tahsilat kayıtları" icon="Receipt" />
           {list.length === 0 ? (

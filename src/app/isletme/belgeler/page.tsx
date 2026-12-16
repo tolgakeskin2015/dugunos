@@ -22,7 +22,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-[1400px] space-y-5">
       <h1 className="font-serif text-3xl font-semibold text-plum">Sözleşmeler & Belgeler</h1>
       {hata && <p role="alert" className="rounded-xl bg-warning/10 px-4 py-3 text-sm text-ink">Kayıt sırasında bazı dosyalar yüklenemedi. Lütfen belgelerinizi aşağıdan tekrar yükleyin.</p>}
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           <Card>
             <CardHeader title={`Firma belgeleri (${docs.length})`} icon="Files" />
