@@ -21,7 +21,7 @@ async function me() {
 }
 
 /** 2FA kurulumu: yeni anahtar üretir (henüz etkin değil), QR kodunu döndürür. */
-export async function startTotpSetup(_: ActionState): Promise<ActionState> {
+export async function startTotpSetup(): Promise<ActionState> {
   const v = await me();
   const secret = generateTotpSecret();
   await db.update(s.users).set({ totpSecretEnc: encrypt(secret), totpEnabled: false }).where(eq(s.users.id, v.id));

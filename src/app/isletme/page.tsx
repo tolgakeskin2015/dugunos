@@ -149,7 +149,23 @@ export default async function BusinessOverview() {
           {pkgs.length === 0 ? (
             <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Paket yönetimi Faz 2 ile açılacak; paketleriniz pazaryerinde gerçek fiyatlarıyla listelenecek." />
           ) : (
-            <ul className="space-y-2 px-5 pb-5">{pkgs.map((p) => <li key={p.id} className="flex justify-between rounded-xl border border-line px-3 py-2 text-sm"><span>{p.name}</span><span className="font-semibold">{formatTRY(p.total)}</span></li>)}</ul>
+            <ul className="grid grid-cols-3 gap-3 px-5 pb-5">
+              {pkgs.map((p) => {
+                const tier = p.tier === "luks" ? "luks" : p.tier === "premium" ? "premium" : "ekonomik";
+                const label = tier === "luks" ? "Lüks" : tier === "premium" ? "Premium" : "Ekonomik";
+                return (
+                  <li key={p.id} className="overflow-hidden rounded-xl border border-line">
+                    <span className="relative block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/images/paket/${tier}.webp`} alt="" className="aspect-[4/3] w-full object-cover" />
+                      <span className="brand-gradient absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">{label}</span>
+                    </span>
+                    <span className="block truncate px-2 pt-1.5 text-xs text-muted" title={p.name}>{p.name}</span>
+                    <span className="block px-2 pb-2 font-bold text-ink">{p.total ? formatTRY(p.total) : "Teklifle"}</span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </Card>
         <Card className="xl:col-span-4">

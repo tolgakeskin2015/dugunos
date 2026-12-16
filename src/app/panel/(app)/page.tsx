@@ -14,7 +14,7 @@ import { hasCoupleScope, requireCouple } from "@/server/authz";
 import { getBudgetData, getDashboardExtras, getProject, getTasks, readiness } from "@/server/queries/couple";
 import { getSiteContent } from "@/server/queries/public";
 import { db } from "@/db";
-import { count } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { guests } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -32,7 +32,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
     canBudget ? getBudgetData(ctx) : Promise.resolve(null),
     getDashboardExtras(ctx),
     getSiteContent<Tile[]>("home.categoryTiles"),
-    db.select({ n: count() }).from(guests).where(eq(guests.projectId, ctx.projectId)),
+    db.select({ n: sql<number>`coalesce(sum(${guests.partySize}),0)`.mapWith(Number) }).from(guests).where(eq(guests.projectId, ctx.projectId)),
   ]);
   const cd = countdown(project.weddingDate, project.weddingTime ?? "20:00");
   const ready = readiness(tasks);

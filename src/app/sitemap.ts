@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses, categories, cities, contentPages } from "@/db/schema";
+import { businesses, categories, contentPages } from "@/db/schema";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";

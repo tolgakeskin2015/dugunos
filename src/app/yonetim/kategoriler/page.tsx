@@ -1,4 +1,4 @@
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
