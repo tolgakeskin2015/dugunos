@@ -5,6 +5,7 @@ import { GELINLIK } from "./gelinlik";
 import { GUZELLIK } from "./guzellik";
 import { HUKUK } from "./hukuk";
 import { KINA } from "./kina";
+import { MEKAN } from "./mekan";
 
 /** slug → yazının sonuna eklenecek Markdown bölümleri */
-export const DERIN: Record<string, string> = { ...HUKUK, ...DAMAT, ...CIFT, ...KINA, ...CEYIZ, ...GELINLIK, ...GUZELLIK };
+export const DERIN: Record<string, string> = { ...HUKUK, ...DAMAT, ...CIFT, ...KINA, ...CEYIZ, ...GELINLIK, ...GUZELLIK, ...MEKAN };
