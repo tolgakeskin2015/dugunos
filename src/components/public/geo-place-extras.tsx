@@ -1,6 +1,6 @@
 import { FaqSection, JsonLd, PopularSearches, breadcrumbLd } from "./geo-seo-blocks";
 import { kategoriYerel, nikahSss, POPULER_KATEGORILER } from "@/content/yerel";
-import { placeFaq } from "@/lib/geo-faq";
+import { placeFaq, type Faq } from "@/lib/geo-faq";
 
 type TreeNode = { id: string; slug: string; name: string; children: { id: string; slug: string; name: string }[] };
 
@@ -13,6 +13,7 @@ export function PlaceExtras({
   counts,
   firmTotal,
   crumbs,
+  extraFaq = [],
 }: {
   place: string;
   shortName: string;
@@ -21,6 +22,7 @@ export function PlaceExtras({
   counts: Map<string, number>;
   firmTotal: number;
   crumbs: { label: string; href?: string }[];
+  extraFaq?: Faq[];
 }) {
   const parentOf = new Map<string, string>();
   const known = new Set<string>();
@@ -36,7 +38,7 @@ export function PlaceExtras({
     href: `${base}/${s}`,
   }));
   const top = tree.map((p) => ({ name: p.name, n: counts.get(p.id) ?? 0 })).sort((a, b) => b.n - a.n);
-  const faq = [...placeFaq({ place, firmTotal, topCategories: top }), ...nikahSss(place)];
+  const faq = [...extraFaq, ...placeFaq({ place, firmTotal, topCategories: top }), ...nikahSss(place)];
   return (
     <>
       <JsonLd data={breadcrumbLd(crumbs)} />

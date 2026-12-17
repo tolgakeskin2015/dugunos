@@ -71,7 +71,7 @@ export function PriceBlock({ place, title, stats }: { place: string; title: stri
 }
 
 /** Kategoriye özgü kalıcı rehber yazısı. */
-export function CategoryArticle({ c, place }: { c: KategoriYerel; place: string }) {
+export function CategoryArticle({ c, place, localTiming }: { c: KategoriYerel; place: string; localTiming?: string | null }) {
   const y = (s: string) => yerlestir(s, place);
   const t = c.baslik.toLocaleLowerCase("tr");
   return (
@@ -85,6 +85,7 @@ export function CategoryArticle({ c, place }: { c: KategoriYerel; place: string 
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink/80">{c.fiyat.map((d) => <li key={d}>{y(d)}</li>)}</ul>
         <h3 className="mt-5 mb-1 font-semibold text-ink">Ne zaman ayırmalı?</h3>
         <p className="text-sm leading-6 text-ink/80">{y(c.zaman)}</p>
+        {localTiming && <p className="mt-2 rounded-lg bg-powder/50 px-3 py-2 text-sm leading-6 text-ink/80">{localTiming}</p>}
       </Card>
       <Card className="p-5 sm:p-6 lg:col-span-2">
         <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">İşletmeyle görüşürken sorulacak sorular</h2>

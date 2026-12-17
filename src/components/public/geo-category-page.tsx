@@ -11,6 +11,7 @@ import { priceStats } from "@/lib/price-stats";
 import { categoryFaq } from "@/lib/geo-faq";
 import { kategoriYerel, yerlestir } from "@/content/yerel";
 import { CATEGORY_GUIDES } from "@/db/seed/guides";
+import { cityMarriage, districtMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
 type City = { id: number; name: string; slug: string; seoEnabled: boolean };
@@ -71,7 +72,11 @@ export async function GeoCategoryPage({ city, district, l, districts }: { city: 
     n > 0
       ? `Şu an ${place} bölgesine hizmet veren ${n} doğrulanmış işletme aşağıda listeleniyor; belgeleri ve hizmet bölgeleri DüğünOS ekibi tarafından kontrol edilir.`
       : `${place} için henüz doğrulanmış işletme bulunmuyor; işletmeler doğrulandıkça burada listelenecek${district ? `. Bu arada tüm ${city.name} sonuçlarına bakabilirsiniz` : ""}.`;
-  const fallback = c ? `${yerlestir(c.ozet, place)} ${firmSentence}` : firmSentence;
+  const cm = cityMarriage(city.slug);
+  const dm = district ? districtMarriage(city.slug, district.slug) : null;
+  const marriageSentence = cm ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${district ? district.name : city.name} için ${fmtInt(dm?.y2025 ?? cm.y2025)} evlenme kaydedildi.` : "";
+  const fallback = [c ? yerlestir(c.ozet, place) : "", marriageSentence, firmSentence].filter(Boolean).join(" ");
+  const localTiming = cm ? `TÜİK ${TUIK_YIL} verilerine göre ${city.name} ilinde en çok evlenmenin gerçekleştiği aylar ${cm.topMonths.join(", ")}. Bu aylarda tarih bulmak zorlaşabileceği için görüşmelere erken başlayın.` : null;
   // Yöneticinin yazdığı rehber, başlangıç (seed) metninden farklıysa ek not olarak gösterilir; aynıysa yeni içerikle tekrar olmasın diye gizlenir.
   const rawGuide = l.category.seoGuide || l.parent?.seoGuide || null;
   const seedGuides = new Set(Object.values(CATEGORY_GUIDES).map((g) => g.trim()));
@@ -124,7 +129,7 @@ export async function GeoCategoryPage({ city, district, l, districts }: { city: 
     <GeoListing l={l} city={city} district={district ?? undefined} districts={districts} title={text?.title || h1} intro={<LocalIntro custom={text?.intro} fallback={fallback} />}>
       <JsonLd data={serviceLd} />
       <PriceBlock place={place} title={baslik} stats={prices} />
-      {c && <CategoryArticle c={c} place={place} />}
+      {c && <CategoryArticle c={c} place={place} localTiming={localTiming} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {adminGuide ? <CategoryGuide title={`${l.category.name} seçerken ek notlar`} guide={adminGuide} /> : null}
         <PlanCta />

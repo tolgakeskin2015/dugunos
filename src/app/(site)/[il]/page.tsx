@@ -6,6 +6,8 @@ import { getCategoryTree } from "@/server/queries/public";
 import { getCityBySlug } from "@/server/queries/listing";
 import { firmCountsByDistrict, firmCountsByParentCategory, firmTotal, getCityDistricts, getRegionCities, getSeoText } from "@/server/queries/geo-seo";
 import { PlaceExtras } from "@/components/public/geo-place-extras";
+import { CityMarriageCard, marriageFaq } from "@/components/public/geo-tuik";
+import { cityMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
 
 type P = { params: Promise<{ il: string }> };
@@ -35,12 +37,15 @@ export default async function CityPage({ params }: P) {
     getRegionCities(city.region, city.id),
     getSeoText(seoPath(city.slug)),
   ]);
+  const marriage = cityMarriage(city.slug);
   const fallback =
     `${city.name}${city.region ? `, ${city.region} Bölgesi'nde yer alan ve` : ""} ${districts.length} ilçeden oluşan bir ilimizdir. ` +
+    (marriage ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${city.name} için ${fmtInt(marriage.y2025)} evlenme kaydedildi; en yoğun aylar ${marriage.topMonths.join(", ")}. ` : "") +
     (total > 0
       ? `DüğünOS'ta ${city.name} için şu an ${total} doğrulanmış işletme listeleniyor. Aşağıdan kategori ve ilçe seçerek karşılaştırabilir, teklif isteyebilirsiniz.`
       : `${city.name} için işletme doğrulamaları sürüyor. Bu sayfada ilçe ilçe hizmet kategorilerini, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını bulabilirsiniz.`);
   const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name }];
+  const districtNames = new Map(districts.map((d) => [d.slug, d.name]));
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
@@ -49,6 +54,7 @@ export default async function CityPage({ params }: P) {
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}`} />
+      {marriage && <CityMarriageCard m={marriage} citySlug={city.slug} districtNames={districtNames} />}
       <LinkCloud
         title={`${city.name} ilçeleri`}
         items={districts.map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}`, note: byDistrict.get(d.id) ? `(${byDistrict.get(d.id)})` : undefined }))}
@@ -57,7 +63,7 @@ export default async function CityPage({ params }: P) {
         <NikahInfo place={city.name} />
         <PlanCta />
       </div>
-      <PlaceExtras place={city.name} shortName={city.name} base={`/${city.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} />
+      <PlaceExtras place={city.name} shortName={city.name} base={`/${city.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} extraFaq={marriage ? marriageFaq({ place: city.name, cityName: city.name, m: marriage }) : []} />
       <LinkCloud title={`${city.region ?? "Yakın"} bölgesindeki diğer iller`} items={region.map((c) => ({ label: c.name, href: `/${c.slug}` }))} />
     </div>
   );

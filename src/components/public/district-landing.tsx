@@ -4,6 +4,8 @@ import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "./ge
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 import { firmCountsByParentCategory, firmTotal, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
 import { PlaceExtras } from "./geo-place-extras";
+import { DistrictMarriageCard, marriageFaq } from "./geo-tuik";
+import { cityMarriage, districtMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
 
 type City = { id: number; name: string; slug: string; region: string | null; seoEnabled: boolean };
@@ -28,8 +30,11 @@ export async function DistrictLanding({ city, district }: { city: City; district
     getSeoText(seoPath(city.slug, district.slug)),
     firmTotal(city.id, district.id),
   ]);
+  const cm = cityMarriage(city.slug);
+  const dm = districtMarriage(city.slug, district.slug);
   const fallback =
     `${district.name}, ${city.name} iline bağlı bir ilçedir. ` +
+    (dm ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${district.name} için ${fmtInt(dm.y2025)} evlenme kaydedildi. ` : "") +
     (total > 0
       ? `DüğünOS'ta ${district.name} bölgesine hizmet veren doğrulanmış işletmeler aşağıda kategori kategori listeleniyor.`
       : `${district.name} için işletme doğrulamaları sürüyor. ${city.name} genelindeki işletmelere göz atabilir, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını kullanabilirsiniz.`);
@@ -43,6 +48,7 @@ export async function DistrictLanding({ city, district }: { city: City; district
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}/${district.slug}`} />
+      {cm && dm && <DistrictMarriageCard name={district.name} cityName={city.name} d={dm} m={cm} />}
       {firms.length > 0 && (
         <section>
           <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>
@@ -53,7 +59,7 @@ export async function DistrictLanding({ city, district }: { city: City; district
         <NikahInfo place={district.name} />
         <PlanCta />
       </div>
-      <PlaceExtras place={`${district.name}, ${city.name}`} shortName={district.name} base={`/${city.slug}/${district.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} />
+      <PlaceExtras place={`${district.name}, ${city.name}`} shortName={district.name} base={`/${city.slug}/${district.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} extraFaq={cm ? marriageFaq({ place: district.name, cityName: city.name, m: cm, d: dm }) : []} />
       <LinkCloud title={`${city.name} ilindeki diğer ilçeler`} items={siblings.filter((d) => d.id !== district.id).map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}` }))} />
     </div>
   );
