@@ -67,7 +67,8 @@ export function Markdown({ source }: { source: string }) {
         if (b.startsWith("> ")) return <blockquote key={k} className="rounded-xl border-l-4 border-warning bg-amber-50 px-4 py-3 text-sm">{inline(b.replace(/^> ?/gm, ""), k)}</blockquote>;
         if (isUl(b)) return <ul key={k} className="list-disc space-y-1 pl-6">{b.split("\n").map((li, j) => <li key={j}>{inline(li.replace(/^[-*] /, ""), `${k}-${j}`)}</li>)}</ul>;
         if (isOl(b)) return <ol key={k} className="list-decimal space-y-1 pl-6">{b.split("\n").map((li, j) => <li key={j}>{inline(li.replace(/^\d+[.)] /, ""), `${k}-${j}`)}</li>)}</ol>;
-        if (isRow(b)) {
+        // Tablo bloğu çok satırlıdır; ilk satıra bakılır (tüm blok tek satır regex'ine uymaz)
+        if (isRow(b.split("\n")[0])) {
           const rows = b.split("\n").filter((r) => isRow(r) && !/^\|?\s*:?-{2,}/.test(r.trim()));
           const [head, ...body] = rows.map(cells);
           return (
