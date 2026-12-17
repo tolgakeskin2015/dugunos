@@ -173,3 +173,18 @@ export async function moderateRealWedding(_: ActionState, fd: FormData): Promise
     return fail(e);
   }
 }
+
+/** Çift hikâyesini istediği an yayından kaldırır (taslağa döner, fotoğraflar yeniden özel olur). */
+export async function withdrawRealWedding() {
+  const ctx = await partnerCtx();
+  const [rw] = await db.select().from(s.realWeddings).where(eq(s.realWeddings.coupleId, ctx.coupleId));
+  if (!rw || (rw.status !== "published" && rw.status !== "submitted")) return;
+  const photos = await db.select({ mediaId: s.realWeddingPhotos.mediaId }).from(s.realWeddingPhotos).where(eq(s.realWeddingPhotos.realWeddingId, rw.id));
+  await db.transaction(async (tx) => {
+    await tx.update(s.realWeddings).set({ status: "draft", updatedAt: new Date() }).where(eq(s.realWeddings.id, rw.id));
+    if (photos.length) await tx.update(s.mediaAssets).set({ accessLevel: "private" }).where(inArray(s.mediaAssets.id, photos.map((p) => p.mediaId)));
+  });
+  await audit({ actorUserId: ctx.viewer.id, action: "real_wedding.withdraw", entityType: "real_wedding", entityId: rw.id });
+  refresh();
+  revalidatePath(`/gercek-dugunler/${rw.slug}`);
+}

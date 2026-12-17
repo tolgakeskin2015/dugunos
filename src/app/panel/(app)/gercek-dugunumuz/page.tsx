@@ -4,7 +4,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { STYLE_TAGS } from "@/lib/styles";
-import { saveRealWedding, updateRealWeddingPhoto, uploadRealWeddingPhoto } from "@/server/actions/real-weddings";
+import { saveRealWedding, updateRealWeddingPhoto, uploadRealWeddingPhoto, withdrawRealWedding } from "@/server/actions/real-weddings";
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
 import { getCities } from "@/server/queries/public";
@@ -38,6 +38,9 @@ export default async function RealWeddingEditor() {
           <div className="flex items-center gap-2">
             <Badge tone={st[1]}>{st[0]}</Badge>
             {rw.status === "published" && <Link href={`/gercek-dugunler/${rw.slug}`} target="_blank" className="text-sm font-semibold text-brand hover:underline">Sayfayı gör</Link>}
+            {isPartner && (rw.status === "published" || rw.status === "submitted") && (
+              <form action={withdrawRealWedding}><button className="text-sm font-medium text-muted hover:text-red-700">{rw.status === "published" ? "Yayından kaldır" : "İncelemeden geri çek"}</button></form>
+            )}
           </div>
         )}
       </div>
