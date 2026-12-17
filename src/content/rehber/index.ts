@@ -31,11 +31,12 @@ import { EK_ONUC } from "./ek-onuc";
 import { EK_ONDORT } from "./ek-ondort";
 import { EK_ONBES } from "./ek-onbes";
 import { EK_ONALTI } from "./ek-onalti";
+import { EK_ONYEDI } from "./ek-onyedi";
 
 export { AUDIENCES, TOPICS };
 export type { Audience, Guide, Topic };
 
-const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN, ...EK_FOTOGRAF, ...EK_DAVETIYE, ...EK_BALAYI, ...EK_ORGANIZASYON, ...EK_TOREN, ...EK_MISAFIR, ...EK_GELENEK, ...EK_GELENEK2, ...EK_RESMI, ...EK_HAZIRLIK, ...EK_YEDI, ...EK_SEKIZ, ...EK_DOKUZ, ...EK_ON, ...EK_ONBIR, ...EK_ONIKI, ...EK_ONUC, ...EK_ONDORT, ...EK_ONBES, ...EK_ONALTI];
+const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN, ...EK_FOTOGRAF, ...EK_DAVETIYE, ...EK_BALAYI, ...EK_ORGANIZASYON, ...EK_TOREN, ...EK_MISAFIR, ...EK_GELENEK, ...EK_GELENEK2, ...EK_RESMI, ...EK_HAZIRLIK, ...EK_YEDI, ...EK_SEKIZ, ...EK_DOKUZ, ...EK_ON, ...EK_ONBIR, ...EK_ONIKI, ...EK_ONUC, ...EK_ONDORT, ...EK_ONBES, ...EK_ONALTI, ...EK_ONYEDI];
 
 /** Derinleştirme bölümleri (derin/*.ts) yazının sonuna eklenir. */
 export const GUIDES: Guide[] = ALL.map((g) => (DERIN[g.slug] ? { ...g, body: `${g.body.trimEnd()}\n\n${DERIN[g.slug].trim()}` } : g));
