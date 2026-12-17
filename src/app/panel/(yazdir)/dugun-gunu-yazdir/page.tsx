@@ -30,7 +30,7 @@ export default async function PrintDayPlan() {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b-2 border-plum text-left">
-            <th className="w-24 py-2 pr-3">Saat</th>
+            <th className="w-28 py-2 pr-3">Saat</th>
             <th className="py-2 pr-3">Ne yapılacak</th>
             <th className="py-2 pr-3">Yer</th>
             <th className="py-2">Sorumlu</th>
@@ -45,7 +45,7 @@ export default async function PrintDayPlan() {
                 <tr key={`${i.id}-d`}><td colSpan={4} className="pt-4 pb-1 font-semibold">{formatDate(thisDay, { weekday: "long", day: "numeric", month: "long" })}</td></tr>
               ) : null,
               <tr key={i.id} className="border-b border-line align-top break-inside-avoid">
-                <td className="py-2 pr-3 font-semibold tabular-nums">{i.startTime}{i.endTime ? `–${i.endTime}` : ""}</td>
+                <td className="py-2 pr-3 font-semibold whitespace-nowrap tabular-nums">{i.startTime}{i.endTime ? `–${i.endTime}` : ""}</td>
                 <td className="py-2 pr-3">{i.title}{i.notes && <span className="block text-xs text-muted">{i.notes}</span>}</td>
                 <td className="py-2 pr-3">{i.location ?? ""}</td>
                 <td className="py-2">{[i.responsible, i.businessName].filter(Boolean).join(" · ")}</td>
