@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { QuoteRequestForm } from "@/components/quotes/request-form";
+import { formatDate } from "@/lib/dates";
+import { REQUEST_STATUS } from "@/lib/quotes";
+import { requireCouple } from "@/server/authz";
+import { getCategoryTree, getCities } from "@/server/queries/public";
+import { listCoupleRequests } from "@/server/queries/quotes";
+
+export const metadata = { title: "Tekliflerim" };
+
+
+export default async function OffersPage() {
+  const ctx = await requireCouple("offers");
+  const [requests, tree, cities, project] = await Promise.all([
+    listCoupleRequests(ctx.coupleId),
+    getCategoryTree(),
+    getCities(),
+    ctx.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId)).then((r) => r[0]) : Promise.resolve(undefined),
+  ]);
+  const canEdit = ctx.role === "partner" || ctx.canEdit;
+  return (
+    <div className="mx-auto max-w-5xl space-y-5">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold text-plum">Tekliflerim</h1>
+        <p className="text-muted">Bir kez anlatın, bölgenizdeki doğrulanmış işletmelerden teklif toplayın. Teklifleri yan yana karşılaştırın, soru sorun, uygun olanı kabul edin.</p>
+      </div>
+      {canEdit && (
+        <Card>
+          <CardHeader title="Yeni teklif talebi" icon="Send" />
+          <div className="px-5 pb-5">
+            <QuoteRequestForm tree={tree} cities={cities} defaults={{ cityId: project?.cityId, districtId: project?.districtId, eventDate: project?.weddingDate, guestCount: project?.guestCount }} />
+          </div>
+        </Card>
+      )}
+      {requests.length === 0 ? (
+        <EmptyState icon="FileText" title="Henüz teklif talebiniz yok" text="Yukarıdaki formla ilk talebinizi oluşturun ya da bir firma profilinden doğrudan teklif isteyin." />
+      ) : (
+        <Card className="divide-y divide-line">
+          {requests.map((r) => (
+            <Link key={r.id} href={`/panel/teklifler/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-powder-50">
+              <div>
+                <p className="font-semibold">{r.category} · {r.city}</p>
+                <p className="text-sm text-muted">{r.eventDate ? formatDate(r.eventDate) : "Tarih esnek"} · {r.invited} işletmeye iletildi · {formatDate(r.createdAt)}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge tone={r.bids > 0 ? "brand" : "neutral"}>{r.bids} teklif</Badge>
+                <Badge tone={REQUEST_STATUS[r.status]?.tone ?? "neutral"}>{REQUEST_STATUS[r.status]?.label ?? r.status}</Badge>
+              </div>
+            </Link>
+          ))}
+        </Card>
+      )}
+    </div>
+  );
+}

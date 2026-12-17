@@ -1,0 +1,56 @@
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { businessMembers, coupleMembers, mediaAssets } from "@/db/schema";
+import { audit } from "@/lib/audit";
+import { getAdminPermissions, getViewer } from "@/server/authz";
+import { readStored } from "@/server/storage";
+
+const NOT_FOUND = () => new Response("Bulunamadı", { status: 404 });
+
+/**
+ * Yüklenen dosyaları sunar. Herkese açık dosyalar (işletme logosu, galeri) önbelleğe alınabilir.
+ * Özel dosyalar yalnızca sahibine, ilgili işletmenin/çiftin üyelerine veya yetkili yöneticiye gösterilir;
+ * yönetici erişimi hassas işlem olarak denetim kaydına yazılır. Yetkisiz isteklere 404 döner (varlık ifşa edilmez).
+ */
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return NOT_FOUND();
+  const [asset] = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)).limit(1);
+  if (!asset || asset.deletedAt) return NOT_FOUND();
+
+  if (asset.accessLevel !== "public") {
+    const viewer = await getViewer();
+    if (!viewer) return NOT_FOUND();
+    let allowed = asset.ownerUserId === viewer.id;
+    if (!allowed && asset.businessId) {
+      const [m] = await db.select({ id: businessMembers.id }).from(businessMembers).where(and(eq(businessMembers.businessId, asset.businessId), eq(businessMembers.userId, viewer.id)));
+      allowed = !!m;
+    }
+    if (!allowed && asset.coupleId) {
+      const [m] = await db.select({ id: coupleMembers.id }).from(coupleMembers).where(and(eq(coupleMembers.coupleId, asset.coupleId), eq(coupleMembers.userId, viewer.id), eq(coupleMembers.role, "partner")));
+      allowed = !!m;
+    }
+    if (!allowed && viewer.accountType === "admin") {
+      const perms = await getAdminPermissions(viewer.id);
+      const reviewDoc = asset.purpose === "license" && perms.has("admin.businesses.review");
+      if (reviewDoc || perms.has("admin.sensitive.view")) {
+        allowed = true;
+        await audit({ actorUserId: viewer.id, action: "media.view", entityType: "media_asset", entityId: asset.id, sensitive: true, metadata: { purpose: asset.purpose } });
+      }
+    }
+    if (!allowed) return NOT_FOUND();
+  }
+
+  const body = await readStored(asset.storageKey).catch(() => null);
+  if (!body) return NOT_FOUND();
+  return new Response(new Uint8Array(body), {
+    headers: {
+      "Content-Type": asset.mimeType,
+      "Content-Length": String(body.length),
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+      "Content-Disposition": asset.mimeType === "application/pdf" ? "inline" : "inline",
+      "Cache-Control": asset.accessLevel === "public" ? "public, max-age=86400" : "private, no-store",
+    },
+  });
+}

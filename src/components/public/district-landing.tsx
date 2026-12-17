@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { Breadcrumbs, BusinessGrid } from "./listing";
+import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "./geo-content";
+import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
+import { firmCountsByParentCategory, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
+
+type City = { id: number; name: string; slug: string; region: string | null; seoEnabled: boolean };
+type District = { id: number; name: string; slug: string; seoEnabled: boolean };
+
+export async function districtMetadata(city: City, district: District): Promise<Metadata> {
+  const t = await getSeoText(seoPath(city.slug, district.slug));
+  return {
+    title: t?.title || `${district.name} Düğün ve Evlilik Hizmetleri | ${city.name}`,
+    description: t?.metaDescription || `${district.name} (${city.name}) bölgesinde düğün mekânı, gelinlik, fotoğrafçı ve organizasyon hizmetleri; nikâh başvurusu bilgileri ve ücretsiz düğün planlama.`,
+    alternates: { canonical: `/${city.slug}/${district.slug}` },
+    robots: geoRobots(isGeoIndexable({ kind: "district", citySeo: city.seoEnabled, districtSeo: district.seoEnabled, minFirms: 1 })),
+  };
+}
+
+export async function DistrictLanding({ city, district }: { city: City; district: District }) {
+  const [tree, counts, firms, siblings, text] = await Promise.all([
+    getCategoryTree(),
+    firmCountsByParentCategory(city.id, district.id),
+    listPublicBusinesses({ cityId: city.id, districtId: district.id, limit: 12 }),
+    getCityDistricts(city.id),
+    getSeoText(seoPath(city.slug, district.slug)),
+  ]);
+  const total = firms.length;
+  const fallback =
+    `${district.name}, ${city.name} iline bağlı bir ilçedir. ` +
+    (total > 0
+      ? `DüğünOS'ta ${district.name} bölgesine hizmet veren doğrulanmış işletmeler aşağıda kategori kategori listeleniyor.`
+      : `${district.name} için işletme doğrulamaları sürüyor. ${city.name} genelindeki işletmelere göz atabilir, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını kullanabilirsiniz.`);
+  const name = `${district.name} Düğün ve Evlilik Hizmetleri`;
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
+      <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }]} />
+      <header className="space-y-3">
+        <h1 className="font-serif text-4xl font-semibold text-plum">{text?.title || name}</h1>
+        <LocalIntro custom={text?.intro} fallback={fallback} />
+      </header>
+      <CategorySummary tree={tree} counts={counts} base={`/${city.slug}/${district.slug}`} />
+      {firms.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>
+          <BusinessGrid items={firms} emptyTitle="" emptyText="" />
+        </section>
+      )}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <NikahInfo place={district.name} />
+        <PlanCta />
+      </div>
+      <LinkCloud title={`${city.name} ilindeki diğer ilçeler`} items={siblings.filter((d) => d.id !== district.id).map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}` }))} />
+    </div>
+  );
+}
