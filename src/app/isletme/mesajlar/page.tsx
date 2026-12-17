@@ -64,7 +64,7 @@ export default async function BusinessMessages() {
         <div className="space-y-4 px-5 pb-5">
           <p className="text-sm text-muted">
             Sık yazdığınız mesajları kaydedin; teklif ve mesaj ekranında tek tıkla ekleyin. Şu alanlar çifte göre otomatik dolar:{" "}
-            {Object.entries(TEMPLATE_FIELDS).map(([k, v]) => <span key={k} className="mr-2 whitespace-nowrap"><code className="rounded bg-powder-50 px-1 text-brand">{k}</code> {v.toLocaleLowerCase("tr")}</span>)}
+            {Object.entries(TEMPLATE_FIELDS).map(([k, v]) => <span key={k} className="mr-2 inline-block whitespace-nowrap"><code className="rounded bg-powder-50 px-1 text-brand">{k}</code> {v.toLocaleLowerCase("tr")}</span>)}
           </p>
           {templates.length > 0 && (
             <ul className="divide-y divide-line rounded-xl border border-line">

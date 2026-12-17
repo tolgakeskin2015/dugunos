@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DayTimeline } from "@/components/wedding/day-timeline";
+import { PrintButton } from "@/components/ui/print-button";
 import { formatDate } from "@/lib/dates";
 import { getSharedDayPlan } from "@/server/queries/day-plan";
 
@@ -18,6 +19,7 @@ export default async function SharedDayPlan({ params }: { params: Promise<{ key:
         {plan.date && <p className="mt-1 text-muted">{formatDate(plan.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{plan.time ? ` · Tören ${plan.time}` : ""}</p>}
       </header>
       {plan.items.length === 0 ? <p className="text-center text-muted">Akış henüz hazırlanıyor.</p> : <DayTimeline items={plan.items} weddingDate={plan.date} />}
+      {plan.items.length > 0 && <div className="text-center"><PrintButton label="Yazdır / PDF" /></div>}
       <p className="text-center text-xs text-muted">Bu sayfa salt okunurdur ve yalnızca bağlantıya sahip kişilerle paylaşılmıştır. DüğünOS ile hazırlandı.</p>
     </main>
   );

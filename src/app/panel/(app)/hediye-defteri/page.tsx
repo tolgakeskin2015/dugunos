@@ -87,20 +87,20 @@ export default async function GiftLedgerPage({ searchParams }: { searchParams: P
 
       <Card>
         <CardHeader title="Deftere ekle" icon="Plus" />
-        <ActionForm action={saveGift} resetOnSuccess className="grid gap-3 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ActionForm action={saveGift} resetOnSuccess className="group/gift grid gap-3 px-5 pb-5 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Kimden" name="giverName" className="lg:col-span-2"><Input name="giverName" list="misafirler" maxLength={160} placeholder="ör. Ayşe Teyze ve ailesi" required /></Field>
           <datalist id="misafirler">{guestList.map((g) => <option key={g.id} value={g.name} />)}</datalist>
           <Field label="Misafir listesinden (isteğe bağlı)" name="guestId" className="lg:col-span-2" hint="Seçerseniz teşekkür mesajı misafirin telefonuna hazırlanır.">
             <Select name="guestId" defaultValue=""><option value="">Seçmeyin</option>{guestList.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</Select>
           </Field>
           <Field label="Tür" name="kind"><Select name="kind" defaultValue="altin">{Object.entries(GIFT_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
-          <Field label="Takı türü" name="goldType" hint="Altın / takı için"><Select name="goldType" defaultValue="ceyrek"><option value="">—</option>{Object.entries(GOLD_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
-          <Field label="Adet" name="quantity" hint="Altın / takı için"><Input name="quantity" type="number" min={1} max={500} defaultValue={1} /></Field>
-          <div className="grid grid-cols-[1fr_104px] gap-2">
-            <Field label="Tutar" name="amount" hint="Para için"><Input name="amount" inputMode="decimal" placeholder="ör. 2.500" /></Field>
+          <Field label="Takı türü" name="goldType" className="hidden group-has-[option[value=altin]:checked]/gift:block"><Select name="goldType" defaultValue="ceyrek"><option value="">—</option>{Object.entries(GOLD_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+          <Field label="Adet" name="quantity" className="hidden group-has-[option[value=altin]:checked]/gift:block"><Input name="quantity" type="number" min={1} max={500} defaultValue={1} /></Field>
+          <div className="hidden group-has-[option[value=para]:checked]/gift:grid grid-cols-[1fr_104px] gap-2">
+            <Field label="Tutar" name="amount"><Input name="amount" inputMode="decimal" placeholder="ör. 2.500" /></Field>
             <Field label="Birim" name="currency"><Select name="currency" defaultValue="TRY"><option>TRY</option><option>EUR</option><option>USD</option><option>GBP</option></Select></Field>
           </div>
-          <Field label="Açıklama" name="description" className="sm:col-span-2" hint="Hediye için zorunlu (ör. kahve makinesi)"><Input name="description" maxLength={300} /></Field>
+          <Field label="Açıklama" name="description" className="sm:col-span-2" hint="Hediyede zorunlu, ör. kahve makinesi"><Input name="description" maxLength={300} /></Field>
           {events.length > 0 && (
             <Field label="Etkinlik" name="eventId"><Select name="eventId" defaultValue=""><option value="">—</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</Select></Field>
           )}

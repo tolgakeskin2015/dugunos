@@ -42,6 +42,10 @@ export default async function WeddingDayPage({ searchParams }: { searchParams: P
           {project?.date && <> Düğün tarihi: <span className="font-medium text-ink">{formatDate(project.date)}{project.time ? ` · ${project.time}` : ""}</span>.</>}
         </p>
       </div>
+      <div className="flex flex-wrap gap-2">
+        {canEdit && items.length > 0 && <a href="#madde" className={`${buttonClass("primary", "sm")} lg:hidden`}><Icon name="Plus" className="size-4" /> Madde ekle</a>}
+        {items.length > 0 && <a href="/panel/dugun-gunu-yazdir" target="_blank" className={buttonClass("soft", "sm")}><Icon name="FileText" className="size-4" /> Yazdır / PDF</a>}
+      </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card className="p-5">
           {items.length === 0 ? (
