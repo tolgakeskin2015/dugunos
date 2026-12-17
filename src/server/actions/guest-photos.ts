@@ -1,4 +1,5 @@
 "use server";
+import { notify } from "@/server/notify";
 import { revalidatePath } from "next/cache";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -44,12 +45,18 @@ export async function submitGuestPhoto(_: ActionState, fd: FormData): Promise<Ac
     if (n >= MAX_PER_WEDDING) return { error: "Bu düğün için fotoğraf sınırına ulaşıldı." };
     const name = z.string().trim().max(120).parse(fd.get("name") ?? "") || access.guest?.fullName || null;
     const [project] = await db.select({ coupleId: s.weddingProjects.coupleId, createdBy: s.couples.createdBy }).from(s.weddingProjects).innerJoin(s.couples, eq(s.couples.id, s.weddingProjects.coupleId)).where(eq(s.weddingProjects.id, access.inv.projectId));
+    const pendingBefore = await db.$count(s.guestPhotos, and(eq(s.guestPhotos.invitationId, access.inv.id), eq(s.guestPhotos.status, "pending")));
     const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0).slice(0, 5);
     if (!files.length) return { error: "Fotoğraf seçin." };
     for (const file of files) {
       // Dosya özeldir: misafirler yalnızca çiftin onayladığı fotoğrafları görür
       const media = await storeUpload(file, { purpose: "guest_photo", ownerUserId: project.createdBy, coupleId: project.coupleId, accessLevel: "private", allow: ["image"] });
       await db.insert(s.guestPhotos).values({ invitationId: access.inv.id, mediaId: media.id, guestId: access.guest?.id ?? null, uploaderName: name });
+    }
+    // Çifte yalnızca onay kuyruğu boşken ilk yüklemede haber verilir (her fotoğrafta e-posta yağmasın)
+    if (pendingBefore === 0) {
+      const partners = await db.select({ userId: s.coupleMembers.userId }).from(s.coupleMembers).where(and(eq(s.coupleMembers.coupleId, project.coupleId), eq(s.coupleMembers.role, "partner")));
+      for (const p of partners) await notify(p.userId, { type: "guest_photo", title: "Misafirlerinizden yeni fotoğraflar geldi", body: "Onayladığınız fotoğraflar misafir galerisinde görünür.", link: "/panel/fotograflar" });
     }
     revalidatePath("/panel/fotograflar");
     return { ok: true, message: files.length > 1 ? `${files.length} fotoğraf çifte iletildi. Teşekkürler!` : "Fotoğrafınız çifte iletildi. Teşekkürler!" };

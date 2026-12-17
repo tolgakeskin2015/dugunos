@@ -1,7 +1,7 @@
 "use server";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -11,6 +11,7 @@ import { TIME_RE, starterItems, toMinutes } from "@/lib/day-plan";
 import { maskContactInfo } from "@/lib/quotes";
 import { AuthzError, assertCouple } from "@/server/authz";
 import { eligibleVendors } from "@/server/queries/real-weddings";
+import { notify } from "@/server/notify";
 
 const PATH = "/panel/dugun-gunu";
 const MAX_ITEMS = 150;
@@ -41,12 +42,24 @@ export async function saveDayItem(_: ActionState, fd: FormData): Promise<ActionS
     // Akış firmalarla paylaşılabildiği için notlarda iletişim bilgisi tutulmaz
     const notes = d.notes ? maskContactInfo(d.notes).text : null;
     const values = { day: d.day ?? null, startTime: d.startTime, endTime: d.endTime ?? null, title: d.title, location: d.location, responsible: d.responsible, notes, businessId: d.businessId ?? null, updatedAt: new Date() };
+    let before: { businessId: string | null; startTime: string; day: string | null } | undefined;
     if (d.id) {
-      const res = await db.update(s.dayPlanItems).set(values).where(and(eq(s.dayPlanItems.id, d.id), eq(s.dayPlanItems.projectId, ctx.projectId))).returning({ id: s.dayPlanItems.id });
-      if (!res.length) return { error: "Madde bulunamadı." };
+      [before] = await db.select({ businessId: s.dayPlanItems.businessId, startTime: s.dayPlanItems.startTime, day: s.dayPlanItems.day }).from(s.dayPlanItems).where(and(eq(s.dayPlanItems.id, d.id), eq(s.dayPlanItems.projectId, ctx.projectId)));
+      if (!before) return { error: "Madde bulunamadı." };
+      await db.update(s.dayPlanItems).set(values).where(and(eq(s.dayPlanItems.id, d.id), eq(s.dayPlanItems.projectId, ctx.projectId)));
     } else {
       if ((await db.$count(s.dayPlanItems, eq(s.dayPlanItems.projectId, ctx.projectId))) >= MAX_ITEMS) return { error: `En fazla ${MAX_ITEMS} madde eklenebilir.` };
       await db.insert(s.dayPlanItems).values({ projectId: ctx.projectId, ...values });
+    }
+    // Firmaya haber: yeni atama ya da atanmış görevin saati/günü değişti
+    if (values.businessId) {
+      const fresh = !before || before.businessId !== values.businessId;
+      const moved = before && !fresh && (before.startTime !== values.startTime || before.day !== values.day);
+      if (fresh || moved) {
+        const managers = await db.select({ userId: s.businessMembers.userId }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, values.businessId), inArray(s.businessMembers.role, ["owner", "manager"])));
+        const title = fresh ? `${ctx.coupleName} düğün günü akışında size görev verdi: ${values.startTime} ${values.title}` : `${ctx.coupleName} düğün günü görevinizin saatini güncelledi: ${values.startTime} ${values.title}`;
+        for (const m of managers) await notify(m.userId, { type: "wedding_day_task", title, link: "/isletme/operasyon" });
+      }
     }
     revalidatePath(PATH);
     return { ok: true, message: d.id ? "Güncellendi." : "Akışa eklendi." };

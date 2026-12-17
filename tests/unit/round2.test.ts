@@ -84,3 +84,16 @@ describe("düğün günü akışı", () => {
     expect(night.map((x) => x.startTime)).toEqual(["08:00", "20:00", "00:30"]);
   });
 });
+
+import { stageSuggestions } from "@/lib/suggestions";
+describe("düğün takvimine göre öneriler", () => {
+  const base = { dayPlanItems: 0, photoSharing: false, giftRecords: 0, hasRealWedding: false, isPartner: true, canWeddingDay: true };
+  it("yaklaşırken akış ve fotoğraf, sonrasında defter ve hikâye önerilir", () => {
+    expect(stageSuggestions({ ...base, daysToWedding: 200 })).toHaveLength(0);
+    expect(stageSuggestions({ ...base, daysToWedding: 45 }).map((x) => x.href)).toEqual(["/panel/dugun-gunu"]);
+    expect(stageSuggestions({ ...base, daysToWedding: 10 }).map((x) => x.href)).toEqual(["/panel/dugun-gunu", "/panel/fotograflar"]);
+    expect(stageSuggestions({ ...base, daysToWedding: -3 }).map((x) => x.href)).toEqual(["/panel/hediye-defteri", "/panel/gercek-dugunumuz"]);
+    expect(stageSuggestions({ ...base, daysToWedding: -3, isPartner: false })).toHaveLength(0);
+    expect(stageSuggestions({ ...base, daysToWedding: null })).toHaveLength(0);
+  });
+});
