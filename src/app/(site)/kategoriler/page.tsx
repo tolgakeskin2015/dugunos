@@ -14,7 +14,14 @@ export default async function CategoriesPage() {
       <h1 className="font-serif text-4xl font-semibold text-plum">Tüm Kategoriler</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tree.map((p) => (
-          <Card key={p.id} className="p-5">
+          <Card key={p.id} className="overflow-hidden">
+            {p.imageUrl && (
+              <Link href={`/kategori/${p.slug}`} tabIndex={-1} aria-hidden>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.imageUrl} alt="" loading="lazy" className="aspect-[5/2] w-full object-cover" />
+              </Link>
+            )}
+            <div className="p-5">
             <Link href={`/kategori/${p.slug}`} className="flex items-center gap-3 text-lg font-semibold text-ink hover:text-brand">
               <Icon name={p.icon ?? "Tag"} className="size-6 text-brand" /> {p.name}
             </Link>
@@ -25,6 +32,7 @@ export default async function CategoriesPage() {
                 ))}
               </ul>
             )}
+            </div>
           </Card>
         ))}
       </div>
