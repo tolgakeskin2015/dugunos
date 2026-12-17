@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { TUIK_KAYNAK_URL, TUIK_YIL, fmtDec, fmtInt, type CityMarriage, type DistrictMarriage } from "@/lib/tuik";
+import { ADNKS_KAYNAK_URL, TUIK_KAYNAK_URL, TUIK_YIL, fmtDec, fmtInt, type CityMarriage, type DistrictMarriage } from "@/lib/tuik";
 import type { Faq } from "@/lib/geo-faq";
 
 function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -19,7 +19,7 @@ const change = (p: number | null) => (p === null ? undefined : p === 0 ? `${TUIK
 function Source() {
   return (
     <p className="mt-3 text-xs leading-5 text-muted">
-      Kaynak: TÜİK Evlenme İstatistikleri, {TUIK_YIL} (<a href={TUIK_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>). Değişim ve sıralama bu verilerden hesaplanmıştır.
+      Kaynak: TÜİK Evlenme İstatistikleri, {TUIK_YIL} (<a href={TUIK_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>) ve Adrese Dayalı Nüfus Kayıt Sistemi, {TUIK_YIL} (<a href={ADNKS_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>). Değişim, sıralama ve bin kişi başına evlenme bu verilerden hesaplanmıştır.
     </p>
   );
 }
@@ -30,11 +30,13 @@ export function CityMarriageCard({ m, citySlug, districtNames }: { m: CityMarria
   return (
     <Card className="p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{m.il} evlilik istatistikleri</h2>
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label={`${TUIK_YIL} evlenme sayısı`} value={fmtInt(m.y2025)} note={change(m.changePct)} />
         <Stat label="Türkiye sıralaması" value={`${m.rank}. il`} note={`${m.rankOf} il arasında`} />
         <Stat label="En çok evlenilen aylar" value={m.topMonths[0]} note={m.topMonths.slice(1).join(", ")} />
         <Stat label="Ortalama ilk evlenme yaşı" value={`${fmtDec(m.ageFemale)} / ${fmtDec(m.ageMale)}`} note={`Kadın / erkek · Türkiye: ${fmtDec(m.trAgeFemale)} / ${fmtDec(m.trAgeMale)}`} />
+        <Stat label={`Nüfus (${TUIK_YIL})`} value={fmtInt(m.nufus)} note={m.beldeKoyPct > 0 ? `Nüfusun %${fmtDec(m.beldeKoyPct)} kadarı belde ve köylerde` : undefined} />
+        <Stat label="Bin kişi başına evlenme" value={fmtDec(m.rate)} note={`Türkiye: ${fmtDec(m.trRate)}`} />
       </div>
       {top.length > 0 && (
         <>
@@ -59,11 +61,13 @@ export function DistrictMarriageCard({ name, cityName, d, m }: { name: string; c
   return (
     <Card className="p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{name} evlilik istatistikleri</h2>
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label={`${TUIK_YIL} evlenme sayısı`} value={fmtInt(d.y2025)} note={change(d.changePct)} />
         <Stat label={`${cityName} içindeki sırası`} value={`${d.rankInCity}. ilçe`} note={`${d.districtsInCity} ilçe arasında · il içindeki payı %${fmtDec(d.sharePct)}`} />
         <Stat label={`En çok evlenilen aylar (${cityName} geneli)`} value={m.topMonths[0]} note={m.topMonths.slice(1).join(", ")} />
         <Stat label={`Ortalama ilk evlenme yaşı (${cityName})`} value={`${fmtDec(m.ageFemale)} / ${fmtDec(m.ageMale)}`} note="Kadın / erkek" />
+        <Stat label={`Nüfus (${TUIK_YIL})`} value={fmtInt(d.nufus)} note={d.beldeKoyPct > 0 ? `Nüfusun %${fmtDec(d.beldeKoyPct)} kadarı belde ve köylerde` : undefined} />
+        <Stat label="Bin kişi başına evlenme" value={fmtDec(d.rate)} note={`${cityName}: ${fmtDec(d.cityRate)} · Türkiye: ${fmtDec(m.trRate)}`} />
       </div>
       <Source />
     </Card>
@@ -78,7 +82,7 @@ export function marriageFaq(input: { place: string; cityName: string; m: CityMar
   const ch = d ? d.changePct : m.changePct;
   out.push({
     s: `${place} bölgesinde yılda kaç düğün yapılıyor?`,
-    c: `TÜİK verilerine göre ${TUIK_YIL} yılında ${place} için ${fmtInt(n)} evlenme kaydedildi${ch === null ? "" : `; bu sayı bir önceki yıla göre %${fmtDec(Math.abs(ch))} ${ch >= 0 ? "arttı" : "azaldı"}`}.${d ? ` İlçe, ${cityName} ilinin ${d.districtsInCity} ilçesi arasında ${d.rankInCity}. sırada.` : ` ${cityName}, evlenme sayısında ${m.rankOf} il arasında ${m.rank}. sırada.`}`,
+    c: `TÜİK verilerine göre ${TUIK_YIL} yılında ${place} için ${fmtInt(n)} evlenme kaydedildi${ch === null ? "" : `; bu sayı bir önceki yıla göre %${fmtDec(Math.abs(ch))} ${ch >= 0 ? "arttı" : "azaldı"}`}.${d ? ` İlçe, ${cityName} ilinin ${d.districtsInCity} ilçesi arasında ${d.rankInCity}. sırada.` : ` ${cityName}, evlenme sayısında ${m.rankOf} il arasında ${m.rank}. sırada.`} Bu, ${fmtInt(d ? d.nufus : m.nufus)} kişilik nüfusa göre bin kişi başına ${fmtDec(d ? d.rate : m.rate)} evlenme demek (Türkiye: ${fmtDec(m.trRate)}).`,
   });
   out.push({
     s: `${cityName} ilinde en çok hangi aylarda düğün yapılıyor?`,

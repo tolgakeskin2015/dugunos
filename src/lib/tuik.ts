@@ -4,11 +4,12 @@
  */
 import data from "@/content/yerel/tuik-evlilik.json";
 
-type Il = { il: string; y2024: number; y2025: number; aylar: number[]; ilkYasErkek: number; ilkYasKadin: number; ilce: Record<string, [number, number]> };
+type Il = { il: string; y2024: number; y2025: number; aylar: number[]; ilkYasErkek: number; ilkYasKadin: number; ilce: Record<string, [number, number, number, number]> };
 const D = data as unknown as { kaynak: string; turkiye: Omit<Il, "il" | "ilce">; iller: Record<string, Il> };
 
 export const TUIK_YIL = 2025;
 export const TUIK_KAYNAK_URL = "https://veriportali.tuik.gov.tr/tr/databrowser/tuik/TR,DF_EVLENME_IL_ILCE,1.0";
+export const ADNKS_KAYNAK_URL = "https://veriportali.tuik.gov.tr/tr/databrowser/tuik/TR,DF_ADNKS_T22,1.0";
 export const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
 export type CityMarriage = {
@@ -24,9 +25,19 @@ export type CityMarriage = {
   trAgeMale: number;
   trAgeFemale: number;
   topDistricts: { slug: string; n: number }[];
+  nufus: number;
+  beldeKoyPct: number;
+  /** Bin kişi başına evlenme (evlenme sayısı ÷ yıl sonu nüfusu × 1000), hesaplanmış. */
+  rate: number;
+  trRate: number;
 };
 
-export type DistrictMarriage = { y2024: number; y2025: number; changePct: number | null; rankInCity: number; districtsInCity: number; sharePct: number };
+export type DistrictMarriage = { y2024: number; y2025: number; changePct: number | null; rankInCity: number; districtsInCity: number; sharePct: number; nufus: number; beldeKoyPct: number; rate: number; cityRate: number };
+
+const per1000 = (n: number, pop: number) => (pop ? Math.round((n / pop) * 10000) / 10 : 0);
+const pct1 = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+const popOf = (c: Il) => Object.values(c.ilce).reduce((a, v) => [a[0] + v[2], a[1] + v[3]], [0, 0]);
+const trPop = Object.values(D.iller).reduce((a, c) => a + popOf(c)[0], 0);
 
 export function pctChange(prev: number, cur: number): number | null {
   if (!prev) return null;
@@ -45,6 +56,7 @@ export function cityMarriage(citySlug: string): CityMarriage | null {
     .map(([slug, v]) => ({ slug, n: v[1] }))
     .filter((d) => d.n > 0)
     .sort((a, b) => b.n - a.n);
+  const [nufus, bk] = popOf(c);
   return {
     il: c.il,
     y2024: c.y2024,
@@ -58,6 +70,10 @@ export function cityMarriage(citySlug: string): CityMarriage | null {
     trAgeMale: D.turkiye.ilkYasErkek,
     trAgeFemale: D.turkiye.ilkYasKadin,
     topDistricts,
+    nufus,
+    beldeKoyPct: pct1(bk, nufus),
+    rate: per1000(c.y2025, nufus),
+    trRate: per1000(D.turkiye.y2025, trPop),
   };
 }
 
@@ -72,7 +88,11 @@ export function districtMarriage(citySlug: string, districtSlug: string): Distri
     changePct: pctChange(v[0], v[1]),
     rankInCity: all.indexOf(v[1]) + 1,
     districtsInCity: all.length,
-    sharePct: c.y2025 ? Math.round((v[1] / c.y2025) * 1000) / 10 : 0,
+    sharePct: pct1(v[1], c.y2025),
+    nufus: v[2],
+    beldeKoyPct: pct1(v[3], v[2]),
+    rate: per1000(v[1], v[2]),
+    cityRate: per1000(c.y2025, popOf(c)[0]),
   };
 }
 
