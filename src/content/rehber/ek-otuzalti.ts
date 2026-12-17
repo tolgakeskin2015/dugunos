@@ -1,6 +1,6 @@
 import type { Guide } from "./types";
 
-/** 36. dalga: evlilik yıldönümü isimleri, gelin hazırlığı kaç saat sürer, damat tıraşı geleneği, gelinlik temizleme ve saklama, nişan süsleme fikirleri, kız ve erkek tarafının görevleri. */
+/** 36. dalga: evlilik yıldönümü isimleri, gelin hazırlığı kaç saat sürer, damat tıraşı geleneği, uzun kollu gelinlik, nişan süsleme fikirleri, kız ve erkek tarafının görevleri. */
 const D = "2026-12-17";
 
 export const EK_OTUZALTI: Guide[] = [
@@ -190,77 +190,72 @@ Damat tarafının diğer hazırlıkları için bkz. [Damadın yapılacaklar list
     related: ["sagdic-nedir-gorevleri", "damat-sakal-modelleri", "gelin-alma-gelenekleri", "damadin-yapilacaklar-listesi"],
   },
   {
-    slug: "gelinlik-temizleme-ve-saklama",
-    title: "Gelinlik Temizleme ve Saklama: Düğünden Sonra Ne Yapılmalı?",
-    metaTitle: "Gelinlik Temizleme ve Saklama: Düğünden Sonra Ne Yapılmalı?",
-    description: "Düğünden sonra gelinlik nasıl temizlenir ve saklanır? Leke türleri, kuru temizleme, kutu ve askı seçimi, sararmayı önleme, satma veya bağışlama seçenekleri adım adım.",
+    slug: "uzun-kollu-gelinlik",
+    title: "Uzun Kollu Gelinlik: Modeller, Kumaşlar ve Seçim İpuçları",
+    metaTitle: "Uzun Kollu Gelinlik Modelleri: Dantel, Tül ve Saten",
+    description: "Uzun kollu gelinlik kimlere yakışır, hangi mevsimde tercih edilir? Dantel, tül ve saten kol modelleri, kol kesimleri, vücut tipine göre seçim ve prova sırasında dikkat edilecekler.",
     audience: "gelin",
     topic: "gelinlik",
-    keywords: ["gelinlik temizleme", "gelinlik nasıl saklanır", "gelinlik kuru temizleme", "gelinlik sararması", "düğünden sonra gelinlik"],
+    keywords: ["uzun kollu gelinlik", "dantel kollu gelinlik", "tül kollu gelinlik", "kış gelinliği", "kapalı gelinlik modelleri"],
     image: "/images/kategori/gelinlik.webp",
     published: D,
     updated: D,
-    excerpt: "Gelinliğin düğünden sonra temizlenmesi, sararmadan saklanması ve ikinci hayat seçenekleri.",
-    body: `Düğün bittikten sonra gelinlik çoğu zaman bir köşeye asılıp unutulur. Oysa üzerindeki görünmez lekeler zamanla sararmaya, kumaş da yanlış koşullarda bozulmaya yol açabilir. Gelinliği yıllarca güzel tutmak ya da satmak istiyorsanız, düğünden sonraki birkaç hafta belirleyicidir.
+    excerpt: "Uzun kollu gelinliklerin kol modelleri, kumaşları, mevsim ve vücut tipine göre seçimi.",
+    body: `Uzun kollu gelinlikler zarif, zamansız ve romantik bir görünüm sunar. Kış düğünlerinde sıcak tutar, nikâh ve dinî törenlerde kapalı bir görünüm isteyen gelinlerin ihtiyacını karşılar, aynı zamanda modern ve iddialı tasarımlarda da sıkça karşımıza çıkar.
 
-## Neden hemen temizlenmeli?
+## Kimler tercih eder?
 
-- Ter, parfüm, içecek ve yemek lekeleri ilk gün görünmeyebilir ama zamanla kumaşta sarı veya kahverengi izler bırakabilir.
-- Etek ucundaki toz ve çim lekeleri bekledikçe kumaşa işler.
-- Lekeler ne kadar tazeyken temizlenirse çıkma ihtimali o kadar yüksektir.
+- **Kış ve sonbahar gelinleri:** Soğuk havada hem şık hem pratik bir çözümdür. Bkz. [Kış düğünü rehberi](/rehber/kis-dugunu-rehberi).
+- **Kapalı görünüm isteyenler:** Tesettürlü olmasa da kollarını kapatmak isteyen gelinler için idealdir. Tesettür modeller için bkz. [Tesettür gelinlik seçimi](/rehber/tesettur-gelinlik-secimi).
+- **Klasik ve romantik stil sevenler:** Dantel kollar zamansız bir zarafet sunar.
+- **Kollarını gizlemek isteyenler:** Şeffaf tül veya dantel kollar, tamamen kapatmadan hafif bir örtü sağlar.
 
-Bu yüzden gelinliği **düğünden sonraki ilk birkaç hafta içinde** temizletmek idealdir.
+## Kol modelleri
 
-## Temizlemeden önce
+### Dantel kol
 
-1. Gelinliği iyi ışıkta inceleyin ve lekeli bölgeleri not alın (etek ucu, koltuk altı, yaka, ön kısım).
-2. Leke türünü bilmek temizleyiciye yardımcı olur: içecek, makyaj, yağ, çim veya toprak.
-3. Evde lekeye su, sabun veya leke çıkarıcı uygulamayın; özellikle saten ve ipekte iz bırakabilir.
-4. Taş, boncuk ve işleme detaylarını fotoğraflayın; temizlik sonrası kontrol için işinize yarar.
+En sevilen modeldir. Gelinliğin gövdesindeki dantelle devam eden kollar bütünlüklü ve zarif bir görünüm verir.
 
-## Profesyonel temizlik
+### Şeffaf tül kol
 
-- Gelinlik ve abiye konusunda deneyimli bir temizleyici seçin; her kuru temizlemeci bu kumaşlarla çalışmaz.
-- Kumaş türünü ve varsa üreticinin bakım etiketini iletin. Bkz. [Gelinlik kumaşları](/rehber/gelinlik-kumaslari).
-- Taşlı ve işlemeli bölümlerin nasıl korunacağını sorun.
-- Teslim alırken lekeli bölgeleri birlikte kontrol edin.
+Hafif ve uçuşan bir etki yaratır; ilkbahar ve yaz düğünlerinde de rahatlıkla giyilir.
 
-## Doğru saklama
+### Saten ve krep kol
 
-### Kutu mu, askı mı?
+Sade ve modern gelinliklerde tercih edilir; yapılı ve şık bir görünüm sağlar.
 
-- **Asitsiz saklama kutusu** ve asitsiz kâğıt, uzun süreli saklama için en güvenli yöntemdir. Gelinlik katlanırken kıvrım yerlerine kâğıt konur.
-- **Askıda saklama** ağır gelinliklerde omuz ve askılarda esnemeye yol açabilir. Askıda tutulacaksa gelinliğin iç askı kurdeleleri kullanılmalıdır.
+### Balon ve volanlı kol
 
-### Ortam
+Romantik ve iddialı bir tarzdır; bilekte toplanan balon kollar son yıllarda öne çıkan modellerdendir.
 
-- Serin, kuru ve karanlık bir yer seçin; doğrudan güneş ışığı ve nem sararma ile küf riskini artırır.
-- Plastik kılıflar nemi hapsedebilir; nefes alan pamuklu kılıflar daha uygundur.
-- Bodrum ve çatı katı gibi sıcaklığı çok değişen alanlardan kaçının.
+### Çıkarılabilir kol veya bolero
 
-### Düzenli kontrol
+Törende kapalı, eğlencede açık iki farklı görünüm isteyenler için çözümdür. Bkz. [Gelinlik bolero ve pelerin](/rehber/gelinlik-bolero-ve-pelerin).
 
-Yılda bir kez kutuyu açıp gelinliği havalandırmak ve kâğıtları kontrol etmek, olası sorunları erken fark etmenizi sağlar.
+## Vücut tipine göre ipuçları
 
-## Duvak, ayakkabı ve aksesuarlar
+- **Kolları ince olanlar:** Hacimli balon veya volanlı kollar dengeli bir görünüm sağlar.
+- **Kolları dolgun olanlar:** Bileğe doğru daralan, ince dantel veya tül kollar daha uyumludur.
+- **Kısa boylu gelinler:** Bileği açıkta bırakan veya bileğe kadar uzanan kollar boyu uzun gösterir; parmaklara kadar uzanan kollar boyu kısaltabilir.
+- **Geniş omuzlar:** V yaka ile birleşen uzun kollar omuz hattını dengeler. Bkz. [Gelinlik yaka modelleri](/rehber/gelinlik-yaka-modelleri).
 
-Duvağı ayrı bir kâğıda sararak saklayın; tül ezilmeye çok hassastır. Takılar için ayrı bir rehberimiz var: [Düğün takılarını saklama](/rehber/dugun-takilarini-saklama). Buketinizi kurutmak isterseniz bkz. [Gelin buketi saklama](/rehber/gelin-buketi-saklama).
+## Prova sırasında dikkat edilecekler
 
-## İkinci hayat: satmak, kiralamak, bağışlamak
+1. Kolları kaldırıp indirerek hareket rahatlığını test edin; dans ve sarılmalarda kol dikişleri gerilmemeli.
+2. Kol boyunun bilekte doğru bittiğinden emin olun.
+3. Şeffaf kollarda kumaşın tenle uyumlu bir tonda olmasına dikkat edin.
+4. Yaz düğünlerinde kolların sıcak tutup tutmadığını düşünün; nefes alan kumaşlar seçin.
 
-- **Satmak:** Temizlenmiş ve iyi saklanmış gelinlik ikinci elde çok daha kolay alıcı bulur. Bkz. [İkinci el gelinlik](/rehber/ikinci-el-gelinlik).
-- **Dönüştürmek:** Gelinliğin kumaşından vaftiz elbisesi, yastık kılıfı ya da hatıra objesi yaptırılabilir.
-- **Bağışlamak:** Bazı dernekler ve sosyal yardım kuruluşları gelinlik bağışı kabul eder; önceden iletişime geçin.`,
+Prova süreci için bkz. [Gelinlik provası](/rehber/gelinlik-provasi). Kumaş seçenekleri için bkz. [Gelinlik kumaşları](/rehber/gelinlik-kumaslari).`,
     faq: [
-      { q: "Gelinlik düğünden ne kadar sonra temizletilmeli?", a: "Lekeler tazeyken çıkması daha kolay olduğu için düğünden sonraki ilk birkaç hafta içinde temizletmek idealdir." },
-      { q: "Gelinlik askıda mı saklanır, kutuda mı?", a: "Uzun süreli saklama için asitsiz kâğıtla birlikte asitsiz bir kutu en güvenli yöntemdir. Ağır gelinlikler askıda omuzlardan esneyebilir." },
-      { q: "Gelinlik neden sararır?", a: "Görünmeyen ter, içecek ve parfüm lekeleri, nem, güneş ışığı ve uygun olmayan saklama malzemeleri zamanla sararmaya yol açabilir." },
+      { q: "Uzun kollu gelinlik yazın giyilir mi?", a: "Evet. Şeffaf tül veya ince dantel kollar hafif ve nefes alan bir yapıya sahiptir; ilkbahar ve yaz düğünlerinde de rahatlıkla giyilebilir." },
+      { q: "Uzun kollu gelinlik kimlere yakışır?", a: "Kış gelinleri, kapalı bir görünüm isteyenler ve klasik, romantik stili sevenler için idealdir. Kol modeli vücut tipine göre seçildiğinde hemen her gelinin üzerinde şık durur." },
+      { q: "Çıkarılabilir kollu gelinlik olur mu?", a: "Olur. Çıkarılabilir kollar veya bolero ile törende kapalı, eğlencede açık iki farklı görünüm elde edebilirsiniz." },
     ],
     services: [
       { label: "Gelinlik", href: "/kategori/gelinlik" },
-      { label: "İkinci el ürünler", href: "/kategori/ikinci-el-urunler" },
     ],
-    related: ["ikinci-el-gelinlik", "gelinlik-kumaslari", "dugun-takilarini-saklama", "gelin-buketi-saklama"],
+    related: ["gelinlik-bolero-ve-pelerin", "tesettur-gelinlik-secimi", "gelinlik-yaka-modelleri", "gelinlik-kumaslari"],
   },
   {
     slug: "nisan-susleme-fikirleri",

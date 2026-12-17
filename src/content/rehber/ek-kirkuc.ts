@@ -369,7 +369,7 @@ Nişandan sonraki süreç için bkz. [Nişan ile düğün arası](/rehber/nisan-
 
 - **Kiralık kıyafet ve eşyalar:** Damatlık, gelinlik, aksesuar veya dekor kiraladıysanız iade tarihlerini kaçırmayın.
 - **Kalan ödemeler:** Tedarikçilere yapılacak son ödemeleri tamamlayın ve makbuzları saklayın. Bkz. [Düğün sözleşmesi nelere dikkat](/rehber/dugun-sozlesmesi-nelere-dikkat).
-- **Gelinlik bakımı:** Kendi gelinliğinizse temizliğe vermeyi planlayın. Bkz. [Gelinlik temizleme ve saklama](/rehber/gelinlik-temizleme-ve-saklama).
+- **Gelinlik bakımı:** Kendi gelinliğinizse temizliğe vermeyi planlayın. Bkz. [Gelinlik temizliği ve saklama](/rehber/gelinlik-temizligi-ve-saklama).
 
 ## İlk iki-dört hafta
 
