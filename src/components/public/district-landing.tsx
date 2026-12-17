@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Breadcrumbs, BusinessGrid } from "./listing";
 import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "./geo-content";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
-import { firmCountsByParentCategory, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { firmCountsByParentCategory, firmTotal, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { PlaceExtras } from "./geo-place-extras";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
 
 type City = { id: number; name: string; slug: string; region: string | null; seoEnabled: boolean };
@@ -19,23 +20,24 @@ export async function districtMetadata(city: City, district: District): Promise<
 }
 
 export async function DistrictLanding({ city, district }: { city: City; district: District }) {
-  const [tree, counts, firms, siblings, text] = await Promise.all([
+  const [tree, counts, firms, siblings, text, total] = await Promise.all([
     getCategoryTree(),
     firmCountsByParentCategory(city.id, district.id),
     listPublicBusinesses({ cityId: city.id, districtId: district.id, limit: 12 }),
     getCityDistricts(city.id),
     getSeoText(seoPath(city.slug, district.slug)),
+    firmTotal(city.id, district.id),
   ]);
-  const total = firms.length;
   const fallback =
     `${district.name}, ${city.name} iline bağlı bir ilçedir. ` +
     (total > 0
       ? `DüğünOS'ta ${district.name} bölgesine hizmet veren doğrulanmış işletmeler aşağıda kategori kategori listeleniyor.`
       : `${district.name} için işletme doğrulamaları sürüyor. ${city.name} genelindeki işletmelere göz atabilir, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını kullanabilirsiniz.`);
   const name = `${district.name} Düğün ve Evlilik Hizmetleri`;
+  const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }];
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
-      <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }]} />
+      <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
         <h1 className="font-serif text-4xl font-semibold text-plum">{text?.title || name}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
@@ -51,6 +53,7 @@ export async function DistrictLanding({ city, district }: { city: City; district
         <NikahInfo place={district.name} />
         <PlanCta />
       </div>
+      <PlaceExtras place={`${district.name}, ${city.name}`} shortName={district.name} base={`/${city.slug}/${district.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} />
       <LinkCloud title={`${city.name} ilindeki diğer ilçeler`} items={siblings.filter((d) => d.id !== district.id).map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}` }))} />
     </div>
   );

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { saveSeoText, setDistrictSeo, setGeoSeoBulk } from "@/server/actions/geo-seo";
-import { indexableCategoryPaths } from "@/server/queries/geo-seo";
+import { indexableCategoryPaths, priceRows } from "@/server/queries/geo-seo";
+import { priceStats } from "@/lib/price-stats";
 import { createBusiness, createUser, db, eq, form, loginAs, s } from "../support/factory";
 
 async function adminWithRole(key: string) {
@@ -74,5 +75,21 @@ describe("il/ilçe SEO yayını", () => {
     const cleared = await saveSeoText(undefined, form({ path, title: "", metaDescription: "", intro: "" }));
     expect(cleared?.ok).toBe(true);
     expect(await db.select().from(s.seoTexts).where(eq(s.seoTexts.path, path))).toHaveLength(0);
+  });
+
+  it("fiyat aralığı yalnızca bölgedeki onaylı işletmelerin kendi fiyatlarından hesaplanır", async () => {
+    const [gelinlik] = await db.select().from(s.categories).where(eq(s.categories.slug, "gelinlik"));
+    expect(priceStats(await priceRows([gelinlik.id], city.id, district.id))).toEqual([]);
+    const prices = [20_000_00, 35_000_00, 50_000_00];
+    for (let i = 0; i < 3; i++) await db.update(s.businesses).set({ priceFrom: prices[i], priceUnit: "paket" }).where(eq(s.businesses.id, created[i]));
+    // Bekleyen (onaysız) işletmenin fiyatı sayılmaz
+    const pending = await createBusiness((await createUser("business")).id, "pending");
+    await db.update(s.businesses).set({ cityId: VAN, districtId: district.id, primaryCategoryId: gelinlik.id, priceFrom: 1_00, priceUnit: "paket" }).where(eq(s.businesses.id, pending.id));
+    created.push(pending.id);
+    const stats = priceStats(await priceRows([gelinlik.id], city.id, district.id));
+    expect(stats).toEqual([{ unit: "paket", firms: 3, min: 20_000_00, median: 35_000_00, max: 50_000_00 }]);
+    // Başka kategori için fiyat yok
+    const [salon] = await db.select().from(s.categories).where(eq(s.categories.slug, "dugun-salonlari"));
+    expect(await priceRows([salon.id], city.id, district.id)).toEqual([]);
   });
 });
