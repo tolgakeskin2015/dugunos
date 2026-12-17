@@ -47,11 +47,12 @@ import { EK_YIRMIDOKUZ } from "./ek-yirmidokuz";
 import { EK_OTUZ } from "./ek-otuz";
 import { EK_OTUZBIR } from "./ek-otuzbir";
 import { EK_OTUZIKI } from "./ek-otuziki";
+import { EK_OTUZUC } from "./ek-otuzuc";
 
 export { AUDIENCES, TOPICS };
 export type { Audience, Guide, Topic };
 
-const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN, ...EK_FOTOGRAF, ...EK_DAVETIYE, ...EK_BALAYI, ...EK_ORGANIZASYON, ...EK_TOREN, ...EK_MISAFIR, ...EK_GELENEK, ...EK_GELENEK2, ...EK_RESMI, ...EK_HAZIRLIK, ...EK_YEDI, ...EK_SEKIZ, ...EK_DOKUZ, ...EK_ON, ...EK_ONBIR, ...EK_ONIKI, ...EK_ONUC, ...EK_ONDORT, ...EK_ONBES, ...EK_ONALTI, ...EK_ONYEDI, ...EK_ONSEKIZ, ...EK_ONDOKUZ, ...EK_YIRMI, ...EK_YIRMIBIR, ...EK_YIRMIIKI, ...EK_YIRMIUC, ...EK_YIRMIDORT, ...EK_YIRMIBES, ...EK_YIRMIALTI, ...EK_YIRMIYEDI, ...EK_YIRMISEKIZ, ...EK_YIRMIDOKUZ, ...EK_OTUZ, ...EK_OTUZBIR, ...EK_OTUZIKI];
+const ALL: Guide[] = [...GELIN_GUIDES, ...DAMAT_GUIDES, ...CIFT_GUIDES, ...EK_DAMAT, ...EK_HUKUK, ...EK_KINA, ...EK_CEYIZ, ...EK_CIFT, ...EK_GELINLIK, ...EK_GUZELLIK, ...EK_MEKAN, ...EK_FOTOGRAF, ...EK_DAVETIYE, ...EK_BALAYI, ...EK_ORGANIZASYON, ...EK_TOREN, ...EK_MISAFIR, ...EK_GELENEK, ...EK_GELENEK2, ...EK_RESMI, ...EK_HAZIRLIK, ...EK_YEDI, ...EK_SEKIZ, ...EK_DOKUZ, ...EK_ON, ...EK_ONBIR, ...EK_ONIKI, ...EK_ONUC, ...EK_ONDORT, ...EK_ONBES, ...EK_ONALTI, ...EK_ONYEDI, ...EK_ONSEKIZ, ...EK_ONDOKUZ, ...EK_YIRMI, ...EK_YIRMIBIR, ...EK_YIRMIIKI, ...EK_YIRMIUC, ...EK_YIRMIDORT, ...EK_YIRMIBES, ...EK_YIRMIALTI, ...EK_YIRMIYEDI, ...EK_YIRMISEKIZ, ...EK_YIRMIDOKUZ, ...EK_OTUZ, ...EK_OTUZBIR, ...EK_OTUZIKI, ...EK_OTUZUC];
 
 /** Derinleştirme bölümleri (derin/*.ts) yazının sonuna eklenir. */
 export const GUIDES: Guide[] = ALL.map((g) => (DERIN[g.slug] ? { ...g, body: `${g.body.trimEnd()}\n\n${DERIN[g.slug].trim()}` } : g));
