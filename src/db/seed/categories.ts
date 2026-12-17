@@ -37,7 +37,7 @@ export const CATEGORY_TREE: Group[] = [
     slug: "dugun-mekanlari", name: "Düğün Salonu", icon: "Landmark", moduleKey: "salon", image: "/images/kategori/salon.webp", showOnHome: true,
     children: [
       { slug: "dugun-salonlari", name: "Düğün salonu", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }, { key: "mekan_tipi", label: "Mekân tipi", type: "select", options: ["Kapalı", "Açık", "Kapalı + açık"], filterable: true }] },
-      { slug: "kir-dugunu", name: "Kır düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
+      { slug: "kir-dugunu", name: "Kır düğünü", image: "/images/kategori/kir-dugunu.webp", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
       { slug: "otel-dugunu", name: "Otel düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
       { slug: "tekne-dugunu", name: "Tekne düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
     ],
