@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description:
     "Planlamadan alışverişe, organizasyondan ev kurmaya kadar evliliğe dair her şey DüğünOS'ta. Çiftler ve işletmeler için yapay zekâ destekli evlilik platformu.",
   applicationName: "DüğünOS",
+  appleWebApp: { capable: true, title: "DüğünOS", statusBarStyle: "default" },
   openGraph: { siteName: "DüğünOS", locale: "tr_TR", type: "website" },
 };
 

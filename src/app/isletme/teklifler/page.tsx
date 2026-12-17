@@ -6,7 +6,11 @@ import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { BID_STATUS } from "@/lib/quotes";
 import { requireBusiness } from "@/server/authz";
-import { listBusinessTenders } from "@/server/queries/quotes";
+import { FOLLOW_UP_DAYS, listBusinessTenders, listFollowUps } from "@/server/queries/quotes";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { rejectBreakdown } from "@/lib/deals";
 
 export const metadata = { title: "Teklif Talepleri" };
 
@@ -20,13 +24,14 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
   const ctx = await requireBusiness();
   const { sekme } = await searchParams;
   const tab = TABS.find((t) => t.key === sekme)?.key ?? "yeni";
-  const all = await listBusinessTenders(ctx.businessId);
+  const [all, followUps] = await Promise.all([listBusinessTenders(ctx.businessId), listFollowUps(ctx.businessId)]);
   const groups = {
     yeni: all.filter((t) => t.status === "invited" && t.requestStatus === "open"),
     teklif: all.filter((t) => t.status === "bid" && t.bidStatus === "submitted" && t.requestStatus === "open"),
     kapanan: all.filter((t) => !(t.status === "invited" && t.requestStatus === "open") && !(t.status === "bid" && t.bidStatus === "submitted" && t.requestStatus === "open")),
   };
   const list = groups[tab];
+  const lost = tab === "kapanan" ? rejectBreakdown(await db.select({ rejectReason: s.bids.rejectReason }).from(s.bids).where(and(eq(s.bids.businessId, ctx.businessId), eq(s.bids.status, "rejected")))) : [];
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
@@ -38,6 +43,40 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
           <Link key={t.key} href={`/isletme/teklifler?sekme=${t.key}`} className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.key ? "brand-gradient text-white" : "bg-white ring-1 ring-line"}`}>{t.label} ({groups[t.key].length})</Link>
         ))}
       </nav>
+      {tab !== "kapanan" && followUps.length > 0 && (
+        <Card className="border-l-4 border-l-[#E9A23B] p-5">
+          <h2 className="font-semibold text-ink">Takip bekleyen teklifler ({followUps.length})</h2>
+          <p className="text-sm text-muted">
+            Teklif göndereli {FOLLOW_UP_DAYS} günden fazla oldu, çift henüz yazmadı. Kısa ve nazik bir takip mesajı çoğu zaman kararı hızlandırır; mesaj ekranındaki &ldquo;Hazır yanıt&rdquo; ile tek tıkla ekleyebilirsiniz.
+          </p>
+          <ul className="mt-3 divide-y divide-line">
+            {followUps.map((f) => (
+              <li key={f.tenderId} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span>
+                  <span className="font-medium text-ink">{f.couple}</span> · {f.category}
+                  {f.eventDate ? ` · ${formatDate(f.eventDate)}` : ""} · teklif {f.submittedAt ? formatDate(f.submittedAt) : ""}
+                </span>
+                <Link href={`/isletme/teklifler/${f.tenderId}#mesajlar`} className="font-medium text-brand hover:underline">Takip mesajı yaz</Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {lost.length > 0 && (
+        <Card className="p-5">
+          <h2 className="font-semibold text-ink">Tercih edilmeyen tekliflerin nedenleri</h2>
+          <p className="text-sm text-muted">Çiftlerin teklifi reddederken seçtiği nedenler. Fiyat ve tarih esnekliğinizi bu verilere göre ayarlayabilirsiniz.</p>
+          <ul className="mt-3 space-y-2">
+            {lost.map((r) => (
+              <li key={r.key} className="grid grid-cols-[180px_1fr_60px] items-center gap-3 text-sm">
+                <span className="truncate">{r.label}</span>
+                <span className="h-2 rounded-full bg-powder-50"><span className="block h-2 rounded-full bg-brand" style={{ width: `${r.pct}%` }} /></span>
+                <span className="text-right text-muted">{r.count} · %{r.pct}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {list.length === 0 ? (
         <EmptyState icon="Gavel" title="Bu listede talep yok" text="Firma profiliniz ve hizmet bölgeleriniz eksiksizse, bölgenizdeki çiftlerin talepleri buraya düşer." />
       ) : (

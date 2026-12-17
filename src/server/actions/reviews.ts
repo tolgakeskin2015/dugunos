@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { refreshReviewSummary } from "@/server/review-summary";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -213,6 +215,8 @@ export async function moderateReview(_: ActionState, fd: FormData): Promise<Acti
     const titles = { published: "Değerlendirmeniz yayınlandı", rejected: "Değerlendirmeniz yayınlanmadı", hidden: "Değerlendirmeniz yayından kaldırıldı" } as const;
     await notify(rv.authorUserId, { type: "review_status", title: titles[status], body: d.note || undefined, link: "/panel/rezervasyonlar" });
     if (status === "published") await notifyBusinessManagers(rv.businessId, { type: "new_review", title: `Yeni değerlendirme: ${rv.rating}/5`, link: "/isletme/yorumlar" });
+    // Yapay zekâ özeti yanıtı bekletmeden, istek bittikten sonra yenilenir
+    after(() => refreshReviewSummary(rv.businessId).catch((e) => console.error("[ai] summary refresh", e)));
     revalidatePath("/", "layout");
     return { ok: true, message: "Karar kaydedildi." };
   } catch (e) {

@@ -8,14 +8,14 @@ import { Icon } from "@/components/ui/icon";
 import { countdown } from "@/lib/budget";
 import { formatDate, formatTime, relativeDue, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
-import { buildSuggestions } from "@/lib/suggestions";
+import { buildSuggestions, stageSuggestions } from "@/lib/suggestions";
 import { toggleTask } from "@/server/actions/couple";
 import { hasCoupleScope, requireCouple } from "@/server/authz";
 import { getBudgetData, getDashboardExtras, getProject, getTasks, readiness } from "@/server/queries/couple";
 import { getSiteContent } from "@/server/queries/public";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
-import { guests } from "@/db/schema";
+import { dayPlanItems, giftRecords, guests, invitations, realWeddings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 type Tile = { label: string; slug: string; image: string; icon: string };
@@ -26,13 +26,21 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
   const ctx = { ...base, projectId: base.projectId! };
   const canBudget = hasCoupleScope(ctx, "budget") || ctx.scopes.some((x) => x.startsWith("budget:"));
   const canTasks = hasCoupleScope(ctx, "tasks");
-  const [{ project, cityName, districtName }, tasks, budget, extras, tiles, [{ n: guestTotal }]] = await Promise.all([
+  const [{ project, cityName, districtName }, tasks, budget, extras, tiles, [{ n: guestTotal }], [stage]] = await Promise.all([
     getProject(ctx),
     canTasks ? getTasks(ctx) : Promise.resolve([]),
     canBudget ? getBudgetData(ctx) : Promise.resolve(null),
     getDashboardExtras(ctx),
     getSiteContent<Tile[]>("home.categoryTiles"),
     db.select({ n: sql<number>`coalesce(sum(${guests.partySize}),0)`.mapWith(Number) }).from(guests).where(eq(guests.projectId, ctx.projectId)),
+    db
+      .select({
+        dayPlan: sql<number>`(select count(*)::int from ${dayPlanItems} where ${dayPlanItems.projectId} = ${ctx.projectId})`,
+        gifts: sql<number>`(select count(*)::int from ${giftRecords} where ${giftRecords.projectId} = ${ctx.projectId})`,
+        photoSharing: sql<boolean | null>`(select ${invitations.photoUploadEnabled} from ${invitations} where ${invitations.projectId} = ${ctx.projectId} limit 1)`,
+        story: sql<boolean>`exists (select 1 from ${realWeddings} where ${realWeddings.coupleId} = ${ctx.coupleId})`,
+      })
+      .from(sql`(select 1) as x`),
   ]);
   const cd = countdown(project.weddingDate, project.weddingTime ?? "20:00");
   const ready = readiness(tasks);
@@ -40,9 +48,14 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
   const openTasks = tasks.filter((t) => t.status !== "done");
   const shownTasks = [...tasks.filter((t) => t.status === "done").slice(-3), ...openTasks].slice(0, 7);
   const overdue = openTasks.filter((t) => t.dueDate && t.dueDate < today).length;
-  const suggestions = budget
-    ? buildSuggestions({ summary: budget.summary, overdueTasks: overdue, hasDate: !!project.weddingDate, partnerCount: extras.partnerCount, guestCount: guestTotal, plannedGuests: project.guestCount })
-    : [];
+  const daysToWedding = project.weddingDate ? Math.round((Date.parse(`${project.weddingDate}T12:00:00+03:00`) - Date.parse(`${today}T12:00:00+03:00`)) / 86400_000) : null;
+  const general = budget ? buildSuggestions({ summary: budget.summary, overdueTasks: overdue, hasDate: !!project.weddingDate, partnerCount: extras.partnerCount, guestCount: guestTotal, plannedGuests: project.guestCount }) : [];
+  // Sıra: uyarılar, düğün takvimine göre zamanı gelen araçlar, diğer öneriler
+  const suggestions = [
+    ...general.filter((x) => x.tone === "warning"),
+    ...stageSuggestions({ daysToWedding, dayPlanItems: Number(stage.dayPlan), photoSharing: stage.photoSharing, giftRecords: Number(stage.gifts), hasRealWedding: Boolean(stage.story), isPartner: ctx.role === "partner", canWeddingDay: hasCoupleScope(ctx, "wedding_day") }),
+    ...general.filter((x) => x.tone !== "warning"),
+  ];
 
   // Takvim: randevular + ödeme tarihleri + adım tarihleri (gerçek verilerden)
   const agenda = [

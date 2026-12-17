@@ -24,6 +24,7 @@ export type SearchResult = {
   /** İşletmenin takvim verisi (kaynak) var mı: varsa müsaitlik gerçek takvime göre hesaplanır */
   hasCalendar: boolean;
   responseHours: number | null;
+  styleTags: string[];
 };
 
 /** Gün aralığı (Türkiye saati) */
@@ -38,7 +39,7 @@ function dayRange(iso: string) {
  * - Puan: yalnızca yayınlanmış doğrulanmış değerlendirmeler.
  * - Yanıt süresi: son 180 gündeki en az 3 teklifin medyanı.
  */
-export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: string[]; cityId?: number }) {
+export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: string[]; cityId?: number; anyStyles?: string[] }) {
   const conds: SQL[] = [sql`b.status = 'approved'`];
   if (!isDemoEnv) conds.push(sql`b.is_demo = false`);
   if (ctx.cityId && f.ilce)
@@ -49,6 +50,12 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     conds.push(sql`(b.primary_category_id in (${ids}) or exists (select 1 from business_categories bc where bc.business_id = b.id and bc.category_id in (${ids})))`);
   }
   if (f.q) conds.push(sql`b.display_name ilike ${`%${f.q.replace(/[%_\\]/g, "\\$&")}%`}`);
+  if (f.stil) conds.push(sql`b.style_tags @> ${JSON.stringify([f.stil])}::jsonb`);
+  if (ctx.anyStyles?.length) conds.push(sql`exists (select 1 from jsonb_array_elements_text(b.style_tags) st where st in ${ctx.anyStyles})`);
+  for (const g of ["yaka", "etek", "kol", "tarz"] as const) {
+    const v = f[g];
+    if (v) conds.push(sql`coalesce(b.attributes -> ${g}, '[]'::jsonb) @> ${JSON.stringify([v])}::jsonb`);
+  }
   if (f.fiyat) conds.push(sql`b.price_from is not null and b.price_from <= ${f.fiyat}`);
   if (f.misafir) conds.push(sql`x.capacity is not null and x.capacity >= ${f.misafir}`);
   if (f.puan) conds.push(sql`x.rating is not null and x.rating >= ${f.puan}`);
@@ -94,7 +101,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
   const [rows, [{ total }]] = await Promise.all([
     db.execute<Record<string, unknown>>(sql`
       select b.id, b.slug, b.display_name, b.description, b.is_demo, c.name as city_name, d.name as district_name, k.name as category_name,
-             m.id as logo_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours
+             m.id as logo_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours, b.style_tags
       ${base} order by ${order} limit ${PAGE_SIZE} offset ${offset}`),
     db.execute<{ total: number }>(sql`select count(*)::int as total ${base}`),
   ]);
@@ -115,6 +122,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     capacity: r.capacity === null ? null : Number(r.capacity),
     hasCalendar: Boolean(r.has_calendar),
     responseHours: r.response_hours === null ? null : Number(r.response_hours),
+    styleTags: Array.isArray(r.style_tags) ? (r.style_tags as string[]) : [],
   }));
   return { items, total: Number(total) };
 }

@@ -1,10 +1,11 @@
 import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
 import { formatDate, formatTime } from "@/lib/dates";
 import { sendMessage } from "@/server/actions/quotes";
+import { TemplatePicker, type FilledTemplate } from "@/components/quotes/template-picker";
 
-type Msg = { id: string; body: string; masked: boolean; createdAt: Date; senderId: string; accountType: string; first: string | null };
+type Msg = { id: string; body: string; masked: boolean; automated?: boolean; createdAt: Date; senderId: string; accountType: string; first: string | null };
 
-export function MessageThread({ messages, viewerId, requestId, businessId, businessName, canSend, contactOpen }: { messages: Msg[]; viewerId: string; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean }) {
+export function MessageThread({ messages, viewerId, requestId, businessId, businessName, canSend, contactOpen, templates }: { messages: Msg[]; viewerId: string; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean; templates?: FilledTemplate[] }) {
   return (
     <section id="mesajlar" className="space-y-3">
       <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-2xl bg-ivory p-3">
@@ -15,7 +16,7 @@ export function MessageThread({ messages, viewerId, requestId, businessId, busin
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "bg-brand text-white" : "bg-white ring-1 ring-line"}`}>
                 <p className={`mb-0.5 text-[11px] ${mine ? "text-white/75" : "text-muted"}`}>
-                  {m.accountType === "business" ? businessName : (m.first ?? "Çift")} · {formatDate(m.createdAt, { day: "numeric", month: "short" })} {formatTime(m.createdAt)}
+                  {m.accountType === "business" ? businessName : (m.first ?? "Çift")} · {formatDate(m.createdAt, { day: "numeric", month: "short" })} {formatTime(m.createdAt)}{m.automated ? " · otomatik yanıt" : ""}
                 </p>
                 <p className="whitespace-pre-line break-words">{m.body}</p>
               </div>
@@ -27,6 +28,7 @@ export function MessageThread({ messages, viewerId, requestId, businessId, busin
         <ActionForm action={sendMessage} resetOnSuccess className="space-y-2">
           <input type="hidden" name="requestId" value={requestId} />
           <input type="hidden" name="businessId" value={businessId} />
+          {templates && <TemplatePicker templates={templates} target="body" />}
           <Textarea name="body" rows={2} maxLength={4000} required placeholder="Mesajınızı yazın…" aria-label="Mesaj" />
           <div className="flex flex-wrap items-center gap-3">
             <SubmitButton size="sm" pendingText="Gönderiliyor…">Gönder</SubmitButton>

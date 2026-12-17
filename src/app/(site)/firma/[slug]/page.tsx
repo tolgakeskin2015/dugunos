@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -20,6 +21,13 @@ import { PRICE_UNIT_LABEL } from "@/lib/search";
 import { businessResponseHours } from "@/server/queries/search";
 import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { getCities } from "@/server/queries/public";
+import { liveDealsForBusiness } from "@/server/queries/deals";
+import { DealCard } from "@/components/public/deal-card";
+import { RealWeddingCard } from "@/components/public/real-wedding-card";
+import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
+import { todayISO } from "@/lib/dates";
+import { MIN_REVIEWS_FOR_SUMMARY } from "@/server/review-summary";
+import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -59,9 +67,11 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
-  const [responseHours, favRow] = await Promise.all([
+  const [responseHours, favRow, deals, stories] = await Promise.all([
     businessResponseHours(b.id),
     viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
+    liveDealsForBusiness(b.id),
+    listPublishedRealWeddings({ businessId: b.id, limit: 4 }),
   ]);
   const isFav = favRow.length > 0;
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
@@ -110,9 +120,27 @@ export default async function BusinessProfile({ params }: P) {
       </Card>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
+          {deals.length > 0 && (
+            <Card>
+              <CardHeader title="Güncel kampanyalar" icon="Tag" />
+              <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">{deals.map((d) => <DealCard key={d.id} d={d} today={todayISO()} />)}</div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Hakkında" icon="Info" />
             <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>
+            {(b.styleTags.length > 0 || Object.keys(b.attributes).length > 0) && (
+              <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
+                {b.styleTags.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-1.5"><span className="mr-1 font-medium text-ink">Tarz:</span>
+                    {b.styleTags.filter(isStyleTag).map((t) => <Link key={t} href={`/ara?stil=${t}`} className="rounded-full bg-powder-50 px-2.5 py-0.5 text-brand hover:underline">{STYLE_TAGS[t]}</Link>)}
+                  </p>
+                )}
+                {(Object.keys(GELINLIK_ATTRIBUTES) as (keyof typeof GELINLIK_ATTRIBUTES)[]).filter((g) => b.attributes[g]?.length).map((g) => (
+                  <p key={g}><span className="mr-1 font-medium text-ink">{GELINLIK_ATTRIBUTES[g].label}:</span>{b.attributes[g].map((v) => (GELINLIK_ATTRIBUTES[g].options as Record<string, string>)[v]).filter(Boolean).join(", ")}</p>
+                ))}
+              </div>
+            )}
           </Card>
           {r.gallery.length > 0 && (
             <Card>
@@ -125,6 +153,12 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             </Card>
           )}
+          {stories.length > 0 && (
+            <Card>
+              <CardHeader title="Yer aldığı gerçek düğünler" icon="Camera" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Değerlendirmeler" icon="Star" />
             {r.reviews.length === 0 || !r.summary ? (
@@ -132,6 +166,13 @@ export default async function BusinessProfile({ params }: P) {
             ) : (
               <div className="px-5 pb-3">
                 <ReviewSummary s={r.summary} />
+                {b.reviewSummary && r.summary.count >= MIN_REVIEWS_FOR_SUMMARY && (
+                  <div className="mt-4 rounded-xl bg-powder-50 p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand"><Icon name="Sparkles" className="size-3.5" /> Yapay zekâ özeti</p>
+                    <p className="mt-1 text-sm leading-6 text-ink">{b.reviewSummary}</p>
+                    <p className="mt-1 text-xs text-muted">Yayınlanmış doğrulanmış değerlendirmelerden otomatik oluşturuldu; yorumların yerini tutmaz. Firma bu metni değiştiremez.</p>
+                  </div>
+                )}
                 <div className="mt-4 divide-y divide-line border-t border-line">
                   {r.reviews.map((rv) => <ReviewItem key={rv.id} r={rv} businessName={b.displayName} />)}
                 </div>

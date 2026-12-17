@@ -194,6 +194,9 @@ export const bids = pgTable(
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),
     status: varchar("status", { length: 16 }).notNull().default("draft"), // draft | submitted | withdrawn | accepted | rejected | expired
+    /** Çift reddederken seçtiği neden (işletme görür; çiftin kimliği dışında kişisel veri içermez) */
+    rejectReason: varchar("reject_reason", { length: 24 }), // price | date | style | other_vendor | plans_changed | no_response | other
+    rejectNote: varchar("reject_note", { length: 300 }),
     totalAmount: money("total_amount").notNull().default(0),
     validUntil: ts("valid_until"),
     paymentPlan: jsonb("payment_plan").$type<{ dueDate: string; amount: number; label: string }[]>().notNull().default([]),
@@ -535,4 +538,31 @@ export const favorites = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("favorites_uq").on(t.userId, t.targetType, t.targetId)],
+);
+
+/**
+ * İşletme kampanyaları (indirim / hediye). Yalnızca onaylı işletmeler yayınlar; bitiş tarihi zorunludur
+ * (süresiz "son fırsat" baskısı yok). Yönetici gerekirse kampanyayı yayından kaldırır (status=removed).
+ */
+export const businessDeals = pgTable(
+  "business_deals",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 120 }).notNull(),
+    description: text("description"),
+    kind: varchar("kind", { length: 12 }).notNull(), // percent | amount | gift
+    /** percent: 1–90 (yüzde); amount: kuruş; gift: null */
+    value: integer("value"),
+    terms: text("terms"),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    validUntil: date("valid_until", { mode: "string" }).notNull(),
+    status: varchar("status", { length: 12 }).notNull().default("active"), // active | paused | removed
+    isDemo: boolean("is_demo").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("business_deals_business_idx").on(t.businessId), index("business_deals_live_idx").on(t.status, t.validUntil), check("business_deals_dates_ck", sql`${t.validUntil} >= ${t.validFrom}`)],
 );

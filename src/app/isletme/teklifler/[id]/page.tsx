@@ -13,6 +13,8 @@ import { BID_STATUS } from "@/lib/quotes";
 import { declineTender, submitBid } from "@/server/actions/quotes";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessTender, getThread, markRead } from "@/server/queries/quotes";
+import { TemplatePicker } from "@/components/quotes/template-picker";
+import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 
 export const metadata = { title: "Teklif talebi" };
 
@@ -29,6 +31,12 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
   await markRead(thread.conversationId, ctx.viewer.id);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const open = t.r.status === "open" && t.t.status !== "declined" && (!t.bid || ["draft", "submitted", "withdrawn"].includes(t.bid.status));
+  const rawTemplates = await db.select().from(s.businessReplyTemplates).where(eq(s.businessReplyTemplates.businessId, ctx.businessId)).orderBy(s.businessReplyTemplates.title);
+  const templates = rawTemplates.map((x) => ({
+    id: x.id,
+    title: x.title,
+    body: fillTemplate(x.body, { cift: t.couple, tarih: t.r.eventDate ? formatDate(t.r.eventDate) : null, misafir: t.r.guestCount, firma: ctx.business.displayName }),
+  }));
   const lines = t.items.map((i) => `${i.description} | ${toTL(i.amount)}`).join("\n");
 
   return (
@@ -50,6 +58,13 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
         </div>
       </Card>
 
+      {t.bid?.status === "rejected" && t.bid.rejectReason && (
+        <Card className="border-amber-200 bg-amber-50/60 p-5 text-sm">
+          <p className="font-semibold text-amber-900">Çift bu teklifi tercih etmedi</p>
+          <p className="mt-1">Belirtilen neden: <strong>{REJECT_REASONS[t.bid.rejectReason as RejectReason] ?? "—"}</strong>{t.bid.rejectNote ? ` · “${t.bid.rejectNote}”` : ""}</p>
+          <p className="mt-1 text-muted">Bu bilgi yalnızca size gösterilir ve tekliflerinizi geliştirmeniz için paylaşılır.</p>
+        </Card>
+      )}
       {t.contact && (
         <Card className="bg-green-50/50 p-5 text-sm">
           <p className="font-semibold text-success">Teklifiniz kabul edildi 🎉</p>
@@ -72,6 +87,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
                   <Field label="Toplam (₺)" name="total" hint="Kalem varsa boş bırakın"><Input name="total" inputMode="numeric" defaultValue={t.bid && !t.items.length ? toTL(t.bid.totalAmount) : ""} /></Field>
                   <Field label="Geçerlilik (gün)" name="validDays"><Input name="validDays" type="number" min={1} max={90} defaultValue={14} required /></Field>
                 </div>
+                <TemplatePicker templates={templates} target="message" />
                 <Field label="Çifte mesajınız" name="message"><Textarea name="message" rows={3} minLength={10} maxLength={4000} required defaultValue={t.bid?.message ?? ""} /></Field>
                 <Field label="Kapora ve iptal koşulları" name="cancellationTerms"><Textarea name="cancellationTerms" rows={2} maxLength={2000} defaultValue={t.bid?.cancellationTerms ?? ""} /></Field>
                 <div className="flex items-center gap-3"><SubmitButton pendingText="Gönderiliyor…">{t.bid?.status === "submitted" ? "Teklifi güncelle" : "Teklifi gönder"}</SubmitButton><FormAlert /></div>
@@ -104,7 +120,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
         </Card>
         <Card className="p-5">
           <h2 className="mb-3 font-semibold">{t.couple} ile yazışma</h2>
-          <MessageThread messages={thread.messages} viewerId={ctx.viewer.id} requestId={t.r.id} businessId={ctx.businessId} businessName={ctx.business.displayName} canSend={t.t.status !== "declined"} contactOpen={t.bid?.status === "accepted"} />
+          <MessageThread messages={thread.messages} viewerId={ctx.viewer.id} requestId={t.r.id} businessId={ctx.businessId} businessName={ctx.business.displayName} canSend={t.t.status !== "declined"} contactOpen={t.bid?.status === "accepted"} templates={templates} />
         </Card>
       </div>
     </div>

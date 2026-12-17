@@ -33,7 +33,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     if (!allowed && viewer.accountType === "admin") {
       const perms = await getAdminPermissions(viewer.id);
       const reviewDoc = asset.purpose === "license" && perms.has("admin.businesses.review");
-      if (reviewDoc || perms.has("admin.sensitive.view")) {
+      // Gerçek düğün fotoğrafları yayından önce içerik ekibince denetlenir
+      const contentReview = asset.purpose === "real_wedding" && perms.has("admin.content.manage");
+      if (reviewDoc || contentReview || perms.has("admin.sensitive.view")) {
         allowed = true;
         await audit({ actorUserId: viewer.id, action: "media.view", entityType: "media_asset", entityId: asset.id, sensitive: true, metadata: { purpose: asset.purpose } });
       }
