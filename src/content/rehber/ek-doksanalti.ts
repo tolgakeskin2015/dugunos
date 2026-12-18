@@ -1,63 +1,61 @@
 import type { Guide } from "./types";
 
-/** 96. dalga: nikâh şahidi seçimi, abiye kiralama mı satın alma mı, düğün öncesi uyku düzeni, yeni evde ecza dolabı, damat fotoğraf pozları, nişan müzikleri. */
+/** 96. dalga: evlendirme dairesi hafta sonu, abiye kiralama mı satın alma mı, düğün öncesi uyku düzeni, yeni evde ecza dolabı, damat fotoğraf pozları, nişan müzikleri. */
 const D = "2026-12-18";
 
 export const EK_DOKSANALTI: Guide[] = [
   {
-    slug: "nikah-sahidi-secimi",
-    title: "Nikâh Şahidi Kim Olabilir? Seçimi ve Görevleri",
-    metaTitle: "Nikâh Şahidi Kim Olur? Şartlar, Seçim ve Görevler",
-    description: "Nikâh şahidi kim olabilir, kaç şahit gerekir, şahit nasıl seçilir? Genel şartlar, şahidin nikâh günü görevleri, kıyafet ve gelenekler için pratik rehber.",
+    slug: "evlendirme-dairesi-hafta-sonu",
+    title: "Evlendirme Dairesi Hafta Sonu Nikâh Kıyar mı?",
+    metaTitle: "Evlendirme Dairesi Hafta Sonu Açık mı? Nikâh Günleri",
+    description: "Evlendirme dairesi hafta sonu nikâh kıyar mı, başvuru hangi günler yapılır? Hafta sonu ve bayram nikâhı, randevu yoğunluğu ve çalışma saatlerini öğrenme yolları.",
     audience: "cift",
     topic: "hukuk",
-    keywords: ["nikah şahidi", "nikah şahidi kim olabilir", "nikah şahidi şartları", "kaç nikah şahidi gerekir", "nikah şahidi seçimi"],
+    keywords: ["evlendirme dairesi hafta sonu açık mı", "cumartesi nikah", "pazar günü nikah kıyılır mı", "evlendirme dairesi çalışma saatleri", "hafta sonu nikah randevusu"],
     image: "/images/hero-cift.webp",
     published: D,
     updated: D,
-    excerpt: "Nikâh şahidini seçerken bilinmesi gerekenler ve şahidin görevleri.",
-    body: `Resmî nikâhın en önemli parçalarından biri şahitlerdir. Nikâh memurunun karşısında, çiftin evlenme iradesine tanıklık eden bu kişiler hem yasal bir rol üstlenir hem de çoğu zaman çiftin en yakınları arasından seçilir.
+    excerpt: "Hafta sonu nikâhı, başvuru günleri ve evlendirme dairesi saatleri hakkında genel rehber.",
+    body: `Çalışan çiftlerin çoğu nikâhı hafta sonuna planlamak ister; davetliler için de cumartesi ve pazar en uygun günlerdir. Bu yüzden "evlendirme dairesi hafta sonu açık mı?" sorusu nikâh hazırlığında en sık sorulanlar arasındadır.
 
-> **Önemli:** Bu rehber genel bilgi amaçlıdır. Şahitlerle ilgili güncel şartları ve istenen belgeleri nikâh başvurusu yapacağınız evlendirme memurluğundan teyit edin.
+> **Önemli:** Evlendirme memurluklarının nikâh günleri, saatleri ve başvuru kabul zamanları belediyeden belediyeye değişir ve zaman içinde güncellenebilir. Kesin bilgi için başvuru yapacağınız belediyenin evlendirme memurluğunu arayın ya da resmî internet sitesini kontrol edin.
 
-## Kaç şahit gerekir?
+## Hafta sonu nikâh kıyılıyor mu?
 
-Türk Medeni Kanunu'na göre nikâh iki tanık huzurunda kıyılır. Uygulamada genellikle gelin ve damat birer şahit belirler. Belge ve başvuru süreci için: [Nikâh için gerekli belgeler](/rehber/nikah-icin-gerekli-belgeler)
+Pek çok belediye, talep yoğun olduğu için nikâh törenlerini cumartesi ve bazıları pazar günü de gerçekleştirir. Ancak bu her belediye için geçerli değildir; bazı memurluklar hafta sonu yalnızca belirli saatlerde ya da belirli salonlarda tören yapar. Rezervasyon süreci için: [Nikâh salonu rezervasyonu](/rehber/nikah-salonu-rezervasyonu)
 
-## Kimler şahit olabilir?
+## Başvuru ve tören ayrı şeylerdir
 
-Genel olarak şahitlerin ergin (18 yaşını doldurmuş) ve ayırt etme gücüne sahip olması gerekir. Yakın akraba, arkadaş ya da iş arkadaşı fark etmeksizin bu şartları taşıyan kişiler şahit olabilir. Yabancı uyruklu şahitler için ek belge istenip istenmediğini memurluğa önceden sorun.
+Nikâh töreni hafta sonu yapılabilse de evlenme başvurusu ve evrak teslimi çoğu memurlukta hafta içi mesai saatlerinde kabul edilir. Bu yüzden başvuru için ayrıca bir hafta içi gününü planlamanız gerekebilir: [Evlilik başvurusu nasıl yapılır?](/rehber/evlilik-basvurusu-nasil-yapilir)
 
-## Şahit nasıl seçilir?
+## Hafta sonu randevusu için ipuçları
 
-- **Güvenilir ve dakik biri olsun:** Şahit gelmezse nikâh ertelenebilir; zamanında orada olacak birini seçin.
-- **Kimliğini unutmasın:** Nikâh günü geçerli bir kimlik belgesi getirmesi gerekir.
-- **Anlamı olsun:** Pek çok çift sağdıç ve nedimeyi şahit olarak seçer: [Sağdıç nasıl seçilir?](/rehber/sagdic-nasil-secilir) ve [Nedime nasıl seçilir?](/rehber/nedime-nasil-secilir)
-- **Yedek düşünün:** Son dakika aksiliğine karşı törene katılacak ve şartları taşıyan bir yedek belirlemek rahatlatır.
+- **Erken davranın:** Bahar ve yaz aylarında hafta sonu saatleri hızla dolar.
+- **Online sistemleri kontrol edin:** Bazı belediyeler nikâh randevusunu internet üzerinden alır: [Online nikâh randevusu](/rehber/nikah-randevusu-online)
+- **Esnek saat seçin:** Sabah ya da öğle saatleri daha kolay bulunabilir: [Nikâh saati nasıl seçilir?](/rehber/nikah-saati-nasil-secilir)
+- **Alternatif salon sorun:** Aynı belediyenin farklı nikâh salonlarında boş saat olabilir.
 
-## Şahidin nikâh günü görevleri
+## Bayram ve resmî tatiller
 
-1. Törenden önce kimliğini memura teslim etmek ya da göstermek
-2. Nikâh masasında belirlenen yerde oturmak: [Nikâh masası oturma düzeni](/rehber/nikah-masasi-oturma-duzeni)
-3. Memurun sorusuyla tanıklığını teyit etmek ve evlenme kayıtlarını imzalamak: [Nikâhta imza](/rehber/nikahta-imza)
+Resmî tatil ve bayram günlerinde nikâh kıyılıp kıyılmadığı belediyeye göre değişir. Bayram arası nikâh planlıyorsanız tarihi kesinleştirmeden önce mutlaka memurlukla görüşün: [İki bayram arası düğün](/rehber/iki-bayram-arasi-dugun)
 
-## Şahit ne giyer?
+## Hafta içi nikâhın avantajları
 
-Şahitler fotoğraflarda gelin ve damadın hemen yanında yer alır. Düğünün kıyafet koduna uygun, gelin ve damadı gölgelemeyecek şık bir kıyafet tercih etmeleri yeterlidir. Nikâh kıyafetleri için: [Nikâha ne giyilir?](/rehber/nikaha-ne-giyilir)
+Hafta içi nikâh günleri genellikle daha kolay bulunur, salonlar daha az kalabalık olur ve tören daha sakin geçer. Küçük ve samimi bir nikâh düşünüyorsanız hafta içi bir akşam iyi bir seçenek olabilir: [Hafta içi düğün](/rehber/hafta-ici-dugun)
 
-## Gelenekler ve şakalar
+## Çalışma saatlerini nasıl öğrenirsiniz?
 
-Bazı yörelerde şahitlerin nikâh sırasında esprili sorular sorulması ya da nikâh şekeri dağıtması gibi küçük gelenekler vardır. Bunlar resmî sürecin parçası değildir; tören akışını bozmayacak şekilde, memurun izin verdiği ölçüde yapılmalıdır. Nikâh gelenekleri için: [Nikâh gelenekleri](/rehber/nikah-gelenekleri)`,
+Belediyenin resmî internet sitesi, çağrı merkezi ve evlendirme memurluğunun telefon numarası en güvenilir kaynaklardır. Sosyal medyadaki eski paylaşımlar ya da forumlardaki bilgiler güncel olmayabilir.`,
     faq: [
-      { q: "Nikâh için kaç şahit gerekir?", a: "Türk Medeni Kanunu'na göre nikâh iki tanık huzurunda kıyılır; uygulamada genellikle gelin ve damat birer şahit belirler." },
-      { q: "Nikâh şahidi kim olabilir?", a: "Genel olarak 18 yaşını doldurmuş ve ayırt etme gücüne sahip kişiler şahit olabilir; güncel şartları evlendirme memurluğundan teyit edin." },
-      { q: "Nikâh şahidi ne getirmeli?", a: "Nikâh günü geçerli bir kimlik belgesi getirmesi gerekir; ek belge istenip istenmediğini önceden memurluğa sorun." },
+      { q: "Evlendirme dairesi cumartesi açık mı?", a: "Pek çok belediye cumartesi nikâh töreni yapar; ancak bu belediyeye göre değişir. Kesin bilgi için ilgili evlendirme memurluğunu arayın." },
+      { q: "Pazar günü nikâh kıyılır mı?", a: "Bazı belediyeler pazar günü de nikâh kıyar, bazıları kıymaz; tarihi kesinleştirmeden önce memurlukla teyit edin." },
+      { q: "Hafta sonu evlilik başvurusu yapılır mı?", a: "Başvuru ve evrak teslimi çoğu memurlukta hafta içi mesai saatlerinde kabul edilir; tören ise hafta sonu olabilir." },
     ],
     services: [
       { label: "Organizasyon", href: "/kategori/organizasyon" },
       { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" },
     ],
-    related: ["nikah-icin-gerekli-belgeler", "nikahta-imza", "sagdic-nasil-secilir", "nikah-masasi-oturma-duzeni"],
+    related: ["nikah-salonu-rezervasyonu", "nikah-randevusu-online", "evlilik-basvurusu-nasil-yapilir", "nikah-saati-nasil-secilir"],
   },
   {
     slug: "abiye-kiralama-mi-satin-alma-mi",
