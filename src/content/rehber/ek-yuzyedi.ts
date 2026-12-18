@@ -1,6 +1,6 @@
 import type { Guide } from "./types";
 
-/** 107. dalga: askerlik ve evlilik, erkek tarafı ne alır, yatak serme geleneği, düğün bayrağı geleneği, ses ve ışık fiyatları, düğün hazırlığında aile anlaşmazlıkları. */
+/** 107. dalga: askerlik ve evlilik, gelinlik ütüleme, yatak serme geleneği, düğün bayrağı geleneği, ses ve ışık fiyatları, düğün hazırlığında aile anlaşmazlıkları. */
 const D = "2026-12-18";
 
 export const EK_YUZYEDI: Guide[] = [
@@ -67,79 +67,65 @@ Ailelerin beklentisi ile çiftin isteği farklı olabilir. Kararı birlikte, aç
     related: ["uzak-mesafe-nisanlilik", "nisanlilik-donemi", "nikah-tarihini-degistirmek", "dugun-tarihi-secimi"],
   },
   {
-    slug: "erkek-tarafi-ne-alir",
-    title: "Erkek Tarafı Ne Alır? Kız İstemeden Düğüne Gelenekler",
-    metaTitle: "Erkek Tarafı Ne Alır? Nişan, Kına ve Düğün Listesi",
-    description: "Erkek tarafı (damat tarafı) geleneksel olarak neler alır? Kız isteme, söz, nişan, kına gecesi, takılar, gelinlik ve düğün kalemleri; yöresel farklar ve paylaşımı konuşma önerileri.",
-    audience: "damat",
-    keywords: ["erkek tarafı ne alır", "damat tarafı ne alır", "erkek tarafının alması gerekenler", "nişanda erkek tarafı ne alır", "düğünde erkek tarafı masrafları"],
-    image: "/images/kategori/kuyumcu.webp",
+    slug: "gelinlik-utuleme-ve-kirisiklik",
+    title: "Gelinlik Nasıl Ütülenir? Kırışıklık Giderme Rehberi",
+    metaTitle: "Gelinlik Nasıl Ütülenir? Buharlama ve Kırışıklık",
+    description: "Gelinlik nasıl ütülenir, kırışıklık nasıl giderilir? Kumaşa göre buharlama, ütü kullanırken dikkat edilecekler, taşıma ve asma, düğün sabahı hızlı çözümler ve profesyonel destek.",
+    audience: "gelin",
+    topic: "gelinlik",
+    keywords: ["gelinlik nasıl ütülenir", "gelinlik kırışıklığı", "gelinlik buharlama", "gelinlik kırışırsa", "gelinlik ütüleme"],
+    image: "/images/kategori/gelinlik.webp",
     published: D,
     updated: D,
-    excerpt: "Damat tarafının geleneksel olarak üstlendiği alımlar ve bunları sağlıklı konuşmanın yolları.",
-    body: `Evlilik hazırlığında en çok konuşulan konulardan biri "hangi taraf ne alır?" sorusudur. Bu yazıda erkek tarafının geleneksel olarak üstlendiği kalemleri aşama aşama özetliyoruz. Kız tarafı için: [Kız tarafı ne alır?](/rehber/kiz-tarafi-ne-alir)
+    excerpt: "Gelinliği düğün gününe kırışıksız ve hasarsız ulaştırmak için kumaşa göre öneriler.",
+    body: `Gelinlik, provadan eve ya da kuaföre taşınırken kırışabilir. Düğün sabahı fark edilen bir kırışıklık panik yaratabilir; ancak doğru yöntemle çoğu kırışıklık güvenle giderilebilir. En önemli kural, gelinliği riske atacak bir işlemi kendiniz denememektir.
 
-> **Not:** Aşağıdakiler yaygın uygulamalardır; yöreden yöreye ve aileden aileye büyük farklılık gösterir. Bugün pek çok çift masrafları kendi koşullarına göre paylaşmaktadır. En doğrusu aileler arasında açıkça konuşmaktır.
+> **Önemli:** Gelinlik kumaşları, taşları ve işlemeleri sıcaklığa çok hassas olabilir. Ürünün etiketindeki bakım talimatlarına uyun ve emin olmadığınız durumlarda gelinlikçinize ya da profesyonel bir temizleyiciye danışın.
 
-## Kız isteme ve söz
+## Önce önleyin
 
-- Çiçek ve çikolata: [Kız isteme çikolatası ve çiçeği](/rehber/kiz-isteme-cikolatasi-ve-cicegi)
-- Sözde takılan yüzük ya da küçük takı
+- Gelinliği teslim alırken gelinlikçiden buharlanmış olarak almayı rica edin.
+- Taşırken nefes alan bir kılıf kullanın ve mümkünse askıda taşıyın.
+- Eve gelince gelinliği geniş bir alanda, kapı üstü gibi yüksek bir yere asın; eteğin yere değmemesine dikkat edin.
 
-## Nişan
+Gelinliği giyme sırası için: [Gelinlik nasıl giyilir?](/rehber/gelinlik-nasil-giyilir)
 
-- Nişan yüzükleri (bazı yörelerde kız tarafıyla paylaşılır)
-- Geline takılan takılar
-- Bazı ailelerde nişan bohçası ya da gelinin nişan kıyafeti
+## Kumaşa göre yöntem
 
-Ayrıntılar için: [Nişan için neler alınır?](/rehber/nisan-icin-neler-alinir)
+- **Tül ve şifon:** Hafif buharlama genellikle yeterlidir. Doğrudan ütü teması bu kumaşları eritebilir ya da parlatabilir.
+- **Saten:** Buharı uzaktan uygulayın; su damlaları leke bırakabilir. Ütü gerekiyorsa ters yüzden, araya ince bir bez koyarak ve düşük ısıda yapılmalıdır.
+- **Dantel:** Buhar, dantelin dokusunu korur. Dantel üzerine doğrudan ütü bastırmayın.
+- **Taşlı ve payetli bölümler:** Isı uygulanmamalıdır; yapıştırılmış taşlar düşebilir.
 
-## Kına gecesi
+Kumaş türleri için: [Gelinlik kumaşları](/rehber/gelinlik-kumaslari)
 
-- Kına tepsisi ve kına
-- Bazı yörelerde geline kına gecesi için takı ya da hediye
-- Bazı ailelerde kına gecesi masraflarının bir kısmı
+## Buharlama nasıl yapılır?
 
-## Düğün
+Buharlayıcıyı kumaştan bir miktar uzakta tutup yukarıdan aşağı doğru hareket ettirin. Kumaşı elinizle hafifçe gerdirmek, kırışıklığın açılmasına yardımcı olur. Buharlamadan sonra gelinliği birkaç dakika asılı bırakıp kurumasını bekleyin.
 
-- Gelinlik (birçok yörede erkek tarafının alımı olarak bilinir; bazı ailelerde paylaşılır)
-- Alyanslar
-- Düğün salonu ya da düğün yemeği (yöreye göre değişir)
-- Gelin arabası
-- Damatlık ve damadın aksesuarları
+## Ütü kullanacaksanız
 
-Masraf paylaşımı için genel çerçeve: [Düğün masraflarını kim öder?](/rehber/dugun-masraflarini-kim-oder)
+Ütü, son çare olmalıdır. Kullanacaksanız düşük ısı, ters yüz ve araya konan ince bir pamuklu bez şarttır. Önce görünmeyen bir yerde deneyin. Ütü seçimi için: [Ütü seçimi](/rehber/utu-secimi)
 
-## Ev kurulumu
+## Düğün sabahı hızlı çözümler
 
-Geleneksel uygulamalarda evin bazı büyük eşyaları erkek tarafına, çeyiz ve ev tekstili kız tarafına düşer. Ancak bu paylaşım bölgeden bölgeye çok değişir ve günümüzde çoğu çift ortak bir liste hazırlar.
+- Gelinliği buharlı bir banyoda kısa süre asılı bırakmak hafif kırışıklıkları açabilir; ancak kumaşın ıslanmamasına dikkat edin.
+- Kuaförünüzde ya da otelde buharlayıcı olup olmadığını önceden sorun.
+- Bir nedime ya da yakınınızı bu iş için görevlendirin.
 
-## Takılar
+## Düğünden sonra
 
-Damat tarafının geline taktığı takılar, düğün geleneğinin önemli bir parçasıdır. Takı töreni için: [Takı töreni nasıl yapılır?](/rehber/taki-toreni-nasil-yapilir)
-
-## Damadın kendi hazırlıkları
-
-Damat, aile alımlarının yanında kendi damatlığını, ayakkabısını ve aksesuarlarını da planlamalıdır. Bunları son haftalara bırakmamak, düğün haftasındaki yoğunluğu azaltır. Bazı yörelerde kız tarafı damada bohça hazırlar; bu bohçaya karşılık damat tarafının da gelinin ailesine küçük hediyeler götürmesi yaygındır: [Damat bohçası nedir?](/rehber/damat-bohcasi-nedir)
-
-## Paylaşımı sağlıklı konuşmak
-
-- Hazırlığın başında aileler bir araya gelip beklentileri konuşmalıdır.
-- Kalemler yazılı bir listeye dökülürse yanlış anlaşılmalar azalır.
-- Gösteriş yerine çiftin geleceğini önceleyen bir yaklaşım herkesi rahatlatır.
-
-Görev paylaşımı için: [Kız tarafı ve erkek tarafı görevleri](/rehber/kiz-tarafi-erkek-tarafi-gorevleri)`,
+Gelinliği temizletip saklamak için: [Gelinlik temizliği ve saklama](/rehber/gelinlik-temizligi-ve-saklama)`,
     faq: [
-      { q: "Erkek tarafı nişanda ne alır?", a: "Yaygın uygulamada nişan yüzükleri ve geline takılan takılar erkek tarafına düşer; bazı ailelerde nişan bohçası da hazırlanır. Yöreye göre değişir." },
-      { q: "Gelinliği kim alır?", a: "Birçok yörede gelinlik erkek tarafının alımı olarak bilinir; ancak bazı ailelerde paylaşılır ya da çift kendisi karşılar." },
-      { q: "Taraflar arasındaki paylaşım nasıl konuşulmalı?", a: "Hazırlığın başında aileler bir araya gelip beklentileri açıkça konuşmalı ve kalemleri yazılı bir listeye dökmelidir." },
+      { q: "Gelinlik ütülenir mi?", a: "Genellikle buharlama tercih edilir. Ütü son çare olmalı; düşük ısıda, ters yüzden ve araya ince bir bez konarak yapılmalıdır. Etiketteki talimata uyun." },
+      { q: "Tül gelinlik nasıl düzeltilir?", a: "Tül ve şifon kumaşlar için hafif buharlama genellikle yeterlidir; doğrudan ütü teması kumaşa zarar verebilir." },
+      { q: "Düğün sabahı gelinlik kırışırsa ne yapılır?", a: "Buharlayıcıyla kumaştan uzakta yukarıdan aşağı buhar uygulamak en güvenli yoldur; emin değilseniz gelinlikçinizden destek isteyin." },
     ],
     services: [
-      { label: "Kuyumcu", href: "/kategori/kuyumcu" },
-      { label: "Alyans", href: "/kategori/alyans" },
       { label: "Gelinlik", href: "/kategori/gelinlik" },
+      { label: "Küçük ev aletleri", href: "/kategori/kucuk-ev-aletleri" },
     ],
-    related: ["kiz-tarafi-ne-alir", "kiz-tarafi-erkek-tarafi-gorevleri", "dugun-masraflarini-kim-oder", "nisan-icin-neler-alinir"],
+    related: ["gelinlik-temizligi-ve-saklama", "gelinlik-kumaslari", "gelinlik-nasil-giyilir", "gelinlikle-pratik-ipuclari"],
   },
   {
     slug: "yatak-serme-gelenegi",
