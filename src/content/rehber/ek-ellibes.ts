@@ -295,7 +295,7 @@ Hangi seçeneği tercih ederseniz edin, damatlığın gelinlik ve düğün konse
     audience: "gelin",
     topic: "kina",
     keywords: ["kına davetiyesi sözleri", "kına gecesi davetiyesi", "kına davet mesajı", "kına davetiyesi yazısı", "esprili kına davetiyesi"],
-    image: "/images/kategori/davetiye.webp",
+    image: "/images/hero-cift.webp",
     published: D,
     updated: D,
     excerpt: "Kına gecesi davetiyesi için klasik, samimi, esprili ve kısa söz örnekleri ile davet bilgileri.",

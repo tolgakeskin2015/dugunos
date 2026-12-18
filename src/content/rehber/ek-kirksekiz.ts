@@ -233,7 +233,7 @@ Diğer ev alışverişleri için [Yeni ev ilk alışveriş listesi](/rehber/yeni
     description: "Davet edildiğiniz düğüne gidemiyorsanız ne yapmalısınız? Haber verme zamanı, özür mesajı örnekleri, hediye veya takı gönderme ve sonrasında tebrik önerileri.",
     audience: "cift",
     keywords: ["düğüne gidemeyince ne yapılır", "düğüne gelemiyorum mesajı", "düğüne katılamama mesajı", "düğüne gidemeyince hediye", "düğün davetine özür"],
-    image: "/images/kategori/davetiye.webp",
+    image: "/images/hero-cift.webp",
     published: D,
     updated: D,
     excerpt: "Davet edildiğiniz düğüne katılamadığınızda haber verme, özür mesajı ve hediye gönderme önerileri.",

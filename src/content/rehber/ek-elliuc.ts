@@ -357,7 +357,7 @@ Karşılama panosunu yeni evinizde bir anı köşesinde değerlendirebilirsiniz.
     description: "Düğünde verilen para zarfının üzerine ve içine ne yazılır? Kısa tebrik notları, aile adına yazılacak ifadeler, isim yazma, takı ve hediye kartı örnekleri ile nezaket ipuçları.",
     audience: "cift",
     keywords: ["düğün zarfına ne yazılır", "düğün para zarfı notu", "düğün hediye notu", "zarf üzerine ne yazılır", "düğün tebrik kartı yazısı"],
-    image: "/images/kategori/davetiye.webp",
+    image: "/images/hero-cift.webp",
     published: D,
     updated: D,
     excerpt: "Düğün para zarfının üzerine ve içine yazılabilecek kısa tebrik notları ve hediye kartı örnekleri.",

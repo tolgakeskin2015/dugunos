@@ -214,7 +214,7 @@ Düzen geçiciyse ayrı eve geçişi birlikte planlayın: zaman, bütçe ve ev a
     audience: "cift",
     topic: "davetiye",
     keywords: ["davetiyeye eş dahil mi", "düğüne çocuk götürülür mü", "davetiye kimleri kapsar", "yetişkinlere özel düğün", "düğün davetiyesi isim yazma"],
-    image: "/images/kategori/davetiye.webp",
+    image: "/images/hero-cift.webp",
     published: D,
     updated: D,
     excerpt: "Davetiyenin kimleri kapsadığını netleştirme, eşli ve çocuklu davet, yetişkinlere özel düğün önerileri.",
