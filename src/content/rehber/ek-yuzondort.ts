@@ -1,67 +1,77 @@
 import type { Guide } from "./types";
 
-/** 114. dalga: düğün günü ne yemeli, evcil hayvanla ortak eve geçmek, düğünde büyükanne ve büyükbaba, evlenmeden önce borçları konuşmak, gelinlik lekesi, iş arkadaşlarını düğüne davet etmek. */
+/** 114. dalga: nakliyat firması seçimi (düğün günü ne yemeli yerine; mevcut yazının tekrarıydı), evcil hayvanla ortak eve geçmek, düğünde büyükanne ve büyükbaba, evlenmeden önce borçları konuşmak, gelinlik lekesi, iş arkadaşlarını düğüne davet etmek. */
 const D = "2026-12-18";
 
 export const EK_YUZONDORT: Guide[] = [
   {
-    slug: "dugun-gunu-ne-yemeli",
-    title: "Düğün Günü Ne Yemeli? Gelin ve Damat İçin Gün Boyu Plan",
-    metaTitle: "Düğün Günü Ne Yemeli? Gelin ve Damat Beslenme Planı",
-    description: "Düğün günü gelin ve damat ne yemeli? Sabah kahvaltısı, hazırlıkta atıştırmalıklar, su, fotoğraf çekimi arası, düğünde kendi tabağınız ve kaçınılması gereken yiyecekler.",
+    slug: "nakliyat-firmasi-secimi",
+    title: "Evden Eve Nakliyat Firması Seçimi: Yeni Evliler İçin Rehber",
+    metaTitle: "Evden Eve Nakliyat Firması Nasıl Seçilir?",
+    description: "Yeni eve taşınırken evden eve nakliyat firması nasıl seçilir? Ekspertiz, yazılı teklif, sigorta, paketleme, asansörlü taşıma, montaj ve taşınma günü kontrol listesi.",
     audience: "cift",
-    keywords: ["düğün günü ne yemeli", "gelin düğün günü ne yer", "düğün sabahı kahvaltı", "gelin aç kalmasın", "düğünde gelin damat yemek"],
-    image: "/images/hero-cift.webp",
+    keywords: ["evden eve nakliyat", "nakliyat firması seçimi", "yeni eve taşınma nakliye", "çeyiz taşıma", "asansörlü taşımacılık"],
+    image: "/images/kategori/transfer.webp",
     published: D,
     updated: D,
-    excerpt: "Heyecandan yemeği unutmadan, gün boyu enerjik ve rahat kalmak için pratik bir plan.",
-    body: `Düğün günü gelin ve damadın en sık yaptığı hatalardan biri, heyecan ve koşuşturma içinde yemek yemeyi unutmaktır. Aç kalmak baş dönmesi, halsizlik, sinirlilik ve baş ağrısına yol açabilir; fotoğraflarda yorgun görünmenize de neden olur. Günü önceden planlarsanız hem enerjinizi korursunuz hem de anın tadını daha iyi çıkarırsınız.
+    excerpt: "Çeyizinizi ve eşyalarınızı yeni evinize sorunsuz taşımak için nakliyat firması seçerken dikkat edilecekler.",
+    body: `Evlilikle birlikte çeyiz, beyaz eşya ve mobilyaların yeni eve taşınması gerekir. Bazı ürünler doğrudan mağazadan gelir, ancak aile evlerinden taşınacak eşyalar ya da başka bir evden yapılacak taşınma için güvenilir bir nakliyat firması büyük kolaylık sağlar. Taşınma sürecinin tamamı için: [Yeni eve taşınma](/rehber/yeni-eve-tasinma)
 
-## Sabah kahvaltısı atlanmamalı
+## Yerinde ekspertiz isteyin
 
-Gün uzun olacağı için güne doyurucu ama ağır olmayan bir kahvaltıyla başlayın. Yumurta, peynir, tam tahıllı ekmek, zeytin ve mevsim sebzeleri gibi bildiğiniz, mideyi yormayan yiyecekler iyi bir seçimdir. Düğün sabahı yeni bir yiyecek denemek için doğru zaman değildir; vücudunuzun alışık olduğu şeyleri tercih edin. Daha fazla öneri için: [Düğün öncesi beslenme](/rehber/dugun-oncesi-beslenme)
+Ciddi firmalar, fiyat vermeden önce eşyaları yerinde ya da görüntülü görüşmeyle inceler. Telefonda, eşyaları görmeden verilen fiyatlar, taşınma günü sürpriz ek ücretlere yol açabilir.
 
-## Hazırlık sırasında atıştırmalıklar
+## Yazılı teklif ve sözleşme
 
-Kuaför, makyaj ve giyinme saatler sürebilir. Bu sürede elinizin altında küçük, dağılmayan ve leke bırakmayan atıştırmalıklar bulunsun:
+Teklifte şunların açıkça yazdığından emin olun:
 
-- Kuru meyve ve çiğ kuruyemiş
-- Muz ya da elma dilimleri
-- Küçük sandviçler, kraker ve peynir
-- Pipetle içilebilen su ve ayran
+- Taşınacak eşyaların listesi
+- Paketleme malzemesi ve paketleme hizmeti dahil mi?
+- Mobilya söküm ve montajı dahil mi?
+- Asansörlü taşıma gerekiyorsa ücreti
+- Taşınma tarihi ve saati
+- Hasar durumunda sorumluluk
 
-Pipet, rujun bozulmaması için küçük ama işe yarayan bir detaydır. Atıştırmalıkları çantanıza eklemeyi unutmayın: [Gelinin düğün günü çantası](/rehber/gelin-dugun-gunu-cantasi)
+## Sigorta
 
-## Su ve sıcak hava
+Eşyaların taşıma sırasında hasar görmesine karşı sigorta yapılıp yapılmadığını sorun. Değerli ve kırılabilir eşyalarınızın listesini önceden çıkarın ve fotoğraflayın.
 
-Heyecan, sıcak salonlar ve ağır kıyafetler susuzluğu artırır. Gün boyu küçük yudumlarla su için. Kahve ve çay içiyorsanız bunu dengeli tutun; fazlası çarpıntı ve huzursuzluğu artırabilir. Yaz düğünlerinde ve açık hava çekimlerinde su şişesini bir yakınınıza emanet edin.
+## Paketleme
 
-## Fotoğraf çekimi arasında
+- Tabak, bardak ve cam eşyalar için profesyonel paketleme isteyin.
+- Çeyiz tekstilini temiz ve kapalı kutularda taşıyın.
+- Kutuların üzerine hangi odaya gideceğini yazın.
+- Takı, belge ve değerli eşyaları nakliyeye vermeyin, kendiniz taşıyın.
 
-Dış çekim ve ilk bakış çekimi genellikle öğleden sonraya denk gelir. Araçta ya da çekim alanında küçük bir atıştırmalık ve su bulundurun. Fotoğrafçınıza çekime kısa bir mola koymak istediğinizi önceden söyleyin.
+## Asansörlü taşıma ve bina kuralları
 
-## Düğünde kendi tabağınız
+Yüksek katlara taşınmada asansörlü taşıma süreyi kısaltır ve eşyaları korur. Hem eski hem yeni binanın yönetimine taşınma gününü bildirin; bazı siteler taşınma saatlerini sınırlar.
 
-Gelin ve damat çoğu zaman masaları dolaşmaktan, tebrikleri kabul etmekten yemeğe fırsat bulamaz. Catering firmasından ya da salondan sizin için ayrı bir tabak ayırmasını isteyin ve günün akışına kısa bir yemek arası ekleyin: [Düğün günü akışı](/rehber/dugun-gunu-akisi)
+## Beyaz eşya taşıma
 
-## Kaçınılması gerekenler
+Buzdolabı ve çamaşır makinesi gibi beyaz eşyaların taşınmadan önce hazırlanması gerekir. Taşıma sonrası buzdolabını hemen çalıştırmadan önce üreticinin önerdiği süre kadar bekletin; kullanım kılavuzuna bakın.
 
-- Gaz yapabilecek, çok baharatlı ya da ağır yağlı yiyecekler
-- Kokusu uzun süre kalan yiyecekler
-- Daha önce hiç denemediğiniz ürünler
-- Aç karna içilen bol kahve
+## Tarih seçimi
 
-> **Not:** Diyabet, tansiyon gibi bir sağlık durumunuz varsa ya da düzenli ilaç kullanıyorsanız, düğün günü beslenmenizi doktorunuzla önceden konuşun.`,
+Ay sonları, hafta sonları ve yaz ayları nakliyat firmalarının en yoğun olduğu dönemlerdir. Düğün tarihinize yakın bir taşınma planlıyorsanız firmayla erkenden anlaşın ve mümkünse hafta içi bir gün seçin. Taşınmayı düğünden birkaç hafta önceye almak, eşyaları yerleştirmek ve eksikleri tamamlamak için size zaman kazandırır.
+
+## Taşınma günü kontrol listesi
+
+- Eşya listesini teslim alırken ve teslim ederken kontrol edin.
+- Hasar varsa ekip gitmeden fotoğraflayıp tutanak isteyin.
+- İlk gün ihtiyaçlarını ayrı bir kutuda kendiniz taşıyın.
+
+Taşınmadan önce temizlik için: [Taşınmadan önce ev temizliği](/rehber/tasinmadan-once-ev-temizligi)`,
     faq: [
-      { q: "Gelin düğün sabahı kahvaltı yapmalı mı?", a: "Evet. Gün uzun ve yorucu olacağı için doyurucu ama mideyi yormayan, alışık olduğunuz yiyeceklerle kahvaltı yapmak enerjinizi korur." },
-      { q: "Hazırlık sırasında ne atıştırılabilir?", a: "Kuru meyve, kuruyemiş, muz, küçük sandviç ve kraker gibi dağılmayan, leke bırakmayan atıştırmalıklar ile pipetle su iyi seçeneklerdir." },
-      { q: "Gelin ve damat düğünde yemek yiyebilir mi?", a: "Salon ya da catering firmasından ayrı bir tabak ayırmasını isteyip akışa kısa bir yemek arası eklerseniz, düğünde de rahatça yemek yiyebilirsiniz." },
+      { q: "Nakliyat firması seçerken nelere dikkat edilmeli?", a: "Yerinde ekspertiz, yazılı teklif ve sözleşme, sigorta, paketleme ve montajın dahil olup olmadığı ile hasar sorumluluğu en önemli konulardır." },
+      { q: "Takı ve belgeler nakliyeye verilmeli mi?", a: "Hayır. Takı, para, belge ve değerli küçük eşyaları nakliye ekibine vermeyip kendiniz taşımanız önerilir." },
+      { q: "Taşımada hasar olursa ne yapılır?", a: "Ekip ayrılmadan hasarı fotoğraflayın, tutanak isteyin ve sözleşmedeki sorumluluk ile sigorta maddelerine göre firmaya yazılı başvurun." },
     ],
     services: [
-      { label: "Catering", href: "/kategori/catering" },
-      { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
+      { label: "Beyaz eşya", href: "/kategori/beyaz-esya" },
+      { label: "Kiralama hizmetleri", href: "/kategori/kiralama-hizmetleri" },
     ],
-    related: ["dugun-oncesi-beslenme", "gelin-dugun-gunu-cantasi", "dugun-gunu-akisi"],
+    related: ["yeni-eve-tasinma", "ceyiz-paketleme-ve-tasima", "yeni-eve-tasinirken-yapilan-hatalar"],
   },
   {
     slug: "evcil-hayvanla-ortak-eve-gecmek",
