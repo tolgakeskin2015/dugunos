@@ -10,6 +10,9 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { ActionForm, Field, FormAlert, Select, SubmitButton, Textarea } from "@/components/ui/form";
+import { reportBusiness } from "@/server/actions/trust";
+import { BUSINESS_REPORT_REASONS } from "@/lib/trust";
 import { Breadcrumbs } from "@/components/public/listing";
 import { isDemoEnv } from "@/lib/env";
 import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
@@ -220,6 +223,24 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             )}
           </Card>
+          <details className="rounded-2xl px-1 text-sm text-muted">
+            <summary className="cursor-pointer text-xs font-semibold hover:text-brand">Bu işletmeyle ilgili bir sorun bildir</summary>
+            {viewer ? (
+              <ActionForm action={reportBusiness} resetOnSuccess className="mt-3 space-y-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+                <input type="hidden" name="businessId" value={b.id} />
+                <Field label="Konu" name="reason">
+                  <Select name="reason" defaultValue="hizmet_sikayeti">{Object.entries(BUSINESS_REPORT_REASONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+                </Field>
+                <Field label="Açıklama" name="body" hint="Bildiriminizi yalnızca DüğünOS ekibi görür; kimliğiniz işletmeyle paylaşılmaz.">
+                  <Textarea name="body" rows={3} required minLength={20} maxLength={3000} />
+                </Field>
+                <FormAlert />
+                <SubmitButton size="sm" variant="outline">Bildir</SubmitButton>
+              </ActionForm>
+            ) : (
+              <p className="mt-2">Bildirim göndermek için <Link href={`/giris?next=/firma/${b.slug}`} className="font-semibold text-brand">giriş yapın</Link>.</p>
+            )}
+          </details>
         </div>
       </div>
     </div>

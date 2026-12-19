@@ -12,6 +12,8 @@ import { panelHref } from "@/lib/nav";
 import { getBusinessContext, requireViewer } from "@/server/authz";
 import { unreadCount } from "@/server/queries/couple";
 import { switchBusiness } from "@/server/actions/business";
+import { appealBusinessDecision } from "@/server/actions/trust";
+import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
 
 export const metadata = { title: "İşletme Yönetim Paneli", robots: { index: false } };
 
@@ -78,7 +80,17 @@ export default async function BusinessLayout({ children }: { children: React.Rea
                 <strong>Başvurunuz onaylanmadı.</strong> {b.rejectionReason ?? ""} Eksik belgeleri <Link href="/isletme/belgeler" className="underline">Belgeler</Link> bölümünden tamamlayabilirsiniz.
               </>
             )}
-            {b.status === "suspended" && <strong>İşletme hesabınız askıya alındı. Destek ekibiyle iletişime geçin.</strong>}
+            {b.status === "suspended" && <strong>İşletme hesabınız askıya alındı ve profiliniz yayında değil.</strong>}
+            {(b.status === "suspended" || b.status === "rejected") && ctx.role === "owner" && (
+              <details className="mt-2">
+                <summary className="cursor-pointer font-semibold underline">Karara itiraz et</summary>
+                <ActionForm action={appealBusinessDecision} className="mt-2 space-y-2">
+                  <Textarea name="body" rows={3} required minLength={20} maxLength={3000} placeholder="İtirazınızı ve varsa ek belgelerinizi açıklayın" aria-label="İtiraz açıklaması" className="bg-white" />
+                  <FormAlert />
+                  <SubmitButton size="sm" variant="outline">İtirazı gönder</SubmitButton>
+                </ActionForm>
+              </details>
+            )}
           </div>
         </div>
       )}
