@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { breadcrumbJsonLd, jsonLdString } from "@/lib/breadcrumbs";
+import { env } from "@/lib/env";
 import { DemoBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,6 +11,7 @@ import type { PublicBusinessCard } from "@/server/queries/public";
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Konum" className="text-sm text-muted">
+      {items.length > 1 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd(items, env.APP_URL)) }} />}
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
