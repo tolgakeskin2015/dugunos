@@ -301,6 +301,9 @@ Peynirli milföyü sıcak ya da ılık olarak çayla servis edin.
 - Patatesli, kıymalı ya da ıspanaklı iç ile de hazırlayabilirsiniz.
 - Tatlı versiyon için içine çikolata ya da elma koyabilirsiniz.
 - Kalan milföyleri tekrar dondurmayın; hamurun yapısı bozulabilir.
+- Pişmiş milföyleri ertesi gün fırında birkaç dakika ısıtarak çıtırlığını geri kazandırabilirsiniz.
+
+Dondurucuda bir paket milföy ve buzdolabında bir parça peynir bulundurmak, kapı çaldığında misafirlerinize on beş dakikada sıcak bir ikram sunmanızı sağlar. Yeni evli çiftler için bu küçük hazırlık, ev sahipliğini çok kolaylaştırır.
 
 ${NOT_TARIF}`,
     faq: [
@@ -428,7 +431,7 @@ ${NOT_TARIF}`,
     metaTitle: "Mısır Ekmeği Tarifi: Karadeniz Usulü Kolay Mısır Ekmeği",
     description: "Mısır ekmeği nasıl yapılır? Mısır unu ve yoğurtlu harç, mayasız ve kabartma tozlu seçenek, tepside fırınlama, hamsi ve lahana çorbasıyla servis önerileri.",
     audience: "cift",
-    keywords: ["mısır ekmeği tarifi", "karadeniz mısır ekmeği", "mısır unu tarifleri", "fırında mısır ekmeği", "glütensiz değil ama farklı ekmek"],
+    keywords: ["mısır ekmeği tarifi", "karadeniz mısır ekmeği", "mısır unu tarifleri", "fırında mısır ekmeği", "mısır unlu ekmek"],
     image: "/images/kategori/beyaz-esya.webp",
     published: D,
     updated: D,
