@@ -12,15 +12,13 @@ import { formatTRY } from "@/lib/money";
 import { CRITERIA_KEYS, REVIEW_CRITERIA_LABELS, REVIEW_MIN_BODY, reservationReviewEligibility } from "@/lib/reviews";
 import { respondReservationInvite, submitReview } from "@/server/actions/reviews";
 import { requireCouple } from "@/server/authz";
+import { ReservationHistory } from "@/components/reservations/history";
+import { STATUS_TONES, allowedTransitions, displayStage, type ReservationStatus } from "@/lib/reservation-flow";
+import { coupleReservationAction } from "@/server/actions/reservations";
+import { getReservationEvents } from "@/server/reservations";
 
 export const metadata = { title: "Rezervasyonlarım" };
 
-const STATUS: Record<string, { label: string; tone: "warning" | "success" | "neutral" | "brand" }> = {
-  pending: { label: "Opsiyon / onay bekliyor", tone: "warning" },
-  confirmed: { label: "Kesinleşti", tone: "success" },
-  completed: { label: "Hizmet tamamlandı", tone: "brand" },
-  cancelled: { label: "İptal edildi", tone: "neutral" },
-};
 const REVIEW_STATUS: Record<string, string> = { pending: "Denetimde", published: "Yayında", rejected: "Yayınlanmadı", hidden: "Yayından kaldırıldı" };
 
 export default async function ReservationsPage() {
@@ -41,13 +39,14 @@ export default async function ReservationsPage() {
   ]);
   const reviews = rows.length ? await db.select().from(s.reviews).where(inArray(s.reviews.reservationId, rows.map((x) => x.r.id))) : [];
   const byRes = new Map(reviews.map((r) => [r.reservationId, r]));
+  const history = new Map(await Promise.all(rows.map(async (x) => [x.r.id, await getReservationEvents(x.r.id)] as const)));
   const canEdit = ctx.canEdit || ctx.role === "partner";
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-plum">Rezervasyonlarım</h1>
-        <p className="text-muted">İşletmelerin sizin için açtığı rezervasyonlar, siz onayladığınızda burada görünür. Hizmet tamamlandıktan sonra doğrulanmış değerlendirme yazabilirsiniz.</p>
+        <p className="text-muted">Kabul ettiğiniz teklifler ve işletmelerin sizin için açtığı rezervasyonlar burada görünür. Teklif kabulü kesin rezervasyon değildir: önce firma onaylar, gerekiyorsa kapora istenir, ardından rezervasyon kesinleşir.</p>
       </div>
 
       {invites.length > 0 && (
@@ -84,8 +83,39 @@ export default async function ReservationsPage() {
                     <Link href={`/firma/${slug}`} className="font-semibold hover:text-brand">{business}</Link>
                     <p className="text-sm text-muted">{r.title} · {formatDate(r.startsAt)}{r.guestCount ? ` · ${r.guestCount} kişi` : ""}{r.totalAmount ? ` · ${formatTRY(r.totalAmount)}` : ""}</p>
                   </div>
-                  <Badge tone={STATUS[r.status]?.tone ?? "neutral"}>{STATUS[r.status]?.label ?? r.status}</Badge>
+                  <div className="text-right">
+                    <Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{displayStage(r.status as ReservationStatus, Boolean(rv))}</Badge>
+                    <p className="mt-1 text-xs text-muted">No: {r.code}</p>
+                  </div>
                 </div>
+                {r.status === "awaiting_deposit" && (
+                  <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    Firma tarihi sizin için ayırdı{r.depositAmount ? ` ve ${formatTRY(r.depositAmount)} kapora istedi` : " ve kapora bekliyor"}. Ödemeyi firmayla doğrudan yapın; DüğünOS üzerinden ödeme alınmaz. Kapora ulaşınca firma rezervasyonu kesinleştirir.
+                  </p>
+                )}
+                <details className="rounded-xl border border-line p-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-brand">İşlem geçmişi</summary>
+                  <div className="mt-3"><ReservationHistory events={history.get(r.id) ?? []} /></div>
+                </details>
+                {canEdit && allowedTransitions("couple", r.status as ReservationStatus).length > 0 && (
+                  <details className="rounded-xl border border-line p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-muted">İptal veya sorun bildir</summary>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {allowedTransitions("couple", r.status as ReservationStatus).map((to) => (
+                        <ActionForm key={to} action={coupleReservationAction} className="space-y-2">
+                          <input type="hidden" name="id" value={r.id} />
+                          <input type="hidden" name="status" value={to} />
+                          <Field label={to === "cancelled" ? "İptal nedeni" : "Sorunu anlatın (DüğünOS ekibi inceler)"} name="note">
+                            <Textarea name="note" rows={2} required minLength={to === "cancelled" ? 3 : 10} maxLength={1000} />
+                          </Field>
+                          <FormAlert />
+                          <SubmitButton size="sm" variant="outline">{to === "cancelled" ? "Rezervasyonu iptal et" : "Anlaşmazlık bildir"}</SubmitButton>
+                        </ActionForm>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs text-muted">Kapora iadesi ve iptal koşulları firmayla yaptığınız sözleşmeye bağlıdır.</p>
+                  </details>
+                )}
                 {rv && (
                   <div className="flex flex-wrap items-center gap-2 rounded-xl bg-powder-50 p-3 text-sm">
                     <Stars value={rv.rating} /> <span className="font-medium">Değerlendirmeniz: {REVIEW_STATUS[rv.status] ?? rv.status}</span>

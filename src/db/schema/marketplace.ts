@@ -270,7 +270,12 @@ export const packageItems = pgTable(
   (t) => [index("package_items_package_idx").on(t.packageId)],
 );
 
-export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed"]);
+/**
+ * pending: firma onayı bekleniyor · awaiting_deposit: kapora bekleniyor · confirmed: kesinleşti ·
+ * completed: hizmet tamamlandı · cancelled: iptal · disputed: anlaşmazlık (yönetici inceler).
+ * Geçerli geçişler src/lib/reservation-flow.ts içindedir.
+ */
+export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed", "awaiting_deposit", "disputed"]);
 
 /**
  * Rezervasyon. Aynı kaynağın çakışan zamanlarda iki kez rezerve edilmesi veritabanı seviyesinde
@@ -288,11 +293,18 @@ export const reservations = pgTable(
     coupleId: uuid("couple_id").references(() => couples.id),
     bidId: uuid("bid_id").references(() => bids.id),
     packageId: uuid("package_id").references(() => packages.id),
+    /** Benzersiz, kullanıcıya gösterilen rezervasyon numarası (ör. DOS-7F3A9C21). Veritabanı üretir. */
+    code: varchar("code", { length: 16 })
+      .notNull()
+      .default(sql`('DOS-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)))`),
     title: varchar("title", { length: 200 }).notNull(),
     startsAt: ts("starts_at").notNull(),
     endsAt: ts("ends_at").notNull(),
     guestCount: integer("guest_count"),
     totalAmount: money("total_amount"),
+    /** Anlaşılan kapora (kuruş). Kapora bekleniyor aşamasında gösterilir. */
+    depositAmount: money("deposit_amount"),
+    depositReceivedAt: ts("deposit_received_at"),
     status: reservationStatusEnum("status").notNull().default("pending"),
     confirmedByCoupleAt: ts("confirmed_by_couple_at"),
     confirmedByBusinessAt: ts("confirmed_by_business_at"),
@@ -305,7 +317,29 @@ export const reservations = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId)],
+  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId), uniqueIndex("reservations_code_uq").on(t.code)],
+);
+
+/** Rezervasyon işlem geçmişi: her durum değişikliği, tarih değişikliği ve not kim tarafından ne zaman yapıldı. */
+export const reservationEvents = pgTable(
+  "reservation_events",
+  {
+    id: id(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** business | couple | admin | system */
+    actorSide: varchar("actor_side", { length: 12 }).notNull(),
+    /** created | status | reschedule | note */
+    kind: varchar("kind", { length: 16 }).notNull(),
+    fromStatus: varchar("from_status", { length: 20 }),
+    toStatus: varchar("to_status", { length: 20 }),
+    note: text("note"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reservation_events_res_idx").on(t.reservationId, t.createdAt)],
 );
 
 export const appointments = pgTable(

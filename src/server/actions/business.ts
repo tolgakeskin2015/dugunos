@@ -1,9 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
+import { RESERVATION_STATUSES } from "@/lib/reservation-flow";
+import { assertBusinessCapacity, logReservationEvent, rescheduleReservation, transitionReservation } from "@/server/reservations";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
@@ -141,9 +143,8 @@ export async function createReservation(_: ActionState, fd: FormData): Promise<A
       if (!c) return { fieldErrors: { customerId: "Müşteri bulunamadı." } };
     }
     try {
-      const [res] = await db
-        .insert(s.reservations)
-        .values({
+      const err = await db.transaction(async (tx) => {
+        const values = {
           businessId: ctx.businessId,
           resourceId: d.resourceId || null,
           customerId: d.customerId || null,
@@ -156,9 +157,18 @@ export async function createReservation(_: ActionState, fd: FormData): Promise<A
           status: d.status,
           confirmedByBusinessAt: d.status === "confirmed" ? new Date() : null,
           createdBy: ctx.viewer.id,
-        })
-        .returning();
-      await audit({ actorUserId: ctx.viewer.id, action: "reservation.create", entityType: "reservation", entityId: res.id, metadata: { businessId: ctx.businessId } });
+        };
+        // Kaynak seçilmeden doğrudan kesin rezervasyon açılıyorsa firma bazında çifte rezervasyon kontrolü
+        if (d.status === "confirmed" && !values.resourceId) {
+          const msg = await assertBusinessCapacity(tx, { businessId: ctx.businessId, startsAt: values.startsAt, endsAt: values.endsAt });
+          if (msg) return msg;
+        }
+        const [res] = await tx.insert(s.reservations).values(values).returning();
+        await logReservationEvent(tx, { reservationId: res.id, actorUserId: ctx.viewer.id, side: "business", kind: "created", to: res.status });
+        await audit({ actorUserId: ctx.viewer.id, action: "reservation.create", entityType: "reservation", entityId: res.id, metadata: { businessId: ctx.businessId } }, tx);
+        return null;
+      });
+      if (err) return { error: err };
     } catch (e) {
       const code = (e as { code?: string; cause?: { code?: string } }).cause?.code ?? (e as { code?: string }).code;
       if (code === "23P01") return { error: "Bu kaynak seçilen saatlerde başka bir rezervasyonla çakışıyor. Lütfen farklı bir zaman veya kaynak seçin." };
@@ -171,17 +181,81 @@ export async function createReservation(_: ActionState, fd: FormData): Promise<A
   }
 }
 
+/** Takvimdeki hızlı durum düğmeleri ve rezervasyon detayındaki form. Geçişler iş akışı kurallarıyla denetlenir. */
 export async function setReservationStatus(fd: FormData) {
-  const ctx = await assertBusiness(["owner", "manager"]);
-  const id = z.string().uuid().parse(fd.get("id"));
-  const status = z.enum(["confirmed", "cancelled", "completed"]).parse(fd.get("status"));
-  await db
-    .update(s.reservations)
-    .set({ status, cancelledAt: status === "cancelled" ? new Date() : null, confirmedByBusinessAt: status === "confirmed" ? new Date() : undefined })
-    .where(and(eq(s.reservations.id, id), eq(s.reservations.businessId, ctx.businessId)));
-  await audit({ actorUserId: ctx.viewer.id, action: `reservation.${status}`, entityType: "reservation", entityId: id });
-  revalidatePath("/isletme", "layout");
+  await changeReservationStatus(undefined, fd);
 }
+
+export async function changeReservationStatus(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertBusiness(["owner", "manager"]);
+    const parsed = z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(RESERVATION_STATUSES),
+        note: z.string().trim().max(1000).optional(),
+        resourceId: z.string().uuid().or(z.literal("")).optional(),
+        depositAmount: optMoney.optional(),
+      })
+      .safeParse(Object.fromEntries(fd));
+    if (!parsed.success) return { error: "Geçersiz istek." };
+    const d = parsed.data;
+    const r = await transitionReservation({
+      reservationId: d.id,
+      actor: "business",
+      actorUserId: ctx.viewer.id,
+      to: d.status,
+      note: d.note,
+      resourceId: d.resourceId || null,
+      depositAmount: d.depositAmount ?? null,
+      scope: { businessId: ctx.businessId },
+    });
+    if (!r.ok) return { error: r.error };
+    revalidatePath("/isletme", "layout");
+    revalidatePath("/panel", "layout");
+    return { ok: true, message: "Rezervasyon güncellendi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function changeReservationDate(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertBusiness(["owner", "manager"]);
+    const parsed = z.object({ id: z.string().uuid(), date: isoDate, start: hhmm, note: z.string().trim().max(1000).optional() }).safeParse(Object.fromEntries(fd));
+    if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+    const d = parsed.data;
+    const [cur] = await db.select({ startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt }).from(s.reservations).where(and(eq(s.reservations.id, d.id), eq(s.reservations.businessId, ctx.businessId)));
+    if (!cur) return { error: "Rezervasyon bulunamadı." };
+    const startsAt = at(d.date, d.start);
+    const endsAt = new Date(startsAt.getTime() + (cur.endsAt.getTime() - cur.startsAt.getTime()));
+    const r = await rescheduleReservation({ reservationId: d.id, businessId: ctx.businessId, actorUserId: ctx.viewer.id, startsAt, endsAt, note: d.note });
+    if (!r.ok) return { error: r.error };
+    revalidatePath("/isletme", "layout");
+    revalidatePath("/panel", "layout");
+    return { ok: true, message: "Tarih güncellendi; çift bilgilendirildi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Kaynak seçilmemiş rezervasyonlar için firmanın aynı anda verebileceği hizmet sayısı. */
+export async function saveParallelBookings(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertBusiness(["owner", "manager"]);
+    const v = z.coerce.number().int().min(1).max(50).safeParse(fd.get("parallelBookings"));
+    if (!v.success) return { fieldErrors: { parallelBookings: "1 ile 50 arasında bir sayı girin." } };
+    await db
+      .update(s.businesses)
+      .set({ settings: sql`${s.businesses.settings} || ${JSON.stringify({ parallelBookings: v.data })}::jsonb` })
+      .where(eq(s.businesses.id, ctx.businessId));
+    revalidatePath("/isletme/takvim");
+    return { ok: true, message: "Kaydedildi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 
 export async function addAppointment(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
