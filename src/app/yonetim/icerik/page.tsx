@@ -46,7 +46,7 @@ export default async function ContentAdmin() {
                 <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
                   <span className="font-medium">{p.title}</span>
                   <Badge tone="neutral">{SECTIONS[p.section as keyof typeof SECTIONS] ?? p.section}</Badge>
-                  <code className="text-xs text-muted">/{p.section === "yasal" ? "yasal" : p.section === "akademi" ? "akademi" : "sayfa"}/{p.slug}</code>
+                  <code className="text-xs text-muted">/{["yasal", "akademi", "rehber"].includes(p.section) ? p.section : "sayfa"}/{p.slug}</code>
                   <Badge className="ml-auto" tone={p.isPublished ? "success" : "warning"}>{p.isPublished ? "Yayında" : "Taslak"}</Badge>
                 </summary>
                 <div className="mt-3"><PageForm p={p} /></div>
