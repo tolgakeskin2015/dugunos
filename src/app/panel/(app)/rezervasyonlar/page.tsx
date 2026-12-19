@@ -83,7 +83,7 @@ export default async function ReservationsPage() {
                     <Link href={`/firma/${slug}`} className="font-semibold hover:text-brand">{business}</Link>
                     <p className="text-sm text-muted">{r.title} · {formatDate(r.startsAt)}{r.guestCount ? ` · ${r.guestCount} kişi` : ""}{r.totalAmount ? ` · ${formatTRY(r.totalAmount)}` : ""}</p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{displayStage(r.status as ReservationStatus, Boolean(rv))}</Badge>
                     <p className="mt-1 text-xs text-muted">No: {r.code}</p>
                   </div>
