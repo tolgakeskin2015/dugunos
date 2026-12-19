@@ -41,6 +41,13 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
         </ActionForm>
       </Card>
       <Card>
+        <CardHeader title="Verilerimi indir" icon="FileText" />
+        <div className="space-y-3 px-5 pb-5 text-sm">
+          <p className="text-muted">KVKK kapsamında hesabınıza ait kişisel verilerin bir kopyasını JSON dosyası olarak indirebilirsiniz. Şifre ve güvenlik anahtarları dosyaya eklenmez.</p>
+          <a href="/api/v1/hesap/verilerim" className="inline-flex rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-line hover:bg-powder-50">Verilerimi indir</a>
+        </div>
+      </Card>
+      <Card>
         <CardHeader title="Hesabı kapat ve verilerimi sil" icon="Trash2" />
         <ActionForm action={requestAccountDeletion} className="space-y-3 px-5 pb-5">
           <p className="text-sm text-muted">
