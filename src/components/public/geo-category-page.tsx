@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { GeoListing } from "./geo-listing";
 import { CategoryGuide, LinkCloud, LocalIntro, PlanCta } from "./geo-content";
+import { CategoryArticle, FaqSection, JsonLd, PriceBlock, siteUrl } from "./geo-seo-blocks";
 import type { loadListing } from "@/server/queries/listing";
-import { getGeoSeoSettings, getSeoText } from "@/server/queries/geo-seo";
+import { getCategoryTree } from "@/server/queries/public";
+import { getGeoSeoSettings, getSeoText, priceRows } from "@/server/queries/geo-seo";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
+import { priceStats } from "@/lib/price-stats";
+import { categoryFaq } from "@/lib/geo-faq";
+import { kategoriYerel, yerlestir } from "@/content/yerel";
+import { CATEGORY_GUIDES } from "@/db/seed/guides";
+import { cityMarriage, districtMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
 type City = { id: number; name: string; slug: string; seoEnabled: boolean };
@@ -11,10 +19,31 @@ type District = { id: number; name: string; slug: string; seoEnabled: boolean };
 
 const lower = (s: string) => s.toLocaleLowerCase("tr");
 
+/** Kategori + alt kategorilerin kimlikleri (listeleme ile aynı kapsam). */
+function categoryIds(l: Listing) {
+  return l.parent ? [l.category.id] : [l.category.id, ...l.siblings.map((c) => c.id)];
+}
+
+const loadPrices = cache(async (idsKey: string, cityId: number, districtId?: number) => priceStats(await priceRows(idsKey.split(","), cityId, districtId)));
+
+function names(city: City, district: District | null, l: Listing, hasPrices: boolean) {
+  const c = kategoriYerel(l.category.slug, l.parent?.slug);
+  const baslik = c?.baslik ?? l.category.name;
+  const suffix = hasPrices ? " ve Fiyatları" : "";
+  const place = district ? `${district.name}, ${city.name}` : city.name;
+  return {
+    c,
+    baslik,
+    place,
+    h1: `${district ? district.name : city.name} ${baslik}${suffix}`,
+    title: district ? `${district.name} ${baslik}${suffix} | ${city.name}` : `${city.name} ${baslik}${suffix}`,
+  };
+}
+
 export async function geoCategoryMetadata(city: City, district: District | null, l: Listing): Promise<Metadata> {
   const path = seoPath(city.slug, district?.slug, l.category.slug);
-  const [text, cfg] = await Promise.all([getSeoText(path), getGeoSeoSettings()]);
-  const place = district ? `${district.name}, ${city.name}` : city.name;
+  const [text, cfg, prices] = await Promise.all([getSeoText(path), getGeoSeoSettings(), loadPrices(categoryIds(l).join(","), city.id, district?.id)]);
+  const n = names(city, district, l, prices.length > 0);
   const indexable = isGeoIndexable({
     kind: district ? "district-category" : "city-category",
     citySeo: city.seoEnabled,
@@ -23,41 +52,100 @@ export async function geoCategoryMetadata(city: City, district: District | null,
     hasLocalText: Boolean(text?.intro.trim()),
     minFirms: cfg.minFirms,
   });
+  const count = l.businesses.length > 0 ? `${l.businesses.length} doğrulanmış işletme, ` : "";
   return {
-    title: text?.title || (district ? `${district.name} ${l.category.name} | ${city.name}` : `${city.name} ${l.category.name}`),
-    description: text?.metaDescription || `${place} bölgesinde hizmet veren doğrulanmış ${lower(l.category.name)} işletmeleri, seçim rehberi ve ücretsiz teklif isteme.`,
+    title: text?.title || n.title,
+    description:
+      text?.metaDescription ||
+      `${n.place} ${lower(n.baslik)}: ${count}${prices.length ? "gerçek işletme fiyatlarından fiyat aralığı, " : ""}seçim rehberi, sık sorulan sorular ve ücretsiz teklif isteme.`,
     alternates: { canonical: `/${path}` },
     robots: geoRobots(indexable),
   };
 }
 
 export async function GeoCategoryPage({ city, district, l, districts }: { city: City; district: District | null; l: Listing; districts: { id: number; name: string; slug: string }[] }) {
-  const text = await getSeoText(seoPath(city.slug, district?.slug, l.category.slug));
-  const place = district ? `${district.name}, ${city.name}` : city.name;
+  const path = seoPath(city.slug, district?.slug, l.category.slug);
+  const [text, prices, tree] = await Promise.all([getSeoText(path), loadPrices(categoryIds(l).join(","), city.id, district?.id), getCategoryTree()]);
+  const { c, baslik, place, h1 } = names(city, district, l, prices.length > 0);
   const n = l.businesses.length;
-  const cat = lower(l.category.name);
-  const fallback =
+  const firmSentence =
     n > 0
-      ? `${place} bölgesinde hizmet veren ${n} doğrulanmış ${cat} işletmesi aşağıda listeleniyor. İşletmelerin hizmet bölgesi, belgeleri ve paketleri DüğünOS ekibi tarafından kontrol edilir; ücretsiz hesabınızla teklif isteyebilir, karşılaştırabilirsiniz.`
-      : `${place} için doğrulanmış ${cat} işletmesi henüz bulunmuyor. İşletmeler başvurup doğrulandıkça burada listelenecek; bu arada aşağıdaki seçim rehberinden yararlanabilir${district ? ` ya da tüm ${city.name} sonuçlarına bakabilirsiniz` : ""}.`;
-  const guide = l.category.seoGuide || l.parent?.seoGuide || null;
+      ? `Şu an ${place} bölgesine hizmet veren ${n} doğrulanmış işletme aşağıda listeleniyor; belgeleri ve hizmet bölgeleri DüğünOS ekibi tarafından kontrol edilir.`
+      : `${place} için henüz doğrulanmış işletme bulunmuyor; işletmeler doğrulandıkça burada listelenecek${district ? `. Bu arada tüm ${city.name} sonuçlarına bakabilirsiniz` : ""}.`;
+  const cm = cityMarriage(city.slug);
+  const dm = district ? districtMarriage(city.slug, district.slug) : null;
+  const marriageSentence = cm ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${district ? district.name : city.name} için ${fmtInt(dm?.y2025 ?? cm.y2025)} evlenme kaydedildi.` : "";
+  const fallback = [c ? yerlestir(c.ozet, place) : "", marriageSentence, firmSentence].filter(Boolean).join(" ");
+  const localTiming = cm ? `TÜİK ${TUIK_YIL} verilerine göre ${city.name} ilinde en çok evlenmenin gerçekleştiği aylar ${cm.topMonths.join(", ")}. Bu aylarda tarih bulmak zorlaşabileceği için görüşmelere erken başlayın.` : null;
+  // Yöneticinin yazdığı rehber, başlangıç (seed) metninden farklıysa ek not olarak gösterilir; aynıysa yeni içerikle tekrar olmasın diye gizlenir.
+  const rawGuide = l.category.seoGuide || l.parent?.seoGuide || null;
+  const seedGuides = new Set(Object.values(CATEGORY_GUIDES).map((g) => g.trim()));
+  const adminGuide = rawGuide && !(c && seedGuides.has(rawGuide.trim())) ? rawGuide : null;
   const base = district ? `/${city.slug}/${district.slug}` : `/${city.slug}`;
+
+  const slugName = new Map<string, string>();
+  for (const p of tree) {
+    slugName.set(p.slug, p.name);
+    for (const ch of p.children) slugName.set(ch.slug, ch.name);
+  }
+  const related = (c?.ilgili ?? []).filter((s) => s !== l.category.slug && slugName.has(s)).map((s) => {
+    const r = kategoriYerel(s, tree.find((p) => p.children.some((ch) => ch.slug === s))?.slug);
+    const label = r?.baslik ?? slugName.get(s)!;
+    return { label: `${district?.name ?? city.name} ${label}`, href: `${base}/${s}` };
+  });
+
+  const faq = categoryFaq({
+    place,
+    title: baslik,
+    firmCount: n,
+    prices,
+    priceFactors: c?.fiyat ?? [],
+    extra: (c?.sss ?? []).map((f) => ({ s: yerlestir(f.s, place), c: yerlestir(f.c, place) })),
+  });
+
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `${place} ${baslik}`,
+    serviceType: l.category.name,
+    url: siteUrl(`/${path}`),
+    areaServed: district
+      ? { "@type": "AdministrativeArea", name: district.name, containedInPlace: { "@type": "AdministrativeArea", name: city.name } }
+      : { "@type": "AdministrativeArea", name: city.name },
+    ...(prices.length
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "TRY",
+            lowPrice: Math.min(...prices.map((p) => p.min)) / 100,
+            highPrice: Math.max(...prices.map((p) => p.max)) / 100,
+            offerCount: prices.reduce((a, p) => a + p.firms, 0),
+          },
+        }
+      : {}),
+  };
+
   return (
-    <GeoListing l={l} city={city} district={district ?? undefined} districts={districts} title={text?.title} intro={<LocalIntro custom={text?.intro} fallback={fallback} />}>
+    <GeoListing l={l} city={city} district={district ?? undefined} districts={districts} title={text?.title || h1} intro={<LocalIntro custom={text?.intro} fallback={fallback} />}>
+      <JsonLd data={serviceLd} />
+      <PriceBlock place={place} title={baslik} stats={prices} />
+      {c && <CategoryArticle c={c} place={place} localTiming={localTiming} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <CategoryGuide title={`${l.category.name} seçerken nelere dikkat edilmeli?`} guide={guide} />
+        {adminGuide ? <CategoryGuide title={`${l.category.name} seçerken ek notlar`} guide={adminGuide} /> : null}
         <PlanCta />
       </div>
+      <FaqSection title={`${place} ${lower(baslik)} hakkında sık sorulan sorular`} items={faq} />
+      <LinkCloud title="İlgili aramalar" items={related} />
       {district ? (
         <LinkCloud
           title="Diğer bağlantılar"
           items={[
-            { label: `Tüm ${city.name} ${cat}`, href: `/${city.slug}/${l.category.slug}` },
+            { label: `Tüm ${city.name} ${lower(baslik)}`, href: `/${city.slug}/${l.category.slug}` },
             { label: `${district.name} düğün hizmetleri`, href: base },
           ]}
         />
       ) : (
-        <LinkCloud title={`İlçelere göre ${city.name} ${cat}`} items={districts.map((d) => ({ label: `${d.name} ${cat}`, href: `/${city.slug}/${d.slug}/${l.category.slug}` }))} />
+        <LinkCloud title={`İlçelere göre ${city.name} ${lower(baslik)}`} items={districts.map((d) => ({ label: `${d.name} ${lower(baslik)}`, href: `/${city.slug}/${d.slug}/${l.category.slug}` }))} />
       )}
     </GeoListing>
   );
