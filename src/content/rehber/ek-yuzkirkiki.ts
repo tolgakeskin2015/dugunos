@@ -165,58 +165,59 @@ ${NOT_GIDA}`,
     related: ["dugun-yemegi-menusu", "dugun-tatli-masasi", "catering-secimi", "dugunde-yemek-servisi-turleri"],
   },
   {
-    slug: "dugunde-ozel-beslenme",
-    title: "Düğünde Özel Beslenme: Vejetaryen, Glutensiz ve Alerji",
-    metaTitle: "Düğünde Vejetaryen, Glutensiz ve Alerjili Misafirler",
-    description: "Düğünde vejetaryen, vegan, glutensiz ve alerjili misafirler için menü planlama: ihtiyaçları öğrenmek, catering ile konuşmak, etiketleme ve çapraz bulaşma.",
+    slug: "kis-dugunu-ikramlari",
+    title: "Kış Düğünü İkramları: Sıcak İçecekler ve Doyurucu Menü",
+    metaTitle: "Kış Düğünü İkramları: Sıcak İçecek ve Menü Önerileri",
+    description: "Kış düğünü için ne ikram edilir? Karşılamada sıcak içecekler, salep ve sıcak çikolata, çorba ile başlayan menü, doyurucu ana yemekler ve kış tatlıları.",
     audience: "cift",
     topic: "mekan",
-    keywords: ["düğünde vejetaryen menü", "düğün glutensiz yemek", "alerjili misafir düğün", "vegan düğün menüsü", "düğün özel menü"],
+    keywords: ["kış düğünü ikramları", "kış düğünü menüsü", "düğün sıcak içecek", "düğünde salep ikramı", "kış düğünü yemek"],
     image: "/images/kategori/salon.webp",
     published: D,
     updated: D,
-    excerpt: "Farklı beslenme ihtiyacı olan misafirler için düğün menüsünü planlamak.",
-    body: `Her düğünde farklı beslenme ihtiyaçları olan misafirler bulunur. Vejetaryen ve vegan beslenenler, çölyak hastaları, besin alerjisi olanlar ya da sağlık nedeniyle diyet yapan misafirler için önceden planlama yapmak, herkesin düğünün tadını çıkarmasını sağlar.
+    excerpt: "Soğuk havada misafirleri ısıtan ikramlar ve kış düğünlerine uygun menü önerileri.",
+    body: `Kış düğünleri sıcak ışıklar, kadife dokular ve samimi bir atmosferle akılda kalır. Misafirlerin soğuktan gelip sıcak bir ortamda ağırlandığı bu düğünlerde ikramlar da mevsime uygun olmalıdır. Isıtan içecekler ve doyurucu yemekler, kış düğününün en sevilen ayrıntıları arasındadır.
 
-## İhtiyaçları öğrenmek
+## Karşılamada sıcak içecekler
 
-En kolay yol, LCV sırasında misafirlere özel beslenme ihtiyaçlarını sormaktır. Davetiyeye ya da düğün sitesine kısa bir not eklemek yeterlidir. Yakın aile ve arkadaşların ihtiyaçlarını genellikle zaten bilirsiniz; emin olmadıklarınıza doğrudan sormak en doğrusudur.
+Misafirleri kapıda sıcak bir içecekle karşılamak, kış düğünlerinde büyük bir incelik olur. Salep, sıcak çikolata, bitki çayları, tarçınlı elma suyu ve çay, karşılama için güzel seçeneklerdir. Sıcak içeceklerin yanına tarçın, zencefil ya da portakal kabuğu gibi kış aromaları eklemek ikramı daha özel kılar.
 
-## Catering firmasıyla konuşmak
+## Çorba ile başlangıç
 
-Özel menü ihtiyacı olan misafir sayısını ve ihtiyaç türlerini catering firmanıza önceden bildirin. Firmanın bu tür menüleri nasıl hazırladığını, ayrı mutfak alanı ve ekipman kullanıp kullanmadığını sorun. Menü tadımında özel menülerin de tadılmasını isteyin.
+Kış menüsünde çorba, misafirleri ısıtan ve doyuran bir başlangıçtır. Mercimek, ezogelin, yayla ve sebze çorbaları yaygın tercihlerdir. Yöresel düğün çorbaları da menüye geleneksel bir dokunuş katar.
 
-## Vejetaryen ve vegan menü
+## Doyurucu ana yemekler
 
-Vejetaryen misafirler et, tavuk ve balık tüketmez; vegan misafirler ise buna ek olarak süt, yumurta ve bal gibi hayvansal ürünleri de tüketmez. Zeytinyağlı yemekler, sebze ve baklagil ağırlıklı ana yemekler, pilavlar ve salatalar Türk mutfağında doğal olarak bu ihtiyaçlara uygun pek çok seçenek sunar. Yemeklerde et suyu ya da tereyağı kullanılıp kullanılmadığını firmaya ayrıca sorun.
+Fırında etler, güveç yemekleri, kuzu ve dana yemekleri, sebzeli pilavlar kış düğünlerinde sık tercih edilir. Sıcak servis edilen yemeklerin ılık kalmaması için servis ekibinin mutfağa yakın çalışması ve tabakların ısıtılmış olması önemlidir.
 
-## Glutensiz menü
+## Kış tatlıları
 
-Çölyak hastaları için az miktarda gluten bile sorun yaratabilir. Glutensiz menü hazırlanırken ekmek, makarna ve unlu sosların yanı sıra çapraz bulaşma riskine de dikkat edilmelidir. Firmanın glutensiz yemekleri ayrı hazırlayıp hazırlamadığını öğrenin.
+Sütlü tatlılar, fırın sütlaç, kabak tatlısı, helva ve sıcak servis edilen şerbetli tatlılar kış düğünlerine çok uyar. Pasta yanında sunulan küçük porsiyon sıcak bir tatlı, misafirlerin beğenisini toplar.
 
-## Besin alerjileri
+## Kahve ve çay köşesi
 
-Fındık, fıstık, süt, yumurta, deniz ürünleri ve susam gibi alerjenler ciddi reaksiyonlara yol açabilir. Alerjisi olan misafirlerin bilgisini catering firmasına yazılı olarak iletin ve bu misafirlerin tabaklarının ayrı hazırlanmasını isteyin.
+Gece boyu açık kalan bir çay ve kahve köşesi, özellikle uzun süren kış düğünlerinde misafirlerin ısınmasını sağlar. Semaverde demlenmiş çay ve taze pişen Türk kahvesi geleneksel bir sıcaklık katar.
 
-## Etiketleme ve servis
+## Gece yarısı ikramı
 
-Büfe servisinde yemeklerin yanına içerik ve alerjen bilgisini gösteren küçük kartlar koymak misafirlerin güvenle seçim yapmasını sağlar. Masaya servis yapılan düğünlerde özel menülü misafirlerin masa ve sandalye numaralarını servis ekibine bildirin. Pasta ve tatlılarda da özel ihtiyaçlar unutulmamalıdır.
+Kış gecelerinde gece yarısı ikramı olarak sunulan sıcak çorba ya da mini sıcak atıştırmalıklar, dans eden misafirlere enerji verir.
 
-## Yöresel ve dini hassasiyetler
+## Servis ve mekân
 
-Bazı misafirler dini veya kültürel nedenlerle belirli yiyecekleri tüketmez. Menüde bu hassasiyetlere dikkat etmek ve yemeklerin içeriğini şeffaf şekilde belirtmek misafirlerinize gösterdiğiniz özenin bir parçasıdır.
+Dış mekândan gelen misafirler için vestiyer düzenini iyi planlayın. Karşılama alanının kapı girişine çok yakın olmaması, soğuk hava akımını azaltır. Isıtmanın yeterli olduğundan, özellikle yaşlı misafirlerin oturduğu masaların cereyan almadığından emin olun.
+
+## Yöresel kış lezzetleri
+
+Ailelerin memleketine ait kış yemekleri, menüye kişisel bir hikâye ekler. Karadeniz'in mısır ekmeği ve sıcak yemekleri, İç Anadolu'nun etli yemekleri ya da Doğu'nun yöresel çorbaları kış düğünlerinde güzel bir seçimdir.
 
 ${NOT_GIDA}`,
     faq: [
-      { q: "Özel beslenme ihtiyacını misafirlere nasıl sorarım?", a: "LCV sırasında ya da davetiyeye eklenen kısa bir notla özel beslenme ihtiyaçlarını sorabilirsiniz." },
-      { q: "Vejetaryen misafirler için ayrı menü gerekli mi?", a: "Türk mutfağında zeytinyağlı ve sebze yemekleri bol olduğu için kolayca bir vejetaryen seçenek planlanabilir. Catering firmasıyla önceden konuşun." },
-      { q: "Alerjili misafir için ne yapılmalı?", a: "Alerji bilgisini catering firmasına yazılı iletin, tabağın ayrı hazırlanmasını isteyin ve servis ekibine misafirin yerini bildirin." },
+      { q: "Kış düğününde karşılamada ne ikram edilir?", a: "Salep, sıcak çikolata, bitki çayları ve tarçınlı içecekler kış düğünü karşılamaları için idealdir." },
+      { q: "Kış düğünü menüsünde çorba olmalı mı?", a: "Zorunlu değildir, ama misafirleri ısıtan ve doyuran bir başlangıç olduğu için kış düğünlerinde çok tercih edilir." },
+      { q: "Kış düğününde hangi tatlılar uygundur?", a: "Sütlü tatlılar, fırın sütlaç, helva ve sıcak servis edilen şerbetli tatlılar kış düğünlerine çok uyar." },
     ],
-    services: [
-      { label: "Catering", href: "/kategori/catering" },
-      { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
-    ],
-    related: ["dugun-yemegi-menusu", "catering-firmasina-sorulacak-sorular", "dugun-menu-tadimi", "lcv-nedir"],
+    services: CATERING,
+    related: ["kis-dugunu-rehberi", "dugunde-kahve-ve-cay-ikrami", "dugun-yemegi-menusu", "yoresel-dugun-yemekleri"],
   },
   {
     slug: "dugunde-cocuk-menusu",

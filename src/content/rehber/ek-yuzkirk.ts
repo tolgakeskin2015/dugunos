@@ -221,62 +221,58 @@ ${NOT_TAKI}`,
       { q: "Gelinlikle kolye takmamak garip durur mu?", a: "Hayır. Özellikle işlemeli ve dantel yakalı gelinliklerde kolyesiz görünüm, gelinliği öne çıkaran bilinçli bir seçimdir." },
     ],
     services: TAKI,
-    related: ["gelinlik-aksesuarlari", "yuz-sekline-gore-gelin-kupesi", "inci-gelin-takilari", "gelinlik-yaka-modelleri"],
+    related: ["gelinlik-aksesuarlari", "yuz-sekline-gore-gelin-kupesi", "inci-gelin-takilari", "gelin-takilari-secimi"],
   },
   {
-    slug: "pirlanta-yuzuk-modelleri",
-    title: "Pırlanta Yüzük Modelleri: Tektaş, Beştaş, Tamtur ve Fazlası",
-    metaTitle: "Pırlanta Yüzük Modelleri: Tektaş, Beştaş, Tamtur, Halo",
-    description: "Pırlanta yüzük modelleri nelerdir? Tektaş, üç taş, beştaş, yarım tur ve tamtur, halo, baget ve kombin modellerin farkları, günlük kullanım ve alyansla uyum için seçim rehberi.",
+    slug: "yuzuk-buyutme-ve-kucultme",
+    title: "Yüzük Büyütme ve Küçültme: Alyans ve Tektaş Ölçü Değişimi",
+    metaTitle: "Yüzük Büyütme ve Küçültme: Ölçü Değişimi Rehberi",
+    description: "Alyans ya da tektaş dar veya bol gelirse ne yapılır? Yüzük büyütme ve küçültme yöntemleri, hangi modellerde zor olduğu, taşlı ve tamtur yüzükler ve geçici çözümler.",
     audience: "cift",
     topic: "gelinlik",
-    keywords: ["pırlanta yüzük modelleri", "beştaş yüzük", "tamtur yüzük", "halo yüzük", "baget pırlanta yüzük"],
+    keywords: ["yüzük büyütme", "yüzük küçültme", "alyans ölçü değişimi", "tektaş ölçü değiştirme", "yüzük bol geliyor"],
     image: "/images/kategori/kuyumcu.webp",
     published: D,
     updated: D,
-    excerpt: "Tektaştan tamtura, pırlanta yüzük modellerini tanıyıp size uygun olanı seçmek için rehber.",
-    body: `Pırlanta yüzük denince akla çoğu zaman tektaş gelir, ama nişan ve söz yüzüklerinde tercih edilen birçok farklı model vardır. Her model farklı bir tarz, farklı bir kullanım rahatlığı ve alyansla farklı bir uyum sunar.
+    excerpt: "Dar ya da bol gelen alyans ve tektaşların ölçüsünü değiştirmek için bilmeniz gerekenler.",
+    body: `Nişan yüzüğü sürpriz olarak alındığında ya da zamanla parmak ölçüsü değiştiğinde, yüzüğün dar ya da bol gelmesi sık karşılaşılan bir durumdur. Çoğu yüzüğün ölçüsü değiştirilebilir, ancak modele ve malzemeye göre yöntem ve zorluk farklıdır.
 
-## Tektaş
+## Önce doğru ölçüyü belirleyin
 
-Ortada tek bir pırlantanın bulunduğu klasik modeldir. Sade ve zamansız olması nedeniyle en çok tercih edilen nişan yüzüğüdür. Tektaş seçimi için taşın kalitesine dair ayrıntıları ayrı rehberimizde bulabilirsiniz.
+Parmak ölçüsü gün içinde ve mevsime göre değişebilir. Sıcak havada ve akşam saatlerinde parmaklar biraz şişer, soğukta incelir. Ölçü değişikliğine karar vermeden önce yüzüğü farklı saatlerde birkaç gün takın. Kuyumcuda ölçü aldırırken de günün ortasında ve normal sıcaklıkta ölçüm yapılması daha doğru sonuç verir.
 
-## Üç taş
+## Yüzük nasıl büyütülür?
 
-Ortada bir büyük, iki yanında daha küçük birer taş bulunan modeldir. Geçmiş, bugün ve geleceği simgelediği şeklinde yorumlanır. Tektaşa göre daha dolgun bir görünüm sunar.
+Düz ve az taşlı yüzüklerde kuyumcu, yüzüğü germe yöntemiyle ya da yüzüğün alt kısmını kesip araya aynı ayarda metal ekleyerek büyütebilir. Küçük ölçü farklarında germe yeterli olabilir; büyük farklarda metal eklemek gerekir. Eklenen metalin ayarı ve rengi orijinal yüzükle aynı olmalıdır.
 
-## Beştaş
+## Yüzük nasıl küçültülür?
 
-Yan yana dizilmiş beş taştan oluşur. Taşlar aynı boyutta olabileceği gibi ortadan kenarlara doğru küçülebilir. Gösterişli ama düzenli bir görünüm sunar ve tek başına takıldığında da dikkat çekicidir.
+Küçültme işleminde yüzüğün alt kısmından küçük bir parça çıkarılır ve uçlar birleştirilip lehimlenir. İşlem sonrası parlatma ile birleşim yeri genellikle belli olmaz. Çıkarılan metalin size iade edilip edilmeyeceğini kuyumcuya sorabilirsiniz.
 
-## Yarım tur ve tamtur
+## Hangi yüzüklerde zor?
 
-Yüzüğün üst yarısı boyunca taş dizili modellere yarım tur, yüzüğün tüm çevresi boyunca taş dizili modellere tamtur denir. Tamtur yüzükler her açıdan parıldar ama ölçüsünün sonradan değiştirilmesi zordur. Yarım tur modeller ölçü değişikliğine daha uygundur ve iç kısımda taş olmadığı için parmak arasında daha rahat eder.
+Tamtur yüzüklerde taşlar yüzüğün tüm çevresinde bulunduğu için ölçü değişikliği çok zordur, hatta bazen mümkün değildir. Yarım tur ve beştaş modellerde taşların yuvaları gevşeyebileceği için dikkatli işçilik gerekir. Desenli, oyma ya da iç yazısı olan alyanslarda da desen ve yazının bozulmaması için işlem öncesi konuşma yapılmalıdır. Platin ve bazı alaşımlar farklı ekipman gerektirebilir.
 
-## Halo
+## Geçici çözümler
 
-Ortadaki taşın etrafını küçük pırlantalarla çevreleyen modeldir. Merkezdeki taşı daha büyük ve parlak gösterir. Vintage ve gösterişli bir tarz arayanlar için uygundur.
+Yüzük biraz bolsa, iç kısma takılan silikon ya da şeffaf ölçü daraltıcılar geçici bir çözüm sunar. Ancak bu yöntemler kalıcı değildir ve uzun süre kullanıldığında cilt tahrişine yol açabilir.
 
-## Baget ve fantezi kesimler
+## Süre ve garanti
 
-Uzun dikdörtgen formdaki baget taşlar, modern ve geometrik bir görünüm sunar. Oval, armut, markiz ve prenses gibi fantezi kesimler de tektaş ya da yan taş olarak kullanılabilir ve yüzüğe kişisel bir karakter katar.
+Ölçü değişikliği basit işlemlerde kısa sürede, taşlı modellerde daha uzun sürede tamamlanır. Nişan ya da düğün tarihine yakınsa kuyumcuya teslim tarihini önceden sorun. Yüzüğü aldığınız kuyumcunun ücretsiz ölçü değişikliği sunup sunmadığını öğrenin; başka bir atölyede yapılan işlemler garantiyi etkileyebilir.
 
-## Günlük kullanım
+## Kuyumcuya sorulacaklar
 
-Yüksek yuvalı ve çok taşlı modeller giysilere ve saçlara takılabilir. Ellerini sık kullanan, örneğin sağlık, mutfak ya da el işiyle uğraşan kişiler için alçak yuvalı ve taşları koruyan modeller daha pratiktir.
-
-## Alyansla uyum
-
-Nişan yüzüğü ve alyansı birlikte takmayı düşünüyorsanız iki yüzüğün yan yana nasıl durduğunu kuyumcuda deneyin. Bazı modellerde alyansın yüzüğe tam oturması için kavisli ya da girintili bir alyans gerekebilir.
+Hangi yöntemle değişiklik yapılacağını, taşların ve yuvaların kontrol edilip edilmeyeceğini, iç yazının korunup korunmayacağını ve işlem sonrası parlatma yapılıp yapılmayacağını sorun. İşlem öncesi ve sonrası yüzüğün fotoğrafını çekmek de iyi bir alışkanlıktır.
 
 ${NOT_TAKI}`,
     faq: [
-      { q: "Tamtur mu yarım tur mu?", a: "Tamtur her açıdan parıldar ama ölçüsü sonradan zor değişir. Yarım tur ölçü değişikliğine daha uygundur ve parmak arasında daha rahattır." },
-      { q: "Halo yüzük ne demek?", a: "Ortadaki taşın etrafının küçük pırlantalarla çevrelendiği modeldir; merkez taşı daha büyük ve parlak gösterir." },
-      { q: "Beştaş nişan yüzüğü olur mu?", a: "Olur. Beştaş, tektaşa alternatif olarak hem nişan hem söz yüzüğü için tercih edilen gösterişli bir modeldir." },
+      { q: "Her yüzüğün ölçüsü değiştirilebilir mi?", a: "Çoğu yüzüğün ölçüsü değiştirilebilir, ancak tamtur ve bazı taşlı modellerde işlem çok zor ya da mümkün olmayabilir." },
+      { q: "Yüzük küçültülünce iz kalır mı?", a: "İşlem sonrası parlatma yapıldığında birleşim yeri genellikle belli olmaz." },
+      { q: "Ölçü değişikliği garantiyi etkiler mi?", a: "Yüzüğü aldığınız yer dışında yapılan işlemler garantiyi etkileyebilir. Önce satıcı kuyumcuya danışın." },
     ],
     services: KUYUMCU,
-    related: ["tek-tas-yuzuk-secimi", "pirlanta-secimi", "soz-yuzugu-ve-nisan-yuzugu", "alyans-modelleri"],
+    related: ["yuzuk-olcusu-nasil-ogrenilir", "nisan-yuzugu-modelleri", "alyans-ici-yazi-onerileri", "kuyumcuya-sorulacak-sorular"],
   },
   {
     slug: "pirlanta-alternatifleri",
@@ -378,7 +374,7 @@ ${NOT_TAKI}`,
       { q: "Kına gecesinde bileklik takılır mı?", a: "Kına yakılacak elde bileklik takmamak gerekir; kına bilekliğe bulaşabilir." },
     ],
     services: TAKI,
-    related: ["gelinlik-aksesuarlari", "gelin-kolyesi-secimi", "inci-gelin-takilari", "dugunde-ne-takilir"],
+    related: ["gelin-takilari-secimi", "gelin-kolyesi-secimi", "inci-gelin-takilari", "dugunde-ne-takilir"],
   },
   {
     slug: "kisiye-ozel-yuzuk-tasarimi",
