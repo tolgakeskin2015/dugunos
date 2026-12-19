@@ -64,6 +64,13 @@
       "when": 1797449577726,
       "tag": "0008_wedding_site",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797709627328,
+      "tag": "0009_invitation_card",
+      "breakpoints": true
     }
   ]
 }
