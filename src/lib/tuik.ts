@@ -32,7 +32,7 @@ export type CityMarriage = {
   trRate: number;
 };
 
-export type DistrictMarriage = { y2024: number; y2025: number; changePct: number | null; rankInCity: number; districtsInCity: number; sharePct: number; nufus: number; beldeKoyPct: number; rate: number; cityRate: number };
+export type DistrictMarriage = { y2024: number; y2025: number; changePct: number | null; rankInCity: number; districtsInCity: number; sharePct: number; nufus: number; nufusSira: number; beldeKoyPct: number; rate: number; cityRate: number };
 
 const per1000 = (n: number, pop: number) => (pop ? Math.round((n / pop) * 10000) / 10 : 0);
 const pct1 = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
@@ -90,6 +90,7 @@ export function districtMarriage(citySlug: string, districtSlug: string): Distri
     districtsInCity: all.length,
     sharePct: pct1(v[1], c.y2025),
     nufus: v[2],
+    nufusSira: Object.values(c.ilce).filter((x) => x[2] > v[2]).length + 1,
     beldeKoyPct: pct1(v[3], v[2]),
     rate: per1000(v[1], v[2]),
     cityRate: per1000(c.y2025, popOf(c)[0]),

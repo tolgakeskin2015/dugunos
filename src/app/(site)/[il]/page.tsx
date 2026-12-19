@@ -7,6 +7,7 @@ import { getCityBySlug } from "@/server/queries/listing";
 import { firmCountsByDistrict, firmCountsByParentCategory, firmTotal, getCityDistricts, getRegionCities, getSeoText } from "@/server/queries/geo-seo";
 import { PlaceExtras } from "@/components/public/geo-place-extras";
 import { CityMarriageCard, marriageFaq } from "@/components/public/geo-tuik";
+import { loadPlaceGuide, PlaceGuide } from "@/components/public/geo-rehber";
 import { cityMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
 
@@ -46,6 +47,7 @@ export default async function CityPage({ params }: P) {
       : `${city.name} için işletme doğrulamaları sürüyor. Bu sayfada ilçe ilçe hizmet kategorilerini, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını bulabilirsiniz.`);
   const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name }];
   const districtNames = new Map(districts.map((d) => [d.slug, d.name]));
+  const guide = marriage ? await loadPlaceGuide({ kind: "city", city, tree, counts, firmTotal: total, m: marriage, districtNames }) : null;
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
@@ -59,11 +61,12 @@ export default async function CityPage({ params }: P) {
         title={`${city.name} ilçeleri`}
         items={districts.map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}`, note: byDistrict.get(d.id) ? `(${byDistrict.get(d.id)})` : undefined }))}
       />
+      {guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <NikahInfo place={city.name} />
         <PlanCta />
       </div>
-      <PlaceExtras place={city.name} shortName={city.name} base={`/${city.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} extraFaq={marriage ? marriageFaq({ place: city.name, cityName: city.name, m: marriage }) : []} />
+      <PlaceExtras place={city.name} shortName={city.name} base={`/${city.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} extraFaq={[...(guide?.sss ?? []), ...(marriage ? marriageFaq({ place: city.name, cityName: city.name, m: marriage }) : [])]} />
       <LinkCloud title={`${city.region ?? "Yakın"} bölgesindeki diğer iller`} items={region.map((c) => ({ label: c.name, href: `/${c.slug}` }))} />
     </div>
   );
