@@ -7,6 +7,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
@@ -286,6 +287,8 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
   try {
     const viewer = await getViewer();
     if (!viewer) throw new AuthzError("Oturum açın.");
+    // Spam ve bildirim taşkını koruması: kullanıcı başına saatte 60 mesaj
+    if (!(await rateLimit(`msg:${viewer.id}`, 60, 3600))) return { error: "Kısa sürede çok fazla mesaj gönderdiniz. Lütfen biraz sonra tekrar deneyin." };
     const parsed = z.object({ requestId: uuid, businessId: uuid, body: z.string().trim().min(1, "Mesaj yazın.").max(4000) }).safeParse({ requestId: fd.get("requestId"), businessId: fd.get("businessId"), body: fd.get("body") ?? "" });
     if (!parsed.success) return { error: parsed.error.issues[0].message };
     const d = parsed.data;
