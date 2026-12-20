@@ -92,6 +92,13 @@
       "when": 1797747975480,
       "tag": "0012_reservation_flow",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797774193217,
+      "tag": "0013_legal_company_info",
+      "breakpoints": true
     }
   ]
 }
