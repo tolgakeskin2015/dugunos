@@ -26,7 +26,7 @@ export const CARD_FONTS = {
 export type FontKey = keyof typeof CARD_FONTS;
 const FONT_KEYS = Object.keys(CARD_FONTS) as [FontKey, ...FontKey[]];
 
-type Colors = { bg: string; ink: string; accent: string };
+export type Colors = { bg: string; ink: string; accent: string };
 
 export const CARD_TEMPLATES = {
   zarif: { label: "Zarif çerçeve", colors: { bg: "#FCF9F7", ink: "#30202B", accent: "#B08D57" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: "Evleniyoruz" },
@@ -38,6 +38,16 @@ export const CARD_TEMPLATES = {
 } as const satisfies Record<string, { label: string; colors: Colors; nameFont: FontKey; bodyFont: FontKey; heading: string }>;
 export type TemplateKey = keyof typeof CARD_TEMPLATES;
 const TEMPLATE_KEYS = Object.keys(CARD_TEMPLATES) as [TemplateKey, ...TemplateKey[]];
+
+/** Davetiye türleri: seçilince üst başlık ve davet metni hazır metinle doldurulur (çift değiştirebilir). */
+export const INVITE_TYPES = {
+  dugun: { label: "Düğün", heading: "Düğünümüze davetlisiniz", message: "Hayatımızın en özel gününde sizleri de aramızda görmekten mutluluk duyarız." },
+  nikah: { label: "Nikâh", heading: "Nikâhımıza davetlisiniz", message: "Nikâh törenimizde sizleri de aramızda görmekten mutluluk duyarız." },
+  kina: { label: "Kına gecesi", heading: "Kına gecemize davetlisiniz", message: "Kınamızı birlikte yakmak ve bu güzel geceyi sizinle paylaşmak isteriz." },
+  nisan: { label: "Nişan", heading: "Nişanlanıyoruz", message: "Hayatımızı birleştirme yolundaki ilk adımımızda sizleri de aramızda görmek isteriz." },
+  soz: { label: "Söz", heading: "Söz törenimize davetlisiniz", message: "Ailelerimizin huzurunda söz alacağımız bu özel günde yanımızda olmanızı isteriz." },
+} as const;
+export type InviteType = keyof typeof INVITE_TYPES;
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Renk #RRGGBB biçiminde olmalı.");
 const line = (max: number) => z.string().trim().max(max).default("");
@@ -130,7 +140,8 @@ export type CardOp =
   | { k: "path"; d: string; fill?: string; stroke?: string; sw?: number; o?: number; m?: Matrix }
   | { k: "text"; x: number; y: number; text: string; font: FontKey; size: number; fill: string; weight?: number; italic?: boolean; ls?: number; anchor?: "middle" | "start" | "end"; o?: number };
 
-export type CardLayout = { w: number; h: number; bg: string; ops: CardOp[] };
+/** clip: "circle" → yuvarlak etiket (dışı beyaz kalır) */
+export type CardLayout = { w: number; h: number; bg: string; ops: CardOp[]; clip?: "circle" };
 export type QrMatrix = { size: number; data: boolean[] };
 
 /** Yaklaşık metin genişliği (yazı tipine göre ortalama harf genişliği). Taşmayı önlemek için temkinli. */
@@ -165,7 +176,7 @@ export function fitSize(text: string, font: FontKey, size: number, maxW: number,
 
 const upper = (s: string) => s.toLocaleUpperCase("tr-TR");
 
-type Area = { top: number; bottom: number; width: number };
+export type Area = { top: number; bottom: number; width: number };
 
 const rot = (deg: number, x: number, y: number, s = 1): Matrix => {
   const r = (deg * Math.PI) / 180;
@@ -173,9 +184,8 @@ const rot = (deg: number, x: number, y: number, s = 1): Matrix => {
 };
 
 /** Şablon süslemeleri ve içerik alanı */
-function decorate(t: TemplateKey, c: Colors): { ops: CardOp[]; area: Area } {
+export function decorate(t: TemplateKey, c: Colors, H: number = CARD_H): { ops: CardOp[]; area: Area } {
   const W = CARD_W;
-  const H = CARD_H;
   const ops: CardOp[] = [];
   switch (t) {
     case "zarif": {
@@ -417,14 +427,15 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
 
 // ───────────── PDF (tek sayfa, JPEG görsel) ─────────────
 
+export type PdfImage = { jpeg: Uint8Array; px: { w: number; h: number } };
+export type PdfPage = { w: number; h: number; items: { img: number; x: number; y: number; w: number; h: number }[]; guides?: boolean };
+
 /**
- * JPEG görselden tek sayfalık PDF üretir (harici kütüphane gerekmez). Sayfa mm cinsinden ölçülendirilir.
- * jpeg: JPEG dosyasının baytları; px: görselin piksel ölçüsü.
+ * JPEG görsellerden çok sayfalı PDF üretir (harici kütüphane gerekmez). Ölçüler mm, konumlar sol üstten.
+ * guides: her kartın çevresine ince gri kesim çizgisi çizer.
  */
-export function jpegToPdf(jpeg: Uint8Array, px: { w: number; h: number }, mm: { w: number; h: number } = PRINT_MM): Uint8Array {
+export function imagesToPdf(images: PdfImage[], pages: PdfPage[]): Uint8Array {
   const pt = (v: number) => Math.round(((v * 72) / 25.4) * 100) / 100;
-  const W = pt(mm.w);
-  const H = pt(mm.h);
   const enc = new TextEncoder();
   const parts: Uint8Array[] = [];
   const offsets: number[] = [];
@@ -434,24 +445,42 @@ export function jpegToPdf(jpeg: Uint8Array, px: { w: number; h: number }, mm: { 
     parts.push(u);
     len += u.length;
   };
+  // Nesne numaraları: 1 katalog, 2 sayfalar, sonra görseller, sonra her sayfa için (sayfa, içerik)
+  const imgBase = 3;
+  const pageBase = imgBase + images.length;
+  const total = pageBase + pages.length * 2 - 1;
   const obj = (n: number, body: string) => {
     offsets[n] = len;
     push(`${n} 0 obj\n${body}\nendobj\n`);
   };
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
-  offsets[4] = len;
-  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${px.w} /Height ${px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-  push(jpeg);
-  push("\nendstream\nendobj\n");
-  const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => `${pageBase + i * 2} 0 R`).join(" ")}] /Count ${pages.length} >>`);
+  images.forEach((im, i) => {
+    offsets[imgBase + i] = len;
+    push(`${imgBase + i} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.px.w} /Height ${im.px.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>\nstream\n`);
+    push(im.jpeg);
+    push("\nendstream\nendobj\n");
+  });
+  pages.forEach((pg, i) => {
+    const W = pt(pg.w);
+    const H = pt(pg.h);
+    const used = [...new Set(pg.items.map((it) => it.img))];
+    let content = "";
+    for (const it of pg.items) {
+      const x = pt(it.x);
+      const y = pt(pg.h - it.y - it.h);
+      content += `q ${pt(it.w)} 0 0 ${pt(it.h)} ${x} ${y} cm /Im${it.img} Do Q\n`;
+      if (pg.guides) content += `q 0.75 G 0.3 w ${x} ${y} ${pt(it.w)} ${pt(it.h)} re S Q\n`;
+    }
+    const xo = used.map((u) => `/Im${u} ${imgBase + u} 0 R`).join(" ");
+    obj(pageBase + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << ${xo} >> >> /Contents ${pageBase + i * 2 + 1} 0 R >>`);
+    obj(pageBase + i * 2 + 1, `<< /Length ${content.length} >>\nstream\n${content}endstream`);
+  });
   const xref = len;
-  let x = "xref\n0 6\n0000000000 65535 f \n";
-  for (let i = 1; i <= 5; i++) x += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-  push(`${x}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  let x = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= total; i++) x += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  push(`${x}trailer\n<< /Size ${total + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   const out = new Uint8Array(len);
   let o = 0;
   for (const p of parts) {
@@ -459,6 +488,11 @@ export function jpegToPdf(jpeg: Uint8Array, px: { w: number; h: number }, mm: { 
     o += p.length;
   }
   return out;
+}
+
+/** Tek görselden tek sayfalık PDF (sayfa = görsel ölçüsü). */
+export function jpegToPdf(jpeg: Uint8Array, px: { w: number; h: number }, mm: { w: number; h: number } = PRINT_MM): Uint8Array {
+  return imagesToPdf([{ jpeg, px }], [{ w: mm.w, h: mm.h, items: [{ img: 0, x: 0, y: 0, w: mm.w, h: mm.h }] }]);
 }
 
 /** İndirilen dosya adı: "elif-ahmet-davetiye.png" */

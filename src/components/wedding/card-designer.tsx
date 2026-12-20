@@ -5,7 +5,7 @@ import { buttonClass } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import type { ActionState } from "@/lib/action";
-import { CARD_FONTS, CARD_TEMPLATES, cardLayout, switchTemplate, type CardDesign, type FontKey, type QrMatrix, type TemplateKey } from "@/lib/invitation-card";
+import { CARD_FONTS, CARD_TEMPLATES, INVITE_TYPES, cardLayout, switchTemplate, type CardDesign, type FontKey, type InviteType, type QrMatrix, type TemplateKey } from "@/lib/invitation-card";
 import { saveInvitationCard } from "@/server/actions/wedding-site";
 import { downloadCard } from "./card-export";
 import { InvitationCardSvg } from "./invitation-card";
@@ -79,6 +79,14 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
 
         <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="PenLine" className="size-5 text-brand" />Yazılar</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted">Davetiye türü:</span>
+            {(Object.keys(INVITE_TYPES) as InviteType[]).map((k) => (
+              <button key={k} type="button" onClick={() => set({ heading: INVITE_TYPES[k].heading, message: INVITE_TYPES[k].message })} className={`rounded-full px-3 py-1 text-sm ${d.heading === INVITE_TYPES[k].heading ? "bg-brand text-white" : "bg-ivory text-ink hover:bg-powder-50"}`}>
+                {INVITE_TYPES[k].label}
+              </button>
+            ))}
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {TEXT_FIELDS.map((f) => (
               <label key={f.key} className={`block ${f.half ? "" : "sm:col-span-2"}`}>
@@ -192,6 +200,7 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
               Davetiyeyi indirebilirsiniz. Misafir bağlantılarına eklemek için önce <Link href="/panel/dugun-sitesi" className="font-semibold text-brand hover:underline">düğün sitenizi oluşturun</Link>.
             </p>
           )}
+          <Link href="/panel/basili-urunler" className="mt-3 flex items-center gap-2 rounded-xl bg-powder-50 px-3 py-2 text-sm font-semibold text-brand hover:bg-powder"><Icon name="Tags" className="size-4" />Aynı tasarımla nikâh şekeri etiketi, masa kartı, menü…</Link>
           <p className="mt-3 text-xs text-muted">
             Görsel 2000×2800 piksel, PDF 13×18 cm. WhatsApp&apos;ta paylaşabilir veya matbaada bastırabilirsiniz. Tasarım aracı ücretsizdir.
           </p>

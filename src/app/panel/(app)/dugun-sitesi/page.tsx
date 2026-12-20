@@ -159,6 +159,9 @@ export default async function WeddingSitePage() {
               <li><Link href="/panel/misafirler" className="text-brand hover:underline">Misafir listenizde</Link> her misafirin özel bağlantısını kopyalayın veya WhatsApp ile gönderin.</li>
               <li>Yanıtlar listeye kendiliğinden işlenir; size bildirim gelir.</li>
             </ol>
+            {inv?.isPublic && sum.pendingHouseholds > 0 && (
+              <Link href="/panel/misafirler/hatirlat" className={buttonClass("soft", "sm", "mt-3")}><Icon name="Send" className="size-4" />Yanıt vermeyen {sum.pendingHouseholds} misafire hatırlat</Link>
+            )}
             <p className="mt-3 text-xs text-muted">Mesajlar sizin telefonunuzdan gönderilir; DüğünOS misafirlerinize toplu SMS veya e-posta göndermez.</p>
           </Card>
         </div>

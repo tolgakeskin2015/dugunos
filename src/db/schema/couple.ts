@@ -241,6 +241,9 @@ export const guests = pgTable(
     /** LCV misafir tarafından mı, çift tarafından mı girildi */
     rsvpSource: varchar("rsvp_source", { length: 16 }), // guest | couple
     inviteViewedAt: ts("invite_viewed_at"),
+    /** Çiftin WhatsApp ile en son hatırlatma gönderdiği zaman (gönderim çiftin telefonundan yapılır) */
+    remindedAt: ts("reminded_at"),
+    reminderCount: integer("reminder_count").notNull().default(0),
     createdAt: createdAt(),
   },
   (t) => [index("guests_project_idx").on(t.projectId), uniqueIndex("guests_invite_token_uq").on(t.inviteToken)],

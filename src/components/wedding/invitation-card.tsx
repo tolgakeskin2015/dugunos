@@ -37,8 +37,22 @@ export function InvitationCardSvg({ layout, className, title }: { layout: CardLa
     <>
       <span aria-hidden className={`sr-only ${CARD_FONT_CLASSES}`}>Aa</span>
       <svg viewBox={`0 0 ${layout.w} ${layout.h}`} className={className} role="img" aria-label={title ?? "Davetiye"} xmlns="http://www.w3.org/2000/svg">
-        <rect width={layout.w} height={layout.h} fill={layout.bg} />
-        {layout.ops.map((op, i) => <Op key={i} op={op} />)}
+        {layout.clip === "circle" ? (
+          <>
+            <defs>
+              <clipPath id={`c${layout.w}${layout.h}`}><circle cx={layout.w / 2} cy={layout.h / 2} r={Math.min(layout.w, layout.h) / 2} /></clipPath>
+            </defs>
+            <g clipPath={`url(#c${layout.w}${layout.h})`}>
+              <rect width={layout.w} height={layout.h} fill={layout.bg} />
+              {layout.ops.map((op, i) => <Op key={i} op={op} />)}
+            </g>
+          </>
+        ) : (
+          <>
+            <rect width={layout.w} height={layout.h} fill={layout.bg} />
+            {layout.ops.map((op, i) => <Op key={i} op={op} />)}
+          </>
+        )}
       </svg>
     </>
   );
