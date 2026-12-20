@@ -63,10 +63,14 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     const day = dayRange(f.tarih);
     // İşletme genelinde kapalı gün yok
     conds.push(sql`not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day})`);
+    // Kaynak seçilmeden kesinleşmiş rezervasyonlar firmanın eşzamanlı hizmet sınırını doldurduysa o gün dolu sayılır
+    conds.push(sql`(select count(*) from reservations rs0 where rs0.business_id = b.id and rs0.resource_id is null
+      and rs0.status in ('awaiting_deposit','confirmed','disputed') and tstzrange(rs0.starts_at, rs0.ends_at) && ${day})
+      < (case when (b.settings ->> 'parallelBookings') ~ '^[0-9]{1,2}$' then (b.settings ->> 'parallelBookings')::int else 1 end)`);
     // Kaynağı varsa: en az bir kaynak o gün boş olmalı
     conds.push(sql`(not x.has_calendar or exists (
       select 1 from bookable_resources r where r.business_id = b.id and r.is_active
-        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status in ('pending','confirmed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
+        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
         and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day})
         and (${f.misafir ?? null}::int is null or r.capacity is null or r.capacity >= ${f.misafir ?? null}::int)))`);
   }
@@ -150,7 +154,7 @@ export async function compareBusinesses(ids: string[], date?: string | null) {
       exists (select 1 from bookable_resources r where r.business_id = b.id and r.is_active) as has_calendar,
       ${day
         ? sql`(exists (select 1 from bookable_resources r where r.business_id = b.id and r.is_active
-              and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status in ('pending','confirmed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
+              and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
               and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day}))
              and not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day}))`
         : sql`null`} as free_on_date

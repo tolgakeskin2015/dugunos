@@ -4,6 +4,7 @@ import { businessMembers, coupleMembers, mediaAssets } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { getAdminPermissions, getViewer } from "@/server/authz";
 import { readStored } from "@/server/storage";
+import { isProd } from "@/lib/env";
 
 const NOT_FOUND = () => new Response("Bulunamadı", { status: 404 });
 
@@ -30,7 +31,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       const [m] = await db.select({ id: coupleMembers.id }).from(coupleMembers).where(and(eq(coupleMembers.coupleId, asset.coupleId), eq(coupleMembers.userId, viewer.id), eq(coupleMembers.role, "partner")));
       allowed = !!m;
     }
-    if (!allowed && viewer.accountType === "admin") {
+    // Yönetici erişimi canlıda yalnızca 2FA açık hesaplara (belge ve hassas dosyalar)
+    if (!allowed && viewer.accountType === "admin" && (!isProd || viewer.totpEnabled)) {
       const perms = await getAdminPermissions(viewer.id);
       const reviewDoc = asset.purpose === "license" && perms.has("admin.businesses.review");
       // Gerçek düğün fotoğrafları yayından önce içerik ekibince denetlenir

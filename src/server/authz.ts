@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { businessMembers, businesses, coupleMembers, couples, permissions, rolePermissions, userRoles, weddingProjects } from "@/db/schema";
 import { getSessionViewer, type Viewer } from "@/lib/auth/session";
 import type { AdminPermission, CoupleScope } from "@/lib/permissions";
+import { isProd } from "@/lib/env";
 
 export class AuthzError extends Error {
   constructor(message = "Bu işlem için yetkiniz yok.") {
@@ -168,6 +169,8 @@ export const getAdminPermissions = cache(async (userId: string): Promise<Set<str
 export async function requireAdmin(permission: AdminPermission = "admin.dashboard") {
   const viewer = await requireViewer("/yonetim");
   if (viewer.accountType !== "admin") notFound();
+  // 2FA kapalıysa yönetim düzeni kurulum kartını gösterir; sayfa verisi yüklenmez
+  if (isProd && !viewer.totpEnabled) notFound();
   const perms = await getAdminPermissions(viewer.id);
   if (!perms.has(permission)) redirect("/yonetim?yetki=yok");
   return { viewer, perms };
@@ -176,6 +179,8 @@ export async function requireAdmin(permission: AdminPermission = "admin.dashboar
 export async function assertAdmin(permission: AdminPermission) {
   const viewer = await getViewer();
   if (!viewer || viewer.accountType !== "admin") throw new AuthzError();
+  // Canlı ortamda iki aşamalı doğrulaması açık olmayan yönetici hiçbir yönetim işlemi yapamaz (yalnızca sayfa gizlemek yetmez)
+  if (isProd && !viewer.totpEnabled) throw new AuthzError("Yönetim işlemleri için önce iki aşamalı doğrulamayı açın.");
   const perms = await getAdminPermissions(viewer.id);
   if (!perms.has(permission)) throw new AuthzError();
   return { viewer, perms };

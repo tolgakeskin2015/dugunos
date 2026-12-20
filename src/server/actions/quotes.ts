@@ -7,6 +7,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
@@ -14,6 +15,7 @@ import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 import { formatDate } from "@/lib/dates";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
+import { logReservationEvent } from "@/server/reservations";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 
 function fail(e: unknown): ActionState {
@@ -168,7 +170,7 @@ export async function respondToBid(fd: FormData) {
     await tx.update(s.bids).set({ status: "accepted" }).where(eq(s.bids.id, id));
     const rest = await tx.update(s.bids).set({ status: "rejected" }).where(and(eq(s.bids.requestId, row.req.id), ne(s.bids.id, id), eq(s.bids.status, "submitted"))).returning({ businessId: s.bids.businessId });
     await tx.update(s.requests).set({ status: "closed" }).where(eq(s.requests.id, row.req.id));
-    await tx.insert(s.reservations).values({
+    const [created] = await tx.insert(s.reservations).values({
       businessId: row.bid.businessId,
       coupleId: ctx.coupleId,
       bidId: id,
@@ -180,10 +182,11 @@ export async function respondToBid(fd: FormData) {
       status: "pending",
       confirmedByCoupleAt: new Date(),
       createdBy: ctx.viewer.id,
-    });
+    }).returning({ id: s.reservations.id });
+    await logReservationEvent(tx, { reservationId: created.id, actorUserId: ctx.viewer.id, side: "couple", kind: "created", to: "pending", note: "Çift teklifi kabul etti; firma onayı bekleniyor." });
     return rest;
   });
-  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu takviminizden onaylayın.", link: "/isletme/takvim" });
+  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu onaylayın veya kapora isteyin.", link: "/isletme/takvim" });
   for (const o of others) await notifyBusiness(o.businessId, { type: "new_bid", title: "Çift başka bir teklifi tercih etti", link: "/isletme/teklifler" });
   await audit({ actorUserId: ctx.viewer.id, action: "bid.accept", entityType: "bid", entityId: id, metadata: { requestId: row.req.id } });
   revalidatePath("/panel", "layout");
@@ -284,6 +287,8 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
   try {
     const viewer = await getViewer();
     if (!viewer) throw new AuthzError("Oturum açın.");
+    // Spam ve bildirim taşkını koruması: kullanıcı başına saatte 60 mesaj
+    if (!(await rateLimit(`msg:${viewer.id}`, 60, 3600))) return { error: "Kısa sürede çok fazla mesaj gönderdiniz. Lütfen biraz sonra tekrar deneyin." };
     const parsed = z.object({ requestId: uuid, businessId: uuid, body: z.string().trim().min(1, "Mesaj yazın.").max(4000) }).safeParse({ requestId: fd.get("requestId"), businessId: fd.get("businessId"), body: fd.get("body") ?? "" });
     if (!parsed.success) return { error: parsed.error.issues[0].message };
     const d = parsed.data;

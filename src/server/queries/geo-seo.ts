@@ -3,12 +3,14 @@ import { cache } from "react";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { cities, districts, seoTexts } from "@/db/schema";
+import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 import { isDemoEnv } from "@/lib/env";
 import { getSiteContent } from "./public";
 
 export const getGeoSeoSettings = cache(async () => {
   const v = await getSiteContent<{ minFirms?: number } | undefined>("seo.geo");
-  return { minFirms: Math.max(1, Number(v?.minFirms ?? 3)) };
+  // Üçten az uygun ve aktif firmalı listeleme sayfası hiçbir ayarla indekslenmez
+  return { minFirms: Math.max(MIN_INDEXABLE_FIRMS, Number(v?.minFirms ?? MIN_INDEXABLE_FIRMS) || MIN_INDEXABLE_FIRMS) };
 });
 
 export const getSeoText = cache(async (path: string) => {
@@ -105,14 +107,6 @@ export async function indexableCategoryPaths(city: { id: number; slug: string },
       if (d?.seoEnabled) out.add(`${city.slug}/${d.slug}/${r.slug}`);
     }
   }
-  // Yöneticinin yerel metin yazdığı kategori sayfaları (3 parçalı veya kategori olan 2 parçalı adresler)
-  const texts = await db.select({ path: seoTexts.path, intro: seoTexts.intro }).from(seoTexts).where(sql`${seoTexts.path} like ${city.slug + "/%"}`);
-  const dslugs = new Map(dists.map((d) => [d.slug, d]));
-  for (const t of texts) {
-    if (!t.intro.trim()) continue;
-    const parts = t.path.split("/");
-    if (parts.length === 3 && dslugs.get(parts[1])?.seoEnabled) out.add(t.path);
-    if (parts.length === 2 && !dslugs.has(parts[1])) out.add(t.path);
-  }
+  // Yerel metin tek başına indeksleme sebebi değildir: firma sayısı eşiğin altındaysa sayfa noindex kalır ve haritaya girmez.
   return [...out];
 }

@@ -4,19 +4,23 @@ import { notFound, redirect } from "next/navigation";
 import { Breadcrumbs, BusinessGrid, CityFilter } from "@/components/public/listing";
 import { getCities } from "@/server/queries/public";
 import { loadListing } from "@/server/queries/listing";
+import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ il?: string }> };
 
-export async function generateMetadata({ params }: P): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: P): Promise<Metadata> {
   const { slug } = await params;
+  const sp = await searchParams;
   const l = await loadListing(slug);
   if (!l) return {};
+  // Üçten az gerçek (demo olmayan) onaylı firma varsa veya adres filtre parametresi taşıyorsa indekslenmez
+  const real = l.businesses.filter((b) => !b.isDemo).length;
+  const indexable = real >= MIN_INDEXABLE_FIRMS && Object.keys(sp).length === 0;
   return {
     title: `${l.category.name} | Türkiye`,
     description: l.category.description ?? `${l.category.name} hizmeti veren doğrulanmış işletmeler DüğünOS'ta.`,
     alternates: { canonical: `/kategori/${slug}` },
-    // İçeriği olmayan sayfalar indekslenmez
-    robots: l.businesses.length === 0 ? { index: false, follow: true } : undefined,
+    robots: indexable ? undefined : { index: false, follow: true },
   };
 }
 

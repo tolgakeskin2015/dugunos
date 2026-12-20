@@ -9,7 +9,7 @@ export async function getAdminDashboard() {
     db.select({ status: s.businesses.status, n: count() }).from(s.businesses).where(eq(s.businesses.isDemo, false)).groupBy(s.businesses.status),
     db.select({ n: count() }).from(s.couples),
     db.select({ n: count() }).from(s.couples).where(gte(s.couples.createdAt, since)),
-    db.select({ n: count() }).from(s.reservations).where(sql`${s.reservations.status} in ('pending','confirmed')`),
+    db.select({ n: count() }).from(s.reservations).where(sql`${s.reservations.status} in ('pending','confirmed','awaiting_deposit','disputed')`),
     db.select({ n: count() }).from(s.supportTickets).where(sql`${s.supportTickets.status} in ('open','in_progress')`),
     db
       .select({ name: s.cities.name, n: count() })

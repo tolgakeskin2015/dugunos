@@ -62,7 +62,7 @@ describe("il/ilçe SEO yayını", () => {
     expect(await indexableCategoryPaths(city, 100_000)).not.toContain(`${city.slug}/gelinlik`);
   });
 
-  it("yerel metin yalnızca var olan bir sayfaya yazılır ve kategori sayfasını indekslenebilir yapar", async () => {
+  it("yerel metin yalnızca var olan bir sayfaya yazılır; firma eşiği yoksa sayfayı tek başına indekslenebilir yapmaz", async () => {
     await loginAs((await adminWithRole("content_editor")).id);
     const bad = await saveSeoText(undefined, form({ path: `${city.slug}/olmayan-yer`, title: "", metaDescription: "", intro: "x" }));
     expect(bad?.fieldErrors?.path).toBeTruthy();
@@ -70,7 +70,8 @@ describe("il/ilçe SEO yayını", () => {
     expect(await indexableCategoryPaths(city, 100_000)).not.toContain(path);
     const ok = await saveSeoText(undefined, form({ path, title: "", metaDescription: "", intro: "İlçedeki salonlar hakkında doğrulanmış yerel bilgi." }));
     expect(ok?.ok).toBe(true);
-    expect(await indexableCategoryPaths(city, 100_000)).toContain(path);
+    // Kural: üçten az uygun firma varsa yerel metin olsa da noindex kalır ve haritaya girmez
+    expect(await indexableCategoryPaths(city, 100_000)).not.toContain(path);
     const cleared = await saveSeoText(undefined, form({ path, title: "", metaDescription: "", intro: "" }));
     expect(cleared?.ok).toBe(true);
     expect(await db.select().from(s.seoTexts).where(eq(s.seoTexts.path, path))).toHaveLength(0);

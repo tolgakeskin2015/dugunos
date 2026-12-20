@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Textarea, SubmitButton } from "@/components/ui/form";
 import { formatDate } from "@/lib/dates";
+import { normalizePhone } from "@/lib/trust";
 import { reviewBusiness } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
 
@@ -22,6 +23,15 @@ export default async function ApprovalsPage() {
     .where(eq(s.businesses.status, "pending"))
     .orderBy(asc(s.businesses.createdAt));
   const docs = list.length ? await db.select().from(s.documents).where(inArray(s.documents.businessId, list.map((l) => l.b.id))) : [];
+  // Mükerrer / sahte firma kontrolü: aynı vergi numarası, e-posta veya telefonla kayıtlı başka işletmeler
+  const all = list.length
+    ? await db.select({ id: s.businesses.id, name: s.businesses.displayName, status: s.businesses.status, taxNumber: s.businesses.taxNumber, email: s.businesses.email, phone: s.businesses.phone, isDemo: s.businesses.isDemo }).from(s.businesses)
+    : [];
+  const dupes = (b: (typeof list)[number]["b"]) =>
+    all
+      .filter((o) => o.id !== b.id && !o.isDemo)
+      .map((o) => ({ ...o, why: [o.taxNumber === b.taxNumber && "vergi no", o.email.toLowerCase() === b.email.toLowerCase() && "e-posta", normalizePhone(o.phone) !== "" && normalizePhone(o.phone) === normalizePhone(b.phone) && "telefon"].filter(Boolean) as string[] }))
+      .filter((o) => o.why.length > 0);
   return (
     <div className="mx-auto max-w-[1200px] space-y-5">
       <h1 className="font-serif text-3xl font-semibold text-plum">İşletme Onayları</h1>
@@ -47,6 +57,15 @@ export default async function ApprovalsPage() {
                 <div><dt className="text-muted">İletişim</dt><dd>{b.phone} · {b.email}</dd></div>
                 <div className="sm:col-span-3"><dt className="text-muted">Adres</dt><dd>{b.address}</dd></div>
               </dl>
+              {dupes(b).length > 0 && (
+                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  <p className="font-semibold">Olası mükerrer kayıt</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {dupes(b).map((o) => <li key={o.id}>{o.name} ({o.status}) · aynı {o.why.join(", ")}</li>)}
+                  </ul>
+                  <p className="mt-1 text-xs">Şube veya aynı şirketin farklı markası olabilir; onaylamadan önce yetkiliyle doğrulayın.</p>
+                </div>
+              )}
               <div className="mt-4">
                 <p className="text-sm font-semibold">Belgeler ({myDocs.length})</p>
                 {myDocs.length === 0 ? <p className="text-sm text-red-700">Belge yüklenmemiş.</p> : (

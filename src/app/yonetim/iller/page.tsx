@@ -67,14 +67,14 @@ export default async function CitiesAdmin({ searchParams }: SP) {
           <p className="text-muted">
             Şu an <strong className="text-ink">{openCities} / 81 il</strong> ve <strong className="text-ink">{openDistricts} / {totalDistricts} ilçe</strong> sayfası arama motorlarına açık.
             İl ve ilçe ana sayfaları; kategori özeti, gerçek işletme sayıları, ilçe bağlantıları ve nikâh başvurusu bilgisi taşıdığı için açıldığında indekslenir.
-            <strong className="text-ink"> İl/ilçe + kategori</strong> sayfaları ise yalnızca en az <strong className="text-ink">{settings.minFirms}</strong> doğrulanmış işletme ya da yazılmış yerel metin varsa indekslenir; diğerleri ziyaretçiye açık kalır ama noindex olur.
+            <strong className="text-ink"> İl/ilçe + kategori</strong> sayfaları ise yalnızca en az <strong className="text-ink">{settings.minFirms}</strong> doğrulanmış işletme varsa indekslenir (en az 3; yerel metin tek başına yetmez); diğerleri ziyaretçiye açık kalır ama noindex olur ve site haritasına girmez.
           </p>
           <div className="flex flex-wrap gap-2">
             <BulkButton scope="all" value tone="on">Tüm Türkiye&apos;yi aç (81 il + tüm ilçeler)</BulkButton>
             <BulkButton scope="all" value={false} tone="off">Tümünü kapat</BulkButton>
           </div>
           <ActionForm action={saveGeoSeoSettings} className="flex flex-wrap items-end gap-3">
-            <Field label="Kategori sayfası için en az işletme" name="minFirms"><Input name="minFirms" type="number" min={1} max={50} defaultValue={settings.minFirms} className="w-28" /></Field>
+            <Field label="Kategori sayfası için en az işletme" name="minFirms"><Input name="minFirms" type="number" min={3} max={50} defaultValue={settings.minFirms} className="w-28" /></Field>
             <SubmitButton size="sm">Kaydet</SubmitButton>
             <FormAlert />
           </ActionForm>
