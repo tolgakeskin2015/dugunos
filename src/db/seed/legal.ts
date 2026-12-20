@@ -1,8 +1,8 @@
 /**
  * Yasal metin TASLAKLARI. Yayına almadan önce bir hukukçu tarafından gözden geçirilmeli,
- * köşeli parantezli alanlar (veri sorumlusu unvanı, adres, MERSİS vb.) doldurulmalıdır.
+ * köşeli parantezli alanlar (MERSİS, KEP vb.) doldurulmalıdır.
  */
-const DRAFT = "> **Taslak metin.** Bu metin hukuki inceleme sürecindedir; köşeli parantez içindeki bilgiler şirket kuruluşu tamamlandığında doldurulacaktır.\n\n";
+const DRAFT = "> **Taslak metin.** Bu metin hukuki inceleme sürecindedir; köşeli parantez içindeki bilgiler tamamlandığında güncellenecektir.\n\n";
 
 export const LEGAL_PAGES = [
   {
@@ -11,7 +11,14 @@ export const LEGAL_PAGES = [
     body:
       DRAFT +
       `## Veri sorumlusu
-6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla [Şirket unvanı] ("DüğünOS") tarafından aşağıda açıklanan kapsamda işlenmektedir. Adres: [Adres] · MERSİS: [Numara] · E-posta: [kvkk@dugunos.com]
+6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla TATİLPOİNT TURİZM TİCARET LİMİTED ŞİRKETİ ("DüğünOS") tarafından aşağıda açıklanan kapsamda işlenmektedir.
+
+- **Unvan:** TATİLPOİNT TURİZM TİCARET LİMİTED ŞİRKETİ
+- **Adres:** Taşyaka Mah. Ölüdeniz (TSY) Cad. Fethiye Otogar No: 12 BF, Fethiye / Muğla
+- **Vergi dairesi / no:** Fethiye V.D. · 8311019748
+- **MERSİS:** [Numara]
+- **KEP:** [KEP adresi]
+- **E-posta:** [kvkk@dugunos.com]
 
 ## İşlenen kişisel veriler
 - **Kimlik ve iletişim:** ad, soyad, e-posta, telefon.
@@ -60,7 +67,7 @@ Tercihlerinizi dilediğiniz zaman [Çerez Tercihleri](/cerez-tercihleri) sayfas�
     body:
       DRAFT +
       `## Taraflar ve kapsam
-Bu koşullar, DüğünOS platformunu kullanan çiftler, aile üyeleri, düğün planlayıcıları ve işletmeler ile [Şirket unvanı] arasındaki ilişkiyi düzenler.
+Bu koşullar, DüğünOS platformunu kullanan çiftler, aile üyeleri, düğün planlayıcıları ve işletmeler ile DüğünOS platformunu işleten TATİLPOİNT TURİZM TİCARET LİMİTED ŞİRKETİ (Taşyaka Mah. Ölüdeniz (TSY) Cad. Fethiye Otogar No: 12 BF, Fethiye / Muğla; Fethiye V.D. 8311019748; MERSİS: [Numara]) arasındaki ilişkiyi düzenler.
 
 ## DüğünOS'un rolü
 DüğünOS; çiftleri doğrulanmış işletmelerle buluşturan, planlama ve işletme yönetim araçları sunan bir aracı hizmet sağlayıcıdır. Hizmetin kendisi (salon, gelinlik, organizasyon vb.) işletme tarafından sunulur ve işletmenin sorumluluğundadır. DüğünOS müşteri ödemelerini kendi hesabında tutmaz.
