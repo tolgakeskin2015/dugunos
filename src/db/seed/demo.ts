@@ -5,7 +5,7 @@
  * Giriş bilgileri (şifre tüm demo hesaplar için aynı): DEMO_PASSWORD veya "DemoSifre2026!"
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { hash } from "@node-rs/argon2";
+import { hashPasswordRaw } from "../../lib/auth/password-hash";
 import { scriptDb } from "./client";
 import * as s from "../schema";
 import { buildTasks } from "../../lib/task-templates";
@@ -30,7 +30,7 @@ const isoDay = (offset: number) => day(offset).toISOString().slice(0, 10);
 
 async function main() {
   const { db, close } = scriptDb();
-  const passwordHash = await hash(PASSWORD, { memoryCost: 19456, timeCost: 2, parallelism: 1, algorithm: 2 });
+  const passwordHash = await hashPasswordRaw(PASSWORD);
 
   // Önceki demo kayıtlarını temizle (yalnızca is_demo = true olanlar)
   const demoUsers = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.isDemo, true));

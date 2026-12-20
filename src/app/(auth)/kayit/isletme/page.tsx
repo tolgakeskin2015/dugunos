@@ -8,6 +8,8 @@ import { directUploadsEnabled } from "@/server/storage";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 
 export const metadata = { title: "İşletme Kaydı" };
+// Kategori/il listesi ve yükleme yöntemi canlı ayarlardan gelir; derleme anında dondurulmaz.
+export const dynamic = "force-dynamic";
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

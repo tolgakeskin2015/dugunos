@@ -3,7 +3,7 @@
  *   ADMIN_EMAIL=... ADMIN_PASSWORD=... ADMIN_NAME="Ad Soyad" npm run admin:create
  */
 import { eq } from "drizzle-orm";
-import { hash } from "@node-rs/argon2";
+import { hashPasswordRaw } from "../../lib/auth/password-hash";
 import { scriptDb } from "./client";
 import * as s from "../schema";
 
@@ -15,7 +15,7 @@ async function main() {
   const { db, close } = scriptDb();
   const [role] = await db.select().from(s.roles).where(eq(s.roles.key, process.env.ADMIN_ROLE ?? "super_admin"));
   if (!role) throw new Error("Rol bulunamadı. Önce `npm run db:seed` çalıştırın.");
-  const passwordHash = await hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
+  const passwordHash = await hashPasswordRaw(password);
   const [user] = await db
     .insert(s.users)
     .values({ email, passwordHash, accountType: "admin", emailVerifiedAt: new Date() })

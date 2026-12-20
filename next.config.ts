@@ -13,7 +13,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["@node-rs/argon2"],
+  // Görseller zaten WebP; Cloudflare Workers'ta Next görsel optimizasyonu ek servis gerektirir.
+  images: { unoptimized: true },
   experimental: {
     // Kayıt formunda belge/logo/fotoğraf yüklemeleri için (dosya başına 10 MB sınırı sunucuda ayrıca uygulanır)
     serverActions: { bodySizeLimit: "40mb" },
