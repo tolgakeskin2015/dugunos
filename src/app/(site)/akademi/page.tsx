@@ -15,6 +15,7 @@ export default async function AcademyPage() {
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Akademi" }]} />
       <h1 className="font-serif text-4xl font-semibold text-plum">DüğünOS Akademi</h1>
       <p className="max-w-2xl text-muted">Çiftler için planlama rehberleri, işletmeler için dijitalleşme ve müşteri yönetimi eğitimleri.</p>
+      <Link href="/rehber" className="block"><Card className="flex items-center justify-between gap-4 bg-powder-50 p-5 hover:shadow-[var(--shadow-card)]"><span><span className="block font-semibold text-plum">Gelin ve damat adayları için Düğün Rehberi</span><span className="text-sm text-muted">Nikâh belgeleri, düğün hazırlık listesi, gelinlik, kız isteme, çeyiz ve daha fazlası.</span></span><span className="shrink-0 text-sm font-semibold text-brand">Rehbere git</span></Card></Link>
       {posts.length === 0 ? (
         <Card><EmptyState icon="GraduationCap" title="İçerikler hazırlanıyor" text="İlk rehberler ve eğitimler yakında burada yayınlanacak." /></Card>
       ) : (

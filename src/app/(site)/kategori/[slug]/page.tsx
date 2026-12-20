@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { Breadcrumbs, BusinessGrid, CityFilter } from "@/components/public/listing";
 import { getCities } from "@/server/queries/public";
 import { loadListing } from "@/server/queries/listing";
+import { guidesForCategory } from "@/content/rehber";
+import { GuideGrid } from "@/components/public/guide";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ il?: string }> };
@@ -30,6 +32,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
   if (il && /^[a-z0-9-]+$/.test(il)) redirect(`/${il}/${slug}`);
   const [l, cities] = await Promise.all([loadListing(slug), getCities()]);
   if (!l) notFound();
+  const guides = guidesForCategory([l.category.slug, ...(l.parent ? [l.parent.slug] : []), ...l.siblings.map((c) => c.slug)]);
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Kategoriler", href: "/kategoriler" }, ...(l.parent ? [{ label: l.parent.name, href: `/kategori/${l.parent.slug}` }] : []), { label: l.category.name }]} />
@@ -54,6 +57,15 @@ export default async function CategoryPage({ params, searchParams }: P) {
         </ul>
       )}
       <BusinessGrid items={l.businesses} emptyTitle="Bu kategoride henüz doğrulanmış işletme yok" emptyText="DüğünOS yeni yayında. İşletmeler doğrulandıkça burada listelenecek. İhtiyacınızı plana ekleyin; uygun işletmeler katıldığında haberdar olun." />
+      {guides.length > 0 && (
+        <section aria-labelledby="kategori-rehber" className="space-y-4 pt-4">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="kategori-rehber" className="font-serif text-2xl font-semibold text-plum">{l.category.name} için rehberler</h2>
+            <Link href="/rehber" className="shrink-0 text-sm font-semibold text-brand hover:underline">Tüm rehberler</Link>
+          </div>
+          <GuideGrid items={guides} />
+        </section>
+      )}
     </div>
   );
 }
