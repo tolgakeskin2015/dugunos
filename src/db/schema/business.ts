@@ -44,6 +44,16 @@ export const businesses = pgTable(
     rejectionReason: text("rejection_reason"),
     /** Firma ayarları: çalışma saatleri, teklif varsayılanları vb. */
     settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+    /** Stil etiketleri (klasik, modern, bohem…) — stil testi eşleştirmesi için */
+    styleTags: jsonb("style_tags").$type<string[]>().notNull().default([]),
+    /** Kategoriye özgü nitelikler, ör. gelinlik: { yaka: [...], etek: [...], kol: [...] } */
+    attributes: jsonb("attributes").$type<Record<string, string[]>>().notNull().default({}),
+    /** Yeni teklif talebine otomatik karşılama mesajı */
+    autoReplyEnabled: boolean("auto_reply_enabled").notNull().default(false),
+    autoReplyBody: text("auto_reply_body"),
+    /** Yapay zekâ ile üretilmiş yorum özeti (yalnızca yayımlanmış doğrulanmış yorumlardan) */
+    reviewSummary: text("review_summary"),
+    reviewSummaryAt: ts("review_summary_at"),
     isDemo: boolean("is_demo").notNull().default(false),
     createdBy: uuid("created_by")
       .notNull()

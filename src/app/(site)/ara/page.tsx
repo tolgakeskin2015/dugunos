@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/public/listing";
 import { ResultCard } from "@/components/search/result-card";
 import { formatDate } from "@/lib/dates";
 import { parseSearchParams, searchHref } from "@/lib/search";
+import { GELINLIK_ATTRIBUTES, GELINLIK_SLUGS, STYLE_TAGS, type StyleTag } from "@/lib/styles";
 import { getViewer } from "@/server/authz";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 import { PAGE_SIZE, searchBusinesses } from "@/server/queries/search";
@@ -35,6 +36,13 @@ export default async function SearchPage({ searchParams }: SP) {
   const here = searchHref(f);
   const loginHref = `/giris?next=${encodeURIComponent(here)}`;
   const catName = (parent ?? child)?.name;
+  const isGelinlik = !!f.kategori && (GELINLIK_SLUGS.includes(f.kategori) || f.kategori === "gelinlik-ve-damatlik");
+  const attrChips = (["yaka", "etek", "kol", "tarz"] as const).flatMap((g) => {
+    const v = f[g];
+    if (!v) return [];
+    const opts = GELINLIK_ATTRIBUTES[g].options as Record<string, string>;
+    return [{ label: opts[v], key: g }];
+  });
   const chips = [
     catName && { label: catName, key: "kategori" },
     city && { label: city.name, key: "il" },
@@ -43,6 +51,8 @@ export default async function SearchPage({ searchParams }: SP) {
     f.fiyat && { label: `≤ ${(f.fiyat / 100).toLocaleString("tr-TR")} ₺`, key: "fiyat" },
     f.puan && { label: `${f.puan}+ puan`, key: "puan" },
     f.q && { label: `“${f.q}”`, key: "q" },
+    f.stil && { label: STYLE_TAGS[f.stil as StyleTag], key: "stil" },
+    ...attrChips,
   ].filter(Boolean) as { label: string; key: keyof typeof f }[];
 
   return (
@@ -100,6 +110,28 @@ export default async function SearchPage({ searchParams }: SP) {
               </select>
             </div>
             <div>
+              <label htmlFor="stil" className="mb-1.5 block font-medium">Tarz</label>
+              <select id="stil" name="stil" defaultValue={f.stil ?? ""} className={inputClass}>
+                <option value="">Fark etmez</option>
+                {Object.entries(STYLE_TAGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              <Link href="/stil-testi" className="mt-1 inline-block text-xs font-medium text-brand hover:underline">Tarzınızdan emin değil misiniz? Stil testi</Link>
+            </div>
+            {isGelinlik && (
+              <fieldset className="space-y-3 rounded-xl bg-powder-50/60 p-3">
+                <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted">Gelinlik özellikleri</legend>
+                {(["yaka", "etek", "kol", "tarz"] as const).map((g) => (
+                  <div key={g}>
+                    <label htmlFor={g} className="mb-1.5 block font-medium">{GELINLIK_ATTRIBUTES[g].label}</label>
+                    <select id={g} name={g} defaultValue={f[g] ?? ""} className={inputClass}>
+                      <option value="">Fark etmez</option>
+                      {Object.entries(GELINLIK_ATTRIBUTES[g].options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </fieldset>
+            )}
+            <div>
               <label htmlFor="sirala" className="mb-1.5 block font-medium">Sırala</label>
               <select id="sirala" name="sirala" defaultValue={f.sirala} className={inputClass}>
                 <option value="onerilen">Önerilen</option>
@@ -120,6 +152,7 @@ export default async function SearchPage({ searchParams }: SP) {
                 {c.label} <span aria-hidden>×</span><span className="sr-only">filtresini kaldır</span>
               </Link>
             ))}
+            {(f.stil || attrChips.length > 0) && <span className="text-xs text-muted">Tarz ve model bilgisi işletmenin kendi beyanıdır.</span>}
             {(f.misafir || f.fiyat) && <span className="text-xs text-muted">Kapasite veya fiyat bilgisini girmemiş işletmeler bu filtrelerde gösterilmez.</span>}
           </div>
           {items.length === 0 ? (

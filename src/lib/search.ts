@@ -9,9 +9,20 @@ export type SearchFilters = {
   fiyat?: number; // kuruş, üst sınır
   puan?: number;
   q?: string;
+  /** Stil etiketi (lib/styles STYLE_TAGS) */
+  stil?: string;
+  /** Gelinlik nitelikleri (lib/styles GELINLIK_ATTRIBUTES) */
+  yaka?: string;
+  etek?: string;
+  kol?: string;
+  tarz?: string;
   sirala: SearchSort;
   sayfa: number;
 };
+
+import { GELINLIK_ATTRIBUTES, isStyleTag } from "@/lib/styles";
+
+const attr = (g: keyof typeof GELINLIK_ATTRIBUTES, v?: string) => (v && v in GELINLIK_ATTRIBUTES[g].options ? v : undefined);
 
 const SLUG = /^[a-z0-9-]{1,96}$/;
 const int = (v: unknown, min: number, max: number) => {
@@ -39,6 +50,11 @@ export function parseSearchParams(sp: Record<string, string | string[] | undefin
     fiyat: Number.isFinite(fiyatTl) && fiyatTl > 0 ? Math.round(fiyatTl * 100) : undefined,
     puan: int(one("puan"), 1, 5),
     q: one("q")?.slice(0, 80),
+    stil: one("stil") && isStyleTag(one("stil")!) ? one("stil") : undefined,
+    yaka: attr("yaka", one("yaka")),
+    etek: attr("etek", one("etek")),
+    kol: attr("kol", one("kol")),
+    tarz: attr("tarz", one("tarz")),
     sirala: (["onerilen", "puan", "fiyat", "yeni"] as const).find((x) => x === sirala) ?? "onerilen",
     sayfa: int(one("sayfa"), 1, 500) ?? 1,
   };

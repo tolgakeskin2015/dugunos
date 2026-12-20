@@ -12,6 +12,8 @@ export const NOTIFICATION_TYPES: { key: string; label: string; audience: ("coupl
   { key: "wedding_day_task", label: "Düğün günü görev bildirimi", audience: ["couple", "business"] },
   { key: "invite_accepted", label: "Davet kabul edildi", audience: ["couple"] },
   { key: "guest_rsvp", label: "Misafir katılım yanıtı (LCV)", audience: ["couple"] },
+  { key: "guest_photo", label: "Misafirlerden yeni fotoğraf", audience: ["couple"] },
+  { key: "real_wedding", label: "Gerçek düğün hikâyesi (yayın ve etiketlenme)", audience: ["couple", "business"] },
   { key: "review_invite", label: "Hizmet onayı ve değerlendirme daveti", audience: ["couple"] },
   { key: "review_status", label: "Değerlendirme durumu", audience: ["couple"] },
   { key: "new_review", label: "Yeni değerlendirme", audience: ["business"] },

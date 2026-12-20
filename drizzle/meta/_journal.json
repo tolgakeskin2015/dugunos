@@ -78,6 +78,13 @@
       "when": 1797746560080,
       "tag": "0010_couple_tools",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797747809653,
+      "tag": "0011_competitor_features",
+      "breakpoints": true
     }
   ]
 }

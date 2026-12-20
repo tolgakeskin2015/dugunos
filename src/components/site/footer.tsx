@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 
 const COLS = [
-  { title: "Çiftler", links: [["Çiftler İçin", "/ciftler-icin"], ["Kategoriler", "/kategoriler"], ["Evlilik Paketleri", "/paketler"], ["Ücretsiz Kayıt", "/kayit/cift"]] },
+  { title: "Çiftler", links: [["Çiftler İçin", "/ciftler-icin"], ["Kategoriler", "/kategoriler"], ["Evlilik Paketleri", "/paketler"], ["Kampanyalar", "/kampanyalar"], ["Gerçek Düğünler", "/gercek-dugunler"], ["Stil Testi", "/stil-testi"], ["Ücretsiz Kayıt", "/kayit/cift"]] },
   { title: "İşletmeler", links: [["İşletmeler İçin", "/isletmeler-icin"], ["İşletme Kaydı", "/kayit/isletme"], ["Çözümler", "/cozumler"], ["Akademi", "/akademi"]] },
   { title: "Yasal", links: [["KVKK Aydınlatma Metni", "/yasal/kvkk-aydinlatma-metni"], ["Çerez Politikası", "/yasal/cerez-politikasi"], ["Kullanım Koşulları", "/yasal/kullanim-kosullari"], ["Çerez Tercihleri", "/cerez-tercihleri"]] },
 ];
