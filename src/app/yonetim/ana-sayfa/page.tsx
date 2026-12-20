@@ -1,6 +1,8 @@
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { saveHero, saveJsonContent } from "@/server/actions/admin";
+import { FileInput } from "@/components/ui/file-input";
+import { directUploadsEnabled } from "@/server/storage";
 import { requireAdmin } from "@/server/authz";
 import { getSiteContent } from "@/server/queries/public";
 
@@ -39,7 +41,7 @@ export default async function HomeContentAdmin() {
           <Field label="Başlık 2. satır (pembe)" name="titleLine2"><Input name="titleLine2" defaultValue={hero.titleLine2} /></Field>
           <Field label="Alt metin" name="subtitle" className="sm:col-span-2"><Textarea name="subtitle" rows={2} defaultValue={hero.subtitle} /></Field>
           <Field label="Görsel adresi" name="imageUrl"><Input name="imageUrl" defaultValue={hero.imageUrl} /></Field>
-          <Field label="Yeni görsel yükle" name="image" hint="Yüksek çözünürlüklü, yatay (en az 1600 px)"><Input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></Field>
+          <Field label="Yeni görsel yükle" name="image" hint="Yüksek çözünürlüklü, yatay (en az 1600 px)"><FileInput direct={directUploadsEnabled()} name="image" accept="image/jpeg,image/png,image/webp" /></Field>
           <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>
         </ActionForm>
       </Card>

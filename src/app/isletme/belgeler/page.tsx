@@ -1,10 +1,12 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
+import { FileInput } from "@/components/ui/file-input";
+import { directUploadsEnabled } from "@/server/storage";
 import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Select, SubmitButton } from "@/components/ui/form";
 import { formatDate } from "@/lib/dates";
 import { uploadBusinessDocument } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
@@ -52,7 +54,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             <ActionForm action={uploadBusinessDocument} resetOnSuccess className="grid gap-3 px-5 pb-5">
               <FormAlert />
               <Field label="Belge türü" name="docType"><Select name="docType">{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
-              <Field label="Dosya" name="file" hint="PDF, JPG, PNG veya WEBP · en fazla 10 MB"><Input name="file" type="file" accept=".pdf,image/jpeg,image/png,image/webp" required /></Field>
+              <Field label="Dosya" name="file" hint="PDF, JPG, PNG veya WEBP · en fazla 10 MB"><FileInput direct={directUploadsEnabled()} name="file" accept=".pdf,image/jpeg,image/png,image/webp" required /></Field>
               <SubmitButton pendingText="Yükleniyor…">Yükle</SubmitButton>
             </ActionForm>
           </Card>

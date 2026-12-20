@@ -245,6 +245,9 @@ export const guests = pgTable(
     /** LCV misafir tarafından mı, çift tarafından mı girildi */
     rsvpSource: varchar("rsvp_source", { length: 16 }), // guest | couple
     inviteViewedAt: ts("invite_viewed_at"),
+    /** Çiftin WhatsApp ile en son hatırlatma gönderdiği zaman (gönderim çiftin telefonundan yapılır) */
+    remindedAt: ts("reminded_at"),
+    reminderCount: integer("reminder_count").notNull().default(0),
     createdAt: createdAt(),
   },
   (t) => [index("guests_project_idx").on(t.projectId), uniqueIndex("guests_invite_token_uq").on(t.inviteToken)],
@@ -286,6 +289,8 @@ export const invitations = pgTable(
     /** Misafir fotoğraf yükleme (QR kodlu bağlantı anahtarı; yenilenebilir) */
     photoUploadEnabled: boolean("photo_upload_enabled").notNull().default(false),
     photoUploadKey: varchar("photo_upload_key", { length: 40 }),
+    /** Davetiye tasarım aracıyla hazırlanan kart (şablon, renkler, yazılar) — bkz. src/lib/invitation-card.ts */
+    card: jsonb("card").$type<unknown>(),
     publishedAt: ts("published_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

@@ -11,6 +11,7 @@ import { safeEqual, sha256 } from "@/lib/crypto";
 import { todayISO } from "@/lib/dates";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
+import { cardDesignSchema } from "@/lib/invitation-card";
 import { RSVP_LABEL, THEMES, clampAttending, normalizeSiteSlug, parseProgramme, rsvpClosed } from "@/lib/wedding-site";
 import { AuthzError, assertCouple } from "@/server/authz";
 import { overallStatus } from "@/lib/wedding-events";
@@ -215,6 +216,28 @@ export async function updateWeddingDateTime(_: ActionState, fd: FormData): Promi
       .where(eq(s.weddingProjects.id, ctx.projectId));
     revalidatePath("/panel", "layout");
     return { ok: true, message: "Tarih güncellendi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ───────────── Davetiye tasarımı ─────────────
+
+/** Davetiye tasarım aracından gelen kartı kaydeder. Düğün sitesi henüz yoksa önce o oluşturulmalı. */
+export async function saveInvitationCard(design: unknown): Promise<ActionState> {
+  try {
+    const ctx = await assertCouple("guests", { edit: true });
+    const parsed = cardDesignSchema.safeParse(design);
+    if (!parsed.success) return { error: "Tasarım kaydedilemedi: alanları kontrol edin." };
+    const d = parsed.data;
+    if (!d.name1 && !d.name2) return { error: "En az bir isim yazın." };
+    const [inv] = await db.select({ id: s.invitations.id, slug: s.invitations.slug }).from(s.invitations).where(eq(s.invitations.projectId, ctx.projectId));
+    if (!inv) return { error: "Önce düğün sitenizi oluşturun; tasarım misafir bağlantılarına oradan eklenir." };
+    await db.update(s.invitations).set({ card: d, updatedAt: new Date() }).where(eq(s.invitations.id, inv.id));
+    revalidatePath("/panel/davetiye-tasarla");
+    revalidatePath("/panel/dugun-sitesi");
+    revalidatePath(`/dugun/${inv.slug}`);
+    return { ok: true, message: d.attach ? "Kaydedildi. Davetiye, misafirlerinizin kişiye özel bağlantısında görünecek." : "Kaydedildi. Misafir bağlantılarında gösterilmiyor." };
   } catch (e) {
     return fail(e);
   }

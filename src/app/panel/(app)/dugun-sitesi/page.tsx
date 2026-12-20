@@ -151,12 +151,20 @@ export default async function WeddingSitePage() {
             <p className="mt-3 text-sm"><span className="text-muted">Şehir:</span> <span className="font-medium">{[districtName, cityName].filter(Boolean).join(", ") || "—"}</span></p>
           </Card>
           <Card className="p-5">
+            <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Brush" className="size-5 text-brand" />Davetiye tasarımı</h2>
+            <p className="mt-2 text-sm text-ink/80">{inv?.card ? "Tasarladığınız davetiye kayıtlı. Değiştirmek, görsel veya PDF indirmek için düzenleyiciyi açın." : "Hazır şablonlardan davetiyenizi ücretsiz tasarlayın; misafir bağlantılarında görünsün, görsel veya PDF olarak indirin."}</p>
+            <Link href="/panel/davetiye-tasarla" className={buttonClass("soft", "sm", "mt-3")}>{inv?.card ? "Davetiyeyi düzenle" : "Davetiye tasarla"}</Link>
+          </Card>
+          <Card className="p-5">
             <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Send" className="size-5 text-brand" />Nasıl gönderilir?</h2>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink/80">
               <li>Sayfayı kaydedip yayına alın.</li>
               <li><Link href="/panel/misafirler" className="text-brand hover:underline">Misafir listenizde</Link> her misafirin özel bağlantısını kopyalayın veya WhatsApp ile gönderin.</li>
               <li>Yanıtlar listeye kendiliğinden işlenir; size bildirim gelir.</li>
             </ol>
+            {inv?.isPublic && sum.pendingHouseholds > 0 && (
+              <Link href="/panel/misafirler/hatirlat" className={buttonClass("soft", "sm", "mt-3")}><Icon name="Send" className="size-4" />Yanıt vermeyen {sum.pendingHouseholds} misafire hatırlat</Link>
+            )}
             <p className="mt-3 text-xs text-muted">Mesajlar sizin telefonunuzdan gönderilir; DüğünOS misafirlerinize toplu SMS veya e-posta göndermez.</p>
           </Card>
         </div>

@@ -12,7 +12,7 @@ import { zodFieldErrors } from "@/lib/action";
 import { parseTRYToKurus } from "@/lib/money";
 import { audit } from "@/lib/audit";
 import { ACTIVE_BUSINESS_COOKIE, AuthzError, assertBusiness, getViewer } from "@/server/authz";
-import { storeUpload, UploadError } from "@/server/storage";
+import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError || e instanceof UploadError) return { error: e.message };
@@ -355,11 +355,12 @@ export async function recordBusinessPayment(_: ActionState, fd: FormData): Promi
 export async function uploadBusinessDocument(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await assertBusiness(["owner", "manager"]);
-    const file = fd.get("file");
+    const { files: [file], cleanup } = await collectFormFiles(fd, "file");
     const docType = z.enum(["faaliyet_belgesi", "vergi_levhasi", "turizm_belgesi", "diger"]).parse(fd.get("docType"));
-    if (!(file instanceof File) || file.size === 0) return { fieldErrors: { file: "Dosya seçin." } };
+    if (!file) return { fieldErrors: { file: "Dosya seçin." } };
     const asset = await storeUpload(file, { purpose: "license", ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "private", allow: ["image", "pdf"] });
     await db.insert(s.documents).values({ businessId: ctx.businessId, assetId: asset.id, docType, title: file.name.slice(0, 200) });
+    await cleanup();
     revalidatePath("/isletme/belgeler");
     return { ok: true, message: "Belge yüklendi; doğrulama ekibi inceleyecek." };
   } catch (e) {
@@ -391,10 +392,11 @@ export async function updateBusinessProfile(_: ActionState, fd: FormData): Promi
       .update(s.businesses)
       .set({ ...d, description: d.description || null, website: d.website || null, ...(fd.has("priceFrom") ? { priceFrom, priceUnit: priceFrom ? priceUnit || "paket" : null, capacity: capacity ?? null } : {}) })
       .where(eq(s.businesses.id, ctx.businessId));
-    const logo = fd.get("logo");
-    if (logo instanceof File && logo.size > 0) {
+    const { files: [logo], cleanup } = await collectFormFiles(fd, "logo");
+    if (logo) {
       const asset = await storeUpload(logo, { purpose: "logo", ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "public", allow: ["image"] });
       await db.update(s.businesses).set({ logoAssetId: asset.id }).where(eq(s.businesses.id, ctx.businessId));
+      await cleanup();
     }
     await audit({ actorUserId: ctx.viewer.id, action: "business.profile_update", entityType: "business", entityId: ctx.businessId });
     revalidatePath("/isletme", "layout");
