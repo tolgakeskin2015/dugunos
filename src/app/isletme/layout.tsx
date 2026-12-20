@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { unreadMessageCount } from "@/server/queries/quotes";
 import { redirect } from "next/navigation";
-import { count, and, eq } from "drizzle-orm";
+import { count, and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { tenders } from "@/db/schema";
 import { PanelShell, initials } from "@/components/panel/shell";
@@ -11,6 +12,8 @@ import { panelHref } from "@/lib/nav";
 import { getBusinessContext, requireViewer } from "@/server/authz";
 import { unreadCount } from "@/server/queries/couple";
 import { switchBusiness } from "@/server/actions/business";
+import { appealBusinessDecision } from "@/server/actions/trust";
+import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
 
 export const metadata = { title: "İşletme Yönetim Paneli", robots: { index: false } };
 
@@ -19,7 +22,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
   if (viewer.accountType !== "business") redirect(panelHref(viewer));
   const ctx = await getBusinessContext();
   if (!ctx) redirect("/kayit/isletme");
-  const [unread, [t]] = await Promise.all([unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited")))]);
+  const [unread, [t], msgs] = await Promise.all([unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id })]);
   const b = ctx.business;
   return (
     <PanelShell
@@ -27,7 +30,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       subtitle="İşletme Yönetim Paneli"
       nav={BUSINESS_NAV}
       topNav={BUSINESS_TOPNAV}
-      badges={{ tenders: t.n }}
+      badges={{ tenders: t.n, messages: msgs }}
       unread={unread}
       user={{ name: `${viewer.firstName} ${viewer.lastName}`, role: `İşletme ${BUSINESS_ROLE_LABELS[ctx.role]}`, initials: initials(`${viewer.firstName} ${viewer.lastName}`) }}
       identity={
@@ -77,7 +80,17 @@ export default async function BusinessLayout({ children }: { children: React.Rea
                 <strong>Başvurunuz onaylanmadı.</strong> {b.rejectionReason ?? ""} Eksik belgeleri <Link href="/isletme/belgeler" className="underline">Belgeler</Link> bölümünden tamamlayabilirsiniz.
               </>
             )}
-            {b.status === "suspended" && <strong>İşletme hesabınız askıya alındı. Destek ekibiyle iletişime geçin.</strong>}
+            {b.status === "suspended" && <strong>İşletme hesabınız askıya alındı ve profiliniz yayında değil.</strong>}
+            {(b.status === "suspended" || b.status === "rejected") && ctx.role === "owner" && (
+              <details className="mt-2">
+                <summary className="cursor-pointer font-semibold underline">Karara itiraz et</summary>
+                <ActionForm action={appealBusinessDecision} className="mt-2 space-y-2">
+                  <Textarea name="body" rows={3} required minLength={20} maxLength={3000} placeholder="İtirazınızı ve varsa ek belgelerinizi açıklayın" aria-label="İtiraz açıklaması" className="bg-white" />
+                  <FormAlert />
+                  <SubmitButton size="sm" variant="outline">İtirazı gönder</SubmitButton>
+                </ActionForm>
+              </details>
+            )}
           </div>
         </div>
       )}

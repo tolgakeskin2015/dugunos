@@ -1,0 +1,65 @@
+import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea, inputClass } from "@/components/ui/form";
+import { CityDistrictFields } from "@/components/home/district-select";
+import { createQuoteRequest } from "@/server/actions/quotes";
+
+type Tree = { id: string; name: string; children: { id: string; name: string }[] }[];
+
+/** Teklif talebi formu. businessId verilirse talep yalnızca o işletmeye gider (firma profilinden). */
+export function QuoteRequestForm({
+  tree,
+  cities,
+  defaults,
+  businessId,
+  fixedCategory,
+}: {
+  tree: Tree;
+  cities: { id: number; name: string }[];
+  defaults: { cityId?: number | null; districtId?: number | null; eventDate?: string | null; guestCount?: number | null };
+  businessId?: string;
+  fixedCategory?: { id: string; name: string };
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <ActionForm action={createQuoteRequest} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {businessId && <input type="hidden" name="businessIds" value={businessId} />}
+      {fixedCategory ? (
+        <input type="hidden" name="categoryId" value={fixedCategory.id} />
+      ) : (
+        <Field label="Hizmet" name="categoryId" className="sm:col-span-2">
+          <Select name="categoryId" required defaultValue="">
+            <option value="" disabled>Hizmet seçin</option>
+            {tree.map((p) => (
+              <optgroup key={p.id} label={p.name}>
+                <option value={p.id}>{p.name} (tümü)</option>
+                {p.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </optgroup>
+            ))}
+          </Select>
+        </Field>
+      )}
+      <CityDistrictFields
+        cities={cities}
+        defaultCity={defaults.cityId ?? undefined}
+        defaultDistrict={defaults.districtId ?? undefined}
+        selectClass={inputClass}
+        required={false}
+        cityLabel={<label htmlFor="cityId" className="mb-1.5 block text-sm font-medium">İl</label>}
+        districtLabel={<label htmlFor="districtId" className="mb-1.5 block text-sm font-medium">İlçe (isteğe bağlı)</label>}
+      />
+      <Field label="Tarih" name="eventDate"><Input name="eventDate" type="date" min={today} defaultValue={defaults.eventDate ?? ""} /></Field>
+      <Field label="Tarih esnekliği" name="dateFlex">
+        <Select name="dateFlex" defaultValue="exact"><option value="exact">Tarih kesin</option><option value="flexible">Birkaç gün esnek</option><option value="undecided">Henüz belli değil</option></Select>
+      </Field>
+      <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={1} max={10000} defaultValue={defaults.guestCount ?? ""} /></Field>
+      <Field label="Bütçe (₺, isteğe bağlı)" name="budget"><Input name="budget" inputMode="numeric" placeholder="ör. 150.000" /></Field>
+      <Field label="İhtiyacınız" name="notes" className="sm:col-span-2" hint="Konsept, saat, özel istekler… Telefon veya e-posta yazmayın; iletişim teklifi kabul edince açılır.">
+        <Textarea name="notes" rows={4} minLength={10} maxLength={3000} required />
+      </Field>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <SubmitButton pendingText="Gönderiliyor…">{businessId ? "Teklif iste" : "Uygun işletmelere gönder"}</SubmitButton>
+        <FormAlert />
+      </div>
+      <p className="text-xs text-muted sm:col-span-2">{businessId ? "Talebiniz yalnızca bu işletmeye iletilir." : "Talebiniz bu bölgede hizmet veren en fazla 10 doğrulanmış işletmeye iletilir."} İşletmeler adınızı ve iletişim bilgilerinizi görmez; teklifleri panelinizden karşılaştırırsınız.</p>
+    </ActionForm>
+  );
+}

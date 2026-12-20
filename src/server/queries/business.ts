@@ -23,7 +23,7 @@ export async function getBusinessDashboard(businessId: string) {
 
   const [[newLeads], [activeRes], [pendingBids], [revenue], [prevRevenue], [rating], monthly, resources, monthRes] = await Promise.all([
     db.select({ n: count() }).from(s.customers).where(and(eq(s.customers.businessId, businessId), eq(s.customers.stage, "lead"))),
-    db.select({ n: count() }).from(s.reservations).where(and(eq(s.reservations.businessId, businessId), inArray(s.reservations.status, ["pending", "confirmed"]), gte(s.reservations.endsAt, now))),
+    db.select({ n: count() }).from(s.reservations).where(and(eq(s.reservations.businessId, businessId), inArray(s.reservations.status, ["pending", "awaiting_deposit", "confirmed", "disputed"]), gte(s.reservations.endsAt, now))),
     db.select({ n: count() }).from(s.bids).where(and(eq(s.bids.businessId, businessId), eq(s.bids.status, "submitted"))),
     db.select({ v: sql<number>`coalesce(sum(case when ${s.payments.kind} = 'refund' then -${s.payments.amount} else ${s.payments.amount} end), 0)`.mapWith(Number) }).from(s.payments).where(and(eq(s.payments.businessId, businessId), gte(s.payments.paidAt, m0), lt(s.payments.paidAt, m1))),
     db.select({ v: sql<number>`coalesce(sum(case when ${s.payments.kind} = 'refund' then -${s.payments.amount} else ${s.payments.amount} end), 0)`.mapWith(Number) }).from(s.payments).where(and(eq(s.payments.businessId, businessId), gte(s.payments.paidAt, mPrev), lt(s.payments.paidAt, m0))),
@@ -69,7 +69,7 @@ export async function getBusinessDashboard(businessId: string) {
 export async function getCalendarItems(businessId: string, from: Date, to: Date) {
   const [res, appts] = await Promise.all([
     db
-      .select({ id: s.reservations.id, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, status: s.reservations.status, totalAmount: s.reservations.totalAmount, resourceName: s.bookableResources.name, customerName: s.customers.fullName })
+      .select({ id: s.reservations.id, code: s.reservations.code, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, status: s.reservations.status, totalAmount: s.reservations.totalAmount, resourceName: s.bookableResources.name, customerName: s.customers.fullName, customerEmail: s.customers.email, coupleId: s.reservations.coupleId, inviteEmail: s.reservations.inviteEmail })
       .from(s.reservations)
       .leftJoin(s.bookableResources, eq(s.bookableResources.id, s.reservations.resourceId))
       .leftJoin(s.customers, eq(s.customers.id, s.reservations.customerId))

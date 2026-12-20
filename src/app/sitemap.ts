@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
+import { listLiveDeals } from "@/server/queries/deals";
 import { db } from "@/db";
-import { businesses, categories, cities, contentPages, districts } from "@/db/schema";
+import { businesses, cities, contentPages, couples, districts, realWeddings } from "@/db/schema";
 import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
 import { AUDIENCES, GUIDES, TOPICS } from "@/content/rehber";
@@ -20,8 +22,17 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   const id = Number(await props.id);
   const base = env.APP_URL;
   if (id === 0) {
-    const [cats, firms, pages, openCities, openDistricts] = await Promise.all([
-      db.select({ slug: categories.slug }).from(categories).where(eq(categories.isActive, true)),
+    const [cats, firms, pages, openCities, openDistricts, stories, deals] = await Promise.all([
+      // Yalnızca en az 3 gerçek onaylı firması olan (alt kategorileri dahil) kategori sayfaları: noindex sayfalar haritaya girmez
+      db.execute<{ slug: string }>(sql`
+        select c.slug from categories c
+        where c.is_active and (
+          select count(distinct b.id) from businesses b
+          where b.status = 'approved' and not b.is_demo and (
+            b.primary_category_id in (select k.id from categories k where k.id = c.id or k.parent_id = c.id)
+            or exists (select 1 from business_categories bc where bc.business_id = b.id and bc.category_id in (select k.id from categories k where k.id = c.id or k.parent_id = c.id))
+          )
+        ) >= ${MIN_INDEXABLE_FIRMS}`),
       db.select({ slug: businesses.slug, updatedAt: businesses.updatedAt }).from(businesses).where(and(eq(businesses.status, "approved"), eq(businesses.isDemo, false))),
       db.select({ slug: contentPages.slug, section: contentPages.section, updatedAt: contentPages.updatedAt }).from(contentPages).where(eq(contentPages.isPublished, true)),
       db.select({ slug: cities.slug }).from(cities).where(and(eq(cities.isActive, true), eq(cities.seoEnabled, true))).orderBy(asc(cities.id)),
@@ -31,8 +42,15 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
         .innerJoin(cities, eq(cities.id, districts.cityId))
         .where(and(eq(cities.isActive, true), eq(cities.seoEnabled, true), eq(districts.isActive, true), eq(districts.seoEnabled, true)))
         .orderBy(asc(cities.id), asc(districts.name)),
+      db
+        .select({ slug: realWeddings.slug, updatedAt: realWeddings.updatedAt })
+        .from(realWeddings)
+        .innerJoin(couples, eq(couples.id, realWeddings.coupleId))
+        .where(and(eq(realWeddings.status, "published"), eq(couples.isDemo, false))),
+      listLiveDeals({ limit: 1 }),
     ]);
-    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", "/akademi"];
+    // Boşken noindex olan sayfalar (kampanyalar, gerçek düğünler) yalnızca içerik varsa eklenir
+    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", ...(deals.length ? ["/kampanyalar"] : []), ...(stories.length ? ["/gercek-dugunler"] : []), "/stil-testi", "/akademi"];
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       { url: `${base}/araclar` },
@@ -43,6 +61,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),
       ...pages.map((p) => ({ url: `${base}/${p.section}/${p.slug}`, lastModified: p.updatedAt ?? undefined })),
+      ...stories.map((r) => ({ url: `${base}/gercek-dugunler/${r.slug}`, lastModified: r.updatedAt })),
       ...openCities.map((c) => ({ url: `${base}/${c.slug}` })),
       ...openDistricts.map((d) => ({ url: `${base}/${d.city}/${d.slug}` })),
     ];

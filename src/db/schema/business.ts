@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { createdAt, id, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { cities, districts } from "./geo";
@@ -28,6 +28,11 @@ export const businesses = pgTable(
     address: text("address").notNull(),
     description: text("description"),
     website: varchar("website", { length: 255 }),
+    /** Arama filtresi için "başlayan fiyat" (kuruş) ve birimi: kisi | paket | saat | gun | adet */
+    priceFrom: bigint("price_from", { mode: "number" }),
+    priceUnit: varchar("price_unit", { length: 16 }),
+    /** Mekânlarda en yüksek misafir kapasitesi (kaynak kapasitesi yoksa) */
+    capacity: integer("capacity"),
     logoAssetId: uuid("logo_asset_id"),
     coverAssetId: uuid("cover_asset_id"),
     primaryCategoryId: uuid("primary_category_id")
@@ -39,6 +44,16 @@ export const businesses = pgTable(
     rejectionReason: text("rejection_reason"),
     /** Firma ayarları: çalışma saatleri, teklif varsayılanları vb. */
     settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+    /** Stil etiketleri (klasik, modern, bohem…) — stil testi eşleştirmesi için */
+    styleTags: jsonb("style_tags").$type<string[]>().notNull().default([]),
+    /** Kategoriye özgü nitelikler, ör. gelinlik: { yaka: [...], etek: [...], kol: [...] } */
+    attributes: jsonb("attributes").$type<Record<string, string[]>>().notNull().default({}),
+    /** Yeni teklif talebine otomatik karşılama mesajı */
+    autoReplyEnabled: boolean("auto_reply_enabled").notNull().default(false),
+    autoReplyBody: text("auto_reply_body"),
+    /** Yapay zekâ ile üretilmiş yorum özeti (yalnızca yayımlanmış doğrulanmış yorumlardan) */
+    reviewSummary: text("review_summary"),
+    reviewSummaryAt: ts("review_summary_at"),
     isDemo: boolean("is_demo").notNull().default(false),
     createdBy: uuid("created_by")
       .notNull()

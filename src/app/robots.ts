@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   // Canlı ortam dışındaki (demo, staging) kurulumlar arama motorlarına kapalıdır
   if (!isProd) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/panel", "/isletme", "/yonetim", "/api", "/davet", "/sifre-sifirla", "/giris", "/kayit"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/panel", "/isletme", "/yonetim", "/api", "/davet", "/dugun/", "/akis/", "/sifre-sifirla", "/giris", "/kayit"] },
     // generateSitemaps ile bölünmüş haritalar: 0 genel, 1–81 il bazlı kategori sayfaları
     sitemap: Array.from({ length: 82 }, (_, i) => `${env.APP_URL}/sitemap/${i}.xml`),
   };

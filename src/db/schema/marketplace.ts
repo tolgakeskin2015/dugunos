@@ -1,4 +1,5 @@
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createdAt, id, money, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { cities, districts } from "./geo";
@@ -130,6 +131,8 @@ export const requests = pgTable(
       .references(() => cities.id),
     districtId: integer("district_id").references(() => districts.id),
     eventDate: date("event_date", { mode: "string" }),
+    /** Tarih esnekliği: exact | flexible (± birkaç gün) | undecided */
+    dateFlex: varchar("date_flex", { length: 16 }).notNull().default("exact"),
     guestCount: integer("guest_count"),
     totalBudget: money("total_budget"),
     notes: text("notes"),
@@ -174,6 +177,7 @@ export const tenders = pgTable(
     notifiedAt: ts("notified_at"),
     viewedAt: ts("viewed_at"),
     status: varchar("status", { length: 16 }).notNull().default("invited"), // invited | declined | bid
+    declineReason: text("decline_reason"),
   },
   (t) => [uniqueIndex("tenders_request_business_uq").on(t.requestId, t.businessId), index("tenders_business_idx").on(t.businessId)],
 );
@@ -190,6 +194,9 @@ export const bids = pgTable(
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),
     status: varchar("status", { length: 16 }).notNull().default("draft"), // draft | submitted | withdrawn | accepted | rejected | expired
+    /** Çift reddederken seçtiği neden (işletme görür; çiftin kimliği dışında kişisel veri içermez) */
+    rejectReason: varchar("reject_reason", { length: 24 }), // price | date | style | other_vendor | plans_changed | no_response | other
+    rejectNote: varchar("reject_note", { length: 300 }),
     totalAmount: money("total_amount").notNull().default(0),
     validUntil: ts("valid_until"),
     paymentPlan: jsonb("payment_plan").$type<{ dueDate: string; amount: number; label: string }[]>().notNull().default([]),
@@ -263,7 +270,12 @@ export const packageItems = pgTable(
   (t) => [index("package_items_package_idx").on(t.packageId)],
 );
 
-export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed"]);
+/**
+ * pending: firma onayı bekleniyor · awaiting_deposit: kapora bekleniyor · confirmed: kesinleşti ·
+ * completed: hizmet tamamlandı · cancelled: iptal · disputed: anlaşmazlık (yönetici inceler).
+ * Geçerli geçişler src/lib/reservation-flow.ts içindedir.
+ */
+export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed", "awaiting_deposit", "disputed"]);
 
 /**
  * Rezervasyon. Aynı kaynağın çakışan zamanlarda iki kez rezerve edilmesi veritabanı seviyesinde
@@ -281,21 +293,53 @@ export const reservations = pgTable(
     coupleId: uuid("couple_id").references(() => couples.id),
     bidId: uuid("bid_id").references(() => bids.id),
     packageId: uuid("package_id").references(() => packages.id),
+    /** Benzersiz, kullanıcıya gösterilen rezervasyon numarası (ör. DOS-7F3A9C21). Veritabanı üretir. */
+    code: varchar("code", { length: 16 })
+      .notNull()
+      .default(sql`('DOS-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)))`),
     title: varchar("title", { length: 200 }).notNull(),
     startsAt: ts("starts_at").notNull(),
     endsAt: ts("ends_at").notNull(),
     guestCount: integer("guest_count"),
     totalAmount: money("total_amount"),
+    /** Anlaşılan kapora (kuruş). Kapora bekleniyor aşamasında gösterilir. */
+    depositAmount: money("deposit_amount"),
+    depositReceivedAt: ts("deposit_received_at"),
     status: reservationStatusEnum("status").notNull().default("pending"),
     confirmedByCoupleAt: ts("confirmed_by_couple_at"),
     confirmedByBusinessAt: ts("confirmed_by_business_at"),
     cancelledAt: ts("cancelled_at"),
     cancellationReason: text("cancellation_reason"),
+    /** İşletmenin çifti bu rezervasyona bağlamak için davet ettiği e-posta. Çift kabul edince coupleId dolar. */
+    inviteEmail: varchar("invite_email", { length: 320 }),
+    inviteSentAt: ts("invite_sent_at"),
     createdBy: uuid("created_by").references(() => users.id),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId)],
+  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId), uniqueIndex("reservations_code_uq").on(t.code)],
+);
+
+/** Rezervasyon işlem geçmişi: her durum değişikliği, tarih değişikliği ve not kim tarafından ne zaman yapıldı. */
+export const reservationEvents = pgTable(
+  "reservation_events",
+  {
+    id: id(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** business | couple | admin | system */
+    actorSide: varchar("actor_side", { length: 12 }).notNull(),
+    /** created | status | reschedule | note */
+    kind: varchar("kind", { length: 16 }).notNull(),
+    fromStatus: varchar("from_status", { length: 20 }),
+    toStatus: varchar("to_status", { length: 20 }),
+    note: text("note"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reservation_events_res_idx").on(t.reservationId, t.createdAt)],
 );
 
 export const appointments = pgTable(
@@ -448,7 +492,12 @@ export const deliveries = pgTable(
   (t) => [index("deliveries_business_idx").on(t.businessId, t.scheduledAt)],
 );
 
-/** Yalnızca tamamlanmış rezervasyon/sipariş sahipleri yorum yapabilir (doğrulanmış değerlendirme). */
+export type ReviewCriteria = Partial<Record<"kalite" | "iletisim" | "zamanlama" | "fiyat" | "sozlesme", number>>;
+
+/**
+ * Doğrulanmış değerlendirme: yalnızca işletmenin tamamladığı ve çiftin kendi hesabından onayladığı
+ * rezervasyon (veya teslim edilmiş sipariş) için, çift başına bir kez yazılabilir. Yayın öncesi yönetici denetiminden geçer.
+ */
 export const reviews = pgTable(
   "reviews",
   {
@@ -459,19 +508,54 @@ export const reviews = pgTable(
     authorUserId: uuid("author_user_id")
       .notNull()
       .references(() => users.id),
+    coupleId: uuid("couple_id").references(() => couples.id, { onDelete: "cascade" }),
     reservationId: uuid("reservation_id").references(() => reservations.id),
     orderId: uuid("order_id").references(() => orders.id),
     rating: smallint("rating").notNull(),
+    criteria: jsonb("criteria").$type<ReviewCriteria>(),
+    recommend: boolean("recommend"),
+    title: varchar("title", { length: 120 }),
     body: text("body"),
-    status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | published | rejected
+    status: varchar("status", { length: 16 }).notNull().default("pending"), // pending | published | rejected | hidden
     moderatedBy: uuid("moderated_by").references(() => users.id),
+    moderatedAt: ts("moderated_at"),
+    moderationNote: text("moderation_note"),
+    /** Otomatik kontrol bulguları (iletişim bilgisi, bağlantı vb.) — yöneticiye gösterilir */
+    flags: jsonb("flags").$type<string[]>().notNull().default([]),
+    publishedAt: ts("published_at"),
     businessReply: text("business_reply"),
+    businessRepliedAt: ts("business_replied_at"),
+    businessReplyBy: uuid("business_reply_by").references(() => users.id),
     createdAt: createdAt(),
+    updatedAt: updatedAt(),
   },
   (t) => [
     index("reviews_business_idx").on(t.businessId, t.status),
-    uniqueIndex("reviews_reservation_uq").on(t.authorUserId, t.reservationId),
+    uniqueIndex("reviews_reservation_uq").on(t.reservationId).where(sql`reservation_id is not null`),
+    uniqueIndex("reviews_order_uq").on(t.orderId).where(sql`order_id is not null`),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+    check("reviews_has_source", sql`${t.reservationId} is not null or ${t.orderId} is not null`),
   ],
+);
+
+/** Yoruma itiraz / şikâyet (işletme veya kullanıcı). Yönetici sonuçlandırır. */
+export const reviewReports = pgTable(
+  "review_reports",
+  {
+    id: id(),
+    reviewId: uuid("review_id")
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    reporterUserId: uuid("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
+    businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+    reason: varchar("reason", { length: 32 }).notNull(), // not_customer | false_info | personal_data | offensive | other
+    details: text("details"),
+    status: varchar("status", { length: 16 }).notNull().default("open"), // open | upheld | dismissed
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+    resolvedAt: ts("resolved_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("review_reports_status_idx").on(t.status), uniqueIndex("review_reports_once_uq").on(t.reviewId, t.reporterUserId)],
 );
 
 export const favorites = pgTable(
@@ -488,4 +572,31 @@ export const favorites = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("favorites_uq").on(t.userId, t.targetType, t.targetId)],
+);
+
+/**
+ * İşletme kampanyaları (indirim / hediye). Yalnızca onaylı işletmeler yayınlar; bitiş tarihi zorunludur
+ * (süresiz "son fırsat" baskısı yok). Yönetici gerekirse kampanyayı yayından kaldırır (status=removed).
+ */
+export const businessDeals = pgTable(
+  "business_deals",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 120 }).notNull(),
+    description: text("description"),
+    kind: varchar("kind", { length: 12 }).notNull(), // percent | amount | gift
+    /** percent: 1–90 (yüzde); amount: kuruş; gift: null */
+    value: integer("value"),
+    terms: text("terms"),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    validUntil: date("valid_until", { mode: "string" }).notNull(),
+    status: varchar("status", { length: 12 }).notNull().default("active"), // active | paused | removed
+    isDemo: boolean("is_demo").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("business_deals_business_idx").on(t.businessId), index("business_deals_live_idx").on(t.status, t.validUntil), check("business_deals_dates_ck", sql`${t.validUntil} >= ${t.validFrom}`)],
 );

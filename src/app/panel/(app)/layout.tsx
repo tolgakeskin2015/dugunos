@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { getCoupleContext, hasCoupleScope, requireViewer } from "@/server/authz";
 import { getDashboardExtras, unreadCount } from "@/server/queries/couple";
 import { panelHref } from "@/lib/nav";
+import { unreadMessageCount } from "@/server/queries/quotes";
 
 
 export default async function CoupleLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export default async function CoupleLayout({ children }: { children: React.React
   if (viewer.accountType !== "couple") redirect(panelHref(viewer));
   const ctx = await getCoupleContext();
   if (!ctx || !ctx.projectId) redirect("/panel/baslangic");
-  const [unread, extras] = await Promise.all([unreadCount(viewer.id), getDashboardExtras({ ...ctx, projectId: ctx.projectId })]);
+  const [unread, extras, msgs] = await Promise.all([unreadCount(viewer.id), getDashboardExtras({ ...ctx, projectId: ctx.projectId }), unreadMessageCount({ coupleId: ctx.coupleId, userId: viewer.id })]);
   const nav = COUPLE_NAV.filter((n) => !n.scope || hasCoupleScope(ctx, n.scope as never) || (n.scope === "budget" && ctx.scopes.some((sc) => sc.startsWith("budget:"))));
   const roleLabel = ctx.role === "partner" ? "Düğün Planımız" : ctx.role === "family" ? "Aile üyesi (sınırlı erişim)" : "Planlamacı";
   return (
@@ -22,7 +23,7 @@ export default async function CoupleLayout({ children }: { children: React.React
       subtitle="Evlilik Dijital Planlama Sistemi"
       nav={nav}
       topNav={COUPLE_TOPNAV}
-      badges={{ offers: extras.newOffers }}
+      badges={{ offers: extras.newOffers, messages: msgs }}
       unread={unread}
       user={{ name: ctx.coupleName, role: `${viewer.firstName} ${viewer.lastName}`, initials: initials(ctx.coupleName) }}
       identity={

@@ -9,18 +9,14 @@ import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/com
 import { Icon } from "@/components/ui/icon";
 import { formatDate, formatTime } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
-import { addAppointment, addResource, createReservation, setReservationStatus } from "@/server/actions/business";
+import { addAppointment, addResource, createReservation, saveParallelBookings } from "@/server/actions/business";
+import { STATUS_LABELS, STATUS_TONES, parallelLimit, type ReservationStatus } from "@/lib/reservation-flow";
+import { inviteCoupleToReservation } from "@/server/actions/reviews";
 import { requireBusiness } from "@/server/authz";
 import { getCalendarItems } from "@/server/queries/business";
 
 export const metadata = { title: "Rezervasyon & Takvim" };
 
-const STATUS: Record<string, { label: string; tone: "success" | "warning" | "neutral" | "brand" }> = {
-  pending: { label: "Onay bekliyor", tone: "warning" },
-  confirmed: { label: "Onaylandı", tone: "success" },
-  cancelled: { label: "İptal", tone: "neutral" },
-  completed: { label: "Tamamlandı", tone: "brand" },
-};
 const KINDS = { hall: "Salon / alan", dress: "Gelinlik / kıyafet", vehicle: "Araç", team: "Ekip", equipment: "Ekipman", room: "Oda" } as const;
 const APPT = { meeting: "Görüşme", fitting: "Prova", tasting: "Tadım", signing: "Sözleşme imzası", shoot: "Çekim" } as const;
 
@@ -70,20 +66,29 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     {cal.res.map((r) => (
                       <tr key={r.id} className="border-b border-line/60 align-top">
                         <td className="py-2.5 whitespace-nowrap">{formatDate(r.startsAt, { day: "numeric", month: "short" })}<span className="block text-xs text-muted">{formatTime(r.startsAt)}–{formatTime(r.endsAt)}</span></td>
-                        <td className="font-medium">{r.title}</td>
+                        <td className="font-medium"><Link href={`/isletme/rezervasyonlar/${r.id}`} className="hover:text-brand">{r.title}</Link><span className="block text-xs font-normal text-muted">{r.code}</span></td>
                         <td>{r.resourceName ?? "—"}</td>
-                        <td>{r.customerName ?? "—"}</td>
+                        <td>
+                          {r.customerName ?? "—"}
+                          {r.coupleId ? (
+                            <span className="mt-1 flex items-center gap-1 text-xs text-success"><Icon name="ShieldCheck" className="size-3.5" />Çift hesabından onaylandı</span>
+                          ) : canManage && r.status !== "cancelled" ? (
+                            <details className="mt-1 text-xs">
+                              <summary className="cursor-pointer text-brand">{r.inviteEmail ? `Davet gönderildi (${r.inviteEmail})` : "Çifti DüğünOS hesabına bağla"}</summary>
+                              <ActionForm action={inviteCoupleToReservation} className="mt-2 flex flex-wrap items-start gap-2">
+                                <input type="hidden" name="id" value={r.id} />
+                                <Input name="email" type="email" required defaultValue={r.inviteEmail ?? r.customerEmail ?? ""} placeholder="cift@ornek.com" className="h-9 w-52 text-xs" aria-label="Çiftin e-posta adresi" />
+                                <SubmitButton size="sm" pendingText="Gönderiliyor…">Davet et</SubmitButton>
+                                <div className="basis-full"><FormAlert /></div>
+                              </ActionForm>
+                              <p className="mt-1 max-w-64 text-muted">Çift onaylayınca rezervasyon hesabına eklenir; hizmet tamamlanınca doğrulanmış değerlendirme yazabilir.</p>
+                            </details>
+                          ) : null}
+                        </td>
                         <td>{r.totalAmount ? formatTRY(r.totalAmount) : "—"}</td>
-                        <td><Badge tone={STATUS[r.status]?.tone ?? "neutral"}>{STATUS[r.status]?.label ?? r.status}</Badge></td>
+                        <td><Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge></td>
                         <td className="text-right">
-                          {canManage && r.status !== "cancelled" && r.status !== "completed" && (
-                            <form action={setReservationStatus} className="flex justify-end gap-1">
-                              <input type="hidden" name="id" value={r.id} />
-                              {r.status === "pending" && <button name="status" value="confirmed" className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success hover:bg-success/20">Onayla</button>}
-                              {r.status === "confirmed" && <button name="status" value="completed" className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Tamamlandı</button>}
-                              <button name="status" value="cancelled" className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-200">İptal</button>
-                            </form>
-                          )}
+                          <Link href={`/isletme/rezervasyonlar/${r.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">{canManage ? "Yönet" : "Görüntüle"}</Link>
                         </td>
                       </tr>
                     ))}
@@ -130,7 +135,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} /></Field>
               <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
               <Field label="Durum" name="status" className="col-span-2">
-                <Select name="status" defaultValue="pending"><option value="pending">Onay bekliyor (opsiyon)</option><option value="confirmed">Onaylandı</option></Select>
+                <Select name="status" defaultValue="pending"><option value="pending">Opsiyon (onay bekliyor)</option><option value="confirmed">Kesinleşti</option></Select>
               </Field>
               <SubmitButton className="col-span-2">Rezervasyon oluştur</SubmitButton>
             </ActionForm>
@@ -158,6 +163,15 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     <li key={r.id} className="flex justify-between"><span className="font-medium">{r.name}</span><span className="text-muted">{KINDS[r.kind as keyof typeof KINDS] ?? r.kind}{r.capacity ? ` · ${r.capacity} kişi` : ""}{r.bufferHours ? ` · ${r.bufferHours} sa tampon` : ""}</span></li>
                   ))}
                 </ul>
+              )}
+              {canManage && (
+                <ActionForm action={saveParallelBookings} className="mb-4 flex flex-wrap items-end gap-2 rounded-xl bg-powder-50 p-3">
+                  <Field label="Aynı anda kaç etkinliğe hizmet verebilirsiniz?" name="parallelBookings" hint="Kaynak seçilmeyen rezervasyonlarda çifte rezervasyon koruması bu sayıya göre çalışır" className="min-w-0 flex-1">
+                    <Input name="parallelBookings" type="number" min={1} max={50} defaultValue={parallelLimit(ctx.business.settings)} />
+                  </Field>
+                  <SubmitButton size="sm" variant="outline">Kaydet</SubmitButton>
+                  <div className="basis-full"><FormAlert /></div>
+                </ActionForm>
               )}
               {canManage && (
                 <ActionForm action={addResource} resetOnSuccess className="grid grid-cols-2 gap-3">

@@ -14,6 +14,9 @@ export const PUBLIC_NAV = [
       { label: "Gelin rehberi", href: "/rehber/gelin" },
       { label: "Damat rehberi", href: "/rehber/damat" },
       { label: "Ücretsiz araçlar", href: "/araclar" },
+      { label: "Kampanyalar", href: "/kampanyalar" },
+      { label: "Gerçek düğünler", href: "/gercek-dugunler" },
+      { label: "Stil testi", href: "/stil-testi" },
     ],
   },
   {

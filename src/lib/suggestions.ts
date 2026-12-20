@@ -31,3 +31,22 @@ export function buildSuggestions(input: { summary: Summary; overdueTasks: number
   if (input.plannedGuests && input.guestCount < input.plannedGuests) out.push({ text: `Misafir listenizde ${input.guestCount} kişi var; hedefiniz ${input.plannedGuests} kişi.`, href: "/panel/misafirler", tone: "info" });
   return out;
 }
+
+/**
+ * Düğün takvimine göre zamanında hatırlatmalar (yeni araçları doğru anda önerir, menüyü kalabalıklaştırmaz).
+ * daysToWedding: bugünden düğüne gün sayısı (geçmişse negatif).
+ */
+export function stageSuggestions(i: { daysToWedding: number | null; dayPlanItems: number; photoSharing: boolean | null; giftRecords: number; hasRealWedding: boolean; isPartner: boolean; canWeddingDay: boolean }) {
+  const out: { text: string; href: string; tone: "warning" | "info" }[] = [];
+  const d = i.daysToWedding;
+  if (d === null) return out;
+  if (d >= 0 && d <= 60 && i.canWeddingDay && i.dayPlanItems === 0)
+    out.push({ text: `Düğününüze ${d} gün kaldı. Günün akışını saat saat hazırlayıp firmalarınızla paylaşın.`, href: "/panel/dugun-gunu", tone: "info" });
+  if (d >= 0 && d <= 21 && i.photoSharing === false)
+    out.push({ text: "Misafirlerinizin çektiği fotoğrafları toplamak için QR ile fotoğraf paylaşımını açın.", href: "/panel/fotograflar", tone: "info" });
+  if (d < 0 && i.isPartner && i.giftRecords === 0)
+    out.push({ text: "Takılan altınları ve hediyeleri deftere işleyin; teşekkür mesajlarını tek tıkla gönderin.", href: "/panel/hediye-defteri", tone: "info" });
+  if (d < 0 && d >= -365 && i.isPartner && !i.hasRealWedding)
+    out.push({ text: "Düğününüzü bir hikâyeyle paylaşın; çalıştığınız firmalar da hikâyede yer alır.", href: "/panel/gercek-dugunumuz", tone: "info" });
+  return out;
+}

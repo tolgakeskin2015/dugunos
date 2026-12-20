@@ -16,7 +16,7 @@ import { requestMeta } from "@/lib/request";
 import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
 import { sendMail } from "@/server/mail";
-import { storeUpload, UploadError } from "@/server/storage";
+import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { panelHref } from "@/lib/nav";
 import { KVKK_VERSION } from "@/lib/legal";
 
@@ -114,9 +114,15 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
   const exists = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, d.email)).limit(1);
   if (exists.length) return { fieldErrors: { email: "Bu e-posta ile kayıtlı bir hesap var." } };
 
-  const licenseFiles = fd.getAll("licenses").filter((f): f is File => f instanceof File && f.size > 0);
-  const logo = fd.get("logo");
-  const photos = fd.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  let collected;
+  try {
+    collected = await Promise.all(["licenses", "logo", "photos"].map((n) => collectFormFiles(fd, n)));
+  } catch (e) {
+    if (e instanceof UploadError) return { error: e.message };
+    throw e;
+  }
+  const cleanupStaged = () => Promise.all(collected.map((c) => c.cleanup()));
+  const [licenseFiles, [logo], photos] = collected.map((c) => c.files);
   if (licenseFiles.length === 0) return { fieldErrors: { licenses: "En az bir faaliyet belgesi (vergi levhası, işyeri açma ruhsatı vb.) yükleyin." } };
   if (licenseFiles.length > 5) return { fieldErrors: { licenses: "En fazla 5 belge yükleyebilirsiniz." } };
   if (photos.length > 10) return { fieldErrors: { photos: "En fazla 10 fotoğraf yükleyebilirsiniz." } };
@@ -174,6 +180,8 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
       redirect(`/isletme/belgeler?hata=${encodeURIComponent(e.message)}`);
     }
     throw e;
+  } finally {
+    await cleanupStaged();
   }
 
   await recordConsents(user.id, fd, ip);

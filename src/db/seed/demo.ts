@@ -38,8 +38,12 @@ async function main() {
   const demoCouples = await db.select({ id: s.couples.id }).from(s.couples).where(eq(s.couples.isDemo, true));
   if (demoBiz.length) {
     const ids = demoBiz.map((b) => b.id);
+    await db.delete(s.reviews).where(inArray(s.reviews.businessId, ids));
     await db.delete(s.payments).where(inArray(s.payments.businessId, ids));
     await db.delete(s.reservations).where(inArray(s.reservations.businessId, ids));
+    await db.delete(s.bids).where(inArray(s.bids.businessId, ids));
+    await db.delete(s.tenders).where(inArray(s.tenders.businessId, ids));
+    await db.delete(s.conversations).where(inArray(s.conversations.businessId, ids));
     await db.delete(s.appointments).where(inArray(s.appointments.businessId, ids));
     await db.delete(s.customers).where(inArray(s.customers.businessId, ids));
     await db.delete(s.packages).where(inArray(s.packages.ownerBusinessId, ids));
@@ -64,12 +68,12 @@ async function main() {
 
   // ───── İşletmeler ─────
   const BIZ = [
-    { key: "salon", name: "Demo Kristal Davet Salonu", cat: "dugun-salonlari", city: 34, dist: "Kadıköy", owner: ["Murat", "Demir"] },
-    { key: "gelinlik", name: "Demo Beyaz Rüya Gelinlik", cat: "gelinlik", city: 34, dist: "Şişli", owner: ["Selin", "Arslan"] },
-    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotografci", city: 35, dist: "Konak", owner: ["Can", "Yıldız"] },
-    { key: "org", name: "Demo Fethiye Kır Düğünü Organizasyon", cat: "kir-dugunu", city: 48, dist: "Fethiye", owner: ["Deniz", "Kaya"] },
+    { key: "salon", name: "Demo Kristal Davet Salonu", cat: "dugun-salonlari", city: 34, dist: "Kadıköy", owner: ["Murat", "Demir"], price: 850, unit: "kisi" },
+    { key: "gelinlik", name: "Demo Beyaz Rüya Gelinlik", cat: "gelinlik", city: 34, dist: "Şişli", owner: ["Selin", "Arslan"], price: 25000, unit: "adet" },
+    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotografci", city: 35, dist: "Konak", owner: ["Can", "Yıldız"], price: 30000, unit: "paket" },
+    { key: "org", name: "Demo Fethiye Kır Düğünü Organizasyon", cat: "kir-dugunu", city: 48, dist: "Fethiye", owner: ["Deniz", "Kaya"], price: 1200, unit: "kisi", capacity: 400 },
     { key: "kuyumcu", name: "Demo Altın Halka Kuyumculuk", cat: "alyans", city: 6, dist: "Çankaya", owner: ["Ayşe", "Çelik"] },
-  ];
+  ] as { key: string; name: string; cat: string; city: number; dist: string; owner: string[]; price?: number; unit?: string; capacity?: number }[];
   const created: Record<string, { id: string; ownerId: string }> = {};
   for (const b of BIZ) {
     const category = (await cat(b.cat)) ?? (await db.select().from(s.categories).where(sql`${s.categories.parentId} is not null`).limit(1))[0];
@@ -90,6 +94,9 @@ async function main() {
         districtId: d.id,
         address: "Demo adres – gerçek bir işletme değildir.",
         description: "Bu bir DEMO işletmedir. Sistemin nasıl çalıştığını göstermek için oluşturulmuştur; gerçek bir firma değildir.",
+        priceFrom: b.price ? TL(b.price) : null,
+        priceUnit: b.unit ?? null,
+        capacity: b.capacity ?? null,
         primaryCategoryId: category.id,
         status: "approved",
         verifiedAt: new Date(),
@@ -161,6 +168,12 @@ async function main() {
     { coupleId: couple.id, userId: elif.id, role: "partner", relationLabel: "gelin" },
     { coupleId: couple.id, userId: ahmet.id, role: "partner", relationLabel: "damat" },
   ]);
+  // Değerlendirme akışını denemek için: tamamlanmış ve çiftin onayladığı bir hizmet (yorum YAZILMAMIŞ),
+  // bir de salonun çifte gönderdiği onay daveti. Demo ortamında sahte yorum üretilmez.
+  await db.insert(s.reservations).values([
+    { businessId: created.gelinlik.id, coupleId: couple.id, title: "Demo nişanlık dikimi ve provası", startsAt: day(-14, 14), endsAt: day(-14, 16), totalAmount: TL(45000), status: "completed", confirmedByBusinessAt: day(-40), confirmedByCoupleAt: day(-39) },
+    { businessId: created.salon.id, title: "Demo Elif & Ahmet nişan yemeği", startsAt: day(30, 19), endsAt: day(30, 23), guestCount: 120, totalAmount: TL(150000), status: "confirmed", inviteEmail: elif.email.toLowerCase(), inviteSentAt: new Date() },
+  ]);
   const fethiye = await district(48, "Fethiye");
   const weddingDate = isoDay(150);
   const [project] = await db
@@ -187,7 +200,21 @@ async function main() {
     { projectId: project.id, fullName: "Demo Hatice Yılmaz", side: "gelin", groupName: "Aile", partySize: 2, rsvpStatus: "yes" },
     { projectId: project.id, fullName: "Demo Mehmet Kaya", side: "damat", groupName: "Aile", partySize: 4, rsvpStatus: "yes" },
     { projectId: project.id, fullName: "Demo Ofis Arkadaşları", side: "ortak", groupName: "İş", partySize: 12, rsvpStatus: "pending" },
+    { projectId: project.id, fullName: "Demo Zehra Demir", side: "gelin", groupName: "Arkadaşlar", partySize: 2, rsvpStatus: "maybe", attendingCount: 1, rsvpSource: "guest", rsvpAt: day(-2), rsvpMessage: "İzin alabilirsem geleceğim!", mealPreference: "Vejetaryen" },
   ]);
+  // Demo düğün sitesi (yalnızca demo ortamında; adres "demo-" ile başlar)
+  await db.insert(s.invitations).values({
+    projectId: project.id,
+    slug: "demo-elif-ahmet",
+    title: "Elif & Ahmet",
+    message: "Hayatımızın en özel gününde sizi de aramızda görmekten mutluluk duyarız.",
+    venueName: "Demo Fethiye Kır Düğünü",
+    venueAddress: "Fethiye, Muğla (demo adres)",
+    programme: [{ time: "19:00", label: "Karşılama" }, { time: "20:00", label: "Nikâh töreni" }, { time: "20:30", label: "Yemek ve eğlence" }],
+    showDetailsPublicly: false,
+    isPublic: true,
+    publishedAt: new Date(),
+  });
 
   console.log(`✓ Demo verileri yüklendi (${APP_ENV}).`);
   console.log(`  Çift: elif@${DOMAIN} / ahmet@${DOMAIN}`);

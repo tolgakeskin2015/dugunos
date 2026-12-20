@@ -33,6 +33,7 @@ export function GeoListing({ l, city, district, districts, title, intro, childre
           {districts.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
         </select>
         <button className="h-10 rounded-full bg-plum px-5 text-sm font-semibold text-white">Göster</button>
+        <Link href={`/ara?kategori=${l.category.slug}&il=${city.slug}`} className="text-sm font-semibold text-brand hover:underline">Tarih, kapasite ve fiyata göre filtrele →</Link>
       </form>
       {l.siblings.length > 0 && (
         <ul className="flex flex-wrap gap-2">

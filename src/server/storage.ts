@@ -1,11 +1,11 @@
 import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { db } from "@/db";
 import { mediaAssets } from "@/db/schema";
 import { env } from "@/lib/env";
-import { sha256 } from "@/lib/crypto";
+import { safeEqual, sha256 } from "@/lib/crypto";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -16,7 +16,7 @@ const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] 
   { mime: "application/pdf", ext: "pdf", test: (b) => b.subarray(0, 5).toString() === "%PDF-" },
 ];
 
-export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document";
+export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document" | "real_wedding" | "guest_photo";
 
 /**
  * Dosya yükleme güvenliği: boyut sınırı, içerik imzasına (magic bytes) göre tür doğrulaması,
@@ -34,9 +34,7 @@ export async function storeUpload(
   if (!sig || !allowed) throw new UploadError(`Desteklenmeyen dosya türü (${meta.allow.includes("pdf") ? "JPG, PNG, WEBP veya PDF" : "JPG, PNG veya WEBP"} yükleyin).`);
   const now = new Date();
   const key = `${meta.accessLevel}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}.${sig.ext}`;
-  const full = path.resolve(env.STORAGE_DIR, key);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buf, { mode: 0o640 });
+  await putObject(key, buf, sig.mime);
   const [row] = await db
     .insert(mediaAssets)
     .values({
@@ -55,18 +53,118 @@ export async function storeUpload(
   return row;
 }
 
-export async function readStored(key: string) {
+// ───────────── Sürücüler: yerel disk (geliştirme) ve S3 uyumlu nesne depolama (canlı) ─────────────
+
+function localPath(key: string) {
   const root = path.resolve(env.STORAGE_DIR);
   const full = path.resolve(root, key);
   if (!full.startsWith(root + path.sep)) throw new Error("Geçersiz anahtar");
-  return readFile(full);
+  return full;
+}
+
+let s3: import("@aws-sdk/client-s3").S3Client | null = null;
+async function s3Client() {
+  const { S3Client } = await import("@aws-sdk/client-s3");
+  s3 ??= new S3Client({
+    endpoint: env.S3_ENDPOINT,
+    region: env.S3_REGION,
+    forcePathStyle: env.S3_FORCE_PATH_STYLE === "true",
+    credentials: { accessKeyId: env.S3_ACCESS_KEY_ID!, secretAccessKey: env.S3_SECRET_ACCESS_KEY! },
+  });
+  return s3;
+}
+
+/** Kova (bucket) herkese kapalı olmalıdır; dosyalar yalnızca /api/v1/media üzerinden yetki kontrolüyle sunulur. */
+async function putObject(key: string, body: Buffer, contentType: string) {
+  if (env.STORAGE_DRIVER === "s3") {
+    const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+    await (await s3Client()).send(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: body, ContentType: contentType }));
+    return;
+  }
+  const full = localPath(key);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, body, { mode: 0o640 });
+}
+
+export async function readStored(key: string): Promise<Buffer> {
+  if (env.STORAGE_DRIVER === "s3") {
+    const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+    const r = await (await s3Client()).send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    if (!r.Body) throw new Error("Boş nesne");
+    return Buffer.from(await r.Body.transformToByteArray());
+  }
+  return readFile(localPath(key));
 }
 
 export async function deleteStored(key: string) {
-  const root = path.resolve(env.STORAGE_DIR);
-  const full = path.resolve(root, key);
-  if (!full.startsWith(root + path.sep)) return;
+  if (env.STORAGE_DRIVER === "s3") {
+    const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
+    await (await s3Client()).send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    return;
+  }
+  let full: string;
+  try {
+    full = localPath(key);
+  } catch {
+    return;
+  }
   await rm(full, { force: true });
 }
 
 export class UploadError extends Error {}
+
+// ───────────── Doğrudan yükleme (sunucusuz ortamın istek boyutu sınırını aşmak için) ─────────────
+//
+// Tarayıcı dosyayı imzalı adresle doğrudan nesne depolamadaki geçici "staging/" alanına yükler; form yalnızca
+// imzalı bir bilet gönderir. Sunucu bileti doğrular, dosyayı depolamadan okur ve storeUpload ile AYNI
+// doğrulamalardan (boyut, içerik imzası) geçirir; ardından geçici nesneyi siler.
+
+export const directUploadsEnabled = () => env.STORAGE_DRIVER === "s3";
+
+const ticketSig = (payload: string) => createHmac("sha256", env.DATA_ENCRYPTION_KEY).update(`upload:${payload}`).digest("base64url");
+
+export function signUploadTicket(t: { key: string; name: string; size: number }) {
+  const payload = Buffer.from(JSON.stringify(t)).toString("base64url");
+  return `${payload}.${ticketSig(payload)}`;
+}
+
+export function verifyUploadTicket(ticket: string): { key: string; name: string; size: number } | null {
+  const [payload, sig] = ticket.split(".");
+  if (!payload || !sig || !safeEqual(sig, ticketSig(payload))) return null;
+  try {
+    const t = JSON.parse(Buffer.from(payload, "base64url").toString());
+    if (typeof t.key !== "string" || !/^staging\/[0-9a-f-]{36}$/.test(t.key)) return null;
+    return { key: t.key, name: String(t.name ?? "dosya").slice(0, 255), size: Number(t.size) };
+  } catch {
+    return null;
+  }
+}
+
+export async function presignStagingUpload(size: number, contentType: string) {
+  const { PutObjectCommand } = await import("@aws-sdk/client-s3");
+  const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
+  const key = `staging/${randomUUID()}`;
+  // Boyut imzaya dahildir: farklı büyüklükte dosya depolama tarafından reddedilir
+  const url = await getSignedUrl(await s3Client(), new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, ContentLength: size, ContentType: contentType }), { expiresIn: 600 });
+  return { key, url };
+}
+
+/**
+ * Formdaki dosyaları toplar: doğrudan gönderilen File nesneleri ve `${name}__staged` biletleri.
+ * Dönen dosyalar storeUpload'a verilir; geçici nesneler `cleanup` ile silinir.
+ */
+export async function collectFormFiles(fd: FormData, name: string) {
+  const files = fd.getAll(name).filter((f): f is File => f instanceof File && f.size > 0);
+  const staged: string[] = [];
+  for (const v of fd.getAll(`${name}__staged`)) {
+    if (typeof v !== "string") continue;
+    const t = verifyUploadTicket(v);
+    if (!t) throw new UploadError("Yükleme bileti geçersiz. Dosyayı yeniden seçin.");
+    if (t.size > MAX_UPLOAD_BYTES) throw new UploadError("Dosya 10 MB'den büyük olamaz.");
+    const buf = await readStored(t.key).catch(() => null);
+    if (!buf) throw new UploadError("Dosya yüklenemedi. Lütfen yeniden seçin.");
+    staged.push(t.key);
+    files.push(new File([new Uint8Array(buf)], t.name));
+  }
+  return { files, cleanup: () => Promise.all(staged.map((k) => deleteStored(k).catch(() => {}))) };
+}

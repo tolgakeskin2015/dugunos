@@ -95,6 +95,27 @@ N varsayılan 3'tür ve aynı ekrandan değiştirilir. Koşulu sağlamayan sayfa
 Her sayfa gerçek veriyle dolar: bölgedeki doğrulanmış işletme sayıları, kategori seçim rehberi (Kategori Yönetimi'nden düzenlenir), ülke genelinde geçerli nikâh başvurusu bilgisi, ilçe/komşu il bağlantıları. Yönetici her sayfaya yerel metin, başlık ve meta açıklama yazabilir. Uydurma istatistik veya yerel kurum bilgisi gösterilmez.
 Site haritası `generateSitemaps` ile bölünmüştür: `/sitemap/0.xml` genel sayfalar + açık il/ilçeler, `/sitemap/1.xml` … `/sitemap/81.xml` o ilin indekslenebilir kategori sayfaları (plaka koduna göre). `robots.txt` hepsini listeler; canlı ortam dışında tüm site kapalıdır.
 
+## Doğrulanmış değerlendirmeler
+
+Sahte yorumu yapısal olarak imkânsız kılmak için yorum yalnızca **gerçek bir hizmete** bağlı yazılır:
+
+1. İşletme, Rezervasyon & Takvim ekranında rezervasyonu çiftin e-postasına davet eder.
+2. Çift kendi hesabından "Benim rezervasyonum, onayla" der (canlıda e-posta doğrulaması şart). Başka e-postanın sahibi kabul edemez.
+3. İşletme hizmeti "Tamamlandı" yapar. Çift (aile üyesi/planlamacı değil) 365 gün içinde değerlendirme yazar: genel puan + 5 kriter (kalite, iletişim, zamanlama, fiyat/performans, sözleşmeye uyum) + tavsiye.
+4. Yorum **yönetici denetiminden** geçer (Yönetim › Yorum Denetimi). Telefon, e-posta, bağlantı, kimlik no gibi içerikler otomatik işaretlenir.
+5. İşletme yorumu silemez/değiştiremez; herkese açık yanıt verebilir ve itiraz edebilir. İtiraz kabul edilirse yorum yayından kalkar.
+
+Rezervasyon başına tek yorum (veritabanı tekil indeksi), puan 1–5 (CHECK kısıtı), tüm kararlar denetim kaydında. Profilde yazar adı maskelenir (Elif Y.).
+
+## Düğün sitesi ve online davetiye (LCV)
+
+- Çift `/panel/dugun-sitesi` ekranında sayfa adresi, mesaj, hikâye, mekân, harita bağlantısı (yalnızca Google/Apple/Yandex Haritalar), gün akışı, son yanıt tarihi ve tema seçer; tarih ve saat de buradan güncellenebilir.
+- Sayfa taslak olarak oluşur; çift "Yayına al" demeden hiçbir bağlantı açılmaz. Yayındaki sayfalar `noindex` ve `no-referrer` ile sunulur, robots.txt `/dugun/` yolunu kapatır.
+- Genel sayfa `/dugun/[adres]`: tarih ve mekân varsayılan olarak gizlidir; istenirse erişim koduyla korunur (kod özetlenerek saklanır, 15 dakikada 10 deneme sınırı).
+- Kişiye özel bağlantı `/dugun/[adres]/[anahtar]`: her misafirin tahmin edilemez anahtarı vardır, yalnızca kendi yanıtını görür ve değiştirir. Gelecek kişi sayısı davetiye kontenjanını aşamaz. Anahtar panelden yenilenebilir; eski bağlantı geçersiz olur. Takvim dosyası (`takvim.ics`) da bu bağlantıyla alınır.
+- Yanıtlar misafir listesine işlenir ve eşlere bildirim gider. Misafir listesi Excel uyumlu CSV olarak indirilebilir (formül enjeksiyonuna karşı korumalı).
+- Davetiye WhatsApp paylaşım bağlantısıyla çiftin kendi telefonundan gönderilir; DüğünOS toplu SMS veya e-posta göndermez (ücretli servis yok).
+
 ## Tasarım
 
 Üç referans tasarım (ana sayfa, işletme paneli, çift paneli) yerleşim olarak birebir uygulanmıştır. Bilinçli farklar:
@@ -117,13 +138,14 @@ Site haritası `generateSitemaps` ile bölünmüştür: `/sitemap/0.xml` genel s
 | Yönetim paneli: kontrol merkezi, işletme onayları, işletme ve çift yönetimi, kategori ve alt kategori, 81 il / ilçe ve SEO yayını, ana sayfa içerik yönetimi, içerik ve SEO sayfaları, abonelik (ücretlendirme kapalı), destek ve KVKK talepleri, yetkilendirme, denetim kayıtları | ✅ |
 | Herkese açık: kategoriler, il / ilçe / kategori SEO sayfaları, firma profili (JSON-LD), yasal metinler, çerez tercihleri, sitemap, robots | ✅ |
 | Veritabanı, yetkilendirme, kategori ve il altyapısı, demo verileri | ✅ |
+| Öne çekilenler: doğrulanmış değerlendirmeler, teklif iste ve gizli teklif, site içi mesajlaşma, akıllı arama ve müsaitlik, favoriler ve karşılaştırma, düğün sitesi ve online davetiye (LCV) | ✅ |
 
 ### Sonraki fazlar
 
 | Faz | Kapsam |
 |---|---|
-| Faz 2 | Teklif ve ihale merkezi, teklif karşılaştırma, paket ve hizmet yönetimi, çift–işletme rezervasyon akışı (çift onayı), sözleşme ve e-imza, online ödeme (lisanslı ödeme kuruluşu), mesajlaşma, doğrulanmış yorumlar, favoriler |
-| Faz 3 | İşletmeler arası iş ortaklığı ve ortak paketler, düğün günü canlı operasyon, çeyiz ve ev kurma, balayı (turizm API'leri, Tatilliyoruz entegrasyonu), dijital davetiye ve LCV, raporlar |
+| Faz 2 | Paket ve hizmet yönetimi, sözleşme ve e-imza, online ödeme (lisanslı ödeme kuruluşu), işletmeler arası ihale |
+| Faz 3 | İşletmeler arası iş ortaklığı ve ortak paketler, düğün günü canlı operasyon, çeyiz ve ev kurma, balayı (turizm API'leri, Tatilliyoruz entegrasyonu), raporlar |
 | Faz 4 | Yapay zekâ asistanları (çift ve işletme), sanal gelinlik stüdyosu, 3D salon tasarımı |
 | Faz 5 | Mobil uygulamalar, gelişmiş analitik, ölçekleme |
 
@@ -147,13 +169,15 @@ Site haritası `generateSitemaps` ile bölünmüştür: `/sitemap/0.xml` genel s
 | 19 | Yapay zekâ gerçek veriyi kullanır | Faz 4 (şimdilik kural tabanlı öneriler, etiketli) | — |
 | 20 | Demo veri canlıda gerçek gibi gösterilmez | ✅ | demo betiği ortam kontrolü, `is_demo` filtreleri |
 
+Yayın adımları: [docs/YAYIN.md](docs/YAYIN.md)
+
 ## Gerekli dış hizmetler (proje sahibi onayı gerekir)
 
 | Hizmet | Neden | Ne zaman |
 |---|---|---|
 | Sunucu ve yönetilen PostgreSQL (Türkiye'de veya KVKK'ya uygun bölgede) | Canlı ortam | Yayın öncesi |
 | SMTP / e-posta hizmeti | Davet, şifre sıfırlama, bildirim e-postaları (şimdilik sunucu günlüğüne yazılıyor) | Yayın öncesi |
-| S3 uyumlu nesne depolama | Belge ve fotoğraflar (şimdilik yerel disk sürücüsü) | Yayın öncesi |
+| S3 uyumlu nesne depolama | Belge ve fotoğraflar (sürücü hazır: STORAGE_DRIVER=s3; Supabase Storage, R2 veya S3) | Yayın öncesi |
 | Yedekleme | Günlük veritabanı ve dosya yedeği | Yayın öncesi |
 | Hukuki inceleme | KVKK aydınlatma, çerez politikası, kullanım koşulları taslakları | Yayın öncesi |
 | Lisanslı ödeme kuruluşu | Online ödeme (DüğünOS müşteri parası tutmaz) | Faz 2 |

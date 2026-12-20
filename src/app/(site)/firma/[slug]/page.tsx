@@ -1,7 +1,8 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { and, avg, count, desc, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { DemoBadge } from "@/components/ui/badge";
@@ -9,9 +10,27 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { ActionForm, Field, FormAlert, Select, SubmitButton, Textarea } from "@/components/ui/form";
+import { reportBusiness } from "@/server/actions/trust";
+import { BUSINESS_REPORT_REASONS } from "@/lib/trust";
 import { Breadcrumbs } from "@/components/public/listing";
-import { formatDate } from "@/lib/dates";
 import { isDemoEnv } from "@/lib/env";
+import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
+import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews";
+import { QuoteRequestForm } from "@/components/quotes/request-form";
+import { FavoriteButton } from "@/components/search/result-card";
+import { formatTRY } from "@/lib/money";
+import { PRICE_UNIT_LABEL } from "@/lib/search";
+import { businessResponseHours } from "@/server/queries/search";
+import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
+import { getCities } from "@/server/queries/public";
+import { liveDealsForBusiness } from "@/server/queries/deals";
+import { DealCard } from "@/components/public/deal-card";
+import { RealWeddingCard } from "@/components/public/real-wedding-card";
+import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
+import { todayISO } from "@/lib/dates";
+import { MIN_REVIEWS_FOR_SUMMARY } from "@/server/review-summary";
+import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -26,13 +45,13 @@ const load = cache(async (slug: string) => {
     .limit(1);
   if (!row) return null;
   const id = row.b.id;
-  const [gallery, areas, [rating], reviews] = await Promise.all([
+  const [gallery, areas, summary, reviews] = await Promise.all([
     db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).limit(12),
     db.select({ city: s.cities.name, district: s.districts.name }).from(s.serviceAreas).innerJoin(s.cities, eq(s.cities.id, s.serviceAreas.cityId)).leftJoin(s.districts, eq(s.districts.id, s.serviceAreas.districtId)).where(eq(s.serviceAreas.businessId, id)),
-    db.select({ avg: avg(s.reviews.rating), n: count() }).from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))),
-    db.select().from(s.reviews).where(and(eq(s.reviews.businessId, id), eq(s.reviews.status, "published"))).orderBy(desc(s.reviews.createdAt)).limit(10),
+    getReviewSummary(id),
+    listPublishedReviews(id, 20),
   ]);
-  return { ...row, gallery, areas, rating: rating.n > 0 ? { avg: Number(rating.avg), n: rating.n } : null, reviews };
+  return { ...row, gallery, areas, rating: summary ? { avg: summary.average, n: summary.count } : null, summary, reviews };
 });
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -50,6 +69,19 @@ export default async function BusinessProfile({ params }: P) {
   const r = await load((await params).slug);
   if (!r) notFound();
   const { b, city, district, category } = r;
+  const viewer = await getViewer();
+  const [responseHours, favRow, deals, stories] = await Promise.all([
+    businessResponseHours(b.id),
+    viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
+    liveDealsForBusiness(b.id),
+    listPublishedRealWeddings({ businessId: b.id, limit: 4 }),
+  ]);
+  const isFav = favRow.length > 0;
+  const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
+  const canRequest = Boolean(cc && hasCoupleScope(cc, "offers") && (cc.role === "partner" || cc.canEdit));
+  const [cities, project] = canRequest
+    ? await Promise.all([getCities(), cc!.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, cc!.projectId)).then((x) => x[0]) : Promise.resolve(undefined)])
+    : [[], undefined];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -78,18 +110,40 @@ export default async function BusinessProfile({ params }: P) {
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <span className="inline-flex items-center gap-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-4" />Belgeleri doğrulanmış işletme</span>
             {r.rating ? <span className="inline-flex items-center gap-1"><Icon name="Star" className="size-4 text-warning" />{r.rating.avg.toFixed(1)} · {r.rating.n} doğrulanmış değerlendirme</span> : <span className="text-muted">Henüz değerlendirme yok</span>}
+            {b.priceFrom !== null && <span>{formatTRY(b.priceFrom)}&apos;den başlayan{b.priceUnit ? ` (${PRICE_UNIT_LABEL[b.priceUnit] ?? b.priceUnit})` : ""}</span>}
+            {b.capacity !== null && <span>{b.capacity.toLocaleString("tr-TR")} kişiye kadar</span>}
+            {responseHours !== null && <span>Genellikle {responseHours < 1 ? "1 saatten kısa sürede" : `${responseHours} saatte`} teklif verir</span>}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-end gap-2">
+          <FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} />
           <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`}><Icon name="Phone" className="size-4" />Ara</ButtonLink>
           <ButtonLink href={`mailto:${b.email}`} variant="outline"><Icon name="Mail" className="size-4" />E-posta gönder</ButtonLink>
         </div>
       </Card>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
+          {deals.length > 0 && (
+            <Card>
+              <CardHeader title="Güncel kampanyalar" icon="Tag" />
+              <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">{deals.map((d) => <DealCard key={d.id} d={d} today={todayISO()} />)}</div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Hakkında" icon="Info" />
             <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>
+            {(b.styleTags.length > 0 || Object.keys(b.attributes).length > 0) && (
+              <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
+                {b.styleTags.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-1.5"><span className="mr-1 font-medium text-ink">Tarz:</span>
+                    {b.styleTags.filter(isStyleTag).map((t) => <Link key={t} href={`/ara?stil=${t}`} className="rounded-full bg-powder-50 px-2.5 py-0.5 text-brand hover:underline">{STYLE_TAGS[t]}</Link>)}
+                  </p>
+                )}
+                {(Object.keys(GELINLIK_ATTRIBUTES) as (keyof typeof GELINLIK_ATTRIBUTES)[]).filter((g) => b.attributes[g]?.length).map((g) => (
+                  <p key={g}><span className="mr-1 font-medium text-ink">{GELINLIK_ATTRIBUTES[g].label}:</span>{b.attributes[g].map((v) => (GELINLIK_ATTRIBUTES[g].options as Record<string, string>)[v]).filter(Boolean).join(", ")}</p>
+                ))}
+              </div>
+            )}
           </Card>
           {r.gallery.length > 0 && (
             <Card>
@@ -102,20 +156,31 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             </Card>
           )}
+          {stories.length > 0 && (
+            <Card>
+              <CardHeader title="Yer aldığı gerçek düğünler" icon="Camera" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Değerlendirmeler" icon="Star" />
-            {r.reviews.length === 0 ? (
-              <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan çiftler değerlendirme yazabilir." />
+            {r.reviews.length === 0 || !r.summary ? (
+              <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan ve rezervasyonunu kendi hesabından onaylayan çiftler değerlendirme yazabilir." />
             ) : (
-              <ul className="divide-y divide-line px-5 pb-3">
-                {r.reviews.map((rv) => (
-                  <li key={rv.id} className="py-3 text-sm">
-                    <span className="font-semibold">{"★".repeat(rv.rating)}{"☆".repeat(5 - rv.rating)}</span> <span className="text-xs text-muted">{formatDate(rv.createdAt)}</span>
-                    {rv.body && <p className="mt-1">{rv.body}</p>}
-                    {rv.businessReply && <p className="mt-2 rounded-lg bg-powder-50 p-2 text-muted"><strong>İşletmenin yanıtı:</strong> {rv.businessReply}</p>}
-                  </li>
-                ))}
-              </ul>
+              <div className="px-5 pb-3">
+                <ReviewSummary s={r.summary} />
+                {b.reviewSummary && r.summary.count >= MIN_REVIEWS_FOR_SUMMARY && (
+                  <div className="mt-4 rounded-xl bg-powder-50 p-4">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand"><Icon name="Sparkles" className="size-3.5" /> Yapay zekâ özeti</p>
+                    <p className="mt-1 text-sm leading-6 text-ink">{b.reviewSummary}</p>
+                    <p className="mt-1 text-xs text-muted">Yayınlanmış doğrulanmış değerlendirmelerden otomatik oluşturuldu; yorumların yerini tutmaz. Firma bu metni değiştiremez.</p>
+                  </div>
+                )}
+                <div className="mt-4 divide-y divide-line border-t border-line">
+                  {r.reviews.map((rv) => <ReviewItem key={rv.id} r={rv} businessName={b.displayName} />)}
+                </div>
+                <p className="pt-3 text-xs text-muted">Değerlendirmeler yalnızca tamamlanmış ve çift tarafından onaylanmış rezervasyonlar için yazılabilir; yayından önce DüğünOS ekibi tarafından denetlenir. İşletmeler değerlendirmeleri silemez veya değiştiremez.</p>
+              </div>
             )}
           </Card>
         </div>
@@ -134,10 +199,48 @@ export default async function BusinessProfile({ params }: P) {
               <ul className="flex flex-wrap gap-2 px-5 pb-5 text-sm">{r.areas.map((a, i) => <li key={i} className="rounded-full bg-powder-50 px-3 py-1">{a.district ? `${a.district}, ` : ""}{a.city}</li>)}</ul>
             </Card>
           )}
-          <Card className="p-5 text-sm">
-            <p className="font-semibold">Teklif al</p>
-            <p className="mt-1 text-muted">DüğünOS üzerinden teklif isteme ve karşılaştırma Faz 2&apos;de açılacak. Şimdilik işletmeyle doğrudan iletişime geçebilirsiniz.</p>
+          <Card id="teklif-al" className="p-5 text-sm">
+            <p className="font-serif text-xl font-semibold text-plum">Ücretsiz teklif alın</p>
+            {canRequest ? (
+              <div className="mt-3">
+                <QuoteRequestForm
+                  tree={[]}
+                  cities={cities}
+                  businessId={b.id}
+                  fixedCategory={{ id: category.id, name: category.name }}
+                  defaults={{ cityId: project?.cityId ?? city.id, districtId: project?.cityId ? project.districtId : district.id, eventDate: project?.weddingDate, guestCount: project?.guestCount }}
+                />
+              </div>
+            ) : viewer ? (
+              <p className="mt-1 text-muted">Teklif talebini çift hesabıyla oluşturabilirsiniz.</p>
+            ) : (
+              <div className="mt-2 space-y-3">
+                <p className="text-muted">Tarihinizi ve ihtiyacınızı yazın, {b.displayName} size platform üzerinden teklif göndersin. İletişim bilgileriniz siz kabul edene kadar paylaşılmaz.</p>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink href={`/kayit/cift?next=/firma/${b.slug}%23teklif-al`} size="sm">Ücretsiz kayıt ol</ButtonLink>
+                  <ButtonLink href={`/giris?next=/firma/${b.slug}%23teklif-al`} size="sm" variant="outline">Giriş yap</ButtonLink>
+                </div>
+              </div>
+            )}
           </Card>
+          <details className="rounded-2xl px-1 text-sm text-muted">
+            <summary className="cursor-pointer text-xs font-semibold hover:text-brand">Bu işletmeyle ilgili bir sorun bildir</summary>
+            {viewer ? (
+              <ActionForm action={reportBusiness} resetOnSuccess className="mt-3 space-y-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+                <input type="hidden" name="businessId" value={b.id} />
+                <Field label="Konu" name="reason">
+                  <Select name="reason" defaultValue="hizmet_sikayeti">{Object.entries(BUSINESS_REPORT_REASONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+                </Field>
+                <Field label="Açıklama" name="body" hint="Bildiriminizi yalnızca DüğünOS ekibi görür; kimliğiniz işletmeyle paylaşılmaz.">
+                  <Textarea name="body" rows={3} required minLength={20} maxLength={3000} />
+                </Field>
+                <FormAlert />
+                <SubmitButton size="sm" variant="outline">Bildir</SubmitButton>
+              </ActionForm>
+            ) : (
+              <p className="mt-2">Bildirim göndermek için <Link href={`/giris?next=/firma/${b.slug}`} className="font-semibold text-brand">giriş yapın</Link>.</p>
+            )}
+          </details>
         </div>
       </div>
     </div>
