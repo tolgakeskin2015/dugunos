@@ -13,19 +13,21 @@ export function LocalIntro({ custom, fallback }: { custom?: string | null; fallb
 }
 
 /**
- * Nikâh başvurusu hakkında ülke genelinde geçerli, genel bilgi.
- * Kurum adresi/ücret gibi yerel ve değişken bilgiler uydurulmaz; ziyaretçi belediyesine yönlendirilir.
+ * Nikâh başvurusu hakkında ülke genelinde geçerli bilgi (Evlendirme Yönetmeliği).
+ * Kurum adresi/saat/ücret gibi yerel ve değişken bilgiler uydurulmaz; ziyaretçi belediyesine yönlendirilir.
  */
 export function NikahInfo({ place }: { place: string }) {
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="FileText" className="size-5 text-brand" />{place} nikâh başvurusu</h2>
-      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink/80">
-        <li>Başvuru, çiftlerden birinin yerleşim yerindeki belediyenin evlendirme memurluğuna (müdürlüğüne) yapılır; il ve ilçe müftülükleri de evlendirme memurluğu yetkisine sahiptir.</li>
-        <li>Genellikle istenenler: kimlik kartı, evlenme beyannamesi (memurlukta doldurulur), evlenmeye engel hâli olmadığını gösteren sağlık raporu ve vesikalık fotoğraflar.</li>
-        <li>Nikâh salonu, saat ve ücretler belediyeden belediyeye değişir; güncel bilgiyi başvurudan önce belediyenizden teyit edin.</li>
-      </ul>
-      <p className="mt-3 text-xs text-muted">Bu bilgiler genel niteliktedir. Resmî ve güncel koşullar için Evlendirme Yönetmeliği&apos;ne ve belediyenize başvurun.</p>
+      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="FileText" className="size-5 text-brand" />{place} nikâh başvurusu ve evlendirme dairesi</h2>
+      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-ink/80">
+        <li><strong>Nereye:</strong> Çiftlerden birinin yerleşim yerindeki belediyenin evlendirme memurluğuna birlikte başvurulur; il ve ilçe müftülükleri de nikâh kıyma yetkisine sahiptir.</li>
+        <li><strong>Belgeler:</strong> fotoğraflı kimlik, memurlukta doldurulan evlenme beyannamesi, evlenmeye engel hâli olmadığını gösteren sağlık raporu, son altı ayda çekilmiş vesikalık fotoğraflar; gerekiyorsa izin (rıza) belgesi.</li>
+        <li><strong>Süre:</strong> Başvuru dosyası, evlenme ehliyet belgesinin düzenlendiği tarihten itibaren altı ay geçerlidir.</li>
+        <li><strong>Şahit:</strong> Nikâhta kimlik belgeleriyle hazır bulunan, ergin en az iki şahit gerekir.</li>
+        <li><strong>Salon dışında nikâh:</strong> İstenirse nikâh düğün salonu, bahçe veya ev gibi yerlerde, hafta sonu ya da mesai dışında da kıyılabilir; randevu ve ücret belediyeye göre değişir.</li>
+      </ol>
+      <p className="mt-3 text-xs text-muted">Kaynak: Evlendirme Yönetmeliği. Çalışma saatleri, randevu yöntemi, nikâh salonu ve ücretler belediyeden belediyeye değişir; güncel bilgiyi başvurudan önce belediyenizden teyit edin.</p>
     </Card>
   );
 }

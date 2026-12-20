@@ -2,28 +2,29 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Breadcrumbs, BusinessGrid } from "./listing";
 import type { loadListing } from "@/server/queries/listing";
+import { JsonLd, breadcrumbLd, siteUrl } from "./geo-seo-blocks";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
 
 export function GeoListing({ l, city, district, districts, title, intro, children }: { l: Listing; city: { name: string; slug: string }; district?: { name: string; slug: string }; districts: { name: string; slug: string }[]; title?: string | null; intro?: ReactNode; children?: ReactNode }) {
   const place = district ? `${district.name}, ${city.name}` : city.name;
+  const crumbs = [
+    { label: "Ana Sayfa", href: "/" },
+    { label: city.name, href: `/${city.slug}` },
+    ...(district ? [{ label: district.name, href: `/${city.slug}/${district.slug}` }] : []),
+    { label: l.category.name },
+  ];
   const json = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `${place} ${l.category.name}`,
-    itemListElement: l.businesses.slice(0, 30).map((b, i) => ({ "@type": "ListItem", position: i + 1, url: `/firma/${b.slug}`, name: b.displayName })),
+    itemListElement: l.businesses.slice(0, 30).map((b, i) => ({ "@type": "ListItem", position: i + 1, url: siteUrl(`/firma/${b.slug}`), name: b.displayName })),
   };
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
-      {l.businesses.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, "\\u003c") }} />}
-      <Breadcrumbs
-        items={[
-          { label: "Ana Sayfa", href: "/" },
-          { label: city.name, href: `/${city.slug}` },
-          ...(district ? [{ label: district.name, href: `/${city.slug}/${district.slug}` }] : []),
-          { label: l.category.name },
-        ]}
-      />
+      {l.businesses.length > 0 && <JsonLd data={json} />}
+      <JsonLd data={breadcrumbLd(crumbs)} />
+      <Breadcrumbs items={crumbs} />
       <h1 className="font-serif text-4xl font-semibold text-plum">{title || `${place} ${l.category.name}`}</h1>
       {intro}
       <form className="flex flex-wrap items-center gap-2" action={`/${city.slug}/${l.category.slug}`} method="get">

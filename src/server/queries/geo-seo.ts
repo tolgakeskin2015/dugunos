@@ -6,6 +6,7 @@ import { cities, districts, seoTexts } from "@/db/schema";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 import { isDemoEnv } from "@/lib/env";
 import { getSiteContent } from "./public";
+import type { PriceRow } from "@/lib/price-stats";
 
 export const getGeoSeoSettings = cache(async () => {
   const v = await getSiteContent<{ minFirms?: number } | undefined>("seo.geo");
@@ -109,4 +110,27 @@ export async function indexableCategoryPaths(city: { id: number; slug: string },
   }
   // Yerel metin tek başına indeksleme sebebi değildir: firma sayısı eşiğin altındaysa sayfa noindex kalır ve haritaya girmez.
   return [...out];
+}
+
+/**
+ * Bölge + kategori için işletmelerin kendi girdiği başlangıç fiyatları (kuruş).
+ * Kaynaklar: işletme profilindeki "başlayan fiyat" ve yayındaki hizmet/paket taban fiyatları. Teklif usulü hizmetler hariç.
+ */
+export async function priceRows(categoryIds: string[], cityId: number, districtId?: number): Promise<PriceRow[]> {
+  if (!categoryIds.length) return [];
+  const ids = sql.join(categoryIds.map((c) => sql`${c}::uuid`), sql`, `);
+  const rows = await db.execute<{ business_id: string; amount: number; unit: string }>(sql`
+    select b.id as business_id, b.price_from::bigint as amount, b.price_unit as unit
+    from businesses b
+    where b.status = 'approved'${demoFilter} and ${areaFilter(cityId, districtId)}
+      and b.price_from is not null and b.price_unit is not null
+      and (b.primary_category_id in (${ids}) or exists (select 1 from business_categories bc where bc.business_id = b.id and bc.category_id in (${ids})))
+    union all
+    select b.id, sv.base_price::bigint,
+      case sv.pricing_model when 'per_person' then 'kisi' when 'fixed' then 'paket' when 'per_hour' then 'saat' end
+    from services sv join businesses b on b.id = sv.business_id
+    where sv.status = 'active' and sv.base_price is not null and sv.pricing_model in ('per_person', 'fixed', 'per_hour')
+      and sv.category_id in (${ids})
+      and b.status = 'approved'${demoFilter} and ${areaFilter(cityId, districtId)}`);
+  return [...rows].map((r) => ({ businessId: String(r.business_id), amount: Number(r.amount), unit: String(r.unit) }));
 }

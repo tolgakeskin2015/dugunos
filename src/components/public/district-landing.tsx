@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Breadcrumbs, BusinessGrid } from "./listing";
 import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "./geo-content";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
-import { firmCountsByParentCategory, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { firmCountsByParentCategory, firmTotal, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { PlaceExtras } from "./geo-place-extras";
+import { DistrictMarriageCard, marriageFaq } from "./geo-tuik";
+import { loadPlaceGuide, PlaceGuide } from "./geo-rehber";
+import { cityMarriage, districtMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
 
 type City = { id: number; name: string; slug: string; region: string | null; seoEnabled: boolean };
@@ -19,38 +23,46 @@ export async function districtMetadata(city: City, district: District): Promise<
 }
 
 export async function DistrictLanding({ city, district }: { city: City; district: District }) {
-  const [tree, counts, firms, siblings, text] = await Promise.all([
+  const [tree, counts, firms, siblings, text, total] = await Promise.all([
     getCategoryTree(),
     firmCountsByParentCategory(city.id, district.id),
     listPublicBusinesses({ cityId: city.id, districtId: district.id, limit: 12 }),
     getCityDistricts(city.id),
     getSeoText(seoPath(city.slug, district.slug)),
+    firmTotal(city.id, district.id),
   ]);
-  const total = firms.length;
+  const cm = cityMarriage(city.slug);
+  const dm = districtMarriage(city.slug, district.slug);
   const fallback =
     `${district.name}, ${city.name} iline bağlı bir ilçedir. ` +
+    (dm ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${district.name} için ${fmtInt(dm.y2025)} evlenme kaydedildi. ` : "") +
     (total > 0
       ? `DüğünOS'ta ${district.name} bölgesine hizmet veren doğrulanmış işletmeler aşağıda kategori kategori listeleniyor.`
       : `${district.name} için işletme doğrulamaları sürüyor. ${city.name} genelindeki işletmelere göz atabilir, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını kullanabilirsiniz.`);
+  const guide = cm ? await loadPlaceGuide({ kind: "district", city, district, tree, counts, firmTotal: total, m: cm, d: dm, districtNames: new Map(siblings.map((x) => [x.slug, x.name])) }) : null;
   const name = `${district.name} Düğün ve Evlilik Hizmetleri`;
+  const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }];
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
-      <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }]} />
+      <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
         <h1 className="font-serif text-4xl font-semibold text-plum">{text?.title || name}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}/${district.slug}`} />
+      {cm && dm && <DistrictMarriageCard name={district.name} cityName={city.name} d={dm} m={cm} />}
       {firms.length > 0 && (
         <section>
           <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>
           <BusinessGrid items={firms} emptyTitle="" emptyText="" />
         </section>
       )}
+      {guide && <PlaceGuide g={guide} path={`/${city.slug}/${district.slug}`} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <NikahInfo place={district.name} />
         <PlanCta />
       </div>
+      <PlaceExtras place={`${district.name}, ${city.name}`} shortName={district.name} base={`/${city.slug}/${district.slug}`} tree={tree} counts={counts} firmTotal={total} crumbs={crumbs} extraFaq={[...(guide?.sss ?? []), ...(cm ? marriageFaq({ place: district.name, cityName: city.name, m: cm, d: dm }) : [])]} />
       <LinkCloud title={`${city.name} ilindeki diğer ilçeler`} items={siblings.filter((d) => d.id !== district.id).map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}` }))} />
     </div>
   );
