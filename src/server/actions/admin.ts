@@ -15,7 +15,7 @@ import { slugify } from "@/lib/slug";
 import { AuthzError, assertAdmin } from "@/server/authz";
 import { sendMail } from "@/server/mail";
 import { notify } from "@/server/notify";
-import { storeUpload, UploadError } from "@/server/storage";
+import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError || e instanceof UploadError) return { error: e.message };
@@ -150,10 +150,11 @@ export async function saveHero(_: ActionState, fd: FormData): Promise<ActionStat
     const parsed = heroSchema.safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const value = { ...parsed.data };
-    const img = fd.get("image");
-    if (img instanceof File && img.size > 0) {
+    const { files: [img], cleanup } = await collectFormFiles(fd, "image");
+    if (img) {
       const asset = await storeUpload(img, { purpose: "gallery", ownerUserId: viewer.id, accessLevel: "public", allow: ["image"] });
       value.imageUrl = `/api/v1/media/${asset.id}`;
+      await cleanup();
     }
     await putContent("home.hero", value, viewer.id);
     return { ok: true, message: "Hero alanı güncellendi." };

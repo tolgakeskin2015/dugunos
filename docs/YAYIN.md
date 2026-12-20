@@ -16,7 +16,7 @@ Canlı ortam (APP_ENV=production) eksik ayarla açılmaz: https adresi, nesne de
 - [ ] Ortam değişkenleri (.env.example): APP_ENV=production, APP_URL=https://dugunos.com, DATA_ENCRYPTION_KEY (`openssl rand -base64 32`, ayrıca güvenli yerde saklanmalı; kaybı 2FA anahtarlarını okunamaz yapar), STORAGE_DRIVER=s3 ve S3_*, SMTP_URL, MAIL_FROM
 - [ ] (İsteğe bağlı, ücretli — onay gerekir) ANTHROPIC_API_KEY: firma sayfalarında 5+ doğrulanmış yorum için "Yapay zekâ özeti". Anahtar yoksa özellik hiç görünmez.
 - [ ] GitHub ortamları (staging, production) ve gizli değişken DATABASE_URL_DIRECT
-- [ ] Vercel seçilirse: istek gövdesi sınırı 4,5 MB'tır; kayıt formundaki belge yüklemeleri doğrudan depolamaya (imzalı adres) taşınmalıdır
+- [ ] Dosyalar tarayıcıdan doğrudan depolamaya yüklenir (STORAGE_DRIVER=s3 iken kendiliğinden; Vercel'in 4,5 MB istek sınırına takılmaz). Kovada site adresi için PUT izinli CORS kuralı olmalı (Supabase Storage'da gerekmez; R2/S3'te gerekir). Yarım kalan yüklemeler kovanın staging/ klasöründe birikebilir; ayda bir temizlenmeli
 
 ## 3. İlk kurulum
 - [ ] GitHub Actions → "Veritabanı göçü (elle)" → production, seed işaretli (il/ilçe, kategoriler, roller; demo veri yüklenmez)

@@ -1,6 +1,6 @@
 import type { CategoryAttribute } from "../schema/catalog";
 
-type Child = { slug: string; name: string; attributes?: CategoryAttribute[]; requiresLicense?: boolean };
+type Child = { slug: string; name: string; image?: string; attributes?: CategoryAttribute[]; requiresLicense?: boolean };
 type Group = { slug: string; name: string; icon: string; moduleKey: string; image?: string; showOnHome?: boolean; requiresLicense?: boolean; children: Child[] };
 
 const SIZE: CategoryAttribute = { key: "beden", label: "Beden", type: "multiselect", options: ["32", "34", "36", "38", "40", "42", "44", "46", "48", "50+"], filterable: true };
@@ -37,7 +37,7 @@ export const CATEGORY_TREE: Group[] = [
     slug: "dugun-mekanlari", name: "Düğün Salonu", icon: "Landmark", moduleKey: "salon", image: "/images/kategori/salon.webp", showOnHome: true,
     children: [
       { slug: "dugun-salonlari", name: "Düğün salonu", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }, { key: "mekan_tipi", label: "Mekân tipi", type: "select", options: ["Kapalı", "Açık", "Kapalı + açık"], filterable: true }] },
-      { slug: "kir-dugunu", name: "Kır düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
+      { slug: "kir-dugunu", name: "Kır düğünü", image: "/images/kategori/kir-dugunu.webp", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
       { slug: "otel-dugunu", name: "Otel düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
       { slug: "tekne-dugunu", name: "Tekne düğünü", attributes: [{ key: "kapasite", label: "Kapasite", type: "number", unit: "kişi", filterable: true }] },
     ],
@@ -64,7 +64,7 @@ export const CATEGORY_TREE: Group[] = [
     slug: "balayi-ve-seyahat", name: "Balayı", icon: "Plane", moduleKey: "balayi", image: "/images/kategori/balayi.webp", showOnHome: true, requiresLicense: true,
     children: [
       { slug: "balayi", name: "Balayı", requiresLicense: true },
-      { slug: "villa-ve-otel", name: "Villa ve otel", requiresLicense: true },
+      { slug: "villa-ve-otel", name: "Villa ve otel", image: "/images/kategori/villa.webp", requiresLicense: true },
     ],
   },
   {
@@ -106,7 +106,7 @@ export const CATEGORY_TREE: Group[] = [
   {
     slug: "ulasim-ve-transfer", name: "Transfer", icon: "Car", moduleKey: "genel", image: "/images/kategori/transfer.webp",
     children: [
-      { slug: "gelin-arabasi", name: "Gelin arabası" },
+      { slug: "gelin-arabasi", name: "Gelin arabası", image: "/images/kategori/gelin-arabasi.webp" },
       { slug: "vip-transfer", name: "VIP transfer" },
     ],
   },

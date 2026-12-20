@@ -50,7 +50,11 @@ describe("şifreleme", () => {
     const c = encrypt("gizli-anahtar");
     expect(c).not.toContain("gizli");
     expect(decrypt(c)).toBe("gizli-anahtar");
-    const tampered = c.slice(0, -2) + (c.endsWith("A") ? "BB" : "AA");
+    // Şifreli metnin ilk baytını çevir (base64 son karakterinin dolgu bitlerine bağlı kalmadan, her seferinde gerçek değişiklik)
+    const [iv, tag, ct] = c.split(".");
+    const bytes = Buffer.from(ct, "base64url");
+    bytes[0] ^= 0xff;
+    const tampered = [iv, tag, bytes.toString("base64url")].join(".");
     expect(() => decrypt(tampered)).toThrow();
   });
   it("sabit zamanlı karşılaştırma", () => {

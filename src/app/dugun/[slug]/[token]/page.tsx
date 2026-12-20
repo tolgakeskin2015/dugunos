@@ -6,6 +6,9 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Icon } from "@/components/ui/icon";
 import { RsvpForm } from "@/components/wedding/rsvp-form";
+import { CardDownloadButton } from "@/components/wedding/card-download-button";
+import { InvitationCardSvg } from "@/components/wedding/invitation-card";
+import { cardLayout, parseCardDesign } from "@/lib/invitation-card";
 import { WeddingSiteView } from "@/components/wedding/site-view";
 import { formatDate, todayISO } from "@/lib/dates";
 import { RSVP_LABEL, rsvpClosed, type RsvpStatus } from "@/lib/wedding-site";
@@ -45,6 +48,9 @@ export default async function GuestInvitePage({ params }: Props) {
     invitation.guestbookEnabled ? approvedGuestbook(invitation.id) : Promise.resolve([]),
     invitation.showTableToGuests ? tableNameForGuest(guest.id) : Promise.resolve(null),
   ]);
+  const card = parseCardDesign(invitation.card);
+  // Kişiye özel bağlantıda karekod gösterilmez (misafir zaten sayfada)
+  const cardView = card?.attach ? cardLayout({ ...card, qr: false }, { guestName: guest.fullName }) : null;
 
   return (
     <WeddingSiteView
@@ -54,6 +60,14 @@ export default async function GuestInvitePage({ params }: Props) {
       place={[project.districtName, project.cityName].filter(Boolean).join(", ") || null}
       showDetails
       greeting={`Sevgili ${guest.fullName},`}
+      banner={
+        cardView && card ? (
+          <div className="mx-auto max-w-md px-5 pt-8 text-center">
+            <InvitationCardSvg layout={cardView} className="w-full rounded-2xl shadow-soft" title={`${invitation.title} davetiyesi`} />
+            <p className="mt-3"><CardDownloadButton layout={cardView} names={{ name1: card.name1, name2: card.name2 }} /></p>
+          </div>
+        ) : undefined
+      }
     >
       <EventsSection events={events.map((e) => e.event)} theme={invitation.theme} />
       {tableName && guest.rsvpStatus !== "no" && (

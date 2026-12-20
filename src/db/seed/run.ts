@@ -34,14 +34,15 @@ async function main() {
     const [parent] = await db
       .insert(s.categories)
       .values({ slug: g.slug, name: g.name, icon: g.icon, moduleKey: g.moduleKey, imageUrl: g.image, showOnHome: g.showOnHome ?? false, requiresLicense: g.requiresLicense ?? false, sortOrder: order++ })
-      .onConflictDoUpdate({ target: s.categories.slug, set: { moduleKey: g.moduleKey } })
+      .onConflictDoUpdate({ target: s.categories.slug, set: { moduleKey: g.moduleKey, imageUrl: sql`coalesce(${s.categories.imageUrl}, excluded.image_url)` } })
       .returning({ id: s.categories.id });
     let childOrder = 0;
     for (const ch of g.children) {
       await db
         .insert(s.categories)
-        .values({ slug: ch.slug, name: ch.name, parentId: parent.id, moduleKey: g.moduleKey, attributeSchema: ch.attributes ?? [], requiresLicense: ch.requiresLicense ?? false, sortOrder: childOrder++ })
-        .onConflictDoNothing();
+        .values({ slug: ch.slug, name: ch.name, parentId: parent.id, moduleKey: g.moduleKey, imageUrl: ch.image, attributeSchema: ch.attributes ?? [], requiresLicense: ch.requiresLicense ?? false, sortOrder: childOrder++ })
+        // Yönetimden değiştirilmiş görsel korunur; yalnızca boşsa doldurulur
+        .onConflictDoUpdate({ target: s.categories.slug, set: { imageUrl: sql`coalesce(${s.categories.imageUrl}, excluded.image_url)` } });
     }
   }
   for (const [slug, guide] of Object.entries(CATEGORY_GUIDES)) {
