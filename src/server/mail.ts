@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { brandedMailHtml } from "@/lib/mail-template";
 
 type Mail = { to: string; subject: string; text: string; html?: string };
 
@@ -9,12 +10,13 @@ type Mail = { to: string; subject: string; text: string; html?: string };
  * - değilse SMTP_URL tanımlıysa SMTP (nodemailer),
  * - ikisi de yoksa sunucu günlüğüne yazar (geliştirme/demo).
  */
-export async function sendMail(mail: Mail) {
+export async function sendMail(input: Mail) {
+  const mail = { ...input, html: input.html ?? brandedMailHtml(input.text, input.subject, env.APP_URL) };
   if (env.RESEND_API_KEY) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}) }),
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html }),
     });
     if (!res.ok) throw new Error(`E-posta gönderilemedi (Resend ${res.status}): ${(await res.text()).slice(0, 300)}`);
     return { delivered: true as const };

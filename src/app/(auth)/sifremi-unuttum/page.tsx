@@ -6,7 +6,7 @@ export const metadata = { title: "Şifremi Unuttum", robots: { index: false } };
 export default function ForgotPage() {
   return (
     <>
-      <h1 className="font-serif text-4xl font-semibold text-plum">Şifrenizi sıfırlayın</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Şifrenizi sıfırlayın</h1>
       <p className="mt-2 text-muted">Hesabınıza kayıtlı e-posta adresini girin; size bir sıfırlama bağlantısı gönderelim.</p>
       <ActionForm action={requestPasswordReset} className="mt-8 space-y-4">
         <FormAlert />

@@ -23,7 +23,7 @@ export default async function CouplesAdmin() {
     .limit(200);
   return (
     <div className="mx-auto max-w-[1200px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Çift Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Çift Yönetimi</h1>
       <p className="rounded-xl bg-powder-50 px-4 py-3 text-sm">Çiftlerin kişisel verileri KVKK gereği maskelenmiştir. Bütçe, notlar, misafir listesi ve özel harcamalar yönetim panelinde gösterilmez. Bir uyuşmazlık veya KVKK talebi için hassas veri erişimi ayrı yetki gerektirir ve kayıt altına alınır.</p>
       <Card>
         {list.length === 0 ? <EmptyState icon="Heart" title="Henüz çift hesabı yok" /> : (

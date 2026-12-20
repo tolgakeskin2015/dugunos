@@ -27,7 +27,7 @@ export default async function BusinessRegister() {
   return (
     <>
       <p className="text-sm font-semibold text-brand">İşletme sahibiyim</p>
-      <h1 className="mt-1 font-serif text-4xl font-semibold text-plum">İşletmenizi kaydedin</h1>
+      <h1 className="mt-1 font-display text-4xl font-semibold text-plum">İşletmenizi kaydedin</h1>
       <p className="mt-2 text-muted">
         Kayıt ücretsizdir. Başvurunuz DüğünOS ekibi tarafından belgeleriyle incelenir; onaylandıktan sonra işletmeniz <strong>doğrulanmış işletme</strong> olarak pazaryerinde yayımlanır. Bu sürede yönetim panelinizi kullanabilirsiniz.
       </p>
@@ -102,7 +102,7 @@ export default async function BusinessRegister() {
               <div className="grid max-h-56 grid-cols-2 gap-1 overflow-y-auto border-t border-line p-3 sm:grid-cols-3">
                 {cities.map((c) => (
                   <label key={c.id} className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="serviceCityIds" value={c.id} className="size-4 accent-[#A82D60]" /> {c.name}
+                    <input type="checkbox" name="serviceCityIds" value={c.id} className="size-4 accent-brand" /> {c.name}
                   </label>
                 ))}
               </div>

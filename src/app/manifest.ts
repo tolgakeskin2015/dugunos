@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/lib/brand";
 
 /** Telefonda "Ana ekrana ekle" ile uygulama gibi açılır (çevrimdışı önbellek yoktur; veriler her zaman günceldir). */
 export default function manifest(): MetadataRoute.Manifest {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/panel",
     scope: "/",
     display: "standalone",
-    background_color: "#FCF9F7",
-    theme_color: "#A82D60",
+    background_color: BRAND.colors.white,
+    theme_color: BRAND.colors.pink,
     lang: "tr",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

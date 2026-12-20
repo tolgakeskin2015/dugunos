@@ -29,7 +29,7 @@ export default async function HomeContentAdmin() {
   const [hero, tiles, features, stats] = await Promise.all([getSiteContent<Hero>("home.hero"), getSiteContent("home.categoryTiles"), getSiteContent("home.features"), getSiteContent("home.stats")]);
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Ana Sayfa Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Ana Sayfa Yönetimi</h1>
       <p className="text-sm text-muted">Ana sayfadaki metinler, görseller, kategori kutuları ve özellik kartları kod değişikliği gerekmeden buradan güncellenir. Değişiklikler anında yayına alınır ve denetim kaydına yazılır.</p>
       <Card>
         <CardHeader title="Hero alanı" icon="Image" />

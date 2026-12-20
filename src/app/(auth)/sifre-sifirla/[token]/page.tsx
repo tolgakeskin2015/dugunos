@@ -7,7 +7,7 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
   const { token } = await params;
   return (
     <>
-      <h1 className="font-serif text-4xl font-semibold text-plum">Yeni şifre belirleyin</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Yeni şifre belirleyin</h1>
       <ActionForm action={resetPassword} className="mt-8 space-y-4">
         <FormAlert />
         <input type="hidden" name="token" value={token} />

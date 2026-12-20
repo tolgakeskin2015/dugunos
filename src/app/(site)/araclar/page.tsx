@@ -15,7 +15,7 @@ export default function ToolsHub() {
   return (
     <div className="mx-auto max-w-[1100px] space-y-6 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Ücretsiz araçlar" }]} />
-      <h1 className="font-serif text-4xl font-semibold text-plum">Ücretsiz düğün planlama araçları</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Ücretsiz düğün planlama araçları</h1>
       <p className="max-w-2xl text-muted">Üyelik gerektirmeyen, tarayıcınızda çalışan pratik araçlar. Planınızı eşinizle ortak tutmak isterseniz ücretsiz çift hesabı açabilirsiniz.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {TOOLS.map((t) => (

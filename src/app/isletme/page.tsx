@@ -56,7 +56,7 @@ export default async function BusinessOverview() {
         <div className="absolute inset-y-0 right-0 hidden w-[48%] bg-gradient-to-r from-white via-white/30 to-transparent md:block" />
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <h1 className="font-serif text-[30px] font-semibold text-plum">Hoş Geldiniz, {ctx.viewer.firstName} {ctx.viewer.lastName} 👋</h1>
+            <h1 className="font-display text-[30px] font-semibold text-plum">Hoş Geldiniz, {ctx.viewer.firstName} {ctx.viewer.lastName} 👋</h1>
             <p className="text-ink">{ctx.business.displayName} – İşletme Yönetim Merkezi</p>
           </div>
           <div className="flex items-center gap-4 rounded-2xl bg-white/90 px-4 py-2.5">

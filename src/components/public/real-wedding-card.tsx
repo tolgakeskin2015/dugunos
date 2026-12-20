@@ -16,7 +16,7 @@ export function RealWeddingCard({ r }: { r: RealWeddingCardData }) {
       )}
       <div className="p-4">
         <p className="text-xs text-muted">{[r.city, r.weddingDate ? formatDate(r.weddingDate, { month: "long", year: "numeric" }) : null].filter(Boolean).join(" · ")} {r.isDemo && <DemoBadge />}</p>
-        <h3 className="mt-1 font-serif text-lg font-semibold text-plum group-hover:text-brand">{r.title}</h3>
+        <h3 className="mt-1 font-display text-lg font-semibold text-plum group-hover:text-brand">{r.title}</h3>
         <p className="mt-1 line-clamp-2 text-sm text-ink/75">{r.story}</p>
         {r.styleTags.length > 0 && <p className="mt-2 flex flex-wrap gap-1">{r.styleTags.filter(isStyleTag).slice(0, 3).map((t) => <span key={t} className="rounded-full bg-powder-50 px-2 py-0.5 text-[11px] text-brand">{STYLE_TAGS[t]}</span>)}</p>}
       </div>

@@ -36,7 +36,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           <Icon name="Sparkles" className="size-6" />
         </span>
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Hoş geldiniz {viewer.firstName}, planınızı birlikte oluşturalım</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Hoş geldiniz {viewer.firstName}, planınızı birlikte oluşturalım</h1>
           <p className="mt-1 text-muted">
             Bu sorular kişisel evlilik planınızın temelini oluşturur: planlama adımları, kategori bazlı bütçe dağılımı ve önerilen hizmetler bu yanıtlara göre hazırlanır. Tüm alanları sonradan değiştirebilirsiniz.
           </p>
@@ -95,7 +95,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SERVICE_NEEDS.map((s) => (
               <label key={s.key} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50">
-                <input type="checkbox" name="needs" value={s.key} defaultChecked={preNeeds.length ? preNeeds.includes(s.key) : ["salon", "organizasyon", "gelinlik", "fotograf"].includes(s.key)} className="size-4 accent-[#A82D60]" />
+                <input type="checkbox" name="needs" value={s.key} defaultChecked={preNeeds.length ? preNeeds.includes(s.key) : ["salon", "organizasyon", "gelinlik", "fotograf"].includes(s.key)} className="size-4 accent-brand" />
                 {s.label}
               </label>
             ))}
@@ -130,7 +130,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SERVICE_NEEDS.map((s) => (
               <label key={s.key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="priorities" value={s.key} className="size-4 accent-[#A82D60]" /> {s.label}
+                <input type="checkbox" name="priorities" value={s.key} className="size-4 accent-brand" /> {s.label}
               </label>
             ))}
           </div>

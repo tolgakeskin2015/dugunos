@@ -35,7 +35,7 @@ export default async function DealsPublic({ searchParams }: P) {
     <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Kampanyalar" }]} />
       <div>
-        <h1 className="font-serif text-4xl font-semibold text-plum">Düğün Kampanyaları</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">Düğün Kampanyaları</h1>
         <p className="mt-2 max-w-2xl text-muted">Doğrulanmış işletmelerin güncel indirim ve hediye kampanyaları. Her kampanyanın bitiş tarihi ve koşulları açıkça yazılıdır; süresi dolan kampanya otomatik olarak yayından kalkar.</p>
       </div>
       <form className="flex flex-wrap items-end gap-3" method="get">

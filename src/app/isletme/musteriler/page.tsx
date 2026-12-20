@@ -19,7 +19,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const list = asama && asama in STAGES ? all.filter((c) => c.stage === asama) : all;
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Müşteri Yönetimi (CRM)</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Müşteri Yönetimi (CRM)</h1>
       <div className="flex flex-wrap gap-2">
         <a href="?" className={`rounded-full px-3 py-1.5 text-sm font-semibold ${!asama ? "brand-gradient text-white" : "bg-white text-ink ring-1 ring-line"}`}>Tümü ({all.length})</a>
         {(Object.keys(STAGES) as (keyof typeof STAGES)[]).map((k) => (

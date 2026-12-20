@@ -40,7 +40,7 @@ export default async function RealWeddingModeration({ searchParams }: { searchPa
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Gerçek Düğün Denetimi</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Gerçek Düğün Denetimi</h1>
         <p className="text-sm text-muted">Hikâye ve fotoğrafları yayından önce kontrol edin: kişisel veri, iletişim bilgisi, reklam dili, uygunsuz içerik ve başkasına ait fotoğraf olmamalı.</p>
       </div>
       <nav className="flex flex-wrap gap-2">

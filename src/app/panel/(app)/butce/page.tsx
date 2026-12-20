@@ -30,7 +30,7 @@ export default async function BudgetPage() {
     <div className="mx-auto max-w-[1300px] space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Bütçe ve Harcamalar</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Bütçe ve Harcamalar</h1>
           <p className="text-muted">Ödenen, sözleşme ve planlanan tutarlar ayrı tutulur; aynı harcama iki kez hesaplanmaz.</p>
         </div>
         {!fullBudget && <Badge tone="warning">Yalnızca size açılan bütçe kalemlerini görüyorsunuz</Badge>}
@@ -158,7 +158,7 @@ export default async function BudgetPage() {
                 <Input name="payerLabel" />
               </Field>
               <label className="flex items-start gap-2 text-sm text-ink">
-                <input type="checkbox" name="private" className="mt-0.5 size-4 accent-[#A82D60]" />
+                <input type="checkbox" name="private" className="mt-0.5 size-4 accent-brand" />
                 <span>
                   Kişisel harcama <span className="text-muted">— eşinize ve aile üyelerine gösterilmez, ortak toplamlara yalnızca sizin görünümünüzde eklenir.</span>
                 </span>

@@ -18,7 +18,7 @@ export default async function ModulesAdmin() {
   await requireAdmin();
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Diğer Modüller</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Diğer Modüller</h1>
       <p className="text-sm text-muted">Aşağıdaki yönetim modülleri yol haritasındadır ve henüz çalışmamaktadır.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         {MODULES.map(([icon, title, phase]) => (

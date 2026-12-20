@@ -58,7 +58,7 @@ export default async function SearchPage({ searchParams }: SP) {
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "İşletme ara" }]} />
-      <h1 className="font-serif text-4xl font-semibold text-plum">{catName ?? "Düğün hizmetleri"}{city ? ` · ${city.name}` : ""}</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">{catName ?? "Düğün hizmetleri"}{city ? ` · ${city.name}` : ""}</h1>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <Card className="h-fit p-5">
           <form action="/ara" method="get" className="space-y-4 text-sm">

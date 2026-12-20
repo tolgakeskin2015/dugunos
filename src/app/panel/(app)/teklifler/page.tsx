@@ -27,7 +27,7 @@ export default async function OffersPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Tekliflerim</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Tekliflerim</h1>
         <p className="text-muted">Bir kez anlatın, bölgenizdeki doğrulanmış işletmelerden teklif toplayın. Teklifleri yan yana karşılaştırın, soru sorun, uygun olanı kabul edin.</p>
       </div>
       {canEdit && (

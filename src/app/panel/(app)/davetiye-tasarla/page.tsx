@@ -37,7 +37,7 @@ export default async function CardDesignPage() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Davetiye Tasarla</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Davetiye Tasarla</h1>
           <p className="mt-1 text-sm text-muted">Hazır şablonlardan birini seçin, yazıları ve renkleri değiştirin. Görsel veya PDF olarak indirin, misafirlerinizin kişiye özel bağlantısına ekleyin. Ücretsizdir.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

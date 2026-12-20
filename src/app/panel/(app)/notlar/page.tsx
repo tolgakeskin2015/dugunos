@@ -19,7 +19,7 @@ export default async function NotesPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Notlarım</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Notlarım</h1>
         <p className="flex items-center gap-1.5 text-muted"><Icon name="Lock" className="size-4" /> Notlarınız yalnızca size özeldir; eşiniz ve aile üyeleri göremez.</p>
       </div>
       <Card className="p-5">
@@ -28,7 +28,7 @@ export default async function NotesPage() {
           <Field label="Başlık" name="title"><Input name="title" required /></Field>
           <Field label="Not" name="body"><Textarea name="body" rows={3} /></Field>
           <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="surprise" className="size-4 accent-[#A82D60]" /> Sürpriz hediye notu</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="surprise" className="size-4 accent-brand" /> Sürpriz hediye notu</label>
             <SubmitButton>Not Ekle</SubmitButton>
           </div>
         </ActionForm>

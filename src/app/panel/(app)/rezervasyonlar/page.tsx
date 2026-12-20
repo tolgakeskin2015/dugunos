@@ -45,7 +45,7 @@ export default async function ReservationsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Rezervasyonlarım</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Rezervasyonlarım</h1>
         <p className="text-muted">Kabul ettiğiniz teklifler ve işletmelerin sizin için açtığı rezervasyonlar burada görünür. Teklif kabulü kesin rezervasyon değildir: önce firma onaylar, gerekiyorsa kapora istenir, ardından rezervasyon kesinleşir.</p>
       </div>
 
@@ -132,8 +132,8 @@ export default async function ReservationsPage() {
                       <fieldset className="space-y-1">
                         <legend className="text-sm font-medium">Bu işletmeyi tavsiye eder misiniz?</legend>
                         <div className="flex gap-3 text-sm">
-                          <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="yes" required defaultChecked={rv?.recommend === true} className="accent-[#A82D60]" /> Evet</label>
-                          <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="no" defaultChecked={rv?.recommend === false} className="accent-[#A82D60]" /> Hayır</label>
+                          <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="yes" required defaultChecked={rv?.recommend === true} className="accent-brand" /> Evet</label>
+                          <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="no" defaultChecked={rv?.recommend === false} className="accent-brand" /> Hayır</label>
                         </div>
                       </fieldset>
                       <Field label="Başlık (isteğe bağlı)" name="title" className="sm:col-span-2"><Input name="title" maxLength={120} defaultValue={rv?.title ?? ""} /></Field>

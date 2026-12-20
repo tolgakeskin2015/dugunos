@@ -31,7 +31,7 @@ export default async function BusinessMessages() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Mesajlar</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Mesajlar</h1>
         <p className="text-muted">Çiftlerle teklif talepleri üzerinden yazışmalarınız. Hızlı yanıt, teklifinizin kabul edilme şansını artırır.</p>
       </div>
       <Inbox
@@ -48,7 +48,7 @@ export default async function BusinessMessages() {
           {canManage ? (
             <ActionForm action={saveAutoReply} className="grid gap-3">
               <label className="flex items-center gap-2 text-sm font-medium text-ink">
-                <input type="checkbox" name="enabled" defaultChecked={ctx.business.autoReplyEnabled} className="size-4 accent-[#A82D60]" /> Yeni taleplere otomatik karşılama gönder
+                <input type="checkbox" name="enabled" defaultChecked={ctx.business.autoReplyEnabled} className="size-4 accent-brand" /> Yeni taleplere otomatik karşılama gönder
               </label>
               <Field label="Karşılama metni" name="body"><Textarea name="body" rows={4} maxLength={2000} defaultValue={ctx.business.autoReplyBody ?? AUTO_REPLY_DEFAULT} /></Field>
               <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Kaydet</SubmitButton><FormAlert /></div>

@@ -29,7 +29,7 @@ export default async function NikahPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Nikâh İşlemleri</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Nikâh İşlemleri</h1>
         <p className="mt-1 text-sm text-muted">Evlenme başvurusu için gereken belgeleri işaretleyin, sağlık raporu, başvuru ve nikâh randevularınızı ekleyin; telefon takviminize hatırlatmalı olarak aktarın. Ücretsizdir.</p>
       </div>
 

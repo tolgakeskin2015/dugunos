@@ -51,7 +51,7 @@ export default async function GiftLedgerPage({ searchParams }: { searchParams: P
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Takı & Hediye Defteri</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Takı & Hediye Defteri</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Takılan altınları, para ve hediyeleri kimden geldiğiyle birlikte not edin; teşekkür mesajlarını tek tıkla gönderin. Bu defteri yalnızca siz ikiniz görürsünüz, aile üyeleriyle paylaşılmaz.
           </p>

@@ -19,7 +19,7 @@ export function LocalIntro({ custom, fallback }: { custom?: string | null; fallb
 export function NikahInfo({ place }: { place: string }) {
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="FileText" className="size-5 text-brand" />{place} nikâh başvurusu ve evlendirme dairesi</h2>
+      <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-plum"><Icon name="FileText" className="size-5 text-brand" />{place} nikâh başvurusu ve evlendirme dairesi</h2>
       <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-ink/80">
         <li><strong>Nereye:</strong> Çiftlerden birinin yerleşim yerindeki belediyenin evlendirme memurluğuna birlikte başvurulur; il ve ilçe müftülükleri de nikâh kıyma yetkisine sahiptir.</li>
         <li><strong>Belgeler:</strong> fotoğraflı kimlik, memurlukta doldurulan evlenme beyannamesi, evlenmeye engel hâli olmadığını gösteren sağlık raporu, son altı ayda çekilmiş vesikalık fotoğraflar; gerekiyorsa izin (rıza) belgesi.</li>
@@ -36,7 +36,7 @@ export function CategoryGuide({ title, guide }: { title: string; guide?: string 
   if (!guide?.trim()) return null;
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="mb-2 font-serif text-2xl font-semibold text-plum">{title}</h2>
+      <h2 className="mb-2 font-display text-2xl font-semibold text-plum">{title}</h2>
       <div className="text-sm leading-6 text-ink/80"><Markdown source={guide} /></div>
     </Card>
   );
@@ -46,7 +46,7 @@ export function PlanCta() {
   return (
     <Card className="flex flex-col items-start justify-between gap-4 bg-powder/60 p-5 sm:flex-row sm:items-center sm:p-6">
       <div>
-        <h2 className="font-serif text-2xl font-semibold text-plum">Düğününüzü ücretsiz planlayın</h2>
+        <h2 className="font-display text-2xl font-semibold text-plum">Düğününüzü ücretsiz planlayın</h2>
         <p className="mt-1 text-sm text-ink/75">Bütçe, davetli listesi, görevler ve teklifler eşinizle ortak bir hesapta. Çiftler için ücretsizdir.</p>
       </div>
       <Link href="/kayit/cift" className="brand-gradient inline-flex h-11 shrink-0 items-center rounded-full px-6 text-sm font-semibold text-white">Ücretsiz hesap oluştur</Link>
@@ -58,7 +58,7 @@ export function LinkCloud({ title, items }: { title: string; items: { label: str
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{title}</h2>
+      <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{title}</h2>
       <ul className="flex flex-wrap gap-2">
         {items.map((i) => (
           <li key={i.href}>

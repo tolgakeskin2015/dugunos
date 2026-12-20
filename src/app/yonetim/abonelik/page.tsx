@@ -18,7 +18,7 @@ export default async function PlansAdmin() {
   const n = new Map(subs.map((x) => [x.id, x.n]));
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Abonelik Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Abonelik Yönetimi</h1>
       <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Ücretlendirme kapalıdır. Tüm işletmeler şu an ücretsiz plandadır. Ücretli planların açılması, ödeme kuruluşu sözleşmesi ve proje sahibinin onayı gerektirir; bu nedenle panelden tek tıkla açılamaz.</p>
       {plans.length === 0 ? <Card><EmptyState icon="CreditCard" title="Plan tanımlı değil" text="npm run db:seed ile varsayılan planlar yüklenir." /></Card> : (
         <div className="grid gap-4 md:grid-cols-3">

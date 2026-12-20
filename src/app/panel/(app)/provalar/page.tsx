@@ -23,7 +23,7 @@ export default async function ProvaPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Prova Takvimi</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Prova Takvimi</h1>
         <p className="mt-1 text-sm text-muted">Gelinlik ve damatlık provaları, deneme makyajı ve saç provası gibi randevuları tek yerde toplayın. Hangisinin kimde olduğunu, nerede ve saat kaçta olduğunu görün; telefonunuza hatırlatmalı olarak ekleyin. Ücretsizdir.</p>
         {!project.weddingDate && (
           <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><Icon name="Info" className="size-4" />Düğün tarihinizi girdiğinizde önerilen prova tarihleri ona göre hesaplanır.</p>

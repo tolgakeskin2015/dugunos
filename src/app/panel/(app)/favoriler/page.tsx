@@ -45,7 +45,7 @@ export default async function FavoritesPage({ searchParams }: SP) {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Favorilerim</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Favorilerim</h1>
         <p className="text-muted">Beğendiğiniz işletmeler eşinizle ortak listede görünür. 2–4 işletme seçip yan yana karşılaştırın.</p>
       </div>
       {rows.length === 0 ? (
@@ -56,7 +56,7 @@ export default async function FavoritesPage({ searchParams }: SP) {
             <Card className="divide-y divide-line">
               {rows.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-center gap-3 p-4">
-                  <input type="checkbox" form="karsilastir" name="k" value={r.id} defaultChecked={selected.includes(r.id)} className="size-4 accent-[#A82D60]" aria-label={`${r.name} karşılaştır`} />
+                  <input type="checkbox" form="karsilastir" name="k" value={r.id} defaultChecked={selected.includes(r.id)} className="size-4 accent-brand" aria-label={`${r.name} karşılaştır`} />
                   <div className="min-w-0 flex-1">
                     <Link href={`/firma/${r.slug}`} className="font-semibold hover:text-brand">{r.name}</Link> {r.isDemo && <DemoBadge />}
                     <p className="text-sm text-muted">{r.category} · {r.city} · Ekleyen: {addedBy.get(r.id)}</p>

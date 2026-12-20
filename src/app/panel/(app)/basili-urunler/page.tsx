@@ -17,7 +17,7 @@ export default async function PrintProductsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Basılı Ürünler</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Basılı Ürünler</h1>
         <p className="mt-1 text-sm text-muted">Davetiyenizle aynı tasarımda nikâh şekeri etiketi, masa kartı, isimlik, menü kartı ve karşılama panosu hazırlayın; baskıya hazır PDF olarak indirin. Ücretsizdir.</p>
       </div>
       <PrintDesigner design={design} input={defaultProductInput(project.weddingDate)} guestLines={guestLines} hasSavedCard={!!saved} />

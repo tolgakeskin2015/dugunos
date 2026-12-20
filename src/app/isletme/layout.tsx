@@ -36,7 +36,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       identity={
         <details className="group rounded-2xl bg-white/10 ring-1 ring-white/15">
           <summary className="flex cursor-pointer list-none items-center gap-3 p-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/90 font-serif font-bold text-brand ring-2 ring-white/60">{initials(b.displayName)}</span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/90 font-display font-bold text-brand ring-2 ring-white/60">{initials(b.displayName)}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{b.displayName}</span>
               <span className="block truncate text-sm text-white/85">{b.status === "approved" ? "Doğrulanmış işletme" : b.status === "pending" ? "Onay bekliyor" : b.status === "rejected" ? "Başvuru reddedildi" : "Askıya alındı"}</span>

@@ -60,7 +60,7 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
       <Card className="flex flex-wrap items-start justify-between gap-4 p-6">
         <div>
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">Rezervasyon no · {r.code}</p>
-          <h1 className="mt-1 font-serif text-2xl font-semibold text-plum">{r.title}</h1>
+          <h1 className="mt-1 font-display text-2xl font-semibold text-plum">{r.title}</h1>
           <p className="mt-1 text-sm text-muted">
             {formatDate(r.startsAt)} · {formatTime(r.startsAt)}–{formatTime(r.endsAt)}
             {r.guestCount ? ` · ${r.guestCount} kişi` : ""}

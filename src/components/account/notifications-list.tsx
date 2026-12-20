@@ -12,7 +12,7 @@ export async function NotificationsList({ userId }: { userId: string }) {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="font-serif text-3xl font-semibold text-plum">Bildirimler</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Bildirimler</h1>
         {list.some((n) => !n.readAt) && (
           <form action={markNotificationsRead}>
             <button className="text-sm font-semibold text-brand hover:underline">Tümünü okundu işaretle</button>

@@ -23,7 +23,7 @@ export default async function CoupleSettings() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Ayarlar</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Ayarlar</h1>
 
       <Card id="plan">
         <CardHeader title="Düğün planı" icon="CalendarHeart" />
@@ -62,10 +62,10 @@ export default async function CoupleSettings() {
                       <input type="hidden" name="memberId" value={m.id} />
                       <div className="grid gap-1.5 sm:grid-cols-2">
                         {scopeOptions.map(([k, label]) => (
-                          <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" name="scopes" value={k} defaultChecked={m.scopes.includes(k)} className="size-4 accent-[#A82D60]" /> {label}</label>
+                          <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" name="scopes" value={k} defaultChecked={m.scopes.includes(k)} className="size-4 accent-brand" /> {label}</label>
                         ))}
                       </div>
-                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="canEdit" defaultChecked={m.canEdit} className="size-4 accent-[#A82D60]" /> Açılan bölümlerde düzenleme yapabilsin</label>
+                      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="canEdit" defaultChecked={m.canEdit} className="size-4 accent-brand" /> Açılan bölümlerde düzenleme yapabilsin</label>
                       <FormAlert />
                       <div className="flex gap-2">
                         <SubmitButton size="sm">Kaydet</SubmitButton>
@@ -118,11 +118,11 @@ export default async function CoupleSettings() {
                   <legend className="mb-1.5 text-sm font-medium">Görebileceği bölümler</legend>
                   <div className="grid max-h-48 gap-1.5 overflow-y-auto">
                     {scopeOptions.map(([k, label]) => (
-                      <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" name="scopes" value={k} className="size-4 accent-[#A82D60]" /> {label}</label>
+                      <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" name="scopes" value={k} className="size-4 accent-brand" /> {label}</label>
                     ))}
                   </div>
                 </fieldset>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="canEdit" className="size-4 accent-[#A82D60]" /> Bu bölümlerde düzenleme yapabilsin</label>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="canEdit" className="size-4 accent-brand" /> Bu bölümlerde düzenleme yapabilsin</label>
                 <FormAlert />
                 <CopyableResult field="link" label="Davet bağlantısı (7 gün geçerli)" />
                 <SubmitButton variant="outline">Davet Gönder</SubmitButton>

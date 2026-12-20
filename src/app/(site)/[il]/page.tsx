@@ -52,7 +52,7 @@ export default async function CityPage({ params }: P) {
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
-        <h1 className="font-serif text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün ve Evlilik Hizmetleri`}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün ve Evlilik Hizmetleri`}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}`} />

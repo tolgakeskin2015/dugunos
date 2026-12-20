@@ -44,7 +44,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
       <Link href="/isletme/teklifler" className="text-sm text-muted hover:text-brand">← Teklif talepleri</Link>
       <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="space-y-1">
-          <h1 className="font-serif text-3xl font-semibold text-plum">{t.category} talebi</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">{t.category} talebi</h1>
           <p className="text-sm text-muted">
             {t.couple} · {t.district ? `${t.district}, ` : ""}{t.city} · {t.r.eventDate ? formatDate(t.r.eventDate) : "Tarih belirsiz"}{t.r.dateFlex === "flexible" ? " (esnek)" : ""}
             {t.r.guestCount ? ` · ${t.r.guestCount} kişi` : ""}{t.r.totalBudget ? ` · Bütçe ${formatTRY(t.r.totalBudget)}` : ""}
@@ -108,7 +108,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
             <div className="space-y-2 px-5 pb-5 text-sm">
               {t.bid ? (
                 <>
-                  <p className="font-serif text-3xl font-semibold text-plum">{formatTRY(t.bid.totalAmount)}</p>
+                  <p className="font-display text-3xl font-semibold text-plum">{formatTRY(t.bid.totalAmount)}</p>
                   {t.items.map((i) => <p key={i.id} className="flex justify-between"><span>{i.description}</span><span>{formatTRY(i.amount)}</span></p>)}
                   {t.bid.message && <p className="whitespace-pre-line rounded-xl bg-ivory p-3">{t.bid.message}</p>}
                 </>

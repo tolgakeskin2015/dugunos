@@ -25,7 +25,7 @@ export default async function EventInvitesPage() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
         <Link href="/panel/misafirler" className="inline-flex items-center gap-1 text-sm text-muted hover:text-brand"><Icon name="ChevronLeft" className="size-4" />Misafir listesi</Link>
-        <h1 className="mt-1 font-serif text-3xl font-semibold text-plum">Etkinlik Davetleri</h1>
+        <h1 className="mt-1 font-display text-3xl font-semibold text-plum">Etkinlik Davetleri</h1>
         <p className="mt-1 text-sm text-muted">Hangi misafirin hangi etkinliğe davetli olduğunu işaretleyin. Misafirler davetiyelerinde yalnızca davetli oldukları etkinlikleri görür.</p>
       </div>
       {events.length === 0 || guests.length === 0 ? (

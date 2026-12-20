@@ -12,7 +12,7 @@ export default async function RegisterChoice({ searchParams }: { searchParams: P
   ];
   return (
     <>
-      <h1 className="font-serif text-4xl font-semibold text-plum">Ücretsiz kayıt olun</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Ücretsiz kayıt olun</h1>
       <p className="mt-2 text-muted">Üyelik ilk aşamada çiftler ve işletmeler için tamamen ücretsizdir.</p>
       <div className="mt-8 grid gap-4">
         {options.map((o) => (

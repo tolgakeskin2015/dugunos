@@ -6,8 +6,8 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
   return (
     <main className="flex flex-1 items-center justify-center bg-ivory px-4 py-20">
       <div className="max-w-lg text-center">
-        <Link href="/" className="font-serif text-2xl font-semibold text-brand">DüğünOS</Link>
-        <h1 className="mt-8 font-serif text-3xl font-semibold text-plum">Bir şeyler ters gitti</h1>
+        <Link href="/" className="font-display text-2xl font-semibold text-brand">DüğünOS</Link>
+        <h1 className="mt-8 font-display text-3xl font-semibold text-plum">Bir şeyler ters gitti</h1>
         <p className="mt-3 text-muted">İşleminiz tamamlanamadı. Lütfen tekrar deneyin; sorun sürerse destek ekibimize aşağıdaki kodu iletin.</p>
         {error.digest && <p className="mt-2 font-mono text-xs text-muted">Kod: {error.digest}</p>}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

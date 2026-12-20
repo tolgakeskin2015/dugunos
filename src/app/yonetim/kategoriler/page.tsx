@@ -47,7 +47,7 @@ export default async function CategoriesAdmin() {
   const roots = all.filter((c) => !c.parentId);
   return (
     <div className="mx-auto max-w-[1200px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Kategori Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Kategori Yönetimi</h1>
       <Card className="p-5">
         <p className="mb-3 font-semibold">Yeni kategori veya alt kategori</p>
         <CategoryForm parents={roots} />

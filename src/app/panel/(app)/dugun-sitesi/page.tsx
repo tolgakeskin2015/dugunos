@@ -31,7 +31,7 @@ export default async function WeddingSitePage() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Düğün Sitesi ve Online Davetiye</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Düğün Sitesi ve Online Davetiye</h1>
           <p className="mt-1 text-sm text-muted">Misafirlerinize kişiye özel davetiye bağlantısı gönderin; katılım yanıtları (LCV) misafir listenize kendiliğinden işlensin.</p>
         </div>
         {inv && (

@@ -29,12 +29,12 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
             {types.map((t) => (
               <label key={t.key} className="flex items-center gap-2 text-sm">
                 <input type="hidden" name="types" value={t.key} />
-                <input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-[#A82D60]" /> {t.label}
+                <input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-brand" /> {t.label}
               </label>
             ))}
           </div>
           <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
-            <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-[#A82D60]" />
+            <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-brand" />
             <span>Kampanya ve duyurular için ticari elektronik ileti almak istiyorum <span className="text-muted">(ayrı izin; istediğiniz zaman geri alabilirsiniz)</span></span>
           </label>
           <SubmitButton className="mt-4">Kaydet</SubmitButton>

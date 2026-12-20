@@ -45,7 +45,7 @@ export default async function RealWeddingPage({ params }: P) {
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Gerçek Düğünler", href: "/gercek-dugunler" }, { label: rw.title }]} />
       <header>
         <p className="text-sm text-muted">{[city?.name, rw.weddingDate ? formatDate(rw.weddingDate, { month: "long", year: "numeric" }) : null, rw.guestCount ? `${rw.guestCount} misafir` : null].filter(Boolean).join(" · ")} {r.coupleIsDemo && <DemoBadge />}</p>
-        <h1 className="mt-1 font-serif text-4xl font-semibold text-plum sm:text-5xl">{rw.title}</h1>
+        <h1 className="mt-1 font-display text-4xl font-semibold text-plum sm:text-5xl">{rw.title}</h1>
         {rw.styleTags.length > 0 && <p className="mt-3 flex flex-wrap gap-2">{rw.styleTags.filter(isStyleTag).map((t) => <span key={t} className="rounded-full bg-powder-50 px-3 py-1 text-sm text-brand">{STYLE_TAGS[t]}</span>)}</p>}
       </header>
       {photos[0] && (

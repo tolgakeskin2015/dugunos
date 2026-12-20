@@ -102,10 +102,10 @@ export default async function BusinessProfile({ params }: P) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`/api/v1/media/${b.logoAssetId}`} alt={`${b.displayName} logosu`} className="size-24 rounded-2xl object-cover ring-1 ring-line" />
         ) : (
-          <span className="grid size-24 place-items-center rounded-2xl bg-powder font-serif text-4xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
+          <span className="grid size-24 place-items-center rounded-2xl bg-powder font-display text-4xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="flex flex-wrap items-center gap-3 font-serif text-3xl font-semibold text-plum">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
+          <h1 className="flex flex-wrap items-center gap-3 font-display text-3xl font-semibold text-plum">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
           <p className="text-muted">{category.name} · {district.name}, {city.name}</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <span className="inline-flex items-center gap-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-4" />Belgeleri doğrulanmış işletme</span>
@@ -200,7 +200,7 @@ export default async function BusinessProfile({ params }: P) {
             </Card>
           )}
           <Card id="teklif-al" className="p-5 text-sm">
-            <p className="font-serif text-xl font-semibold text-plum">Ücretsiz teklif alın</p>
+            <p className="font-display text-xl font-semibold text-plum">Ücretsiz teklif alın</p>
             {canRequest ? (
               <div className="mt-3">
                 <QuoteRequestForm

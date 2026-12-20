@@ -24,7 +24,7 @@ export default async function AuthzAdmin() {
   const roleOf = (id: string) => assigned.find((a) => a.userId === id)?.key ?? "";
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Yetkilendirme</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Yetkilendirme</h1>
       <Card>
         <CardHeader title="Yöneticiler" icon="KeyRound" />
         <div className="overflow-x-auto px-5 pb-5">

@@ -80,7 +80,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
           <img src="/images/panel-cift.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover md:block" />
           <div className="absolute inset-y-0 right-0 hidden w-[55%] bg-gradient-to-r from-white via-white/40 to-transparent md:block" />
           <div className="relative p-6 md:max-w-[56%]">
-            <h1 className="font-serif text-[32px] leading-tight font-semibold text-plum">Merhaba {ctx.coupleName} 👋</h1>
+            <h1 className="font-display text-[32px] leading-tight font-semibold text-plum">Merhaba {ctx.coupleName} 👋</h1>
             <p className="mt-1 text-lg text-ink">
               {cd ? (
                 cd.past ? (
@@ -185,8 +185,8 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
               <Donut
                 size={140}
                 segments={[
-                  { value: sum.spent, color: "#c2185b", label: "Harcanan" },
-                  { value: sum.planned, color: "#f3a6c3", label: "Planlanan" },
+                  { value: sum.spent, color: "#FF005E", label: "Harcanan" },
+                  { value: sum.planned, color: "#FF5FA3", label: "Planlanan" },
                   { value: Math.max(sum.available, 0), color: "#16834B", label: "Kalan" },
                 ]}
               >
@@ -197,8 +197,8 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
               </Donut>
               <div className="w-full space-y-2 text-sm">
                 {[
-                  ["Harcanan", sum.spent, "bg-[#c2185b]"],
-                  ["Planlanan", sum.planned, "bg-[#f3a6c3]"],
+                  ["Harcanan", sum.spent, "bg-brand"],
+                  ["Planlanan", sum.planned, "bg-brand-soft"],
                   ["Kalan", sum.available, "bg-success"],
                 ].map(([l, v, c]) => (
                   <div key={l as string} className="flex items-center justify-between gap-3">

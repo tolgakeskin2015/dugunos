@@ -28,7 +28,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
   const action = tab === "salon" ? "/ara" : tab === "alisveris" ? "/kategoriler" : "/plan";
 
   return (
-    <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(168_45_96/0.35)] backdrop-blur sm:p-4">
+    <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(255_0_94/0.35)] backdrop-blur sm:p-4">
       <div role="tablist" aria-label="Arama türü" className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button
@@ -117,7 +117,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
               <div className="mt-2 grid grid-cols-2 gap-1.5">
                 {SERVICE_NEEDS.map((s) => (
                   <label key={s.key} className="flex items-center gap-2 text-sm text-ink">
-                    <input type="checkbox" name="hizmet" value={s.key} className="size-4 accent-[#A82D60]" /> {s.label}
+                    <input type="checkbox" name="hizmet" value={s.key} className="size-4 accent-brand" /> {s.label}
                   </label>
                 ))}
               </div>
@@ -133,7 +133,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
             </label>
           </div>
         </div>
-        <button type="submit" className="brand-gradient flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl px-7 text-[16px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(168_45_96/0.8)] lg:h-auto">
+        <button type="submit" className="brand-gradient flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl px-7 text-[16px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(255_0_94/0.8)] lg:h-auto">
           <Icon name="Search" className="size-5" />
           {active.cta}
           <Icon name="Sparkles" className="size-4 text-amber-300" />

@@ -36,7 +36,7 @@ export function ReviewSummary({ s }: { s: Summary }) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
       <div className="text-center sm:text-left">
-        <p className="font-serif text-5xl font-semibold text-plum">{s.average.toLocaleString("tr-TR", { minimumFractionDigits: 1 })}</p>
+        <p className="font-display text-5xl font-semibold text-plum">{s.average.toLocaleString("tr-TR", { minimumFractionDigits: 1 })}</p>
         <div className="mt-1"><Stars value={s.average} className="size-5" /></div>
         <p className="mt-1 text-sm text-muted">{s.count} doğrulanmış değerlendirme</p>
         {s.recommendPct !== null && <p className="mt-1 text-sm font-medium text-success">Çiftlerin %{s.recommendPct}&apos;i tavsiye ediyor</p>}

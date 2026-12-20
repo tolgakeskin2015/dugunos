@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   const [label, tone] = STATUS[b.status as keyof typeof STATUS] ?? ["—", "neutral"];
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Firma Ayarları</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Firma Ayarları</h1>
       <Card>
         <CardHeader title="Firma bilgileri" icon="Building2" />
         <div className="flex flex-wrap gap-4 px-5 pb-2 text-sm text-muted">
@@ -56,7 +56,7 @@ export default async function SettingsPage() {
           <fieldset disabled={!canEdit} className="flex flex-wrap gap-2">
             <legend className="sr-only">Tarzlar</legend>
             {Object.entries(STYLE_TAGS).map(([k, v]) => (
-              <label key={k} className={chip}><input type="checkbox" name="styleTags" value={k} defaultChecked={b.styleTags.includes(k)} className="accent-[#A82D60]" />{v}</label>
+              <label key={k} className={chip}><input type="checkbox" name="styleTags" value={k} defaultChecked={b.styleTags.includes(k)} className="accent-brand" />{v}</label>
             ))}
           </fieldset>
           {bridal &&
@@ -65,7 +65,7 @@ export default async function SettingsPage() {
                 <legend className="mb-2 text-sm font-medium text-ink">{GELINLIK_ATTRIBUTES[g].label} <span className="font-normal text-muted">(koleksiyonunuzda olanlar)</span></legend>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(GELINLIK_ATTRIBUTES[g].options).map(([k, v]) => (
-                    <label key={k} className={chip}><input type="checkbox" name={`attr_${g}`} value={k} defaultChecked={(b.attributes[g] ?? []).includes(k)} className="accent-[#A82D60]" />{v}</label>
+                    <label key={k} className={chip}><input type="checkbox" name={`attr_${g}`} value={k} defaultChecked={(b.attributes[g] ?? []).includes(k)} className="accent-brand" />{v}</label>
                   ))}
                 </div>
               </fieldset>

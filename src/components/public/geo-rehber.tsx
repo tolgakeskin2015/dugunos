@@ -74,7 +74,7 @@ export function PlaceGuide({ g, path }: { g: YerelRehber; path: string }) {
     <Card className="p-5 sm:p-8">
       <JsonLd data={ld} />
       <article className="mx-auto max-w-3xl">
-        <h2 className="flex items-center gap-2 font-serif text-3xl font-semibold text-plum">
+        <h2 className="flex items-center gap-2 font-display text-3xl font-semibold text-plum">
           <Icon name="FileText" className="size-6 text-brand" />
           {g.baslik}
         </h2>
@@ -88,7 +88,7 @@ export function PlaceGuide({ g, path }: { g: YerelRehber; path: string }) {
         </nav>
         {g.bolumler.map((b) => (
           <section key={b.id} id={`rehber-${b.id}`} className="mt-8 scroll-mt-24">
-            <h3 className="font-serif text-2xl font-semibold text-plum">{b.baslik}</h3>
+            <h3 className="font-display text-2xl font-semibold text-plum">{b.baslik}</h3>
             {b.paragraflar.map((p, i) => (
               <p key={i} className="mt-3 leading-7 text-ink/90">{p}</p>
             ))}

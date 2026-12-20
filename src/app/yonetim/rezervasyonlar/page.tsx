@@ -37,7 +37,7 @@ export default async function ReservationsAdmin({ searchParams }: { searchParams
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Rezervasyon ve Uyuşmazlık</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Rezervasyon ve Uyuşmazlık</h1>
       <p className="text-sm text-muted">Anlaşmazlık bildirilen rezervasyonlar tarafların açıklamalarıyla burada incelenir. Kararınız ve notunuz işlem geçmişine yazılır, iki taraf da bilgilendirilir.</p>
       <div className="flex flex-wrap items-center gap-2">
         {RESERVATION_STATUSES.map((k) => (

@@ -10,7 +10,7 @@ export default async function CoupleMessages() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Mesajlarım</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Mesajlarım</h1>
         <p className="text-muted">Teklif talepleriniz üzerinden işletmelerle yaptığınız yazışmalar. Telefon ve e-posta, teklif kabul edilene kadar gizli kalır.</p>
       </div>
       <Inbox

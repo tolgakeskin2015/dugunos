@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 export function ComingSoon({ title, icon, phase, description, features, dependsOn }: { title: string; icon: string; phase: string; description: string; features: string[]; dependsOn?: string[] }) {
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="flex items-center gap-3 font-serif text-3xl font-semibold text-plum">
+      <h1 className="flex items-center gap-3 font-display text-3xl font-semibold text-plum">
         <Icon name={icon} className="size-8 text-brand" /> {title}
       </h1>
       <Card className="mt-6 p-6">

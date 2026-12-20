@@ -25,7 +25,7 @@ export default async function OperationsPage() {
   const done = tasks.filter((t) => t.status === "done");
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Operasyon & Görevler</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Operasyon & Görevler</h1>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           {dayTasks.length > 0 && (

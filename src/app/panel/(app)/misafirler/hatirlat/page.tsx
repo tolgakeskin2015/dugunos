@@ -28,7 +28,7 @@ export default async function ReminderPage({ searchParams }: { searchParams: SP 
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Yanıt Vermeyenlere Hatırlatma</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Yanıt Vermeyenlere Hatırlatma</h1>
           <p className="mt-1 text-sm text-muted">Katılım yanıtı (LCV) vermemiş misafirlerinize kişiye özel bağlantılarıyla sırayla WhatsApp hatırlatması gönderin. Ücretsizdir.</p>
         </div>
         <Link href="/panel/misafirler" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"><Icon name="Users" className="size-4" />Misafir listesi</Link>

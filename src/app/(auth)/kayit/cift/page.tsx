@@ -10,7 +10,7 @@ export default async function CoupleRegister({ searchParams }: { searchParams: P
   return (
     <>
       <p className="text-sm font-semibold text-brand">Evleniyorum</p>
-      <h1 className="mt-1 font-serif text-4xl font-semibold text-plum">Hesabınızı oluşturun</h1>
+      <h1 className="mt-1 font-display text-4xl font-semibold text-plum">Hesabınızı oluşturun</h1>
       <p className="mt-2 text-muted">Her eş kendi hesabını kullanır; şifre paylaşmanız gerekmez. Kayıttan sonra eşinizi güvenli bağlantıyla davet edebilirsiniz.</p>
       <ActionForm action={registerCouple} className="mt-8 space-y-4">
         <FormAlert />

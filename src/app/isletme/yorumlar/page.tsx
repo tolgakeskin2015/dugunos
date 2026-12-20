@@ -30,7 +30,7 @@ export default async function BusinessReviews() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Değerlendirmeler</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Değerlendirmeler</h1>
         <p className="text-muted">
           Değerlendirmeleri yalnızca rezervasyonu tamamlanan ve bunu kendi DüğünOS hesabından onaylayan çiftler yazabilir. Rezervasyon &amp; Takvim ekranında müşterinizi &quot;Çifti DüğünOS hesabına bağla&quot; ile davet edin.
           Yorumlar yayından önce DüğünOS ekibince denetlenir; silemez veya değiştiremezsiniz, ancak yanıt verebilir ve haksız olduğunu düşündüğünüz yorumlara itiraz edebilirsiniz.

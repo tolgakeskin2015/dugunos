@@ -25,7 +25,7 @@ export default async function PaymentsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Ödemelerim</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Ödemelerim</h1>
         <p className="text-muted">DüğünOS ödeme almaz ve müşteri parası tutmaz; bu ekran ödeme planınızı ve yaptığınız ödemelerin kaydını gösterir. Online ödeme, lisanslı ödeme kuruluşu entegrasyonuyla ileride eklenecektir.</p>
       </div>
       <Card>

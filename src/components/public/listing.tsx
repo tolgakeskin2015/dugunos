@@ -50,7 +50,7 @@ export function BusinessGrid({ items, emptyTitle, emptyText }: { items: PublicBu
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/api/v1/media/${b.logoId}`} alt="" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
             ) : (
-              <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-powder font-serif text-xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
+              <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-powder font-display text-xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
             )}
             <span className="min-w-0">
               <span className="flex flex-wrap items-center gap-2 font-semibold text-ink group-hover:text-brand">{b.displayName} {b.isDemo && <DemoBadge />}</span>

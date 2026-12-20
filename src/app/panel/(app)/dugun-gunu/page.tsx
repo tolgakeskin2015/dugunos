@@ -36,7 +36,7 @@ export default async function WeddingDayPage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Düğün Günüm</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Düğün Günüm</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Günün akışını saat saat planlayın, her adıma bir sorumlu ve rezervasyonlu firmanızı atayın. Bağlantıyı paylaştığınız firmalar ve yakınlarınız akışı telefonlarından görür; firmalar kendi görevlerini panellerinde de görür.
           {project?.date && <> Düğün tarihi: <span className="font-medium text-ink">{formatDate(project.date)}{project.time ? ` · ${project.time}` : ""}</span>.</>}

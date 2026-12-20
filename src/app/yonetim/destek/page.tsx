@@ -17,7 +17,7 @@ export default async function SupportAdmin() {
   const list = await db.select({ t: s.supportTickets, business: s.businesses.displayName }).from(s.supportTickets).leftJoin(s.businesses, eq(s.businesses.id, s.supportTickets.businessId)).orderBy(desc(s.supportTickets.createdAt)).limit(200);
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Şikâyet ve Destek</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Şikâyet ve Destek</h1>
       <p className="text-sm text-muted">KVKK talepleri (hesap ve veri silme) yasal süre içinde (en geç 30 gün) sonuçlandırılmalıdır.</p>
       <Card>
         {list.length === 0 ? <EmptyState icon="Inbox" title="Talep yok" /> : (

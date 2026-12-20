@@ -8,7 +8,7 @@ type Size = "sm" | "md" | "lg";
 const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
-  primary: "brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(168_45_96/0.6)] hover:brightness-95",
+  primary: "brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(255_0_94/0.45)] hover:brightness-95",
   outline: "border border-brand/40 text-brand bg-white hover:bg-brand-50",
   ghost: "text-brand hover:bg-brand-50",
   soft: "bg-powder-50 text-brand hover:bg-powder",

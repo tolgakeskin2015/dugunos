@@ -44,7 +44,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-3xl font-semibold text-plum">Rezervasyon & Takvim</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Rezervasyon & Takvim</h1>
         <div className="flex items-center gap-2">
           <Link href={`?ay=${key(y, mo - 1)}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Önceki ay"><Icon name="ChevronLeft" className="size-4" /></Link>
           <span className="min-w-36 text-center font-semibold capitalize">{monthLabel}</span>

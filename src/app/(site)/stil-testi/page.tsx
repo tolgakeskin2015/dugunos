@@ -62,7 +62,7 @@ export default async function StyleQuizPage({ searchParams }: SP) {
     <div className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Stil testi" }]} />
       <header className="max-w-3xl space-y-2">
-        <h1 className="font-serif text-4xl font-semibold text-plum">Düğününüz hangi tarzda?</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">Düğününüz hangi tarzda?</h1>
         <p className="text-lg text-muted">
           En fazla {MAX_PICK} tarz seçin, bölgenizi ve misafir sayınızı yazın. Size o tarzda hizmet veren firmaları, neden önerdiğimizi de göstererek listeleyelim. Ücretsiz, üyelik gerekmez.
         </p>
@@ -74,7 +74,7 @@ export default async function StyleQuizPage({ searchParams }: SP) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {(Object.keys(STYLE_TAGS) as StyleTag[]).map((k) => (
               <label key={k} className="group relative cursor-pointer overflow-hidden rounded-2xl bg-white ring-1 ring-line transition has-[:checked]:ring-2 has-[:checked]:ring-brand">
-                <input type="checkbox" name="s" value={k} defaultChecked={picked.includes(k)} className="peer absolute right-3 top-3 size-4 accent-[#A82D60]" />
+                <input type="checkbox" name="s" value={k} defaultChecked={picked.includes(k)} className="peer absolute right-3 top-3 size-4 accent-brand" />
                 <span aria-hidden className="block h-16" style={{ background: `linear-gradient(135deg, ${STYLE_HINTS[k].swatch[0]}, ${STYLE_HINTS[k].swatch[1]})` }} />
                 <span className="block p-3">
                   <span className="block font-semibold text-ink">{STYLE_TAGS[k]}</span>
@@ -117,7 +117,7 @@ export default async function StyleQuizPage({ searchParams }: SP) {
         <section className="space-y-4" aria-labelledby="sonuc">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="sonuc" className="font-serif text-2xl font-semibold text-plum">Tarzınıza uygun firmalar</h2>
+              <h2 id="sonuc" className="font-display text-2xl font-semibold text-plum">Tarzınıza uygun firmalar</h2>
               <p className="text-sm text-muted">
                 Uyum puanı; tarz eşleşmesi, bölge, kapasite, bütçe ve doğrulanmış yorumlardan hesaplanır. Ücretli öne çıkarma yoktur. Tarz bilgisi firmaların kendi beyanıdır.
               </p>

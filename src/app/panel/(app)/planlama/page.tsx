@@ -21,7 +21,7 @@ export default async function TasksPage() {
   const pct = readiness(tasks);
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Planlama Adımları</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Planlama Adımları</h1>
       <Card className="p-5">
         <div className="flex items-baseline justify-between">
           <span className="font-semibold">Hazırlık durumunuz</span>
@@ -40,7 +40,7 @@ export default async function TasksPage() {
             </Field>
             <SubmitButton>Ekle</SubmitButton>
             <label className="flex items-center gap-2 text-sm text-muted sm:col-span-3">
-              <input type="checkbox" name="private" className="size-4 accent-[#A82D60]" /> Yalnızca ben göreyim (ör. sürpriz hazırlık)
+              <input type="checkbox" name="private" className="size-4 accent-brand" /> Yalnızca ben göreyim (ör. sürpriz hazırlık)
             </label>
             <div className="sm:col-span-3"><FormAlert /></div>
           </ActionForm>

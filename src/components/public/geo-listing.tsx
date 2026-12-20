@@ -25,7 +25,7 @@ export function GeoListing({ l, city, district, districts, title, intro, childre
       {l.businesses.length > 0 && <JsonLd data={json} />}
       <JsonLd data={breadcrumbLd(crumbs)} />
       <Breadcrumbs items={crumbs} />
-      <h1 className="font-serif text-4xl font-semibold text-plum">{title || `${place} ${l.category.name}`}</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">{title || `${place} ${l.category.name}`}</h1>
       {intro}
       <form className="flex flex-wrap items-center gap-2" action={`/${city.slug}/${l.category.slug}`} method="get">
         <label htmlFor="ilce" className="text-sm text-muted">İlçe</label>

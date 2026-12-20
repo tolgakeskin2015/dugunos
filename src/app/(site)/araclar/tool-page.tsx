@@ -19,12 +19,12 @@ export function ToolPage({ tool, intro, children }: { tool: Tool; intro: string;
       />
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Ücretsiz araçlar", href: "/araclar" }, { label: tool.title }]} />
       <header className="max-w-3xl space-y-2">
-        <h1 className="font-serif text-4xl font-semibold text-plum">{tool.title}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{tool.title}</h1>
         <p className="text-muted">{intro}</p>
       </header>
       {children}
       <section className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold text-plum">Sık sorulan sorular</h2>
+        <h2 className="font-display text-2xl font-semibold text-plum">Sık sorulan sorular</h2>
         <div className="space-y-2">
           {tool.faq.map((f) => (
             <details key={f.q} className="rounded-2xl border border-line bg-white p-4">
@@ -36,7 +36,7 @@ export function ToolPage({ tool, intro, children }: { tool: Tool; intro: string;
       </section>
       {related.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl font-semibold text-plum">İlgili rehberler</h2>
+          <h2 className="font-display text-2xl font-semibold text-plum">İlgili rehberler</h2>
           <GuideGrid items={related} />
         </section>
       )}

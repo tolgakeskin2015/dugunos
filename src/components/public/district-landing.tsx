@@ -46,14 +46,14 @@ export async function DistrictLanding({ city, district }: { city: City; district
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
-        <h1 className="font-serif text-4xl font-semibold text-plum">{text?.title || name}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || name}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}/${district.slug}`} />
       {cm && dm && <DistrictMarriageCard name={district.name} cityName={city.name} d={dm} m={cm} />}
       {firms.length > 0 && (
         <section>
-          <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>
+          <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>
           <BusinessGrid items={firms} emptyTitle="" emptyText="" />
         </section>
       )}

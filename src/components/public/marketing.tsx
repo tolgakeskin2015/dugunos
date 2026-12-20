@@ -8,7 +8,7 @@ export function Hero({ eyebrow, title, text, cta }: { eyebrow: string; title: st
     <section className="hero-fade border-b border-line">
       <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-10">
         <p className="text-sm font-semibold tracking-[0.3em] text-brand uppercase">{eyebrow}</p>
-        <h1 className="mt-3 max-w-3xl font-serif text-4xl leading-tight font-semibold text-plum sm:text-5xl">{title}</h1>
+        <h1 className="mt-3 max-w-3xl font-display text-4xl leading-tight font-semibold text-plum sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">{text}</p>
         <div className="mt-6 flex flex-wrap gap-3">{cta.map((c, i) => <ButtonLink key={c.href} href={c.href} size="lg" variant={i === 0 ? "primary" : "outline"}>{c.label}</ButtonLink>)}</div>
       </div>

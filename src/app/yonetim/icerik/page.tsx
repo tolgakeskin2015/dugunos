@@ -34,7 +34,7 @@ export default async function ContentAdmin() {
   const pages = await db.select().from(s.contentPages).orderBy(asc(s.contentPages.section), asc(s.contentPages.title));
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">İçerik ve SEO</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">İçerik ve SEO</h1>
       <p className="text-sm text-muted">Yasal metinler (KVKK aydınlatma, çerez politikası, kullanım koşulları) taslak olarak yüklenmiştir; yayına almadan önce bir hukukçu tarafından gözden geçirilmelidir.</p>
       <Card className="p-5"><p className="mb-3 font-semibold">Yeni sayfa</p><PageForm /></Card>
       <Card>

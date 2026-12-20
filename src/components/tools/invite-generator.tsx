@@ -73,7 +73,7 @@ export function InviteGenerator() {
       <div className="space-y-3">
         <div className="rounded-2xl border border-line bg-ivory p-6 sm:p-8">
           <p className="mb-3 text-xs font-semibold tracking-wide text-muted uppercase">Önizleme</p>
-          <pre aria-live="polite" className="font-serif text-[17px] leading-relaxed whitespace-pre-wrap text-plum">{text}</pre>
+          <pre aria-live="polite" className="font-display text-[17px] leading-relaxed whitespace-pre-wrap text-plum">{text}</pre>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={copy} className={buttonClass("primary")}>
