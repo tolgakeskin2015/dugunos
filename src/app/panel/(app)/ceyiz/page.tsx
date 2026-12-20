@@ -47,7 +47,7 @@ export default async function TrousseauPage({ searchParams }: { searchParams: SP
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Çeyiz Listem</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Çeyiz Listem</h1>
           <p className="mt-1 text-sm text-muted">Alınacakları kategorilere ayırın, kim alacağını ve aldıklarınızı işaretleyin. Eşiniz ve yetki verdiğiniz aile üyeleri aynı listeyi görür. Ücretsizdir.</p>
         </div>
         {all.length > 0 && (

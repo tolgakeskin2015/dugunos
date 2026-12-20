@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   return (
     <>
-      <h1 className="font-serif text-4xl font-semibold text-plum">Tekrar hoş geldiniz</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Tekrar hoş geldiniz</h1>
       <p className="mt-2 text-muted">Hesabınıza giriş yapın. Çiftler ve işletmeler aynı giriş ekranını kullanır.</p>
       {sp.sifre === "yenilendi" && <p className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-success">Şifreniz yenilendi. Yeni şifrenizle giriş yapabilirsiniz.</p>}
       <ActionForm action={login} className="mt-8 space-y-4">

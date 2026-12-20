@@ -11,7 +11,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   return (
     <>
-      <h1 className="font-serif text-4xl font-semibold text-plum">İki aşamalı doğrulama</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">İki aşamalı doğrulama</h1>
       <p className="mt-2 text-muted">Doğrulama uygulamanızdaki 6 haneli kodu girin.</p>
       <ActionForm action={verifyMfa} className="mt-8 space-y-4">
         <FormAlert />

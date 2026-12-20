@@ -63,7 +63,7 @@ export function Markdown({ source }: { source: string }) {
       {blocks.map((b, i) => {
         const k = String(i);
         if (b.startsWith("### ")) return <h3 key={k} id={headingId(b.slice(4))} className="scroll-mt-24 pt-2 text-lg font-semibold text-plum">{inline(b.slice(4), k)}</h3>;
-        if (b.startsWith("## ")) return <h2 key={k} id={headingId(b.slice(3))} className="scroll-mt-24 pt-3 font-serif text-2xl font-semibold text-plum">{inline(b.slice(3), k)}</h2>;
+        if (b.startsWith("## ")) return <h2 key={k} id={headingId(b.slice(3))} className="scroll-mt-24 pt-3 font-display text-2xl font-semibold text-plum">{inline(b.slice(3), k)}</h2>;
         if (b.startsWith("> ")) return <blockquote key={k} className="rounded-xl border-l-4 border-warning bg-amber-50 px-4 py-3 text-sm">{inline(b.replace(/^> ?/gm, ""), k)}</blockquote>;
         if (isUl(b)) return <ul key={k} className="list-disc space-y-1 pl-6">{b.split("\n").map((li, j) => <li key={j}>{inline(li.replace(/^[-*] /, ""), `${k}-${j}`)}</li>)}</ul>;
         if (isOl(b)) return <ol key={k} className="list-decimal space-y-1 pl-6">{b.split("\n").map((li, j) => <li key={j}>{inline(li.replace(/^\d+[.)] /, ""), `${k}-${j}`)}</li>)}</ol>;

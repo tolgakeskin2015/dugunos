@@ -35,7 +35,7 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Teklif Talepleri</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Teklif Talepleri</h1>
         <p className="text-muted">Hizmet bölgenizdeki çiftlerin size iletilen talepleri. Teklifiniz yalnızca çifte görünür; rakip işletmeler göremez. Çiftin iletişim bilgisi, teklifinizi kabul ettiğinde açılır.</p>
       </div>
       <nav className="flex flex-wrap gap-2">

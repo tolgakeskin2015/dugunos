@@ -25,7 +25,7 @@ export default async function DealsPage() {
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Kampanyalar</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Kampanyalar</h1>
           <p className="mt-1 text-sm text-muted">İndirim veya hediye kampanyanız firma profilinizde ve <Link href="/kampanyalar" className="text-brand hover:underline">Kampanyalar</Link> sayfasında, bitiş tarihine kadar görünür. Aynı anda en fazla {MAX_ACTIVE_DEALS} aktif kampanya.</p>
         </div>
       </div>

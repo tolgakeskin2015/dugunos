@@ -29,7 +29,7 @@ export default async function GuestsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-serif text-3xl font-semibold text-plum">Misafir Listesi</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Misafir Listesi</h1>
         <div className="flex flex-wrap gap-2">
           {list.length > 0 && <a href="/panel/misafirler/liste.csv" className={buttonClass("outline", "sm")}><Icon name="FileUp" className="size-4" />Excel / CSV indir</a>}
           <Link href="/panel/misafirler/etkinlikler" className={buttonClass("outline", "sm")}><Icon name="CalendarHeart" className="size-4" />Etkinlik davetleri</Link>

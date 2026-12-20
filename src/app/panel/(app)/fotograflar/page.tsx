@@ -30,12 +30,12 @@ export default async function GuestPhotosPanel({ searchParams }: { searchParams:
   const tab = TABS.find((t) => t.key === durum)?.key ?? "pending";
   const photos = inv ? await db.select().from(s.guestPhotos).where(and(eq(s.guestPhotos.invitationId, inv.id), eq(s.guestPhotos.status, tab))).orderBy(desc(s.guestPhotos.createdAt)).limit(200) : [];
   const link = inv?.photoUploadKey ? `${env.APP_URL}/dugun/${inv.slug}/fotograf?k=${inv.photoUploadKey}` : null;
-  const qr = link && inv?.photoUploadEnabled ? await QRCode.toDataURL(link, { margin: 1, width: 320, color: { dark: "#30202B" } }) : null;
+  const qr = link && inv?.photoUploadEnabled ? await QRCode.toDataURL(link, { margin: 1, width: 320, color: { dark: "#241B2B" } }) : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Misafir Fotoğrafları</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Misafir Fotoğrafları</h1>
         <p className="mt-1 text-sm text-muted">Misafirleriniz düğünde çektikleri fotoğrafları QR kodla veya kişisel davetiyelerinden size gönderir. Onayladığınız fotoğraflar misafir galerisinde görünür.</p>
       </div>
 

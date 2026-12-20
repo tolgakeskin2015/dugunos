@@ -39,7 +39,7 @@ export default async function FinancePage() {
   const receivable = Math.max(0, contracted.total - allPaid.v);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Ödeme & Finans</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Ödeme & Finans</h1>
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ["Bu ay net tahsilat", formatTRY(month.v), "Wallet"],

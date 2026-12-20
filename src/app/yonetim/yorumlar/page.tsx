@@ -72,7 +72,7 @@ export default async function ReviewModeration({ searchParams }: { searchParams:
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Yorum Denetimi</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Yorum Denetimi</h1>
         <p className="text-sm text-muted">Yalnızca tamamlanmış ve çiftin hesabından onaylanmış rezervasyonlar için yazılan değerlendirmeler buraya düşer. Kişisel veri, hakaret, reklam veya hizmetle ilgisiz içerik yayınlanmaz. Tüm kararlar denetim kaydına yazılır.</p>
       </div>
       <nav className="flex flex-wrap gap-2">

@@ -22,7 +22,7 @@ export default async function AuditAdmin({ searchParams }: { searchParams: Promi
     .limit(300);
   return (
     <div className="mx-auto max-w-[1300px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">Sistem ve Denetim Kayıtları</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">Sistem ve Denetim Kayıtları</h1>
       <div className="flex gap-2 text-sm">
         <a href="?" className={`rounded-full px-3 py-1.5 font-semibold ${!hassas ? "brand-gradient text-white" : "bg-white ring-1 ring-line"}`}>Tümü</a>
         <a href="?hassas=1" className={`rounded-full px-3 py-1.5 font-semibold ${hassas ? "brand-gradient text-white" : "bg-white ring-1 ring-line"}`}>Hassas veri erişimleri</a>

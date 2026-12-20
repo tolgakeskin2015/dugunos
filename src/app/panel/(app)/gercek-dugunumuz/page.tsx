@@ -31,7 +31,7 @@ export default async function RealWeddingEditor() {
     <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Gerçek Düğünümüz</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Gerçek Düğünümüz</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">Düğününüzün hikâyesini ve fotoğraflarını paylaşın; çalıştığınız firmalar etiketlensin, sizden sonraki çiftler ilham alsın. Hikâyeler DüğünOS ekibi onayladıktan sonra yayınlanır.</p>
         </div>
         {rw && (

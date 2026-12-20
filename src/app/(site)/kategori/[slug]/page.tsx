@@ -43,7 +43,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
             <img src={(l.category.imageUrl ?? l.parent?.imageUrl)!} alt="" className="hidden h-24 w-40 shrink-0 rounded-2xl object-cover shadow-[var(--shadow-soft)] sm:block" />
           )}
           <div>
-          <h1 className="font-serif text-4xl font-semibold text-plum">{l.category.name}</h1>
+          <h1 className="font-display text-4xl font-semibold text-plum">{l.category.name}</h1>
           {l.category.description && <p className="mt-1 max-w-2xl text-muted">{l.category.description}</p>}
           </div>
         </div>
@@ -60,7 +60,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
       {guides.length > 0 && (
         <section aria-labelledby="kategori-rehber" className="space-y-4 pt-4">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="kategori-rehber" className="font-serif text-2xl font-semibold text-plum">{l.category.name} için rehberler</h2>
+            <h2 id="kategori-rehber" className="font-display text-2xl font-semibold text-plum">{l.category.name} için rehberler</h2>
             <Link href="/rehber" className="shrink-0 text-sm font-semibold text-brand hover:underline">Tüm rehberler</Link>
           </div>
           <GuideGrid items={guides} />

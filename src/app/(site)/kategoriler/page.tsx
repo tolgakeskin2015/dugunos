@@ -11,7 +11,7 @@ export default async function CategoriesPage() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Kategoriler" }]} />
-      <h1 className="font-serif text-4xl font-semibold text-plum">Tüm Kategoriler</h1>
+      <h1 className="font-display text-4xl font-semibold text-plum">Tüm Kategoriler</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tree.map((p) => (
           <Card key={p.id} className="overflow-hidden">

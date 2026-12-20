@@ -58,7 +58,7 @@ export function PlanCtaBox() {
   return (
     <Card className="flex flex-col items-start gap-3 bg-powder-50 p-6 sm:flex-row sm:items-center">
       <div className="flex-1">
-        <p className="font-serif text-xl font-semibold text-plum">Düğün planınızı ücretsiz oluşturun</p>
+        <p className="font-display text-xl font-semibold text-plum">Düğün planınızı ücretsiz oluşturun</p>
         <p className="mt-1 text-sm text-muted">Kişisel görev listesi, ortak bütçe ve misafir listesi: gelin ve damat aynı hesapta. Çiftler için ücretsiz.</p>
       </div>
       <Link href="/kayit/cift" className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">

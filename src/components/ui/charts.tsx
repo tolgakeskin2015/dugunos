@@ -48,24 +48,24 @@ export function AreaChart({ data, height = 170, format }: { data: { label: strin
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(", ")}>
       <defs>
         <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d94d8a" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#d94d8a" stopOpacity="0.02" />
+          <stop offset="0" stopColor="#FF5FA3" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#FF5FA3" stopOpacity="0.02" />
         </linearGradient>
       </defs>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={padL} x2={W - 6} y1={y(nice * t)} y2={y(nice * t)} stroke="#f1e4ea" />
-          <text x={padL - 6} y={y(nice * t) + 4} textAnchor="end" fontSize="10" fill="#6f5f69">
+          <text x={padL - 6} y={y(nice * t) + 4} textAnchor="end" fontSize="10" fill="#6B6170">
             {format(nice * t).replace("₺", "")}
           </text>
         </g>
       ))}
       <polygon points={`${x(0)},${y(0)} ${pts} ${x(data.length - 1)},${y(0)}`} fill="url(#area)" />
-      <polyline points={pts} fill="none" stroke="#c2185b" strokeWidth="2.5" strokeLinejoin="round" />
+      <polyline points={pts} fill="none" stroke="#FF005E" strokeWidth="2.5" strokeLinejoin="round" />
       {data.map((d, i) => (
         <g key={d.label}>
-          <circle cx={x(i)} cy={y(d.value)} r="4" fill="#c2185b" stroke="#fff" strokeWidth="2" />
-          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#6f5f69">
+          <circle cx={x(i)} cy={y(d.value)} r="4" fill="#FF005E" stroke="#fff" strokeWidth="2" />
+          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#6B6170">
             {d.label}
           </text>
         </g>

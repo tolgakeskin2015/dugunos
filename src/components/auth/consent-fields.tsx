@@ -6,7 +6,7 @@ export function ConsentFields({ business }: { business?: boolean }) {
     <div className="space-y-3 rounded-2xl bg-powder-50/60 p-4 text-sm">
       <Field label="" name="kvkk">
         <label className="flex items-start gap-2.5">
-          <input type="checkbox" name="kvkk" className="mt-0.5 size-4 accent-[#A82D60]" required />
+          <input type="checkbox" name="kvkk" className="mt-0.5 size-4 accent-brand" required />
           <span>
             <Link href="/yasal/kvkk-aydinlatma-metni" target="_blank" className="font-medium text-brand underline">
               KVKK Aydınlatma Metni
@@ -18,7 +18,7 @@ export function ConsentFields({ business }: { business?: boolean }) {
       {business && (
         <Field label="" name="terms">
           <label className="flex items-start gap-2.5">
-            <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-[#A82D60]" required />
+            <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-brand" required />
             <span>
               <Link href="/yasal/kullanim-kosullari" target="_blank" className="font-medium text-brand underline">
                 Kullanım Koşulları
@@ -29,7 +29,7 @@ export function ConsentFields({ business }: { business?: boolean }) {
         </Field>
       )}
       <label className="flex items-start gap-2.5 text-muted">
-        <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-[#A82D60]" />
+        <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-brand" />
         <span>Kampanya ve duyurular için ticari elektronik ileti almak istiyorum (isteğe bağlı, istediğiniz zaman geri alabilirsiniz).</span>
       </label>
     </div>

@@ -28,7 +28,7 @@ export default async function BusinessesAdmin({ searchParams }: { searchParams: 
     .limit(200);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">İşletme Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">İşletme Yönetimi</h1>
       <form className="flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Ad, unvan veya vergi no" className="h-10 w-72 rounded-full border border-line bg-white px-4 text-sm" />
         <select name="durum" defaultValue={durum ?? ""} className="h-10 rounded-full border border-line bg-white px-4 text-sm">

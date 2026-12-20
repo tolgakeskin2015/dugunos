@@ -42,7 +42,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
       {gonderildi && <p className="rounded-xl bg-green-50 p-3 text-sm text-success">Talebiniz {r.tenders.length} işletmeye iletildi. Teklif geldikçe bildirim alacaksınız.</p>}
       <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="space-y-1">
-          <h1 className="font-serif text-3xl font-semibold text-plum">{r.category}</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">{r.category}</h1>
           <p className="text-sm text-muted">
             {r.district ? `${r.district}, ` : ""}{r.city} · {r.r.eventDate ? formatDate(r.r.eventDate) : "Tarih belirsiz"}{r.r.dateFlex === "flexible" ? " (esnek)" : ""}
             {r.r.guestCount ? ` · ${r.r.guestCount} kişi` : ""}{r.r.totalBudget ? ` · Bütçe ${formatTRY(r.r.totalBudget)}` : ""}
@@ -78,7 +78,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
                     </div>
                     <Badge tone={BID_STATUS[b.status]?.tone ?? "neutral"}>{b.live ? (b.lowest ? "En uygun fiyat" : "Geçerli") : (BID_STATUS[b.status]?.label ?? b.status)}</Badge>
                   </div>
-                  <p className="font-serif text-3xl font-semibold text-plum">{formatTRY(b.totalAmount)}</p>
+                  <p className="font-display text-3xl font-semibold text-plum">{formatTRY(b.totalAmount)}</p>
                   {b.validUntil && <p className="text-xs text-muted">Geçerlilik: {formatDate(b.validUntil)}</p>}
                   {items.length > 0 && (
                     <ul className="space-y-1 text-sm">{items.map((i) => <li key={i.id} className="flex justify-between gap-2"><span>{i.description}</span><span className="shrink-0 font-medium">{formatTRY(i.amount)}</span></li>)}</ul>

@@ -23,7 +23,7 @@ export default async function SeatingPage() {
     <div className="mx-auto max-w-7xl space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-plum">Masa Planı</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">Masa Planı</h1>
           <p className="mt-1 text-sm text-muted">Misafir listenizden masaları oluşturun; kapasite ve LCV yanıtları anında hesaplanır.</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -47,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     >
       {isProd && !viewer.totpEnabled ? (
         <Card className="mx-auto max-w-2xl p-6">
-          <h1 className="font-serif text-2xl font-semibold text-plum">İki adımlı doğrulama zorunlu</h1>
+          <h1 className="font-display text-2xl font-semibold text-plum">İki adımlı doğrulama zorunlu</h1>
           <p className="mb-4 mt-1 text-sm text-muted">Yönetim paneline erişmeden önce hesabınız için iki adımlı doğrulamayı açın.</p>
           <TwoFactorSettings enabled={false} />
         </Card>

@@ -23,7 +23,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   if (!valid)
     return (
       <>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Davet geçersiz</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Davet geçersiz</h1>
         <p className="mt-2 text-muted">Bu davet bağlantısı kullanılmış, iptal edilmiş veya süresi dolmuş olabilir. Davet eden kişiden yeni bir bağlantı isteyin.</p>
       </>
     );
@@ -33,7 +33,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   return (
     <>
       <p className="text-sm font-semibold text-brand">Davet</p>
-      <h1 className="mt-1 font-serif text-3xl font-semibold text-plum">{coupleName} sizi DüğünOS&apos;a davet etti</h1>
+      <h1 className="mt-1 font-display text-3xl font-semibold text-plum">{coupleName} sizi DüğünOS&apos;a davet etti</h1>
       <p className="mt-2 text-muted">
         {inv.role === "partner"
           ? "Eş olarak davet edildiniz: ortak düğün tarihi, bütçe, teklifler, takvim ve misafir listesine kendi hesabınızla erişeceksiniz. Kişisel notlarınız ve kişisel harcamalarınız size özel kalır."

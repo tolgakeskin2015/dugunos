@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { PrintButton } from "@/components/ui/print-button";
+import { BRAND } from "@/lib/brand";
 import { formatDate } from "@/lib/dates";
 import { sortPlan } from "@/lib/day-plan";
 import { requireCouple } from "@/server/authz";
@@ -22,7 +23,7 @@ export default async function PrintDayPlan() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-brand">Düğün günü akışı</p>
-          <h1 className="font-serif text-3xl font-semibold text-plum">{ctx.coupleName}</h1>
+          <h1 className="font-display text-3xl font-semibold text-plum">{ctx.coupleName}</h1>
           {p?.date && <p className="text-muted">{formatDate(p.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}{p.time ? ` · Tören ${p.time}` : ""}</p>}
         </div>
         <PrintButton />
@@ -54,7 +55,11 @@ export default async function PrintDayPlan() {
           })}
         </tbody>
       </table>
-      <p className="mt-6 text-xs text-muted">DüğünOS ile hazırlandı · {formatDate(new Date())}</p>
+      <p className="mt-6 flex items-center gap-2 text-xs text-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={BRAND.assets.logo} alt={BRAND.name} className="h-5 w-auto" />
+        ile hazırlandı · {formatDate(new Date())}
+      </p>
     </main>
   );
 }

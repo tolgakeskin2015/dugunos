@@ -34,7 +34,7 @@ export default async function ApprovalsPage() {
       .filter((o) => o.why.length > 0);
   return (
     <div className="mx-auto max-w-[1200px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">İşletme Onayları</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">İşletme Onayları</h1>
       <p className="text-sm text-muted">Belgeleri, vergi bilgilerini ve iletişim bilgilerini kontrol edin. Onaylanan işletme pazaryerinde yayınlanır; reddedilen işletmeye gerekçe bildirilir. Her karar denetim kaydına yazılır.</p>
       {list.length === 0 ? (
         <Card><EmptyState icon="ShieldCheck" title="Bekleyen başvuru yok" text="Yeni işletme başvuruları burada listelenir." /></Card>

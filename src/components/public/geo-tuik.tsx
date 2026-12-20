@@ -29,7 +29,7 @@ export function CityMarriageCard({ m, citySlug, districtNames }: { m: CityMarria
   const top = m.topDistricts.slice(0, 8);
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{m.il} evlilik istatistikleri</h2>
+      <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{m.il} evlilik istatistikleri</h2>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label={`${TUIK_YIL} evlenme sayısı`} value={fmtInt(m.y2025)} note={change(m.changePct)} />
         <Stat label="Türkiye sıralaması" value={`${m.rank}. il`} note={`${m.rankOf} il arasında`} />
@@ -60,7 +60,7 @@ export function CityMarriageCard({ m, citySlug, districtNames }: { m: CityMarria
 export function DistrictMarriageCard({ name, cityName, d, m }: { name: string; cityName: string; d: DistrictMarriage; m: CityMarriage }) {
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{name} evlilik istatistikleri</h2>
+      <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-plum"><Icon name="BarChart3" className="size-5 text-brand" />{name} evlilik istatistikleri</h2>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat label={`${TUIK_YIL} evlenme sayısı`} value={fmtInt(d.y2025)} note={change(d.changePct)} />
         <Stat label={`${cityName} içindeki sırası`} value={`${d.rankInCity}. ilçe`} note={`${d.districtsInCity} ilçe arasında · il içindeki payı %${fmtDec(d.sharePct)}`} />

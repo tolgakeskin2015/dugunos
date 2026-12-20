@@ -54,7 +54,7 @@ export function PanelShell({
           <div className="ml-auto flex items-center gap-1.5">
             <Link href={`${root}/bildirimler`} className="relative grid size-10 place-items-center rounded-full text-ink hover:bg-powder-50" aria-label={`Bildirimler${unread ? ` (${unread} okunmamış)` : ""}`}>
               <Icon name="Bell" className="size-[22px]" />
-              {unread > 0 && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-[#e8467f] ring-2 ring-white" />}
+              {unread > 0 && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-white" />}
             </Link>
             <details className="relative">
               <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-powder-50">

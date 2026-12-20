@@ -25,7 +25,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-[1400px] space-y-5">
       {yetki && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Bu bölüm için yetkiniz yok.</p>}
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-plum">Genel Kontrol Merkezi</h1>
+        <h1 className="font-display text-3xl font-semibold text-plum">Genel Kontrol Merkezi</h1>
         <p className="text-muted">Hoş geldiniz, {viewer.firstName}. Tüm sayılar gerçek kayıtlardan hesaplanır; demo kayıtlar hariç tutulur.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">

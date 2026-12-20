@@ -33,21 +33,21 @@ export default async function GuideHub() {
       />
       <div className="space-y-4">
         <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Rehber" }]} />
-        <h1 className="font-serif text-4xl font-semibold text-plum">Düğün Rehberi</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">Düğün Rehberi</h1>
         <p className="max-w-3xl text-muted">Gelin ve damat adayları için evlilik hazırlığının her adımı: kız istemeden nikâh belgelerine, gelinlikten balayına kadar sade, güncel ve uygulanabilir rehberler.</p>
         <AudienceTabs />
       </div>
       {(Object.keys(AUDIENCES) as (keyof typeof AUDIENCES)[]).map((a, idx) => (
         <section key={a} aria-labelledby={`bolum-${a}`} className="space-y-4">
           <div className="flex items-end justify-between gap-4">
-            <h2 id={`bolum-${a}`} className="font-serif text-2xl font-semibold text-plum">{AUDIENCES[a].title}</h2>
+            <h2 id={`bolum-${a}`} className="font-display text-2xl font-semibold text-plum">{AUDIENCES[a].title}</h2>
             <Link href={`/rehber/${a}`} className="shrink-0 text-sm font-semibold text-brand hover:underline">Tümünü gör</Link>
           </div>
           <GuideGrid items={guidesFor(a)} priorityFirst={idx === 0} />
         </section>
       ))}
       <section aria-labelledby="konular" className="space-y-4">
-        <h2 id="konular" className="font-serif text-2xl font-semibold text-plum">Konulara göre</h2>
+        <h2 id="konular" className="font-display text-2xl font-semibold text-plum">Konulara göre</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {Object.values(TOPICS).map((t) => (
             <Link key={t.slug} href={`/rehber/${t.slug}`}>
@@ -62,7 +62,7 @@ export default async function GuideHub() {
       </section>
       {extra.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-serif text-2xl font-semibold text-plum">Diğer yazılar</h2>
+          <h2 className="font-display text-2xl font-semibold text-plum">Diğer yazılar</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {extra.map((p) => (
               <Link key={p.slug} href={`/rehber/${p.slug}`}><Card className="h-full p-5 hover:shadow-[var(--shadow-card)]"><h3 className="font-semibold text-ink">{p.title}</h3>{p.excerpt && <p className="mt-1 text-sm text-muted">{p.excerpt}</p>}</Card></Link>

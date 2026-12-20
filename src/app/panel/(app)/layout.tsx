@@ -28,7 +28,7 @@ export default async function CoupleLayout({ children }: { children: React.React
       user={{ name: ctx.coupleName, role: `${viewer.firstName} ${viewer.lastName}`, initials: initials(ctx.coupleName) }}
       identity={
         <div className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white/90 font-serif text-lg font-bold text-brand ring-2 ring-white/60">{initials(ctx.coupleName)}</span>
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white/90 font-display text-lg font-bold text-brand ring-2 ring-white/60">{initials(ctx.coupleName)}</span>
           <span className="min-w-0">
             <span className="block truncate text-lg font-semibold">{ctx.coupleName}</span>
             <span className="flex items-center gap-1.5 text-sm text-white/85">

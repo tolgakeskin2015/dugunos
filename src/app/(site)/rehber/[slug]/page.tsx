@@ -64,7 +64,7 @@ function Hub({ info: a, items }: { info: { slug: string; title: string; descript
       />
       <div className="space-y-4">
         <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Rehber", href: "/rehber" }, { label: a.title }]} />
-        <h1 className="font-serif text-4xl font-semibold text-plum">{a.title}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{a.title}</h1>
         <p className="max-w-3xl text-muted">{a.intro}</p>
         <AudienceTabs active={a.slug} />
       </div>
@@ -114,7 +114,7 @@ function GuideArticle({ g }: { g: Guide }) {
         <article className="min-w-0 space-y-6">
           <header className="space-y-4">
             <Link href={`/rehber/${a.slug}`}><Badge>{a.title}</Badge></Link>
-            <h1 className="font-serif text-3xl leading-tight font-semibold text-plum sm:text-4xl">{g.title}</h1>
+            <h1 className="font-display text-3xl leading-tight font-semibold text-plum sm:text-4xl">{g.title}</h1>
             <p className="text-lg text-muted">{g.excerpt}</p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span>DüğünOS Editör Ekibi</span>
@@ -147,7 +147,7 @@ function GuideArticle({ g }: { g: Guide }) {
           )}
 
           <section aria-labelledby="sss" className="space-y-3">
-            <h2 id="sss" className="scroll-mt-24 font-serif text-2xl font-semibold text-plum">Sık sorulan sorular</h2>
+            <h2 id="sss" className="scroll-mt-24 font-display text-2xl font-semibold text-plum">Sık sorulan sorular</h2>
             <div className="divide-y divide-line rounded-2xl border border-line bg-white">
               {g.faq.map((f) => (
                 <details key={f.q} className="group p-4">
@@ -163,7 +163,7 @@ function GuideArticle({ g }: { g: Guide }) {
 
           {g.services.length > 0 && (
             <section aria-labelledby="hizmetler" className="space-y-3">
-              <h2 id="hizmetler" className="font-serif text-2xl font-semibold text-plum">Bu rehberle ilgili hizmetler</h2>
+              <h2 id="hizmetler" className="font-display text-2xl font-semibold text-plum">Bu rehberle ilgili hizmetler</h2>
               <div className="flex flex-wrap gap-2">
                 {g.services.map((s) => (
                   <Link key={s.href} href={s.href} className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink ring-1 ring-line hover:text-brand hover:ring-brand">
@@ -199,7 +199,7 @@ function GuideArticle({ g }: { g: Guide }) {
 
       {related.length > 0 && (
         <section aria-labelledby="ilgili" className="mt-12 space-y-4">
-          <h2 id="ilgili" className="font-serif text-2xl font-semibold text-plum">İlgili rehberler</h2>
+          <h2 id="ilgili" className="font-display text-2xl font-semibold text-plum">İlgili rehberler</h2>
           <GuideGrid items={related} />
         </section>
       )}

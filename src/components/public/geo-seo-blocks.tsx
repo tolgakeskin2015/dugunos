@@ -32,7 +32,7 @@ export function FaqSection({ title, items }: { title: string; items: Faq[] }) {
   return (
     <section aria-labelledby="sss">
       <JsonLd data={ld} />
-      <h2 id="sss" className="mb-3 font-serif text-2xl font-semibold text-plum">{title}</h2>
+      <h2 id="sss" className="mb-3 font-display text-2xl font-semibold text-plum">{title}</h2>
       <div className="divide-y divide-line overflow-hidden rounded-2xl bg-white ring-1 ring-line">
         {items.map((f, i) => (
           <details key={i} className="group p-4 sm:px-6" open={i === 0}>
@@ -53,7 +53,7 @@ export function PriceBlock({ place, title, stats }: { place: string; title: stri
   if (!stats.length) return null;
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 font-serif text-2xl font-semibold text-plum"><Icon name="Wallet" className="size-5 text-brand" />{place} {title.toLocaleLowerCase("tr")} fiyatları</h2>
+      <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-plum"><Icon name="Wallet" className="size-5 text-brand" />{place} {title.toLocaleLowerCase("tr")} fiyatları</h2>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((p) => (
           <div key={p.unit} className="rounded-xl bg-ivory p-4 ring-1 ring-line">
@@ -77,18 +77,18 @@ export function CategoryArticle({ c, place, localTiming }: { c: KategoriYerel; p
   return (
     <article className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{place} {t} seçerken nelere dikkat edilmeli?</h2>
+        <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{place} {t} seçerken nelere dikkat edilmeli?</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink/80">{c.dikkat.map((d) => <li key={d}>{y(d)}</li>)}</ul>
       </Card>
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">Fiyatı neler belirler?</h2>
+        <h2 className="mb-3 font-display text-2xl font-semibold text-plum">Fiyatı neler belirler?</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink/80">{c.fiyat.map((d) => <li key={d}>{y(d)}</li>)}</ul>
         <h3 className="mt-5 mb-1 font-semibold text-ink">Ne zaman ayırmalı?</h3>
         <p className="text-sm leading-6 text-ink/80">{y(c.zaman)}</p>
         {localTiming && <p className="mt-2 rounded-lg bg-powder/50 px-3 py-2 text-sm leading-6 text-ink/80">{localTiming}</p>}
       </Card>
       <Card className="p-5 sm:p-6 lg:col-span-2">
-        <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">İşletmeyle görüşürken sorulacak sorular</h2>
+        <h2 className="mb-3 font-display text-2xl font-semibold text-plum">İşletmeyle görüşürken sorulacak sorular</h2>
         <ol className="grid list-decimal grid-cols-1 gap-x-10 gap-y-1.5 pl-5 text-sm leading-6 text-ink/80 md:grid-cols-2">{c.sorular.map((d) => <li key={d}>{y(d)}</li>)}</ol>
       </Card>
     </article>
@@ -102,7 +102,7 @@ export function PopularSearches({ title, items }: { title: string; items: Popula
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="mb-3 font-serif text-2xl font-semibold text-plum">{title}</h2>
+      <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{title}</h2>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((i) => (
           <li key={i.href}>

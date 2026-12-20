@@ -59,7 +59,7 @@ export default async function CitiesAdmin({ searchParams }: SP) {
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
-      <h1 className="font-serif text-3xl font-semibold text-plum">İl ve İlçe Yönetimi</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">İl ve İlçe Yönetimi</h1>
 
       <Card>
         <CardHeader title="Arama motoru yayını (SEO)" icon="Globe" />
