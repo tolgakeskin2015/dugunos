@@ -19,7 +19,8 @@ ALTER TABLE "reservations" ADD COLUMN "deposit_received_at" timestamp with time 
 ALTER TABLE "reservation_events" ADD CONSTRAINT "reservation_events_reservation_id_reservations_id_fk" FOREIGN KEY ("reservation_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "reservation_events" ADD CONSTRAINT "reservation_events_actor_user_id_users_id_fk" FOREIGN KEY ("actor_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "reservation_events_res_idx" ON "reservation_events" USING btree ("reservation_id","created_at");--> statement-breakpoint
-CREATE UNIQUE INDEX "reservations_code_uq" ON "reservations" USING btree ("code");--> statement-breakpoint
+CREATE UNIQUE INDEX "reservations_code_uq" ON "reservations" USING btree ("code");
+--> statement-breakpoint
 -- Çakışma koruması artık iptal ve tamamlanan dışındaki tüm durumları kapsar (kapora bekleniyor, anlaşmazlık dahil).
 -- Yeni enum değerleri aynı işlemde kullanılamadığı için koşul yalnızca mevcut değerlerle yazılır.
 ALTER TABLE "reservations" DROP CONSTRAINT "reservations_no_overlap";
