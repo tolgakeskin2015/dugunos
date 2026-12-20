@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dugunos",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  // Gizli olmayan ayarlar. Gizli olanlar (DATABASE_URL, DATA_ENCRYPTION_KEY, S3_*, RESEND_API_KEY)
+  // Cloudflare panelinden "Secret" olarak girilir: Workers → dugunos → Settings → Variables and Secrets.
+  "vars": {
+    "APP_ENV": "production",
+    "APP_URL": "https://dugunos.com",
+    "STORAGE_DRIVER": "s3",
+    "S3_ENDPOINT": "https://lkbwnrbmxttpjwkeljdz.storage.supabase.co/storage/v1/s3",
+    "S3_REGION": "eu-central-1",
+    "S3_BUCKET": "dugunos-media",
+    "S3_FORCE_PATH_STYLE": "true",
+    "MAIL_FROM": "DüğünOS <bildirim@dugunos.com>"
+  }
+  // Hyperdrive (veritabanı bağlantı hızlandırıcı) oluşturulunca eklenecek:
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<hyperdrive-id>" }]
+}

@@ -3,8 +3,22 @@ import { env } from "@/lib/env";
 
 type Mail = { to: string; subject: string; text: string; html?: string };
 
-/** SMTP tanımlıysa e-posta gönderir; değilse sunucu günlüğüne yazar (geliştirme/demo). */
+/**
+ * E-posta gönderimi:
+ * - RESEND_API_KEY tanımlıysa Resend HTTP API'si (Cloudflare Workers'ta SMTP yerine bu kullanılır),
+ * - değilse SMTP_URL tanımlıysa SMTP (nodemailer),
+ * - ikisi de yoksa sunucu günlüğüne yazar (geliştirme/demo).
+ */
 export async function sendMail(mail: Mail) {
+  if (env.RESEND_API_KEY) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, ...(mail.html ? { html: mail.html } : {}) }),
+    });
+    if (!res.ok) throw new Error(`E-posta gönderilemedi (Resend ${res.status}): ${(await res.text()).slice(0, 300)}`);
+    return { delivered: true as const };
+  }
   if (!env.SMTP_URL) {
     console.info(`[mail:dev] to=${mail.to} subject="${mail.subject}"\n${mail.text}`);
     return { delivered: false as const };

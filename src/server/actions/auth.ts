@@ -6,7 +6,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
-import { hashPassword, passwordProblems, verifyPassword } from "@/lib/auth/password";
+import { DUMMY_HASH, hashPassword, passwordProblems, verifyPassword } from "@/lib/auth/password";
 import { createSession, destroySession, getSessionViewer } from "@/lib/auth/session";
 import { verifyTotp } from "@/lib/auth/totp";
 import { decrypt, randomToken, sha256 } from "@/lib/crypto";
@@ -204,7 +204,7 @@ export async function login(_: ActionState, fd: FormData): Promise<ActionState> 
 
   const [user] = await db.select().from(s.users).where(eq(s.users.email, parsed.data.email)).limit(1);
   // Kullanıcı yoksa da aynı süreyi harcamak için sahte doğrulama
-  const valid = user ? await verifyPassword(user.passwordHash, parsed.data.password) : (await verifyPassword("$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHQ$7oZ1n2kmbVgJtM3zYw6m4w", parsed.data.password), false);
+  const valid = user ? await verifyPassword(user.passwordHash, parsed.data.password) : (await verifyPassword(DUMMY_HASH, parsed.data.password), false);
   if (!user || !valid || user.status !== "active") {
     if (user) await audit({ actorUserId: user.id, action: "auth.login_failed", entityType: "user", entityId: user.id });
     return { error: "E-posta veya şifre hatalı." };
