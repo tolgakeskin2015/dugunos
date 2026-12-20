@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { regenerateGuestLink, saveWeddingSite, setWeddingSitePublished, submitRsvp, unlockWeddingSite } from "@/server/actions/wedding-site";
+import { regenerateGuestLink, saveInvitationCard, saveWeddingSite, setWeddingSitePublished, submitRsvp, unlockWeddingSite } from "@/server/actions/wedding-site";
 import { getPublicWeddingSite, hasSiteAccess, loadGuestInvite } from "@/server/queries/wedding-site";
 import { uniq, addMember, createCouple, createUser, db, eq, form, loginAs, s } from "../support/factory";
 import { cookieJar } from "../support/jar";
+import { defaultCardDesign } from "@/lib/invitation-card";
 
 /** Senaryo: çift düğün sitesi kurar, misafirler kişiye özel bağlantıyla yanıt verir; başka misafirin/çiftin verisine dokunulamaz. */
 describe("düğün sitesi ve online davetiye", () => {
@@ -51,6 +52,24 @@ describe("düğün sitesi ve online davetiye", () => {
     const [inv] = await db.select().from(s.invitations).where(eq(s.invitations.projectId, projectA));
     expect(inv.programme).toHaveLength(2);
     expect(inv.isPublic).toBe(false);
+  });
+
+  it("davetiye tasarımı kaydedilir; geçersiz tasarım ve yetkisiz üye reddedilir, başka çiftin kaydına dokunulmaz", async () => {
+    await loginAs(partnerA.id);
+    const design = defaultCardDesign("botanik", { names: ["Elif", "Ahmet"], weddingDate: "2027-06-12" });
+    expect((await saveInvitationCard({ ...design, colors: { ...design.colors, bg: "javascript:alert(1)" } }))?.error).toBeTruthy();
+    expect((await saveInvitationCard({ ...design, name1: "", name2: "" }))?.error).toBeTruthy();
+    expect((await saveInvitationCard(design))?.ok).toBe(true);
+    const [inv] = await db.select().from(s.invitations).where(eq(s.invitations.projectId, projectA));
+    expect((inv.card as { template: string }).template).toBe("botanik");
+    const [other] = await db.select().from(s.invitations).where(eq(s.invitations.projectId, projectB));
+    expect(other.card).toBeNull();
+    const family = await createUser("couple", "Teyze");
+    const [{ coupleId }] = await db.select({ coupleId: s.weddingProjects.coupleId }).from(s.weddingProjects).where(eq(s.weddingProjects.id, projectA));
+    await addMember(coupleId, family.id, "family", ["overview"], true);
+    await loginAs(family.id);
+    expect((await saveInvitationCard(design))?.error).toBeTruthy();
+    await loginAs(partnerA.id);
   });
 
   it("yayında olmayan sayfa ve bağlantılar açılmaz, yanıt alınmaz", async () => {
