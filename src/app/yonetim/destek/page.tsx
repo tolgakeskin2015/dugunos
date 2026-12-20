@@ -9,7 +9,7 @@ import { setTicketStatus } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
 
 export const metadata = { title: "Şikâyet ve Destek" };
-const KIND: Record<string, string> = { destek: "Destek", sikayet: "Şikâyet", uyusmazlik: "Uyuşmazlık", ilan_bildirimi: "İlan bildirimi", kvkk_talebi: "KVKK talebi" };
+const KIND: Record<string, string> = { destek: "Destek", sikayet: "Şikâyet", uyusmazlik: "Uyuşmazlık", ilan_bildirimi: "İlan bildirimi", kvkk_talebi: "KVKK talebi", firma_bildirimi: "Firma bildirimi", itiraz: "Karar itirazı" };
 const STATUS = { open: ["Açık", "warning"], in_progress: ["İşlemde", "brand"], resolved: ["Çözüldü", "success"], closed: ["Kapandı", "neutral"] } as const;
 
 export default async function SupportAdmin() {
@@ -27,7 +27,7 @@ export default async function SupportAdmin() {
               return (
                 <li key={t.id} className="py-3">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <Badge tone={t.kind === "kvkk_talebi" ? "danger" : "neutral"}>{KIND[t.kind] ?? t.kind}</Badge>
+                    <Badge tone={t.kind === "kvkk_talebi" || t.kind === "firma_bildirimi" ? "danger" : "neutral"}>{KIND[t.kind] ?? t.kind}</Badge>
                     <span className="font-medium">{t.subject}</span>
                     {business && <span className="text-muted">· {business}</span>}
                     <span className="text-xs text-muted">{formatDate(t.createdAt)}</span>

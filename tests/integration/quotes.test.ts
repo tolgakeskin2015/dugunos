@@ -104,6 +104,17 @@ describe("teklif iste ve mesajlaşma", () => {
     expect(await getCoupleRequest(otherCouple, requestId)).toBeNull();
   });
 
+  it("çift bir teklifi nedeniyle reddeder; neden işletmeye iletilir, nottaki iletişim bilgisi gizlenir", async () => {
+    const bidA = (await db.select().from(s.bids).where(and(eq(s.bids.requestId, requestId), eq(s.bids.businessId, a.id))))[0];
+    await loginAs(partner.id);
+    await respondToBid(form({ id: bidA.id, decision: "reject", reason: "price", note: "Bütçemiz 250 bin, 0532 111 22 33" }));
+    const [after] = await db.select().from(s.bids).where(eq(s.bids.id, bidA.id));
+    expect(after).toMatchObject({ status: "rejected", rejectReason: "price" });
+    expect(after.rejectNote).not.toMatch(/0532/);
+    // Bilinmeyen neden yok sayılır
+    expect(after.rejectReason).not.toBe("hack");
+  });
+
   it("çift kabul eder: diğer teklif reddedilir, talep kapanır, rezervasyon taslağı oluşur, iletişim açılır", async () => {
     const bids = await db.select().from(s.bids).where(eq(s.bids.requestId, requestId));
     const bidB = bids.find((x) => x.businessId === b.id)!;

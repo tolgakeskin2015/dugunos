@@ -6,8 +6,6 @@ export const metadata = { title: "Diğer Modüller" };
 const MODULES = [
   ["Gavel", "İhale ve teklif denetimi", "Faz 2"],
   ["Package", "Paket ve ürün moderasyonu", "Faz 2"],
-  ["CalendarCheck", "Rezervasyon ve uyuşmazlık takibi", "Faz 2"],
-  ["Star", "Yorum moderasyonu (yalnızca doğrulanmış hizmet sonrası)", "Faz 2"],
   ["MessageSquare", "Mesaj güvenliği ve spam denetimi", "Faz 2"],
   ["Network", "B2B iş ortaklığı ve ortak paket denetimi", "Faz 3"],
   ["Plane", "Balayı / turizm API bağlantıları", "Faz 3"],

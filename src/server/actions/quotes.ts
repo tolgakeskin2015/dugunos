@@ -7,11 +7,15 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
+import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
+import { formatDate } from "@/lib/dates";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
+import { logReservationEvent } from "@/server/reservations";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 
 function fail(e: unknown): ActionState {
@@ -112,6 +116,7 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     });
     const catName = (parent ?? child)!.name;
     for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${catName}`, link: "/isletme/teklifler" });
+    await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: d.eventDate ?? null, guestCount: d.guestCount ?? null });
     await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length } });
     revalidatePath("/panel", "layout");
   } catch (e) {
@@ -144,8 +149,15 @@ export async function respondToBid(fd: FormData) {
   if (!row || row.bid.status !== "submitted") throw new AuthzError("Teklif bulunamadı veya artık geçerli değil.");
   if (accept && row.bid.validUntil && row.bid.validUntil < new Date()) throw new AuthzError("Bu teklifin geçerlilik süresi dolmuş.");
   if (!accept) {
-    await db.update(s.bids).set({ status: "rejected" }).where(eq(s.bids.id, id));
-    await notifyBusiness(row.bid.businessId, { type: "new_bid", title: "Teklifiniz çift tarafından reddedildi", link: "/isletme/teklifler" });
+    const reason = z.enum(Object.keys(REJECT_REASONS) as [RejectReason, ...RejectReason[]]).nullable().catch(null).parse(fd.get("reason") || null);
+    const note = maskContactInfo(String(fd.get("note") ?? "").trim().slice(0, 300)).text.slice(0, 300) || null;
+    await db.update(s.bids).set({ status: "rejected", rejectReason: reason, rejectNote: note }).where(eq(s.bids.id, id));
+    const [tender] = await db.select({ id: s.tenders.id }).from(s.tenders).where(and(eq(s.tenders.requestId, row.req.id), eq(s.tenders.businessId, row.bid.businessId)));
+    await notifyBusiness(row.bid.businessId, {
+      type: "new_bid",
+      title: reason ? `Teklifiniz tercih edilmedi: ${REJECT_REASONS[reason]}` : "Teklifiniz çift tarafından reddedildi",
+      link: tender ? `/isletme/teklifler/${tender.id}` : "/isletme/teklifler",
+    });
     await audit({ actorUserId: ctx.viewer.id, action: "bid.reject", entityType: "bid", entityId: id });
     revalidatePath("/panel", "layout");
     return;
@@ -158,7 +170,7 @@ export async function respondToBid(fd: FormData) {
     await tx.update(s.bids).set({ status: "accepted" }).where(eq(s.bids.id, id));
     const rest = await tx.update(s.bids).set({ status: "rejected" }).where(and(eq(s.bids.requestId, row.req.id), ne(s.bids.id, id), eq(s.bids.status, "submitted"))).returning({ businessId: s.bids.businessId });
     await tx.update(s.requests).set({ status: "closed" }).where(eq(s.requests.id, row.req.id));
-    await tx.insert(s.reservations).values({
+    const [created] = await tx.insert(s.reservations).values({
       businessId: row.bid.businessId,
       coupleId: ctx.coupleId,
       bidId: id,
@@ -170,10 +182,11 @@ export async function respondToBid(fd: FormData) {
       status: "pending",
       confirmedByCoupleAt: new Date(),
       createdBy: ctx.viewer.id,
-    });
+    }).returning({ id: s.reservations.id });
+    await logReservationEvent(tx, { reservationId: created.id, actorUserId: ctx.viewer.id, side: "couple", kind: "created", to: "pending", note: "Çift teklifi kabul etti; firma onayı bekleniyor." });
     return rest;
   });
-  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu takviminizden onaylayın.", link: "/isletme/takvim" });
+  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu onaylayın veya kapora isteyin.", link: "/isletme/takvim" });
   for (const o of others) await notifyBusiness(o.businessId, { type: "new_bid", title: "Çift başka bir teklifi tercih etti", link: "/isletme/teklifler" });
   await audit({ actorUserId: ctx.viewer.id, action: "bid.accept", entityType: "bid", entityId: id, metadata: { requestId: row.req.id } });
   revalidatePath("/panel", "layout");
@@ -274,6 +287,8 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
   try {
     const viewer = await getViewer();
     if (!viewer) throw new AuthzError("Oturum açın.");
+    // Spam ve bildirim taşkını koruması: kullanıcı başına saatte 60 mesaj
+    if (!(await rateLimit(`msg:${viewer.id}`, 60, 3600))) return { error: "Kısa sürede çok fazla mesaj gönderdiniz. Lütfen biraz sonra tekrar deneyin." };
     const parsed = z.object({ requestId: uuid, businessId: uuid, body: z.string().trim().min(1, "Mesaj yazın.").max(4000) }).safeParse({ requestId: fd.get("requestId"), businessId: fd.get("businessId"), body: fd.get("body") ?? "" });
     if (!parsed.success) return { error: parsed.error.issues[0].message };
     const d = parsed.data;
@@ -303,6 +318,34 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
     return { ok: true, message: masked ? "Mesaj gönderildi. İletişim bilgileri teklif kabul edilene kadar gizlenir." : "Mesaj gönderildi." };
   } catch (e) {
     return fail(e);
+  }
+}
+
+/**
+ * Otomatik karşılama: açık olan işletmeler için talebe hemen bir yanıt düşer (çift beklemede kalmaz).
+ * Mesaj "otomatik yanıt" olarak işaretlenir ve iletişim bilgileri her zamanki gibi gizlenir.
+ */
+async function sendAutoReplies(requestId: string, businessIds: string[], coupleId: string, info: { eventDate: string | null; guestCount: number | null }) {
+  if (!businessIds.length) return;
+  const rows = await db
+    .select({ id: s.businesses.id, name: s.businesses.displayName, body: s.businesses.autoReplyBody })
+    .from(s.businesses)
+    .where(and(inArray(s.businesses.id, businessIds), eq(s.businesses.autoReplyEnabled, true)));
+  if (!rows.length) return;
+  const [couple] = await db.select({ name: s.couples.displayName }).from(s.couples).where(eq(s.couples.id, coupleId));
+  for (const b of rows) {
+    if (!b.body?.trim()) continue;
+    const [owner] = await db
+      .select({ userId: s.businessMembers.userId })
+      .from(s.businessMembers)
+      .where(and(eq(s.businessMembers.businessId, b.id), eq(s.businessMembers.role, "owner")))
+      .limit(1);
+    if (!owner) continue;
+    const filled = fillTemplate(b.body, { cift: couple?.name, tarih: info.eventDate ? formatDate(info.eventDate) : null, misafir: info.guestCount, firma: b.name });
+    const { text, masked } = maskContactInfo(filled);
+    const convId = await getOrCreateConversation(requestId, b.id, coupleId);
+    await db.insert(s.messages).values({ conversationId: convId, senderUserId: owner.userId, body: text, masked, automated: true });
+    await db.update(s.conversations).set({ lastMessageAt: new Date() }).where(eq(s.conversations.id, convId));
   }
 }
 

@@ -12,6 +12,8 @@ import { saveWeddingSite, setWeddingSitePublished, updateWeddingDateTime } from 
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
 import { getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
+import { allGuestbook, listEventRows, listEvents } from "@/server/queries/wedding-extras";
+import { EventsCard, GuestExperienceCard, GuestbookModeration } from "@/components/wedding/panel-extras";
 
 export const metadata = { title: "Düğün Sitesi ve Davetiye" };
 
@@ -21,6 +23,7 @@ export default async function WeddingSitePage() {
   const canEdit = ctx.role === "partner" || ctx.canEdit;
   const [inv, { project, cityName, districtName }, guests] = await Promise.all([getCoupleWeddingSite(ctx.projectId), getProject(ctx), listGuestsForProject(ctx.projectId)]);
   const sum = summarizeRsvp(guests);
+  const [events, eventRows, entries] = await Promise.all([listEvents(ctx.projectId), listEventRows(ctx.projectId), inv ? allGuestbook(inv.id) : Promise.resolve([])]);
   const url = inv ? `${env.APP_URL}/dugun/${inv.slug}` : null;
   const names = ctx.coupleName.split("&").map((x) => x.trim());
 
@@ -148,16 +151,31 @@ export default async function WeddingSitePage() {
             <p className="mt-3 text-sm"><span className="text-muted">Şehir:</span> <span className="font-medium">{[districtName, cityName].filter(Boolean).join(", ") || "—"}</span></p>
           </Card>
           <Card className="p-5">
+            <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Brush" className="size-5 text-brand" />Davetiye tasarımı</h2>
+            <p className="mt-2 text-sm text-ink/80">{inv?.card ? "Tasarladığınız davetiye kayıtlı. Değiştirmek, görsel veya PDF indirmek için düzenleyiciyi açın." : "Hazır şablonlardan davetiyenizi ücretsiz tasarlayın; misafir bağlantılarında görünsün, görsel veya PDF olarak indirin."}</p>
+            <Link href="/panel/davetiye-tasarla" className={buttonClass("soft", "sm", "mt-3")}>{inv?.card ? "Davetiyeyi düzenle" : "Davetiye tasarla"}</Link>
+          </Card>
+          <Card className="p-5">
             <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Send" className="size-5 text-brand" />Nasıl gönderilir?</h2>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink/80">
               <li>Sayfayı kaydedip yayına alın.</li>
               <li><Link href="/panel/misafirler" className="text-brand hover:underline">Misafir listenizde</Link> her misafirin özel bağlantısını kopyalayın veya WhatsApp ile gönderin.</li>
               <li>Yanıtlar listeye kendiliğinden işlenir; size bildirim gelir.</li>
             </ol>
+            {inv?.isPublic && sum.pendingHouseholds > 0 && (
+              <Link href="/panel/misafirler/hatirlat" className={buttonClass("soft", "sm", "mt-3")}><Icon name="Send" className="size-4" />Yanıt vermeyen {sum.pendingHouseholds} misafire hatırlat</Link>
+            )}
             <p className="mt-3 text-xs text-muted">Mesajlar sizin telefonunuzdan gönderilir; DüğünOS misafirlerinize toplu SMS veya e-posta göndermez.</p>
           </Card>
         </div>
       </div>
+      <EventsCard events={events} guests={guests} rows={eventRows} canEdit={canEdit} />
+      {inv && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <GuestExperienceCard inv={inv} canEditMoney={ctx.role === "partner"} />
+          <GuestbookModeration entries={entries} canEdit={canEdit} />
+        </div>
+      )}
     </div>
   );
 }

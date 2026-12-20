@@ -194,6 +194,9 @@ export const bids = pgTable(
       .notNull()
       .references(() => businesses.id, { onDelete: "cascade" }),
     status: varchar("status", { length: 16 }).notNull().default("draft"), // draft | submitted | withdrawn | accepted | rejected | expired
+    /** Çift reddederken seçtiği neden (işletme görür; çiftin kimliği dışında kişisel veri içermez) */
+    rejectReason: varchar("reject_reason", { length: 24 }), // price | date | style | other_vendor | plans_changed | no_response | other
+    rejectNote: varchar("reject_note", { length: 300 }),
     totalAmount: money("total_amount").notNull().default(0),
     validUntil: ts("valid_until"),
     paymentPlan: jsonb("payment_plan").$type<{ dueDate: string; amount: number; label: string }[]>().notNull().default([]),
@@ -267,7 +270,12 @@ export const packageItems = pgTable(
   (t) => [index("package_items_package_idx").on(t.packageId)],
 );
 
-export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed"]);
+/**
+ * pending: firma onayı bekleniyor · awaiting_deposit: kapora bekleniyor · confirmed: kesinleşti ·
+ * completed: hizmet tamamlandı · cancelled: iptal · disputed: anlaşmazlık (yönetici inceler).
+ * Geçerli geçişler src/lib/reservation-flow.ts içindedir.
+ */
+export const reservationStatusEnum = pgEnum("reservation_status", ["pending", "confirmed", "cancelled", "completed", "awaiting_deposit", "disputed"]);
 
 /**
  * Rezervasyon. Aynı kaynağın çakışan zamanlarda iki kez rezerve edilmesi veritabanı seviyesinde
@@ -285,11 +293,18 @@ export const reservations = pgTable(
     coupleId: uuid("couple_id").references(() => couples.id),
     bidId: uuid("bid_id").references(() => bids.id),
     packageId: uuid("package_id").references(() => packages.id),
+    /** Benzersiz, kullanıcıya gösterilen rezervasyon numarası (ör. DOS-7F3A9C21). Veritabanı üretir. */
+    code: varchar("code", { length: 16 })
+      .notNull()
+      .default(sql`('DOS-' || upper(substr(md5(gen_random_uuid()::text), 1, 8)))`),
     title: varchar("title", { length: 200 }).notNull(),
     startsAt: ts("starts_at").notNull(),
     endsAt: ts("ends_at").notNull(),
     guestCount: integer("guest_count"),
     totalAmount: money("total_amount"),
+    /** Anlaşılan kapora (kuruş). Kapora bekleniyor aşamasında gösterilir. */
+    depositAmount: money("deposit_amount"),
+    depositReceivedAt: ts("deposit_received_at"),
     status: reservationStatusEnum("status").notNull().default("pending"),
     confirmedByCoupleAt: ts("confirmed_by_couple_at"),
     confirmedByBusinessAt: ts("confirmed_by_business_at"),
@@ -302,7 +317,29 @@ export const reservations = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId)],
+  (t) => [index("reservations_business_idx").on(t.businessId, t.startsAt), index("reservations_couple_idx").on(t.coupleId), uniqueIndex("reservations_code_uq").on(t.code)],
+);
+
+/** Rezervasyon işlem geçmişi: her durum değişikliği, tarih değişikliği ve not kim tarafından ne zaman yapıldı. */
+export const reservationEvents = pgTable(
+  "reservation_events",
+  {
+    id: id(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** business | couple | admin | system */
+    actorSide: varchar("actor_side", { length: 12 }).notNull(),
+    /** created | status | reschedule | note */
+    kind: varchar("kind", { length: 16 }).notNull(),
+    fromStatus: varchar("from_status", { length: 20 }),
+    toStatus: varchar("to_status", { length: 20 }),
+    note: text("note"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reservation_events_res_idx").on(t.reservationId, t.createdAt)],
 );
 
 export const appointments = pgTable(
@@ -535,4 +572,31 @@ export const favorites = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("favorites_uq").on(t.userId, t.targetType, t.targetId)],
+);
+
+/**
+ * İşletme kampanyaları (indirim / hediye). Yalnızca onaylı işletmeler yayınlar; bitiş tarihi zorunludur
+ * (süresiz "son fırsat" baskısı yok). Yönetici gerekirse kampanyayı yayından kaldırır (status=removed).
+ */
+export const businessDeals = pgTable(
+  "business_deals",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 120 }).notNull(),
+    description: text("description"),
+    kind: varchar("kind", { length: 12 }).notNull(), // percent | amount | gift
+    /** percent: 1–90 (yüzde); amount: kuruş; gift: null */
+    value: integer("value"),
+    terms: text("terms"),
+    validFrom: date("valid_from", { mode: "string" }).notNull(),
+    validUntil: date("valid_until", { mode: "string" }).notNull(),
+    status: varchar("status", { length: 12 }).notNull().default("active"), // active | paused | removed
+    isDemo: boolean("is_demo").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("business_deals_business_idx").on(t.businessId), index("business_deals_live_idx").on(t.status, t.validUntil), check("business_deals_dates_ck", sql`${t.validUntil} >= ${t.validFrom}`)],
 );

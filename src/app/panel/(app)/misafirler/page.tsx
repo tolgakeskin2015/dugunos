@@ -32,6 +32,8 @@ export default async function GuestsPage() {
         <h1 className="font-serif text-3xl font-semibold text-plum">Misafir Listesi</h1>
         <div className="flex flex-wrap gap-2">
           {list.length > 0 && <a href="/panel/misafirler/liste.csv" className={buttonClass("outline", "sm")}><Icon name="FileUp" className="size-4" />Excel / CSV indir</a>}
+          <Link href="/panel/misafirler/etkinlikler" className={buttonClass("outline", "sm")}><Icon name="CalendarHeart" className="size-4" />Etkinlik davetleri</Link>
+          <Link href="/panel/salon-tasarimi" className={buttonClass("outline", "sm")}><Icon name="LayoutGrid" className="size-4" />Masa planı</Link>
           <Link href="/panel/dugun-sitesi" className={buttonClass("soft", "sm")}><Icon name="MailOpen" className="size-4" />Online davetiye</Link>
         </div>
       </div>

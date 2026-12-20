@@ -24,6 +24,7 @@ export type SearchResult = {
   /** İşletmenin takvim verisi (kaynak) var mı: varsa müsaitlik gerçek takvime göre hesaplanır */
   hasCalendar: boolean;
   responseHours: number | null;
+  styleTags: string[];
 };
 
 /** Gün aralığı (Türkiye saati) */
@@ -38,7 +39,7 @@ function dayRange(iso: string) {
  * - Puan: yalnızca yayınlanmış doğrulanmış değerlendirmeler.
  * - Yanıt süresi: son 180 gündeki en az 3 teklifin medyanı.
  */
-export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: string[]; cityId?: number }) {
+export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: string[]; cityId?: number; anyStyles?: string[] }) {
   const conds: SQL[] = [sql`b.status = 'approved'`];
   if (!isDemoEnv) conds.push(sql`b.is_demo = false`);
   if (ctx.cityId && f.ilce)
@@ -49,6 +50,12 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     conds.push(sql`(b.primary_category_id in (${ids}) or exists (select 1 from business_categories bc where bc.business_id = b.id and bc.category_id in (${ids})))`);
   }
   if (f.q) conds.push(sql`b.display_name ilike ${`%${f.q.replace(/[%_\\]/g, "\\$&")}%`}`);
+  if (f.stil) conds.push(sql`b.style_tags @> ${JSON.stringify([f.stil])}::jsonb`);
+  if (ctx.anyStyles?.length) conds.push(sql`exists (select 1 from jsonb_array_elements_text(b.style_tags) st where st in ${ctx.anyStyles})`);
+  for (const g of ["yaka", "etek", "kol", "tarz"] as const) {
+    const v = f[g];
+    if (v) conds.push(sql`coalesce(b.attributes -> ${g}, '[]'::jsonb) @> ${JSON.stringify([v])}::jsonb`);
+  }
   if (f.fiyat) conds.push(sql`b.price_from is not null and b.price_from <= ${f.fiyat}`);
   if (f.misafir) conds.push(sql`x.capacity is not null and x.capacity >= ${f.misafir}`);
   if (f.puan) conds.push(sql`x.rating is not null and x.rating >= ${f.puan}`);
@@ -56,10 +63,14 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     const day = dayRange(f.tarih);
     // İşletme genelinde kapalı gün yok
     conds.push(sql`not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day})`);
+    // Kaynak seçilmeden kesinleşmiş rezervasyonlar firmanın eşzamanlı hizmet sınırını doldurduysa o gün dolu sayılır
+    conds.push(sql`(select count(*) from reservations rs0 where rs0.business_id = b.id and rs0.resource_id is null
+      and rs0.status in ('awaiting_deposit','confirmed','disputed') and tstzrange(rs0.starts_at, rs0.ends_at) && ${day})
+      < (case when (b.settings ->> 'parallelBookings') ~ '^[0-9]{1,2}$' then (b.settings ->> 'parallelBookings')::int else 1 end)`);
     // Kaynağı varsa: en az bir kaynak o gün boş olmalı
     conds.push(sql`(not x.has_calendar or exists (
       select 1 from bookable_resources r where r.business_id = b.id and r.is_active
-        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status in ('pending','confirmed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
+        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
         and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day})
         and (${f.misafir ?? null}::int is null or r.capacity is null or r.capacity >= ${f.misafir ?? null}::int)))`);
   }
@@ -94,7 +105,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
   const [rows, [{ total }]] = await Promise.all([
     db.execute<Record<string, unknown>>(sql`
       select b.id, b.slug, b.display_name, b.description, b.is_demo, c.name as city_name, d.name as district_name, k.name as category_name,
-             m.id as logo_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours
+             m.id as logo_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours, b.style_tags
       ${base} order by ${order} limit ${PAGE_SIZE} offset ${offset}`),
     db.execute<{ total: number }>(sql`select count(*)::int as total ${base}`),
   ]);
@@ -115,6 +126,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     capacity: r.capacity === null ? null : Number(r.capacity),
     hasCalendar: Boolean(r.has_calendar),
     responseHours: r.response_hours === null ? null : Number(r.response_hours),
+    styleTags: Array.isArray(r.style_tags) ? (r.style_tags as string[]) : [],
   }));
   return { items, total: Number(total) };
 }
@@ -142,7 +154,7 @@ export async function compareBusinesses(ids: string[], date?: string | null) {
       exists (select 1 from bookable_resources r where r.business_id = b.id and r.is_active) as has_calendar,
       ${day
         ? sql`(exists (select 1 from bookable_resources r where r.business_id = b.id and r.is_active
-              and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status in ('pending','confirmed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
+              and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
               and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day}))
              and not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day}))`
         : sql`null`} as free_on_date

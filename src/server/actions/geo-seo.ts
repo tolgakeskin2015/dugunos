@@ -44,7 +44,7 @@ export async function setDistrictSeo(fd: FormData) {
 export async function saveGeoSeoSettings(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const { viewer } = await assertAdmin("admin.geo.manage");
-    const r = z.coerce.number().int().min(1, "En az 1 olmalı.").max(50).safeParse(fd.get("minFirms"));
+    const r = z.coerce.number().int().min(3, "En az 3 olmalı (3 firmadan az listeleme sayfası indekslenmez).").max(50).safeParse(fd.get("minFirms"));
     if (!r.success) return { fieldErrors: { minFirms: r.error.issues[0].message } };
     const value = { minFirms: r.data };
     await db.insert(s.siteContent).values({ key: "seo.geo", value, updatedBy: viewer.id }).onConflictDoUpdate({ target: s.siteContent.key, set: { value, updatedBy: viewer.id, updatedAt: new Date() } });

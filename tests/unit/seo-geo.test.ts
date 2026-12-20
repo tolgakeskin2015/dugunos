@@ -12,15 +12,16 @@ describe("il/ilçe indeksleme kuralı", () => {
     expect(isGeoIndexable({ ...base, kind: "district", citySeo: true, districtSeo: false })).toBe(false);
     expect(isGeoIndexable({ ...base, kind: "district", citySeo: true, districtSeo: true })).toBe(true);
   });
-  it("kategori sayfaları eşik ya da yerel metin olmadan noindex kalır", () => {
+  it("kategori sayfaları 3 firma eşiği olmadan noindex kalır; yerel metin tek başına yetmez", () => {
     expect(isGeoIndexable({ ...base, kind: "city-category", citySeo: true, firmCount: 2 })).toBe(false);
     expect(isGeoIndexable({ ...base, kind: "city-category", citySeo: true, firmCount: 3 })).toBe(true);
-    expect(isGeoIndexable({ ...base, kind: "city-category", citySeo: true, firmCount: 0, hasLocalText: true })).toBe(true);
+    expect(isGeoIndexable({ ...base, kind: "city-category", citySeo: true, firmCount: 0, hasLocalText: true })).toBe(false);
     expect(isGeoIndexable({ ...base, kind: "district-category", citySeo: true, districtSeo: false, firmCount: 10 })).toBe(false);
     expect(isGeoIndexable({ ...base, kind: "district-category", citySeo: true, districtSeo: true, firmCount: 3 })).toBe(true);
   });
-  it("eşik 0 girilse bile boş kategori sayfası indekslenmez", () => {
+  it("eşik 3'ün altına girilse bile 3 firmadan az sayfa indekslenmez", () => {
     expect(isGeoIndexable({ minFirms: 0, kind: "city-category", citySeo: true, firmCount: 0 })).toBe(false);
+    expect(isGeoIndexable({ minFirms: 1, kind: "city-category", citySeo: true, firmCount: 2 })).toBe(false);
   });
   it("yerel metin adresi", () => {
     expect(seoPath("istanbul")).toBe("istanbul");

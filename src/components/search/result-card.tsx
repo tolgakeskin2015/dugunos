@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { DemoBadge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ export function FavoriteButton({ businessId, active, canUse, loginHref }: { busi
   );
 }
 
-export function ResultCard({ r, date, fav, canFav, loginHref }: { r: SearchResult; date?: string; fav: boolean; canFav: boolean; loginHref: string }) {
+export function ResultCard({ r, date, fav, canFav, loginHref, extra }: { r: SearchResult; date?: string; fav: boolean; canFav: boolean; loginHref: string; extra?: ReactNode }) {
   return (
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
@@ -53,6 +54,7 @@ export function ResultCard({ r, date, fav, canFav, loginHref }: { r: SearchResul
         {r.responseHours !== null && <li className="rounded-full bg-stone-100 px-2 py-1">Genellikle {r.responseHours < 1 ? "1 saatten kısa sürede" : `${r.responseHours} saatte`} yanıt</li>}
         {date && (r.hasCalendar ? <li className="rounded-full bg-green-50 px-2 py-1 font-semibold text-success">Seçtiğiniz tarihte takvimi boş</li> : <li className="rounded-full bg-stone-100 px-2 py-1 text-stone-600">Müsaitliği teklifle sorun</li>)}
       </ul>
+      {extra}
       {r.description && <p className="line-clamp-2 text-sm text-ink/75">{r.description}</p>}
       <div className="mt-auto flex gap-2 pt-1">
         <Link href={`/firma/${r.slug}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-line hover:text-brand">Profili gör</Link>

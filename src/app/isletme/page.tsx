@@ -11,6 +11,7 @@ import { toggleBusinessTask } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessDashboard, getBusinessPackages, getBusinessTasks, getCalendarItems, getPartnerships, monthStart } from "@/server/queries/business";
 import { MiniCalendar } from "@/components/business/mini-calendar";
+import { listFollowUps } from "@/server/queries/quotes";
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev) return null;
@@ -23,7 +24,13 @@ export default async function BusinessOverview() {
   const id = ctx.businessId;
   const m0 = monthStart();
   const m1 = monthStart(new Date(), 1);
-  const [dash, cal, tasks, partners, pkgs] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id)]);
+  const [dash, cal, tasks, partners, pkgs, followUps] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), listFollowUps(id)]);
+  // Bugün yapılabilecek, gerçek veriye dayalı işler (AI asistanı gelene kadar kural tabanlı)
+  const nudges = [
+    followUps.length > 0 && { text: `${followUps.length} teklif takip bekliyor`, href: "/isletme/teklifler" },
+    !ctx.business.autoReplyEnabled && { text: "Otomatik karşılamayı açın, yeni talepler beklemesin", href: "/isletme/mesajlar#otomatik-karsilama" },
+    ctx.business.styleTags.length === 0 && { text: "Tarzınızı seçin, stil testinde önerilin", href: "/isletme/ayarlar#tarz" },
+  ].filter(Boolean) as { text: string; href: string }[];
   const todayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
   const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
   const todays = [
@@ -129,6 +136,13 @@ export default async function BusinessOverview() {
         <Card className="xl:col-span-3">
           <CardHeader title="DüğünOS AI Asistanı" icon="Bot" />
           <div className="px-5 pb-5">
+            {nudges.length > 0 && (
+              <ul className="mb-4 space-y-1.5">
+                {nudges.map((n) => (
+                  <li key={n.href}><Link href={n.href} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink hover:border-brand/40 hover:bg-powder-50"><Icon name="ArrowRight" className="size-4 text-brand" />{n.text}</Link></li>
+                ))}
+              </ul>
+            )}
             <p className="text-sm text-muted">İşletmeniz için talep analizi, teklif taslağı, doluluk tahmini ve kampanya önerileri.</p>
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
               <Icon name="Clock" className="size-3.5" /> Faz 4&apos;te devreye girecek

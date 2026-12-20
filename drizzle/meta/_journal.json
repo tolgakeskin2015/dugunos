@@ -64,6 +64,34 @@
       "when": 1797449577726,
       "tag": "0008_wedding_site",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797709627328,
+      "tag": "0009_invitation_card",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797746560080,
+      "tag": "0010_couple_tools",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797747809653,
+      "tag": "0011_competitor_features",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797747975480,
+      "tag": "0012_reservation_flow",
+      "breakpoints": true
     }
   ]
 }

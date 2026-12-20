@@ -11,8 +11,11 @@ import { safeEqual, sha256 } from "@/lib/crypto";
 import { todayISO } from "@/lib/dates";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
+import { cardDesignSchema } from "@/lib/invitation-card";
 import { RSVP_LABEL, THEMES, clampAttending, normalizeSiteSlug, parseProgramme, rsvpClosed } from "@/lib/wedding-site";
 import { AuthzError, assertCouple } from "@/server/authz";
+import { overallStatus } from "@/lib/wedding-events";
+import { eventsForGuest } from "@/server/queries/wedding-extras";
 import { notify } from "@/server/notify";
 import { accessCookieName, accessCookieValue, isAllowedMapUrl, loadGuestInvite } from "@/server/queries/wedding-site";
 
@@ -110,14 +113,14 @@ export async function regenerateGuestLink(fd: FormData) {
 const rsvpSchema = z.object({
   slug: z.string().max(80),
   token: z.string().max(64),
-  status: z.enum(["yes", "no", "maybe"], { message: "Katılım durumunuzu seçin." }),
+  status: z.enum(["yes", "no", "maybe"], { message: "Katılım durumunuzu seçin." }).optional(),
   attending: z.coerce.number().int().min(0).max(50).optional(),
   meal: z.string().trim().max(64).optional(),
   message: z.string().trim().max(500, "Mesaj en fazla 500 karakter olabilir.").optional(),
 });
 
 export async function submitRsvp(_: ActionState, fd: FormData): Promise<ActionState> {
-  const parsed = rsvpSchema.safeParse(Object.fromEntries(fd));
+  const parsed = rsvpSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([k]) => !k.startsWith("ev_"))));
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
   const d = parsed.data;
   const { ip } = await requestMeta();
@@ -126,11 +129,35 @@ export async function submitRsvp(_: ActionState, fd: FormData): Promise<ActionSt
   if (!row) return { error: "Davetiye bağlantısı geçersiz veya artık yayında değil." };
   const { guest, invitation } = row;
   if (rsvpClosed(invitation.rsvpDeadline, todayISO())) return { error: "Yanıt süresi doldu. Lütfen çiftle doğrudan iletişime geçin." };
-  const attending = clampAttending(d.status, d.attending, guest.partySize);
-  await db
-    .update(s.guests)
-    .set({ rsvpStatus: d.status, attendingCount: attending, mealPreference: d.meal || null, rsvpMessage: d.message || null, rsvpAt: new Date(), rsvpSource: "guest" })
-    .where(eq(s.guests.id, guest.id));
+  // Çoklu etkinlik: misafir davetli olduğu her etkinlik için ayrı yanıt verir; genel durum bunlardan türetilir
+  const events = await eventsForGuest(guest.projectId, guest.id);
+  let status = d.status;
+  const perEvent: { eventId: string; status: "yes" | "no" | "maybe" }[] = [];
+  if (events.length) {
+    const fieldErrors: Record<string, string> = {};
+    for (const { event } of events) {
+      const v = fd.get(`ev_${event.id}`);
+      if (v !== "yes" && v !== "no" && v !== "maybe") fieldErrors[`ev_${event.id}`] = "Bu etkinlik için yanıt seçin.";
+      else perEvent.push({ eventId: event.id, status: v });
+    }
+    if (Object.keys(fieldErrors).length) return { fieldErrors };
+    status = overallStatus(perEvent.map((p) => p.status)) as "yes" | "no" | "maybe";
+  }
+  if (!status) return { fieldErrors: { status: "Katılım durumunuzu seçin." } };
+  const attending = clampAttending(status, d.attending, guest.partySize);
+  await db.transaction(async (tx) => {
+    await tx
+      .update(s.guests)
+      .set({ rsvpStatus: status, attendingCount: attending, mealPreference: d.meal || null, rsvpMessage: d.message || null, rsvpAt: new Date(), rsvpSource: "guest" })
+      .where(eq(s.guests.id, guest.id));
+    for (const p of perEvent) {
+      const n = clampAttending(p.status, d.attending, guest.partySize);
+      await tx
+        .insert(s.guestEventRsvps)
+        .values({ guestId: guest.id, eventId: p.eventId, status: p.status, attendingCount: n, respondedAt: new Date() })
+        .onConflictDoUpdate({ target: [s.guestEventRsvps.guestId, s.guestEventRsvps.eventId], set: { status: p.status, attendingCount: n, respondedAt: new Date() } });
+    }
+  });
 
   // Çifte haber ver (yalnızca partner rolündeki üyeler; aile/planlayıcı misafir yetkisi varsa listeden görür)
   const [project] = await db.select({ coupleId: s.weddingProjects.coupleId }).from(s.weddingProjects).where(eq(s.weddingProjects.id, guest.projectId));
@@ -138,19 +165,19 @@ export async function submitRsvp(_: ActionState, fd: FormData): Promise<ActionSt
     .select({ userId: s.coupleMembers.userId })
     .from(s.coupleMembers)
     .where(and(eq(s.coupleMembers.coupleId, project.coupleId), eq(s.coupleMembers.role, "partner")));
-  const label = RSVP_LABEL[d.status];
+  const label = events.length ? perEvent.map((p) => `${events.find((e) => e.event.id === p.eventId)!.event.title}: ${RSVP_LABEL[p.status]}`).join(", ") : RSVP_LABEL[status];
   await Promise.all(
     partners.map((p) =>
       notify(p.userId, {
         type: "guest_rsvp",
-        title: `${guest.fullName}: ${label}${d.status !== "no" && attending ? ` (${attending} kişi)` : ""}`,
+        title: `${guest.fullName}: ${label}${status !== "no" && attending ? ` (${attending} kişi)` : ""}`,
         body: d.message ? `Misafirinizin notu: ${d.message}` : undefined,
         link: "/panel/misafirler",
       }),
     ),
   );
   revalidatePath("/panel/misafirler");
-  return { ok: true, message: d.status === "no" ? "Yanıtınız iletildi. Haber verdiğiniz için teşekkürler." : "Yanıtınız iletildi. Sizi aramızda görmek için sabırsızlanıyoruz!" };
+  return { ok: true, message: status === "no" ? "Yanıtınız iletildi. Haber verdiğiniz için teşekkürler." : "Yanıtınız iletildi. Sizi aramızda görmek için sabırsızlanıyoruz!" };
 }
 
 /** Erişim kodlu genel sayfanın kilidini açar (kod, tarayıcıda çerezle hatırlanır). */
@@ -189,6 +216,28 @@ export async function updateWeddingDateTime(_: ActionState, fd: FormData): Promi
       .where(eq(s.weddingProjects.id, ctx.projectId));
     revalidatePath("/panel", "layout");
     return { ok: true, message: "Tarih güncellendi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ───────────── Davetiye tasarımı ─────────────
+
+/** Davetiye tasarım aracından gelen kartı kaydeder. Düğün sitesi henüz yoksa önce o oluşturulmalı. */
+export async function saveInvitationCard(design: unknown): Promise<ActionState> {
+  try {
+    const ctx = await assertCouple("guests", { edit: true });
+    const parsed = cardDesignSchema.safeParse(design);
+    if (!parsed.success) return { error: "Tasarım kaydedilemedi: alanları kontrol edin." };
+    const d = parsed.data;
+    if (!d.name1 && !d.name2) return { error: "En az bir isim yazın." };
+    const [inv] = await db.select({ id: s.invitations.id, slug: s.invitations.slug }).from(s.invitations).where(eq(s.invitations.projectId, ctx.projectId));
+    if (!inv) return { error: "Önce düğün sitenizi oluşturun; tasarım misafir bağlantılarına oradan eklenir." };
+    await db.update(s.invitations).set({ card: d, updatedAt: new Date() }).where(eq(s.invitations.id, inv.id));
+    revalidatePath("/panel/davetiye-tasarla");
+    revalidatePath("/panel/dugun-sitesi");
+    revalidatePath(`/dugun/${inv.slug}`);
+    return { ok: true, message: d.attach ? "Kaydedildi. Davetiye, misafirlerinizin kişiye özel bağlantısında görünecek." : "Kaydedildi. Misafir bağlantılarında gösterilmiyor." };
   } catch (e) {
     return fail(e);
   }
