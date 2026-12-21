@@ -4,6 +4,7 @@ import { TAKI_GUZELLIK } from "./taki-guzellik";
 import { HIZMET_MODELLERI } from "./hizmet";
 
 export type { KategoriModelleri, Model, ModelGrubu, ModelFiltre } from "./tipler";
+export { STIL_GORSELLERI, stilGorsel } from "./gorseller";
 
 export const KATEGORI_MODELLERI: KategoriModelleri[] = [...GIYIM, ...TAKI_GUZELLIK, ...HIZMET_MODELLERI];
 

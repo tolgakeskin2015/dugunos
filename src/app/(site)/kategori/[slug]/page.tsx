@@ -9,7 +9,7 @@ import { GuideGrid } from "@/components/public/guide";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 import { kategoriYerel } from "@/content/yerel";
 import { modellerForCategory, modellerFor } from "@/content/modeller";
-import { CategoryArticle, FaqSection, PriceBlock } from "@/components/public/geo-seo-blocks";
+import { FaqSection, PriceBlock } from "@/components/public/geo-seo-blocks";
 import { CategoryDeals, CategoryReviews, ModelTeaser, OfferedModels } from "@/components/public/model-guide";
 import { categoryFaq } from "@/lib/geo-faq";
 import { priceStats } from "@/lib/price-stats";
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
   const own = modellerFor(l.category.slug);
   const realCount = l.businesses.filter((b) => !b.isDemo).length;
   const faq = yerel
-    ? [...categoryFaq({ place: "Türkiye", title: baslik, firmCount: realCount, prices, priceFactors: yerel.fiyat, extra: yerel.sss }).map((f) => ({ s: f.s.replace(/^Türkiye (.)/, (_, ch: string) => ch.toLocaleUpperCase("tr")), c: f.c.replaceAll("Türkiye bölgesine", "Türkiye geneline").replaceAll("Türkiye bölgesinde", "Türkiye genelinde").replaceAll("Türkiye için", "Türkiye geneli için") })), ...(own?.sss ?? [])]
+    ? [...categoryFaq({ place: "Türkiye", title: baslik, firmCount: realCount, prices, priceFactors: yerel.fiyat, extra: [] }).map((f) => ({ s: f.s.replace(/^Türkiye (.)/, (_, ch: string) => ch.toLocaleUpperCase("tr")), c: f.c.replaceAll("Türkiye bölgesine", "Türkiye geneline").replaceAll("Türkiye bölgesinde", "Türkiye genelinde").replaceAll("Türkiye için", "Türkiye geneli için") })), ...(own?.sss ?? [])]
     : (own?.sss ?? []);
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
@@ -83,7 +83,6 @@ export default async function CategoryPage({ params, searchParams }: P) {
       {modelGuides.map((k) => <ModelTeaser key={k.kategori} k={k} />)}
       {own && <OfferedModels k={own} counts={offered.counts} total={offered.total} />}
       <PriceBlock place="Türkiye geneli" title={baslik} stats={prices} />
-      {yerel && <CategoryArticle c={yerel} place="" yer="Türkiye" />}
       <CategoryReviews title={`${l.category.name} için çift yorumları`} items={reviews} />
       {guides.length > 0 && (
         <section aria-labelledby="kategori-rehber" className="space-y-4 pt-4">
