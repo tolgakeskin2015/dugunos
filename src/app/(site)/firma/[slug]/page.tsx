@@ -162,7 +162,7 @@ export default async function BusinessProfile({ params }: P) {
           </div>
         </div>
         {facts.length > 0 && (
-          <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">
+          <dl className={`grid grid-cols-2 border-t border-line ${["", "sm:grid-cols-1", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-4"][facts.length]}`}>
             {facts.map((f, i) => (
               <div key={f.label} className={`px-5 py-3 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line sm:border-t-0" : ""} ${i > 0 ? "sm:border-l" : ""}`}>
                 <dt className="text-xs text-muted">{f.label}</dt>
