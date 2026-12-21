@@ -7,7 +7,7 @@ import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { CONTRACT_STATUS } from "@/lib/contracts";
 import { formatTRY } from "@/lib/money";
@@ -15,6 +15,8 @@ import { createContract, setContractStatus } from "@/server/actions/contracts";
 import { formatDate } from "@/lib/dates";
 import { uploadBusinessDocument } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
+import { CONTRACT_PLACEHOLDERS, contractTemplateFromSettings } from "@/lib/venue";
+import { saveContractTemplate } from "@/server/actions/venue";
 
 export const metadata = { title: "Sözleşmeler & Belgeler" };
 const TYPES = { faaliyet_belgesi: "İşletme / faaliyet belgesi", vergi_levhasi: "Vergi levhası", turizm_belgesi: "Turizm (TÜRSAB) belgesi", diger: "Diğer" } as const;
@@ -124,6 +126,29 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
           </div>
         )}
       </div>
+      {(ctx.role === "owner" || ctx.role === "manager") && (
+        <Card id="sablon">
+          <CardHeader title="Sözleşme şablonu (belge tasarımı)" icon="PenLine" />
+          <div className="grid gap-5 px-5 pb-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <ActionForm action={saveContractTemplate} className="space-y-3">
+              <FormAlert />
+              <Field label="Şablon metni" name="contractTemplate" hint="Süslü parantezli alanlar rezervasyon bilgileriyle otomatik doldurulur. Boş bırakıp kaydederseniz varsayılan şablona dönülür.">
+                <Textarea name="contractTemplate" rows={18} defaultValue={contractTemplateFromSettings(ctx.business.settings)} className="font-mono text-sm" />
+              </Field>
+              <SubmitButton>Şablonu kaydet</SubmitButton>
+            </ActionForm>
+            <div className="space-y-2 text-sm">
+              <p className="font-semibold">Kullanabileceğiniz alanlar</p>
+              <ul className="space-y-1 rounded-xl bg-powder-50 p-3 text-xs">
+                {Object.entries(CONTRACT_PLACEHOLDERS).map(([k, v]) => (
+                  <li key={k} className="flex justify-between gap-2"><code className="font-semibold text-plum">{`{${k}}`}</code><span className="text-right text-muted">{v}</span></li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted">Çıktıyı almak için rezervasyon detayında &quot;Sözleşme çıktısı&quot;na tıklayın. Varsayılan şablon örnek metindir; kullanmadan önce kendi hukuk danışmanınıza kontrol ettirin.</p>
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

@@ -69,7 +69,7 @@ export async function getBusinessDashboard(businessId: string) {
 export async function getCalendarItems(businessId: string, from: Date, to: Date) {
   const [res, appts] = await Promise.all([
     db
-      .select({ id: s.reservations.id, code: s.reservations.code, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, status: s.reservations.status, totalAmount: s.reservations.totalAmount, resourceName: s.bookableResources.name, customerName: s.customers.fullName, customerEmail: s.customers.email, coupleId: s.reservations.coupleId, inviteEmail: s.reservations.inviteEmail })
+      .select({ id: s.reservations.id, resourceId: s.reservations.resourceId, code: s.reservations.code, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, status: s.reservations.status, totalAmount: s.reservations.totalAmount, resourceName: s.bookableResources.name, customerName: s.customers.fullName, customerEmail: s.customers.email, coupleId: s.reservations.coupleId, inviteEmail: s.reservations.inviteEmail })
       .from(s.reservations)
       .leftJoin(s.bookableResources, eq(s.bookableResources.id, s.reservations.resourceId))
       .leftJoin(s.customers, eq(s.customers.id, s.reservations.customerId))

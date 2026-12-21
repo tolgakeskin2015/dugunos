@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { formatTRY } from "@/lib/money";
 import { requireBusiness } from "@/server/authz";
 import { customerBreakdown, monthlyReport, occupancyReport, reportTotals } from "@/server/queries/reports";
+import { salesRepPerformance } from "@/server/queries/venue";
 
 export const metadata = { title: "Raporlar & Analiz" };
 
@@ -35,7 +36,7 @@ function Kpi({ label, value, hint, icon }: { label: string; value: string; hint?
 export default async function ReportsPage() {
   const ctx = await requireBusiness(["owner", "manager", "accountant"]);
   const id = ctx.businessId;
-  const [months, occ, t, crm] = await Promise.all([monthlyReport(id, 12), occupancyReport(id, 6), reportTotals(id), customerBreakdown(id)]);
+  const [months, occ, t, crm, reps] = await Promise.all([monthlyReport(id, 12), occupancyReport(id, 6), reportTotals(id), customerBreakdown(id), salesRepPerformance(id)]);
   const year = months.reduce((a, m) => ({ collected: a.collected + m.collected, booked: a.booked + m.booked, bookedValue: a.bookedValue + m.bookedValue }), { collected: 0, booked: 0, bookedValue: 0 });
   const thisM = months[months.length - 1];
   const prevM = months[months.length - 2];
@@ -182,6 +183,31 @@ export default async function ReportsPage() {
             </tbody>
           </table>
         </div>
+      </Card>
+      <Card>
+        <CardHeader title="Satış temsilcisi performansı" icon="Target" action={{ label: "Müşterilere temsilci ata", href: "/isletme/musteriler" }} />
+        {reps.length === 0 ? (
+          <p className="px-5 pb-5 text-sm text-muted">Henüz müşteri kaydı yok. Müşteri kartlarından satış temsilcisi atadığınızda kim kaç müşteriyi kazandı burada görünür.</p>
+        ) : (
+          <div className="overflow-x-auto px-5 pb-4">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Temsilci</th><th className="text-right font-medium">Müşteri</th><th className="text-right font-medium">Açık</th><th className="text-right font-medium">Kazanılan</th><th className="text-right font-medium">Kaybedilen</th><th className="text-right font-medium">Kazanma oranı</th><th className="text-right font-medium">Rezervasyon cirosu</th></tr></thead>
+              <tbody>
+                {reps.map((r) => (
+                  <tr key={r.userId ?? "yok"} className="border-b border-line/60">
+                    <td className="py-2.5 font-medium">{r.name}</td>
+                    <td className="text-right">{r.total}</td>
+                    <td className="text-right">{r.open}</td>
+                    <td className="text-right text-success">{r.won}</td>
+                    <td className="text-right text-red-700">{r.lost}</td>
+                    <td className="text-right">{r.won + r.lost ? `%${Math.round((r.won / (r.won + r.lost)) * 100)}` : "—"}</td>
+                    <td className="text-right font-semibold">{formatTRY(r.revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
     </div>
   );

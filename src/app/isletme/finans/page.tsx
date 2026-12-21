@@ -1,7 +1,9 @@
 import { and, desc, eq, gte, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
+import Link from "next/link";
 import { Card, CardHeader } from "@/components/ui/card";
+import { FINANCE_TABS, ModuleHeader, ModuleTabs } from "@/components/panel/module-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
@@ -39,7 +41,8 @@ export default async function FinancePage() {
   const receivable = Math.max(0, contracted.total - allPaid.v);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-display text-3xl font-semibold text-plum">Ödeme & Finans</h1>
+      <ModuleHeader icon="Wallet" title="Ödeme & Finans" text="Tahsilat, vade, gider ve kârlılık takibi tek yerde." />
+      <ModuleTabs tabs={FINANCE_TABS} active="/isletme/finans" />
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ["Bu ay net tahsilat", formatTRY(month.v), "Wallet"],
@@ -61,7 +64,7 @@ export default async function FinancePage() {
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
               <table className="w-full min-w-[640px] text-sm">
-                <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Tür</th><th className="font-medium">Rezervasyon</th><th className="font-medium">Ödeyen</th><th className="font-medium">Yöntem</th><th className="text-right font-medium">Tutar</th></tr></thead>
+                <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Tür</th><th className="font-medium">Rezervasyon</th><th className="font-medium">Ödeyen</th><th className="font-medium">Yöntem</th><th className="text-right font-medium">Tutar</th><th /></tr></thead>
                 <tbody>
                   {list.map(({ p, resTitle }) => (
                     <tr key={p.id} className="border-b border-line/60">
@@ -71,6 +74,7 @@ export default async function FinancePage() {
                       <td>{p.payerLabel ?? "—"}</td>
                       <td>{p.method ? METHOD[p.method as keyof typeof METHOD] : "—"}</td>
                       <td className={`text-right font-semibold ${p.kind === "refund" ? "text-red-700" : "text-ink"}`}>{p.kind === "refund" ? "−" : ""}{formatTRY(p.amount)}</td>
+                      <td className="pl-3 text-right"><Link href={`/isletme/finans/makbuz/${p.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Makbuz</Link></td>
                     </tr>
                   ))}
                 </tbody>
