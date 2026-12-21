@@ -5,13 +5,15 @@ import { login } from "@/server/actions/auth";
 
 export const metadata: Metadata = { title: "Giriş Yap", robots: { index: false } };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; sifre?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; sifre?: string; eposta?: string }> }) {
   const sp = await searchParams;
   return (
     <>
       <h1 className="font-display text-4xl font-semibold text-plum">Tekrar hoş geldiniz</h1>
       <p className="mt-2 text-muted">Hesabınıza giriş yapın. Çiftler ve işletmeler aynı giriş ekranını kullanır.</p>
       {sp.sifre === "yenilendi" && <p className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-success">Şifreniz yenilendi. Yeni şifrenizle giriş yapabilirsiniz.</p>}
+      {sp.eposta === "dogrulandi" && <p className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-success">E-posta adresiniz doğrulandı. Teşekkürler!</p>}
+      {sp.eposta === "gecersiz" && <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Giriş yaptıktan sonra panelinizden yeni bağlantı isteyebilirsiniz.</p>}
       <ActionForm action={login} className="mt-8 space-y-4">
         <FormAlert />
         <input type="hidden" name="next" value={sp.next ?? ""} />

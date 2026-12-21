@@ -43,6 +43,7 @@ export type Viewer = {
   firstName: string;
   lastName: string;
   totpEnabled: boolean;
+  emailVerified: boolean;
   sessionId: string;
   mfaPassed: boolean;
 };
@@ -60,6 +61,7 @@ export const getSessionViewer = cache(async (): Promise<Viewer | null> => {
       accountType: users.accountType,
       status: users.status,
       totpEnabled: users.totpEnabled,
+      emailVerifiedAt: users.emailVerifiedAt,
       firstName: userProfiles.firstName,
       lastName: userProfiles.lastName,
     })
@@ -77,6 +79,7 @@ export const getSessionViewer = cache(async (): Promise<Viewer | null> => {
     firstName: r.firstName ?? "",
     lastName: r.lastName ?? "",
     totpEnabled: r.totpEnabled,
+    emailVerified: r.emailVerifiedAt != null,
     sessionId: r.sessionId,
     mfaPassed: r.mfaPassed,
   };
