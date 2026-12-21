@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { LaunchEmpty } from "@/components/public/launch-empty";
+import { GuideGrid } from "@/components/public/guide";
+import { getGuide } from "@/content/rehber";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/public/listing";
 import { DealCard } from "@/components/public/deal-card";
@@ -22,6 +23,8 @@ export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
     robots: filtered || deals.length === 0 ? { index: false, follow: true } : undefined,
   };
 }
+
+const guidesBySlug = (slugs: string[]) => slugs.map((s) => getGuide(s)).filter((g): g is NonNullable<ReturnType<typeof getGuide>> => Boolean(g));
 
 export default async function DealsPublic({ searchParams }: P) {
   const sp = await searchParams;
@@ -56,7 +59,13 @@ export default async function DealsPublic({ searchParams }: P) {
         <button className="h-10 rounded-full brand-gradient px-5 text-sm font-semibold text-white">Filtrele</button>
       </form>
       {deals.length === 0 ? (
-        <Card><EmptyState icon="Tag" title="Bu seçimde yayında kampanya yok" text="İşletmeler kampanya yayınladıkça burada listelenir. Dilerseniz doğrudan teklif isteyerek fiyat karşılaştırabilirsiniz." action={<ButtonLink href="/ara" size="sm">Firma ara</ButtonLink>} /></Card>
+        <>
+          <LaunchEmpty icon="Tag" title="Bu seçimde yayında kampanya yok" text="Kampanyalar yalnızca doğrulanmış işletmeler yayımladığında, bitiş tarihi ve koşullarıyla listelenir. Dilerseniz filtreleri değiştirin ya da doğrudan teklif isteyerek fiyatları karşılaştırın." actions={<><ButtonLink href="/ara">Firma ara</ButtonLink><ButtonLink href="/kampanyalar" variant="outline">Filtreleri temizle</ButtonLink></>} />
+          <section aria-label="Daha uygun fiyat için" className="space-y-4 pt-6">
+            <h2 className="font-display text-2xl font-semibold text-plum">Daha uygun fiyat için</h2>
+            <GuideGrid items={guidesBySlug(["dugun-firmalariyla-pazarlik", "dugun-iptalinde-kapora-iadesi", "dugun-sozlesmesi-nelere-dikkat"])} />
+          </section>
+        </>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {deals.map((r) => (

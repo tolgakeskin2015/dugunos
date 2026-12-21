@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { LaunchEmpty } from "@/components/public/launch-empty";
 import { breadcrumbJsonLd, jsonLdString } from "@/lib/breadcrumbs";
 import { env } from "@/lib/env";
 import { DemoBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { ButtonLink } from "@/components/ui/button";
 import type { PublicBusinessCard } from "@/server/queries/public";
@@ -27,19 +27,17 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
 export function BusinessGrid({ items, emptyTitle, emptyText }: { items: PublicBusinessCard[]; emptyTitle: string; emptyText: string }) {
   if (items.length === 0)
     return (
-      <Card>
-        <EmptyState
-          icon="Store"
-          title={emptyTitle}
-          text={emptyText}
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <ButtonLink href="/kayit/cift" size="sm">Ücretsiz plan oluştur</ButtonLink>
-              <ButtonLink href="/kayit/isletme" size="sm" variant="outline">İşletmenizi ekleyin</ButtonLink>
-            </div>
-          }
-        />
-      </Card>
+      <LaunchEmpty
+        icon="Store"
+        title={emptyTitle}
+        text={emptyText}
+        actions={
+          <>
+            <ButtonLink href="/kayit/cift">Ücretsiz plan oluştur</ButtonLink>
+            <ButtonLink href="/kayit/isletme" variant="outline">İşletmenizi ekleyin</ButtonLink>
+          </>
+        }
+      />
     );
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
