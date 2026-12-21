@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { BusinessBand, FreeTools, GuidesTeaser, HowItWorks, PopularCities } from "@/components/home/home-sections";
 import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { SearchPanel } from "@/components/home/search-panel";
-import { BusinessBand, FreeTools, GuidesTeaser, HowItWorks, PopularCities } from "@/components/home/home-sections";
 import { formatTRY } from "@/lib/money";
 import { getCities, getHomePackages, getPublicStats, getSiteContent } from "@/server/queries/public";
 
