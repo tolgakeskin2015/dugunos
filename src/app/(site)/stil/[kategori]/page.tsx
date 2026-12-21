@@ -1,3 +1,4 @@
+import { isCatalogCategory } from "@/lib/model-catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -102,6 +103,7 @@ export default async function ModelHub({ params }: P) {
           <p className="mt-1 text-sm text-ink/80">Ücretsiz hesabınızla tarih ve beklentinizi yazın; doğrulanmış işletmelerden gelen teklifleri tek ekranda karşılaştırın.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {isCatalogCategory(slug) && <ButtonLink href={`/modeller?kategori=${slug}`} variant="soft">Mağazalardaki modeller</ButtonLink>}
           <ButtonLink href={`/kategori/${slug}`}>{c.cat.name} işletmeleri</ButtonLink>
           <ButtonLink href="/stil-testi" variant="outline">Stil testini çöz</ButtonLink>
         </div>

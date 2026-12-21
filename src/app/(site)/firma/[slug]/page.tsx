@@ -24,6 +24,8 @@ import { PRICE_UNIT_LABEL } from "@/lib/search";
 import { PackageCard } from "@/components/public/package-card";
 import { PRICE_SUFFIX, PRICING_MODELS } from "@/lib/catalog";
 import { listPublicPackages, listPublicServices } from "@/server/queries/catalog";
+import { favoriteModelIds, listPublicModels } from "@/server/queries/models";
+import { ModelCard } from "@/components/public/model-card";
 import { getPublicPartners } from "@/server/queries/business";
 import { businessResponseHours } from "@/server/queries/search";
 import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
@@ -74,16 +76,18 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
-  const [responseHours, favRow, deals, stories, services, pkgs, partners] = await Promise.all([
+  const [responseHours, favRow, deals, stories, services, pkgs, models, partners] = await Promise.all([
     businessResponseHours(b.id),
     viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
     liveDealsForBusiness(b.id),
     listPublishedRealWeddings({ businessId: b.id, limit: 4 }),
     listPublicServices(b.id),
     listPublicPackages({ businessId: b.id, limit: 12 }),
+    listPublicModels({ businessId: b.id, limit: 12 }),
     getPublicPartners(b.id),
   ]);
   const isFav = favRow.length > 0;
+  const modelFavs = models.length && viewer?.accountType === "couple" ? await favoriteModelIds([viewer.id]) : new Set<string>();
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
   const canRequest = Boolean(cc && hasCoupleScope(cc, "offers") && (cc.role === "partner" || cc.canEdit));
   const [cities, project] = canRequest
@@ -156,6 +160,12 @@ export default async function BusinessProfile({ params }: P) {
             <Card id="paketler">
               <CardHeader title="Paketler" icon="Gift" />
               <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{pkgs.map((p) => <PackageCard key={p.id} p={p} showBusiness={false} />)}</div>
+            </Card>
+          )}
+          {models.length > 0 && (
+            <Card id="modeller">
+              <CardHeader title="Modeller" icon="Shirt" action={{ label: "Kataloğu gör", href: `/modeller?kategori=${models[0].attrs.catalog}` }} />
+              <div className="grid grid-cols-2 gap-3 px-5 pb-5 md:grid-cols-3">{models.map((m) => <ModelCard key={m.id} m={m} fav={modelFavs.has(m.id)} canFav={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}%23modeller`} showStore={false} />)}</div>
             </Card>
           )}
           {services.length > 0 && (
