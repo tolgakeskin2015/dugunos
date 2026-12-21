@@ -32,7 +32,7 @@ export type PublicPackage = {
  * Yayındaki paketler: yalnızca onaylı işletmelerin "active" paketleri; demo paketler yalnızca demo ortamında.
  * businessId verilirse o işletmenin paketleri (firma profili).
  */
-export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; kind?: string; id?: string; limit?: number } = {}): Promise<PublicPackage[]> {
+export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; kind?: string; id?: string; limit?: number; preview?: boolean } = {}): Promise<PublicPackage[]> {
   const rows = await db
     .select({ p: s.packages, businessName: s.businesses.displayName, businessSlug: s.businesses.slug, city: s.cities.name, category: s.categories.name })
     .from(s.packages)
@@ -41,9 +41,10 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
     .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
     .where(
       and(
-        eq(s.packages.status, "active"),
-        eq(s.businesses.status, "approved"),
-        isDemoEnv ? undefined : eq(s.packages.isDemo, false),
+        // Önizleme: işletme kendi taslak/yayından alınmış paketini görebilsin (çağıran üyeliği doğrular)
+        opts.preview ? undefined : eq(s.packages.status, "active"),
+        opts.preview ? undefined : eq(s.businesses.status, "approved"),
+        isDemoEnv || opts.preview ? undefined : eq(s.packages.isDemo, false),
         opts.businessId ? eq(s.packages.ownerBusinessId, opts.businessId) : undefined,
         opts.cityId ? eq(s.businesses.cityId, opts.cityId) : undefined,
         opts.tier ? eq(s.packages.tier, opts.tier) : undefined,
@@ -92,6 +93,20 @@ export async function getPublicPackage(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const [p] = await listPublicPackages({ id, limit: 1 });
   return p ?? null;
+}
+
+/** İşletme üyesinin kendi paketini (taslak dahil) önizlemesi; üye değilse null. */
+export async function getOwnPackagePreview(id: string, userId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const [own] = await db
+    .select({ status: s.packages.status })
+    .from(s.packages)
+    .innerJoin(s.businessMembers, eq(s.businessMembers.businessId, s.packages.ownerBusinessId))
+    .where(and(eq(s.packages.id, id), eq(s.businessMembers.userId, userId)))
+    .limit(1);
+  if (!own) return null;
+  const [p] = await listPublicPackages({ id, limit: 1, preview: true });
+  return p ? { ...p, status: own.status } : null;
 }
 
 /** Firma profilinde gösterilen yayındaki hizmetler. */
