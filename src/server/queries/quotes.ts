@@ -105,7 +105,7 @@ export async function listBusinessTenders(businessId: string) {
 /** İşletme yalnızca kendisine iletilen talebi ve kendi teklifini görür; rakip teklifler görünmez. */
 export async function getBusinessTender(businessId: string, tenderId: string) {
   const [row] = await db
-    .select({ t: s.tenders, r: s.requests, couple: s.couples.displayName, category: s.categories.name, city: s.cities.name, district: s.districts.name })
+    .select({ t: s.tenders, r: s.requests, couple: s.couples.displayName, category: s.categories.name, categoryId: s.categories.id, city: s.cities.name, district: s.districts.name })
     .from(s.tenders)
     .innerJoin(s.requests, eq(s.requests.id, s.tenders.requestId))
     .innerJoin(s.couples, eq(s.couples.id, s.requests.coupleId))

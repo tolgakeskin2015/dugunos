@@ -27,7 +27,7 @@ export const COUPLE_NAV: NavItem[] = [
   { href: "/panel/gercek-dugunumuz", label: "Gerçek Düğünümüz", icon: "Camera" },
   { href: "/panel/mesajlar", label: "Mesajlarım", icon: "MessageSquare", scope: "offers", badgeKey: "messages" },
   { href: "/panel/notlar", label: "Notlarım", icon: "StickyNote" },
-  { href: "/panel/asistan", label: "Yapay Zekâ Asistanı", icon: "Bot", soon: true },
+  { href: "/panel/asistan", label: "Akıllı Asistan", icon: "Sparkles" },
   { href: "/panel/ayarlar", label: "Ayarlar", icon: "Settings" },
 ];
 
