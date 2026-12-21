@@ -4,13 +4,13 @@ import type { KategoriModelleri } from "./tipler";
 export const GIYIM: KategoriModelleri[] = [
   {
     kategori: "gelinlik",
-    baslik: "Gelinlik Modelleri",
-    kisa: "gelinlik modelleri",
+    baslik: "Gelinlik Stil Rehberi",
+    kisa: "gelinlik stilleri",
     ozet:
-      "Gelinlik modelleri etek kesimi, yaka, kol ve tarza göre ayrılır. Aşağıdaki rehber her modelin nasıl bir siluet verdiğini, hangi düğüne ve vücut yapısına yakıştığını ve provada neye bakmanız gerektiğini anlatır. Beğendiğiniz modelin yanındaki bağlantıyla o modeli sunan doğrulanmış mağazaları görebilirsiniz.",
+      "Bir gelinliği dört kararda düşünebilirsiniz: eteğin nasıl düştüğü, yakanın yüzünüzü nasıl çerçevelediği, kolun ne kadarını örttüğü ve tarzınızın ne istediği. Her stilin kartında kime yakıştığını ve provada neyi denemeniz gerektiğini bulacaksınız; beğendiğiniz stili profiline eklemiş doğrulanmış mağazalar da stil sayfasında listelenir.",
     gruplar: [
       {
-        baslik: "Kesime göre gelinlik modelleri",
+        baslik: "Siluet: eteğin düşüşü",
         aciklama: "Etek kesimi gelinliğin genel siluetini belirler; ilk karar genellikle burada verilir.",
         modeller: [
           {
@@ -26,7 +26,7 @@ export const GIYIM: KategoriModelleri[] = [
             slug: "a-kesim",
             ad: "A Kesim Gelinlik",
             ozet: "Belden aşağı doğru düzgünce genişleyen, harf biçimindeki eteğiyle en çok vücut tipine uyum sağlayan modeldir. Prenses kadar hacimli değildir; hem zarif hem rahat bir görünüm sunar.",
-            uygun: ["Hemen her mekân ve mevsim", "Kalçasını dengelemek isteyen armut vücut tipleri", "Hareket rahatlığından ödün vermek istemeyenler"],
+            uygun: ["Hemen her mekân ve mevsim", "Kalçası omuzlarından geniş, alt bedenini hafifletmek isteyen gelinler", "Hareket rahatlığından ödün vermek istemeyenler"],
             ipucu: ["Kumaş seçimi modelin karakterini değiştirir: tülde romantik, satende sade ve şık durur.", "Bel çizgisinin tam doğru yerde olması için provada oturarak da kontrol edin."],
             rehber: "a-kesim-gelinlik",
             filtre: { etek: "a" },
@@ -35,7 +35,7 @@ export const GIYIM: KategoriModelleri[] = [
             slug: "balik",
             ad: "Balık Gelinlik",
             ozet: "Göğüs, bel ve kalçayı sararak diz hizasında ya da biraz üstünde açılan modeldir. Vücut hatlarını belirgin biçimde öne çıkarır; iddialı ve şık bir görünüm sunar.",
-            uygun: ["Kum saati vücut tipleri ve hatlarını göstermek isteyen gelinler", "Akşam düğünleri, otel ve şık salonlar", "Modern ve iddialı bir tarz arayanlar"],
+            uygun: ["Omuz ve kalçası dengeli, belini ve hatlarını göstermek isteyen gelinler", "Akşam düğünleri, otel ve şık salonlar", "Modern ve iddialı bir tarz arayanlar"],
             ipucu: ["Dizden aşağısı dar olduğu için dans ve merdiven için provada adım genişliğini deneyin.", "Gün boyu rahat olmak isteyenler için çıkarılabilir etek ya da ikinci elbise düşünülebilir.", "Korsenin destekli olması uzun gecede duruşu korur."],
             rehber: "balik-gelinlik",
             filtre: { etek: "balik" },
@@ -61,7 +61,7 @@ export const GIYIM: KategoriModelleri[] = [
         ],
       },
       {
-        baslik: "Yakaya göre gelinlik modelleri",
+        baslik: "Yaka çizgisi",
         aciklama: "Yaka yüz, boyun ve omuz hattını çerçeveler; kolye ve saç modeli seçimini de belirler.",
         modeller: [
           {
@@ -130,7 +130,7 @@ export const GIYIM: KategoriModelleri[] = [
         ],
       },
       {
-        baslik: "Kola göre gelinlik modelleri",
+        baslik: "Kol detayı",
         modeller: [
           {
             slug: "askili",
@@ -171,7 +171,7 @@ export const GIYIM: KategoriModelleri[] = [
         ],
       },
       {
-        baslik: "Tarza ve ihtiyaca göre",
+        baslik: "Tarz, inanç ve bütçe ihtiyacı",
         modeller: [
           {
             slug: "tesettur",
@@ -248,14 +248,14 @@ export const GIYIM: KategoriModelleri[] = [
       },
     ],
     secim: {
-      baslik: "Vücut tipine göre gelinlik seçimi",
+      baslik: "Beden yapınıza göre siluet eşleştirme",
       maddeler: [
-        { ad: "Kum saati", metin: "Omuz ve kalçası dengeli, beli belirgin gelinlerde balık, düz kesim ve A kesim modeller hatları güzelce takip eder." },
-        { ad: "Armut", metin: "Kalçası omuzlarına göre daha geniş gelinlerde A kesim ve prenses etekler alt bedeni dengeler; kayık yaka ve straplez üst bedeni öne çıkarır." },
-        { ad: "Elma", metin: "Orta bölgesi belirgin gelinlerde empire ve A kesim modeller, V yaka ve destekli korse dengeli bir siluet verir." },
-        { ad: "Ters üçgen", metin: "Omuzları kalçasından geniş gelinlerde hacimli etekler ve V ya da halter yaka omuz ile kalça arasında denge kurar." },
-        { ad: "Dikdörtgen", metin: "Bel hattı az belirgin gelinlerde kemer, drape ve korse detayları bel çizgisi oluşturur; prenses ve balık kesim siluete hareket katar." },
-        { ad: "Minyon ve uzun boylu", metin: "Minyon gelinlerde yüksek bel ve dikey detaylar boyu uzun gösterir; uzun boylu gelinler ise hacimli etek ve kuyruğu rahatça taşır." },
+        { ad: "Omuz ve kalça aynı genişlikte, bel belirgin", metin: "Vücuda yakın siluetler, yani balık ve düz kesim, bu dengeyi olduğu gibi gösterir. Daha rahat bir alternatif isteyenler A kesimle aynı oranı yumuşak bir çizgiyle yakalar." },
+        { ad: "Kalça omuzlardan geniş", metin: "Belden açılan A kesim ya da prenses etek alt bedeni hafifletir. Dikkati yukarı taşıyan kayık yaka ya da straplez, üst ve alt beden arasında dengeyi tamamlar." },
+        { ad: "Bel ve göbek bölgesi belirgin", metin: "Göğüs altından dökülen empire kesim ve hafif bir V yaka gövdeyi uzun gösterir. Destekli bir korse duruşu toparlar ve gün boyu rahatlık sağlar." },
+        { ad: "Omuzlar kalçadan geniş", metin: "Hacimli bir etek alt bedene ağırlık kazandırır. V ya da halter yaka omuz çizgisini yumuşatır; omuz yastığı ya da kabarık kol bu yapıda pek önerilmez." },
+        { ad: "Bel çizgisi düz", metin: "Kemer, drape ya da korse dikişleri bel izlenimi yaratır. Hareketli, katlı etekler düz bir siluete kıvrım ve akış katar." },
+        { ad: "Boy uzunluğu", metin: "Minyon gelinlerde yüksek bel ve dikey dikiş çizgileri boyu uzatır, hacmi kontrollü etekler orantıyı korur. Uzun boylu gelinler ise hacimli etek ve uzun kuyruğu rahatça taşır." },
       ],
     },
     sss: [
@@ -267,13 +267,13 @@ export const GIYIM: KategoriModelleri[] = [
   },
   {
     kategori: "damatlik",
-    baslik: "Damatlık Modelleri",
-    kisa: "damatlık modelleri",
+    baslik: "Damatlık Stil Rehberi",
+    kisa: "damatlık stilleri",
     ozet:
       "Damatlık seçimi smokin, takım elbise ve frak gibi ana modellerle başlar; ardından kesim, yaka, renk ve aksesuarlar gelir. Bu rehber her modelin hangi düğüne yakıştığını ve provada nelere bakmanız gerektiğini anlatır.",
     gruplar: [
       {
-        baslik: "Ana damatlık modelleri",
+        baslik: "Kıyafet türü",
         modeller: [
           {
             slug: "smokin",
@@ -318,7 +318,7 @@ export const GIYIM: KategoriModelleri[] = [
         ],
       },
       {
-        baslik: "Kesim ve yaka",
+        baslik: "Kalıp ve yaka",
         modeller: [
           {
             slug: "slim-fit",
@@ -356,7 +356,7 @@ export const GIYIM: KategoriModelleri[] = [
       },
     ],
     secim: {
-      baslik: "Vücut tipine göre damatlık",
+      baslik: "Duruşa ve boya göre damatlık eşleştirme",
       maddeler: [
         { ad: "İnce ve uzun", metin: "Yelekli üç parça ve kruvaze ceketler gövdeye hacim katar; açık renkler ve desenler de dengeler." },
         { ad: "Kısa boylu", metin: "Tek renk takım, sivri yaka ve paçası kırılmayan pantolon boyu uzun gösterir." },
@@ -372,8 +372,8 @@ export const GIYIM: KategoriModelleri[] = [
   },
   {
     kategori: "nisanlik",
-    baslik: "Nişanlık ve Kınalık Modelleri",
-    kisa: "nişanlık ve kınalık modelleri",
+    baslik: "Nişan ve Kına Kıyafeti Rehberi",
+    kisa: "nişan ve kına kıyafetleri",
     ozet:
       "Söz, nişan ve kına gecesi için seçilen elbiseler gelinlikten bağımsız kendi tarzını taşır. Bu rehberde nişan elbisesi, kına kaftanı ve bindallı gibi modelleri, hangi geceye yakıştıklarını ve seçerken nelere dikkat edileceğini bulacaksınız.",
     gruplar: [
@@ -443,8 +443,8 @@ export const GIYIM: KategoriModelleri[] = [
   },
   {
     kategori: "abiye",
-    baslik: "Abiye Modelleri",
-    kisa: "abiye modelleri",
+    baslik: "Davet Kıyafeti (Abiye) Rehberi",
+    kisa: "abiye türleri",
     ozet:
       "Abiye; gelinin ikinci elbisesi, nişan, kına ve düğün misafirleri için geniş bir yelpazedir. Bu rehber abiye modellerini davetin türüne göre anlatır ve seçerken kıyafet kodunu nasıl okuyacağınızı gösterir.",
     gruplar: [

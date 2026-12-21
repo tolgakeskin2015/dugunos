@@ -4,8 +4,8 @@ import type { KategoriModelleri } from "./tipler";
 export const TAKI_GUZELLIK: KategoriModelleri[] = [
   {
     kategori: "alyans",
-    baslik: "Alyans Modelleri",
-    kisa: "alyans modelleri",
+    baslik: "Alyans Seçim Rehberi",
+    kisa: "alyans türleri",
     ozet:
       "Alyans her gün takılacağı için modelin hem göze hem ele uyması gerekir. Bu rehber alyans modellerini yüzey, renk ve taş tercihine göre anlatır; ölçü, ayar ve bakım konusunda neye dikkat edeceğinizi gösterir.",
     gruplar: [
@@ -35,8 +35,8 @@ export const TAKI_GUZELLIK: KategoriModelleri[] = [
   },
   {
     kategori: "kuyumcu",
-    baslik: "Nişan Yüzüğü Modelleri",
-    kisa: "nişan yüzüğü modelleri",
+    baslik: "Nişan Yüzüğü Rehberi",
+    kisa: "yüzük türleri",
     ozet:
       "Nişan yüzüğü ve tek taş seçerken taşın kesimi, yuvası ve maden rengi birlikte düşünülür. Bu rehber en bilinen yüzük modellerini ve hangi ele, hangi tarza yakıştıklarını anlatır.",
     gruplar: [
@@ -56,8 +56,8 @@ export const TAKI_GUZELLIK: KategoriModelleri[] = [
   },
   {
     kategori: "kuafor",
-    baslik: "Gelin Saçı Modelleri",
-    kisa: "gelin saçı modelleri",
+    baslik: "Gelin Saçı Stil Rehberi",
+    kisa: "saç stilleri",
     ozet:
       "Gelin saçı; gelinliğin yakası, duvak, saç uzunluğu ve düğünün süresiyle birlikte seçilir. Bu rehber topuzdan açık dalgalara kadar gelin saçı modellerini, hangi gelinliğe yakıştıklarını ve deneme saçında nelere bakmanız gerektiğini anlatır.",
     gruplar: [
@@ -80,8 +80,8 @@ export const TAKI_GUZELLIK: KategoriModelleri[] = [
   },
   {
     kategori: "makyaj",
-    baslik: "Gelin Makyajı Modelleri",
-    kisa: "gelin makyajı modelleri",
+    baslik: "Gelin Makyajı Stil Rehberi",
+    kisa: "makyaj stilleri",
     ozet:
       "Gelin makyajı ten rengi, düğünün saati, ışık ve fotoğraf çekimiyle birlikte planlanır. Bu rehber doğal makyajdan belirgin göz makyajına kadar gelin makyajı stillerini ve deneme makyajında nelere bakmanız gerektiğini anlatır.",
     gruplar: [

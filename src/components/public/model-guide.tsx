@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { Stars } from "@/components/reviews/review-ui";
 import { DealCard } from "@/components/public/deal-card";
-import { tumModeller, type KategoriModelleri, type Model } from "@/content/modeller";
+import { stilGorsel, tumModeller, type KategoriModelleri, type Model } from "@/content/modeller";
 import { formatDate } from "@/lib/dates";
 import type { CategoryReview } from "@/server/queries/kategori-icerik";
 
@@ -18,11 +18,13 @@ export function modelCountKey(m: Model): string | null {
 /** "En çok sunulan" bloğu için en az bu kadar işletme veri girmiş olmalı; aksi hâlde blok hiç gösterilmez. */
 export const OFFERED_MIN_FIRMS = 3;
 
-export const modelHref = (k: KategoriModelleri, m: Model) => `/kategori/${k.kategori}/modeller/${m.slug}`;
+export const modelHref = (k: KategoriModelleri, m: Model) => `/stil/${k.kategori}/${m.slug}`;
 
 /** Kategori sayfasındaki tanıtım: model adları, kısa tanım ve rehbere bağlantı. */
 export function ModelTeaser({ k }: { k: KategoriModelleri }) {
   const all = tumModeller(k);
+  // Kartlar dengeli görünsün: görseller yalnızca gösterilen tüm modellerin görseli varsa çıkar
+  const withImages = all.slice(0, 8).every((m) => stilGorsel(k.kategori, m.slug));
   return (
     <section aria-labelledby={`modeller-${k.kategori}`} className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -30,16 +32,20 @@ export function ModelTeaser({ k }: { k: KategoriModelleri }) {
           <h2 id={`modeller-${k.kategori}`} className="font-display text-2xl font-semibold text-plum">{k.baslik}</h2>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-muted">{k.ozet}</p>
         </div>
-        <Link href={`/kategori/${k.kategori}/modeller`} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+        <Link href={`/stil/${k.kategori}`} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand hover:underline">
           Tüm {k.kisa} <Icon name="ArrowRight" className="size-4" />
         </Link>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {all.slice(0, 8).map((m) => (
           <li key={m.slug}>
-            <Link href={modelHref(k, m)} className="group flex h-full flex-col rounded-2xl border border-line bg-white p-4 transition hover:border-brand/40 hover:shadow-[var(--shadow-soft)]">
-              <span className="font-semibold text-ink group-hover:text-brand">{m.ad}</span>
-              <span className="mt-1 line-clamp-3 text-sm leading-6 text-ink/70">{m.ozet}</span>
+            <Link href={modelHref(k, m)} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-brand/40 hover:shadow-[var(--shadow-soft)]">
+              {withImages && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={stilGorsel(k.kategori, m.slug)!} alt={m.ad} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              )}
+              <span className="px-4 pt-4 font-semibold text-ink group-hover:text-brand">{m.ad}</span>
+              <span className="mt-1 line-clamp-3 px-4 pb-4 text-sm leading-6 text-ink/70">{m.ozet}</span>
             </Link>
           </li>
         ))}
@@ -49,9 +55,13 @@ export function ModelTeaser({ k }: { k: KategoriModelleri }) {
 }
 
 /** Rehber sayfasındaki ayrıntılı model kartı. */
-export function ModelCard({ k, m, count }: { k: KategoriModelleri; m: Model; count?: number | null }) {
+export function ModelCard({ k, m, count, showImage = true }: { k: KategoriModelleri; m: Model; count?: number | null; showImage?: boolean }) {
   return (
     <article id={m.slug} className="flex h-full scroll-mt-24 flex-col rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)]">
+      {showImage && stilGorsel(k.kategori, m.slug) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={stilGorsel(k.kategori, m.slug)!} alt={m.ad} loading="lazy" className="-mx-5 -mt-5 mb-4 aspect-[4/3] w-[calc(100%+2.5rem)] max-w-none rounded-t-2xl object-cover" />
+      )}
       <h3 className="font-display text-xl font-semibold text-plum">
         <Link href={modelHref(k, m)} className="hover:text-brand">{m.ad}</Link>
       </h3>

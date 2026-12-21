@@ -63,7 +63,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       ...ACADEMY.map((a) => ({ url: `${base}/akademi/${a.slug}`, lastModified: new Date(a.updated), images: [`${base}${a.image}`] })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
       // Model ve tür rehberleri (kalıcı içerik); tek tek model sayfaları firma sayısına bağlı olduğundan haritaya girmez
-      ...KATEGORI_MODELLERI.map((k) => ({ url: `${base}/kategori/${k.kategori}/modeller` })),
+      ...KATEGORI_MODELLERI.map((k) => ({ url: `${base}/stil/${k.kategori}` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),
       ...pages.map((p) => ({ url: `${base}/${p.section}/${p.slug}`, lastModified: p.updatedAt ?? undefined })),
       ...stories.map((r) => ({ url: `${base}/gercek-dugunler/${r.slug}`, lastModified: r.updatedAt })),

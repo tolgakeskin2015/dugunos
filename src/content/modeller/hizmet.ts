@@ -4,8 +4,8 @@ import type { KategoriModelleri } from "./tipler";
 export const HIZMET_MODELLERI: KategoriModelleri[] = [
   {
     kategori: "davetiye",
-    baslik: "Davetiye Modelleri",
-    kisa: "davetiye modelleri",
+    baslik: "Davetiye Stil Rehberi",
+    kisa: "davetiye stilleri",
     ozet: "Davetiye, misafirlerin düğününüzle ilk tanıştığı yerdir. Bu rehber klasik, modern, kutulu ve dijital davetiye modellerini; hangi düğün tarzına yakıştıklarını ve baskı öncesi nelere dikkat edileceğini anlatır.",
     gruplar: [
       {
@@ -26,8 +26,8 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
   },
   {
     kategori: "nikah-sekeri",
-    baslik: "Nikâh Şekeri Modelleri",
-    kisa: "nikâh şekeri modelleri",
+    baslik: "Nikâh Şekeri Fikir Rehberi",
+    kisa: "nikâh şekeri fikirleri",
     ozet: "Nikâh şekeri, misafirlere teşekkür etmenin küçük ama akılda kalan bir yoludur. Bu rehber klasik şekerlerden tohum kartlarına kadar nikâh şekeri türlerini ve seçerken nelere dikkat edileceğini anlatır.",
     gruplar: [
       {
@@ -45,8 +45,8 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
   },
   {
     kategori: "dugun-pastasi",
-    baslik: "Düğün Pastası Modelleri",
-    kisa: "düğün pastası modelleri",
+    baslik: "Düğün Pastası Stil Rehberi",
+    kisa: "pasta stilleri",
     ozet: "Düğün pastası; düğünün tarzı, misafir sayısı ve mevsimle birlikte seçilir. Bu rehber katlı pastalardan naked cake ve tatlı masasına kadar düğün pastası türlerini anlatır.",
     gruplar: [
       {
@@ -82,8 +82,8 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
   },
   {
     kategori: "cicekci",
-    baslik: "Gelin Buketi Modelleri",
-    kisa: "gelin buketi modelleri",
+    baslik: "Gelin Buketi Stil Rehberi",
+    kisa: "buket stilleri",
     ozet: "Gelin buketi gelinliğin siluetini ve düğünün tarzını tamamlar. Bu rehber buket biçimlerini ve en bilinen çiçek seçeneklerini anlatır.",
     gruplar: [
       {
