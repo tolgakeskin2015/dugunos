@@ -21,6 +21,10 @@ import { QuoteRequestForm } from "@/components/quotes/request-form";
 import { FavoriteButton } from "@/components/search/result-card";
 import { formatTRY } from "@/lib/money";
 import { PRICE_UNIT_LABEL } from "@/lib/search";
+import { PackageCard } from "@/components/public/package-card";
+import { PRICE_SUFFIX, PRICING_MODELS } from "@/lib/catalog";
+import { listPublicPackages, listPublicServices } from "@/server/queries/catalog";
+import { getPublicPartners } from "@/server/queries/business";
 import { businessResponseHours } from "@/server/queries/search";
 import { getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { getCities } from "@/server/queries/public";
@@ -70,11 +74,14 @@ export default async function BusinessProfile({ params }: P) {
   if (!r) notFound();
   const { b, city, district, category } = r;
   const viewer = await getViewer();
-  const [responseHours, favRow, deals, stories] = await Promise.all([
+  const [responseHours, favRow, deals, stories, services, pkgs, partners] = await Promise.all([
     businessResponseHours(b.id),
     viewer?.accountType === "couple" ? db.select({ id: s.favorites.id }).from(s.favorites).where(and(eq(s.favorites.userId, viewer.id), eq(s.favorites.targetType, "business"), eq(s.favorites.targetId, b.id))) : Promise.resolve([]),
     liveDealsForBusiness(b.id),
     listPublishedRealWeddings({ businessId: b.id, limit: 4 }),
+    listPublicServices(b.id),
+    listPublicPackages({ businessId: b.id, limit: 12 }),
+    getPublicPartners(b.id),
   ]);
   const isFav = favRow.length > 0;
   const cc = viewer?.accountType === "couple" ? await loadCoupleContext(viewer) : null;
@@ -145,6 +152,36 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             )}
           </Card>
+          {pkgs.length > 0 && (
+            <Card id="paketler">
+              <CardHeader title="Paketler" icon="Gift" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{pkgs.map((p) => <PackageCard key={p.id} p={p} showBusiness={false} />)}</div>
+            </Card>
+          )}
+          {services.length > 0 && (
+            <Card id="hizmetler">
+              <CardHeader title="Hizmetler ve fiyatlar" icon="ListChecks" />
+              <ul className="divide-y divide-line px-5 pb-3">
+                {services.map((sv) => {
+                  const weekend = (sv.priceRules as { kind?: string; amount?: number }[]).find((x) => x.kind === "weekend")?.amount;
+                  return (
+                    <li key={sv.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-ink">{sv.name}</p>
+                        <p className="text-xs text-muted">{sv.category} · {PRICING_MODELS[sv.pricingModel as keyof typeof PRICING_MODELS] ?? ""}{sv.minGuests || sv.maxGuests ? ` · ${sv.minGuests ?? 1}–${sv.maxGuests ?? "∞"} kişi` : ""}</p>
+                        {sv.description && <p className="mt-1 text-sm whitespace-pre-line text-ink">{sv.description}</p>}
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-plum">{sv.basePrice ? `${formatTRY(sv.basePrice)}${PRICE_SUFFIX[sv.pricingModel] ?? ""}` : "Teklifle"}</p>
+                        {weekend ? <p className="text-xs text-muted">Hafta sonu {formatTRY(weekend)}</p> : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir; kesin fiyat tarih, kişi sayısı ve kapsama göre teklifte netleşir.</p>
+            </Card>
+          )}
           {r.gallery.length > 0 && (
             <Card>
               <CardHeader title="Galeri" icon="Image" />
@@ -160,6 +197,22 @@ export default async function BusinessProfile({ params }: P) {
             <Card>
               <CardHeader title="Yer aldığı gerçek düğünler" icon="Camera" />
               <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
+            </Card>
+          )}
+          {partners.filter((p) => isDemoEnv || !p.isDemo).length > 0 && (
+            <Card>
+              <CardHeader title="Birlikte çalıştığı işletmeler" icon="Handshake" />
+              <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
+                {partners.filter((p) => isDemoEnv || !p.isDemo).map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/firma/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-brand/40 hover:bg-powder-50">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-powder font-display text-lg font-bold text-brand">{p.name.slice(0, 1)}</span>
+                      <span className="min-w-0"><span className="block truncate font-medium text-ink">{p.name}</span><span className="text-xs text-muted">{p.category} · {p.city}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">İki işletme de karşılıklı onay verdiğinde listelenir. Ücretli öne çıkarma değildir.</p>
             </Card>
           )}
           <Card>

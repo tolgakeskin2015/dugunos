@@ -13,6 +13,7 @@ import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 import { formatDate } from "@/lib/dates";
+import { syncCrm } from "@/server/crm-sync";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
 import { logReservationEvent } from "@/server/reservations";
@@ -112,6 +113,7 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
         .returning({ id: s.requests.id });
       const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId: d.categoryId, budget }).returning({ id: s.requestItems.id });
       await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
+      await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: d.eventDate ?? null, note: "DüğünOS teklif talebi" });
       return req.id;
     });
     const catName = (parent ?? child)!.name;
@@ -152,6 +154,7 @@ export async function respondToBid(fd: FormData) {
     const reason = z.enum(Object.keys(REJECT_REASONS) as [RejectReason, ...RejectReason[]]).nullable().catch(null).parse(fd.get("reason") || null);
     const note = maskContactInfo(String(fd.get("note") ?? "").trim().slice(0, 300)).text.slice(0, 300) || null;
     await db.update(s.bids).set({ status: "rejected", rejectReason: reason, rejectNote: note }).where(eq(s.bids.id, id));
+    await syncCrm(db, { businessIds: [row.bid.businessId], coupleId: ctx.coupleId, stage: "lost" });
     const [tender] = await db.select({ id: s.tenders.id }).from(s.tenders).where(and(eq(s.tenders.requestId, row.req.id), eq(s.tenders.businessId, row.bid.businessId)));
     await notifyBusiness(row.bid.businessId, {
       type: "new_bid",
@@ -184,6 +187,8 @@ export async function respondToBid(fd: FormData) {
       createdBy: ctx.viewer.id,
     }).returning({ id: s.reservations.id });
     await logReservationEvent(tx, { reservationId: created.id, actorUserId: ctx.viewer.id, side: "couple", kind: "created", to: "pending", note: "Çift teklifi kabul etti; firma onayı bekleniyor." });
+    await syncCrm(tx, { businessIds: [row.bid.businessId], coupleId: ctx.coupleId, stage: "won", eventDate: day });
+    await syncCrm(tx, { businessIds: rest.map((r) => r.businessId), coupleId: ctx.coupleId, stage: "lost" });
     return rest;
   });
   await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu onaylayın veya kapora isteyin.", link: "/isletme/takvim" });
@@ -248,6 +253,7 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
       await tx.delete(s.bidItems).where(eq(s.bidItems.bidId, b.id));
       if (items.length) await tx.insert(s.bidItems).values(items.map((i) => ({ bidId: b.id, description: i.description, amount: i.amount, providerBusinessId: ctx.businessId })));
       await tx.update(s.tenders).set({ status: "bid", viewedAt: t.t.viewedAt ?? new Date() }).where(eq(s.tenders.id, t.t.id));
+      await syncCrm(tx, { businessIds: [ctx.businessId], coupleId: t.req.coupleId, stage: "offer", eventDate: t.req.eventDate });
       return b.id;
     });
     await notifyCouple(t.req.coupleId, { type: "new_bid", title: `${ctx.business.displayName} teklif gönderdi`, link: `/panel/teklifler/${t.req.id}` });

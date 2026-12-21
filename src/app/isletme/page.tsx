@@ -161,7 +161,7 @@ export default async function BusinessOverview() {
         <Card className="xl:col-span-4">
           <CardHeader title="Aktif Evlilik Paketleriniz" icon="Gift" action={{ label: "Tümünü Gör", href: "/isletme/urunler" }} />
           {pkgs.length === 0 ? (
-            <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Paket yönetimi Faz 2 ile açılacak; paketleriniz pazaryerinde gerçek fiyatlarıyla listelenecek." />
+            <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Hizmetlerinizi paketleyin; yayınladığınız paketler profilinizde ve Evlilik Paketleri sayfasında gerçek fiyatlarıyla listelenir." action={<ButtonLink href="/isletme/urunler?sekme=paketler" size="sm" variant="outline">Paket oluştur</ButtonLink>} />
           ) : (
             <ul className="grid grid-cols-3 gap-3 px-5 pb-5">
               {pkgs.map((p) => {
@@ -221,7 +221,7 @@ export default async function BusinessOverview() {
         <CardHeader title={<>İş Ortağı Ağı <span className="text-sm font-normal text-muted">(DüğünOS Ekosistemi)</span></>} icon="Network" />
         <div className="grid gap-3 px-5 pb-5 md:grid-cols-[1fr_300px]">
           {partners.length === 0 ? (
-            <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Gelinlikçi, fotoğrafçı, organizasyoncu ve diğer işletmelerle ortaklık kurma özelliği Faz 2–3'te açılacak." />
+            <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Gelinlikçi, fotoğrafçı, organizasyoncu ve diğer işletmelerle ortaklık kurun; aktif ortaklarınız profilinizde görünür." action={<ButtonLink href="/isletme/is-ortaklari" size="sm" variant="outline">İş ortağı bul</ButtonLink>} />
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {partners.map((p) => (

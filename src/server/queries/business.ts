@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, avg, count, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 
@@ -90,14 +90,42 @@ export async function getBusinessTasks(businessId: string, limit = 50) {
 }
 
 export async function getPartnerships(businessId: string) {
-  return db
-    .select({ id: s.businessPartnerships.id, status: s.businessPartnerships.status, partnerName: s.businesses.displayName, categoryName: s.categories.name })
+  const rows = await db
+    .select({ p: s.businessPartnerships })
     .from(s.businessPartnerships)
-    .innerJoin(s.businesses, eq(s.businesses.id, s.businessPartnerships.partnerBusinessId))
-    .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
-    .where(eq(s.businessPartnerships.requesterBusinessId, businessId))
+    .where(and(or(eq(s.businessPartnerships.requesterBusinessId, businessId), eq(s.businessPartnerships.partnerBusinessId, businessId)), inArray(s.businessPartnerships.status, ["active", "pending"])))
     .orderBy(desc(s.businessPartnerships.createdAt))
     .limit(6);
+  if (!rows.length) return [];
+  const ids = rows.map(({ p }) => (p.requesterBusinessId === businessId ? p.partnerBusinessId : p.requesterBusinessId));
+  const others = await db
+    .select({ id: s.businesses.id, name: s.businesses.displayName, categoryName: s.categories.name })
+    .from(s.businesses)
+    .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
+    .where(inArray(s.businesses.id, ids));
+  const byId = new Map(others.map((o) => [o.id, o]));
+  return rows.flatMap(({ p }) => {
+    const o = byId.get(p.requesterBusinessId === businessId ? p.partnerBusinessId : p.requesterBusinessId);
+    return o ? [{ id: p.id, status: p.status, partnerName: o.name, categoryName: o.categoryName }] : [];
+  });
+}
+
+/** Firma profilinde gösterilen aktif iş ortakları (her iki taraf da onaylamıştır). */
+export async function getPublicPartners(businessId: string) {
+  const rows = await db
+    .select({ a: s.businessPartnerships.requesterBusinessId, b: s.businessPartnerships.partnerBusinessId })
+    .from(s.businessPartnerships)
+    .where(and(eq(s.businessPartnerships.status, "active"), or(eq(s.businessPartnerships.requesterBusinessId, businessId), eq(s.businessPartnerships.partnerBusinessId, businessId))))
+    .limit(24);
+  const ids = rows.map((r) => (r.a === businessId ? r.b : r.a));
+  if (!ids.length) return [];
+  return db
+    .select({ id: s.businesses.id, name: s.businesses.displayName, slug: s.businesses.slug, category: s.categories.name, city: s.cities.name, isDemo: s.businesses.isDemo })
+    .from(s.businesses)
+    .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
+    .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
+    .where(and(inArray(s.businesses.id, ids), eq(s.businesses.status, "approved")))
+    .orderBy(asc(s.businesses.displayName));
 }
 
 export async function getBusinessPackages(businessId: string) {
@@ -105,7 +133,7 @@ export async function getBusinessPackages(businessId: string) {
     .select({ id: s.packages.id, name: s.packages.name, tier: s.packages.tier, status: s.packages.status, total: sql<number>`coalesce(sum(${s.packageItems.amount}),0)`.mapWith(Number) })
     .from(s.packages)
     .leftJoin(s.packageItems, eq(s.packageItems.packageId, s.packages.id))
-    .where(eq(s.packages.ownerBusinessId, businessId))
+    .where(and(eq(s.packages.ownerBusinessId, businessId), eq(s.packages.status, "active")))
     .groupBy(s.packages.id)
     .limit(3);
 }

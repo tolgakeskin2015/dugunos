@@ -32,7 +32,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <Card>
           <CardHeader title={`Müşteriler (${list.length})`} icon="UserRound" />
           {list.length === 0 ? (
-            <EmptyState icon="UserPlus" title="Henüz müşteri yok" text="Görüştüğünüz çiftleri ekleyin; aşamalarını takip edin, rezervasyon ve tahsilatlarla ilişkilendirin. DüğünOS üzerinden gelen talepler Faz 2'de buraya otomatik düşecek." />
+            <EmptyState icon="UserPlus" title="Henüz müşteri yok" text="Görüştüğünüz çiftleri ekleyin; aşamalarını takip edin, rezervasyon ve tahsilatlarla ilişkilendirin. DüğünOS üzerinden size gelen teklif talepleri de buraya kendiliğinden düşer ve teklif verip kazandıkça aşaması güncellenir." />
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
               <table className="w-full min-w-[720px] text-sm">
