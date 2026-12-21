@@ -1,5 +1,6 @@
 "use client";
 import { cardFileName, imagesToPdf, jpegToPdf, type CardDesign, type CardLayout, type PdfImage, type PdfPage } from "@/lib/invitation-card";
+import { foilStops } from "@/lib/card-art";
 import { sheetPositions, type sheetFor } from "@/lib/print-products";
 import { CARD_FONT_FAMILY } from "./card-fonts";
 
@@ -7,6 +8,15 @@ import { CARD_FONT_FAMILY } from "./card-fonts";
 export async function renderCardCanvas(layout: CardLayout, scale = 2): Promise<HTMLCanvasElement> {
   const used = new Set(layout.ops.flatMap((o) => (o.k === "text" ? [`${o.italic ? "italic " : ""}${o.weight ?? 400} 40px ${CARD_FONT_FAMILY[o.font]}`] : [])));
   await Promise.all([...used].map((f) => document.fonts.load(f).catch(() => null)));
+  const images = new Map<string, HTMLImageElement>();
+  await Promise.all(
+    [...new Set(layout.ops.flatMap((o) => (o.k === "image" ? [o.src] : [])))].map(async (src) => {
+      const im = new Image();
+      im.src = src;
+      await im.decode();
+      images.set(src, im);
+    }),
+  );
   const cv = document.createElement("canvas");
   cv.width = layout.w * scale;
   cv.height = layout.h * scale;
@@ -22,14 +32,19 @@ export async function renderCardCanvas(layout: CardLayout, scale = 2): Promise<H
   }
   ctx.fillStyle = layout.bg;
   ctx.fillRect(0, 0, layout.w, layout.h);
-  const paint = (fill?: string, stroke?: string, sw?: number, path?: Path2D) => {
+  const foil = (c: string) => {
+    const g = ctx.createLinearGradient(0, 0, layout.w, layout.h);
+    for (const [o, col] of foilStops(c)) g.addColorStop(o, col);
+    return g;
+  };
+  const paint = (fill?: string, stroke?: string, sw?: number, path?: Path2D, shiny?: boolean) => {
     if (fill) {
-      ctx.fillStyle = fill;
+      ctx.fillStyle = shiny ? foil(fill) : fill;
       if (path) ctx.fill(path);
       else ctx.fill();
     }
     if (stroke) {
-      ctx.strokeStyle = stroke;
+      ctx.strokeStyle = shiny ? foil(stroke) : stroke;
       ctx.lineWidth = sw ?? 1;
       ctx.lineCap = "round";
       if (path) ctx.stroke(path);
@@ -38,19 +53,29 @@ export async function renderCardCanvas(layout: CardLayout, scale = 2): Promise<H
   };
   for (const op of layout.ops) {
     ctx.save();
-    ctx.globalAlpha = op.o ?? 1;
+    ctx.globalAlpha = "o" in op ? (op.o ?? 1) : 1;
     if (op.k === "rect") {
       ctx.beginPath();
       if (op.r) ctx.roundRect(op.x, op.y, op.w, op.h, op.r);
       else ctx.rect(op.x, op.y, op.w, op.h);
-      paint(op.fill, op.stroke, op.sw);
+      paint(op.fill, op.stroke, op.sw, undefined, op.foil);
     } else if (op.k === "circle") {
       ctx.beginPath();
       ctx.arc(op.cx, op.cy, op.r, 0, Math.PI * 2);
-      paint(op.fill, op.stroke, op.sw);
+      paint(op.fill, op.stroke, op.sw, undefined, op.foil);
     } else if (op.k === "path") {
       if (op.m) ctx.transform(...op.m);
-      paint(op.fill, op.stroke, op.sw, new Path2D(op.d));
+      paint(op.fill, op.stroke, op.sw, new Path2D(op.d), op.foil);
+    } else if (op.k === "image") {
+      if (op.m) ctx.transform(...op.m);
+      ctx.clip(new Path2D(op.clip));
+      ctx.drawImage(images.get(op.src)!, op.x, op.y, op.w, op.h);
+    } else if (op.k === "fade") {
+      const g = ctx.createLinearGradient(0, op.y, 0, op.y + op.h);
+      const ch = [1, 3, 5].map((i) => parseInt(op.color.slice(i, i + 2), 16)).join(",");
+      for (const [o, a] of op.stops) g.addColorStop(o, `rgba(${ch},${a})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(op.x, op.y, op.w, op.h);
     } else {
       ctx.font = `${op.italic ? "italic " : ""}${op.weight ?? 400} ${op.size}px ${CARD_FONT_FAMILY[op.font]}`;
       ctx.fillStyle = op.fill;

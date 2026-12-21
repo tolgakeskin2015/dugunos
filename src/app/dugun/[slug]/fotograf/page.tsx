@@ -20,19 +20,19 @@ export default async function GuestPhotoPage({ params, searchParams }: P) {
   const photos = await approvedGuestPhotos(inv.id);
   const q = t ? `t=${t}` : `k=${k}`;
   return (
-    <div className={`min-h-screen ${theme.bg} px-5 py-10`}>
+    <div className={`min-h-screen ${theme.bg} px-5 py-10 text-(--w-ink)`} style={theme.vars}>
       <div className="mx-auto max-w-3xl space-y-6">
         <header className="text-center">
           <p className={`text-xs font-semibold tracking-[0.3em] uppercase ${theme.accent}`}>Anılarımızı paylaşın</p>
-          <h1 className={`mt-3 ${theme.font} text-4xl font-semibold text-plum`}>{inv.title}</h1>
-          <p className="mt-3 text-ink/75">Düğünümüzde çektiğiniz fotoğrafları bizimle paylaşır mısınız?</p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold text-(--w-head)">{inv.title}</h1>
+          <p className="mt-3 opacity-85">Düğünümüzde çektiğiniz fotoğrafları bizimle paylaşır mısınız?</p>
         </header>
-        <section className="rounded-3xl border border-line bg-white p-6 shadow-soft">
+        <section className="rounded-3xl border border-line bg-white p-6 text-ink shadow-soft">
           <PhotoUploadForm slug={slug} t={t} k={t ? undefined : k} defaultName={guest?.fullName} />
         </section>
         {photos.length > 0 && (
           <section>
-            <h2 className={`flex items-center gap-2 ${theme.font} text-2xl font-semibold text-plum`}><Icon name="Image" className="size-6" />Misafir galerisi</h2>
+            <h2 className={"flex items-center gap-2 font-serif text-2xl font-semibold text-(--w-head)"}><Icon name="Image" className="size-6" />Misafir galerisi</h2>
             <div className="mt-4 columns-2 gap-3 sm:columns-3">
               {photos.map((p) => (
                 // eslint-disable-next-line @next/next/no-img-element

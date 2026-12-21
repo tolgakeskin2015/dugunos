@@ -1,14 +1,48 @@
+import { isDark, mix } from "./card-art";
+import type { SiteArt } from "./card-decor";
+import type { FontKey } from "./invitation-card";
 import { slugify } from "./slug";
 
 /** Düğün sitesi / online davetiye için saf yardımcılar (sunucu ve testlerde ortak). */
 
+type Theme = {
+  label: string;
+  /** Zemin, bölüm bandı, vurgu, metin, başlık ve kart renkleri; sayfada CSS değişkeni olarak kullanılır */
+  c: { bg: string; band: string; accent: string; ink: string; head: string; card: string; line: string };
+  font: FontKey;
+  art: SiteArt;
+};
+
 export const THEMES = {
-  klasik: { label: "Klasik", bg: "bg-ivory", accent: "text-brand", band: "bg-powder-50", font: "font-serif" },
-  modern: { label: "Modern", bg: "bg-white", accent: "text-plum", band: "bg-stone-100", font: "font-sans" },
-  bohem: { label: "Bohem", bg: "bg-[#F7F1EA]", accent: "text-[#8A5A44]", band: "bg-[#EFE4D6]", font: "font-serif" },
-} as const;
+  klasik: { label: "Klasik pudra", c: { bg: "#FFFBFA", band: "#FBEFF0", accent: "#B4476A", ink: "#3A2A33", head: "#4A1F36", card: "#FFFFFF", line: "#F0DFE2" }, font: "playfair", art: "gul" },
+  romantik: { label: "Romantik güller", c: { bg: "#FFF9F7", band: "#FBECEA", accent: "#B5566B", ink: "#46303A", head: "#5A2B3C", card: "#FFFFFF", line: "#F1DEDC" }, font: "greatvibes", art: "gul" },
+  okaliptus: { label: "Okaliptüs", c: { bg: "#FAFCF9", band: "#EDF3EE", accent: "#4F7663", ink: "#2F4038", head: "#28483B", card: "#FFFFFF", line: "#DCE7DF" }, font: "pinyon", art: "okaliptus" },
+  zeytin: { label: "Ege zeytini", c: { bg: "#FBFAF3", band: "#F1EFDF", accent: "#6F6B2E", ink: "#3B4128", head: "#3F4722", card: "#FFFFFF", line: "#E6E2CC" }, font: "marcellus", art: "zeytin" },
+  bohem: { label: "Bohem pampas", c: { bg: "#F9F3EB", band: "#F0E4D6", accent: "#9A5638", ink: "#4A3428", head: "#5B3623", card: "#FFFDFA", line: "#E8D9C8" }, font: "parisienne", art: "egrelti" },
+  mavi: { label: "Tozlu mavi", c: { bg: "#FAFBFE", band: "#EAEFF8", accent: "#4B6399", ink: "#34405A", head: "#2D3D63", card: "#FFFFFF", line: "#DCE3F0" }, font: "alexbrush", art: "anemon" },
+  modern: { label: "Modern", c: { bg: "#FFFFFF", band: "#F5F4F2", accent: "#7A6243", ink: "#262626", head: "#1C1C1C", card: "#FFFFFF", line: "#E8E6E2" }, font: "marcellus", art: "yok" },
+  altin: { label: "Siyah altın", c: { bg: "#17171C", band: "#202027", accent: "#D9B36A", ink: "#EFE6D4", head: "#F5EBD6", card: "#222229", line: "#3A3830" }, font: "marcellus", art: "yaldiz" },
+  gece: { label: "Yıldızlı gece", c: { bg: "#15213A", band: "#1C2A47", accent: "#E0C07E", ink: "#E9E6DF", head: "#F8F1E6", card: "#1E2C4A", line: "#33425F" }, font: "greatvibes", art: "yildiz" },
+  zumrut: { label: "Zümrüt", c: { bg: "#103431", band: "#16403C", accent: "#DDB96F", ink: "#EAE6D8", head: "#F6EEDC", card: "#184541", line: "#2E5A55" }, font: "cormorant", art: "yaldiz" },
+} as const satisfies Record<string, Theme>;
 export type ThemeKey = keyof typeof THEMES;
-export const themeOf = (k: string | null | undefined) => THEMES[(k ?? "klasik") as ThemeKey] ?? THEMES.klasik;
+
+export function themeOf(k: string | null | undefined) {
+  const t: Theme = THEMES[(k ?? "klasik") as ThemeKey] ?? THEMES.klasik;
+  return {
+    ...t,
+    dark: isDark(t.c.bg),
+    /** Sayfanın kök öğesine verilir; alt bileşenler bu değişkenleri kullanır */
+    vars: Object.fromEntries(Object.entries(t.c).map(([k, v]) => [`--w-${k}`, v])) as Record<string, string>,
+    /** Form içeren bölümler koyu temada da açık renkli kâğıt üzerinde gösterilir (alanlar okunaklı kalsın) */
+    paper: (isDark(t.c.bg) ? { "--w-card": "#FFFFFF", "--w-ink": "#2B2530", "--w-head": t.c.bg, "--w-accent": mix(t.c.accent, "#2A1A00", 0.5), "--w-line": "#E8E4EA", "--w-band": "#F7F5F2" } : {}) as Record<string, string>,
+    bg: "bg-(--w-bg)",
+    band: "bg-(--w-band)",
+    accent: "text-(--w-accent)",
+  };
+}
+/** Tema renkleriyle uyumlu ortak kutu ve başlık sınıfları */
+export const WCARD = "rounded-3xl border border-(--w-line) bg-(--w-card)";
 
 export const RSVP_LABEL = { pending: "Yanıt bekleniyor", yes: "Katılacak", no: "Katılmayacak", maybe: "Belki" } as const;
 export type RsvpStatus = keyof typeof RSVP_LABEL;

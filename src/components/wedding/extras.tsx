@@ -2,7 +2,8 @@ import { Icon } from "@/components/ui/icon";
 import { CopyButton } from "@/components/wedding/copy-button";
 import { formatDate } from "@/lib/dates";
 import { formatIban } from "@/lib/wedding-events";
-import { themeOf } from "@/lib/wedding-site";
+import { WCARD, themeOf } from "@/lib/wedding-site";
+import { SectionTitle } from "@/components/wedding/site-view";
 
 type Ev = { id: string; title: string; eventDate: string | null; eventTime: string | null; venueName: string | null; venueAddress: string | null; mapUrl: string | null };
 
@@ -14,17 +15,17 @@ export function EventsSection({ events, theme }: { events: Ev[]; theme: string }
   if (!events.length) return null;
   const t = themeOf(theme);
   return (
-    <section className={`rounded-3xl ${t.band} p-6 sm:p-8`}>
-      <h2 className={`${t.font} text-2xl font-semibold text-plum`}>{events.length > 1 ? "Etkinliklerimiz" : "Etkinlik"}</h2>
+    <section className="pb-6">
+      <SectionTitle theme={theme}>{events.length > 1 ? "Etkinliklerimiz" : "Etkinlik"}</SectionTitle>
       <ol className="mt-4 grid gap-3 sm:grid-cols-2">
         {events.map((e) => (
-          <li key={e.id} className="rounded-2xl bg-white/80 p-4">
-            <p className="font-semibold text-ink">{e.title}</p>
+          <li key={e.id} className={`${WCARD} p-6`}>
+            <p className="text-lg font-semibold text-(--w-head)">{e.title}</p>
             {eventWhen(e) && <p className={`mt-1 flex items-center gap-1.5 text-sm ${t.accent}`}><Icon name="CalendarHeart" className="size-4" />{eventWhen(e)}</p>}
             {e.venueName && <p className="mt-2 text-sm font-medium">{e.venueName}</p>}
-            {e.venueAddress && <p className="text-sm text-ink/70">{e.venueAddress}</p>}
+            {e.venueAddress && <p className="text-sm opacity-80">{e.venueAddress}</p>}
             {e.mapUrl && (
-              <a href={e.mapUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+              <a href={e.mapUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-(--w-accent) hover:underline">
                 <Icon name="MapPin" className="size-4" />Yol tarifi
               </a>
             )}
@@ -41,8 +42,8 @@ export function GuestbookList({ entries, theme }: { entries: { id: string; autho
   return (
     <ul className="mt-4 grid gap-3 sm:grid-cols-2">
       {entries.map((e) => (
-        <li key={e.id} className="rounded-2xl border border-line bg-white p-4">
-          <p className="whitespace-pre-line text-ink/85">“{e.message}”</p>
+        <li key={e.id} className="rounded-2xl border border-(--w-line) bg-(--w-card) p-5">
+          <p className="whitespace-pre-line">“{e.message}”</p>
           <p className={`mt-2 text-sm font-semibold ${t.accent}`}>{e.authorName}</p>
         </li>
       ))}
@@ -55,9 +56,9 @@ export function GiftSection({ message, iban, accountName, theme }: { message: st
   if (!message && !iban) return null;
   const t = themeOf(theme);
   return (
-    <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
-      <h2 className={`flex items-center gap-2 ${t.font} text-2xl font-semibold text-plum`}><Icon name="Gift" className={`size-6 ${t.accent}`} />Hediye</h2>
-      {message && <p className="mt-3 whitespace-pre-line text-ink/80">{message}</p>}
+    <section className={`${WCARD} p-6 text-(--w-ink) sm:p-8`} style={t.paper}>
+      <h2 className="flex items-center gap-2 text-2xl font-semibold text-(--w-head)"><Icon name="Gift" className={`size-6 ${t.accent}`} />Hediye</h2>
+      {message && <p className="mt-3 whitespace-pre-line">{message}</p>}
       {iban && (
         <div className="mt-4 rounded-2xl bg-ivory p-4">
           {accountName && <p className="text-sm text-muted">Hesap sahibi: <span className="font-semibold text-ink">{accountName}</span></p>}

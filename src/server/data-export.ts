@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
+import { SITE_CONTENT_KEY, parseSiteContent } from "@/lib/site-content";
 import * as s from "@/db/schema";
 
 /**
@@ -30,7 +31,7 @@ export async function buildPersonalDataExport(userId: string) {
     const projects = await db.select().from(s.weddingProjects).where(inArray(s.weddingProjects.coupleId, partnerOf));
     const pids = projects.map((p) => p.id);
     const none = pids.length === 0;
-    const [tasks, budgets, expenses, guests, requests, reservations, favorites] = await Promise.all([
+    const [tasks, budgets, expenses, guests, requests, reservations, favorites, toolData] = await Promise.all([
       none ? [] : db.select({ title: s.weddingTasks.title, dueDate: s.weddingTasks.dueDate, status: s.weddingTasks.status }).from(s.weddingTasks).where(and(inArray(s.weddingTasks.projectId, pids), eq(s.weddingTasks.visibility, "shared"))),
       none ? [] : db.select({ totalAmount: s.weddingBudgets.totalAmount, currency: s.weddingBudgets.currency }).from(s.weddingBudgets).where(inArray(s.weddingBudgets.projectId, pids)),
       none ? [] : db.select({ title: s.expenses.title, vendorName: s.expenses.vendorName, status: s.expenses.status, plannedAmount: s.expenses.plannedAmount, contractAmount: s.expenses.contractAmount, depositAmount: s.expenses.depositAmount, dueDate: s.expenses.dueDate }).from(s.expenses).where(and(inArray(s.expenses.projectId, pids), eq(s.expenses.visibility, "shared"))),
@@ -38,6 +39,8 @@ export async function buildPersonalDataExport(userId: string) {
       db.select({ kind: s.requests.kind, eventDate: s.requests.eventDate, guestCount: s.requests.guestCount, status: s.requests.status, createdAt: s.requests.createdAt }).from(s.requests).where(inArray(s.requests.coupleId, partnerOf)),
       db.select({ code: s.reservations.code, title: s.reservations.title, startsAt: s.reservations.startsAt, status: s.reservations.status, totalAmount: s.reservations.totalAmount, business: s.businesses.displayName }).from(s.reservations).innerJoin(s.businesses, eq(s.businesses.id, s.reservations.businessId)).where(inArray(s.reservations.coupleId, partnerOf)),
       db.select({ targetType: s.favorites.targetType, targetId: s.favorites.targetId, isShared: s.favorites.isShared, createdAt: s.favorites.createdAt }).from(s.favorites).where(eq(s.favorites.userId, userId)),
+      // Düğün sitesindeki anılar, ekip, bilgiler (fotoğraflar kimlikleriyle)
+      none ? [] : db.select({ data: s.coupleToolData.data }).from(s.coupleToolData).where(and(inArray(s.coupleToolData.projectId, pids), eq(s.coupleToolData.key, SITE_CONTENT_KEY))),
     ]);
     wedding = {
       projects: projects.map((p) => ({ title: p.title, weddingDate: p.weddingDate, weddingTime: p.weddingTime, guestCount: p.guestCount, concept: p.concept, status: p.status })),
@@ -48,6 +51,7 @@ export async function buildPersonalDataExport(userId: string) {
       requests,
       reservations,
       favorites,
+      weddingSite: toolData.map((t) => parseSiteContent((t.data as { content?: unknown })?.content)),
     };
   }
   const notes = await db.select({ title: s.privateNotes.title, body: s.privateNotes.body, createdAt: s.privateNotes.createdAt }).from(s.privateNotes).where(eq(s.privateNotes.ownerUserId, userId));

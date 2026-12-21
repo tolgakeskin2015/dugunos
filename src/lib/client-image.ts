@@ -36,3 +36,27 @@ export async function shrinkImage(file: File): Promise<File> {
     return file;
   }
 }
+
+/**
+ * Fotoğrafı verilen kenara küçültüp yeniden kodlar (konum gibi EXIF bilgileri de böylece silinir) ve gerçek boyutunu döner.
+ * Düğün sitesi galerisi gibi her fotoğrafın büyük + küçük kopyasının tutulduğu yerlerde kullanılır.
+ */
+export async function resizeTo(file: File, edge: number, quality = 0.84): Promise<{ file: File; w: number; h: number }> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, edge / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * scale));
+  const h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext("2d");
+  if (!g) throw new Error("Tarayıcı fotoğrafı işleyemedi.");
+  g.fillStyle = "#FFFFFF"; // saydam PNG'ler JPEG'de siyah görünmesin
+  g.fillRect(0, 0, w, h);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
+  if (!blob) throw new Error("Tarayıcı fotoğrafı işleyemedi.");
+  return { file: new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "foto"}.jpg`, { type: "image/jpeg" }), w, h };
+}

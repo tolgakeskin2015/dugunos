@@ -2,17 +2,20 @@ import Link from "next/link";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
-import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { CopyButton } from "@/components/wedding/copy-button";
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/dates";
-import { THEMES, programmeToText, suggestSiteSlug, summarizeRsvp } from "@/lib/wedding-site";
+import { programmeToText, suggestSiteSlug, summarizeRsvp } from "@/lib/wedding-site";
 import { saveWeddingSite, setWeddingSitePublished, updateWeddingDateTime } from "@/server/actions/wedding-site";
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
 import { getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
 import { allGuestbook, listEventRows, listEvents } from "@/server/queries/wedding-extras";
+import { getSiteContent } from "@/server/queries/site-content";
+import { completion } from "@/lib/site-content";
+import { ThemePicker } from "@/components/wedding/theme-picker";
 import { EventsCard, GuestExperienceCard, GuestbookModeration } from "@/components/wedding/panel-extras";
 
 export const metadata = { title: "Düğün Sitesi ve Davetiye" };
@@ -23,7 +26,8 @@ export default async function WeddingSitePage() {
   const canEdit = ctx.role === "partner" || ctx.canEdit;
   const [inv, { project, cityName, districtName }, guests] = await Promise.all([getCoupleWeddingSite(ctx.projectId), getProject(ctx), listGuestsForProject(ctx.projectId)]);
   const sum = summarizeRsvp(guests);
-  const [events, eventRows, entries] = await Promise.all([listEvents(ctx.projectId), listEventRows(ctx.projectId), inv ? allGuestbook(inv.id) : Promise.resolve([])]);
+  const [events, eventRows, entries, { content }] = await Promise.all([listEvents(ctx.projectId), listEventRows(ctx.projectId), inv ? allGuestbook(inv.id) : Promise.resolve([]), getSiteContent(ctx.projectId)]);
+  const ready = completion(content);
   const url = inv ? `${env.APP_URL}/dugun/${inv.slug}` : null;
   const names = ctx.coupleName.split("&").map((x) => x.trim());
 
@@ -65,6 +69,25 @@ export default async function WeddingSitePage() {
         </Card>
       )}
 
+      {inv && (
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center gap-5">
+            {content.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/panel/gorsel/${content.cover.thumb}`} alt="" className="h-28 w-44 rounded-2xl object-cover" style={{ objectPosition: `50% ${content.coverY}%` }} />
+            ) : (
+              <span className="grid h-28 w-44 place-items-center rounded-2xl bg-powder-50 text-brand"><Icon name="ImagePlus" className="size-9" /></span>
+            )}
+            <div className="min-w-60 flex-1">
+              <h2 className="text-lg font-semibold text-ink">Fotoğraflar ve anılar</h2>
+              <p className="mt-1 text-sm text-muted">Kapak fotoğrafı, anılarınız, galeri, aileniz ve misafir bilgileri. Siteniz %{ready.percent} hazır.</p>
+              <div className="mt-3 h-1.5 max-w-md overflow-hidden rounded-full bg-powder"><div className="h-full rounded-full bg-brand" style={{ width: `${ready.percent}%` }} /></div>
+            </div>
+            <Link href="/panel/dugun-sitesi/icerik" className={buttonClass("primary", "md")}><Icon name="Heart" className="size-4" />{ready.percent ? "Düzenle" : "Fotoğraf ve anı ekle"}</Link>
+          </div>
+        </Card>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-4">
         {[
           ["Davetli hane", sum.invitedHouseholds, "Users"],
@@ -94,7 +117,7 @@ export default async function WeddingSitePage() {
               <Field label="Davet mesajı" name="message" className="sm:col-span-2">
                 <Textarea name="message" rows={3} defaultValue={inv?.message ?? "Hayatımızın en özel gününde sizi de aramızda görmekten mutluluk duyarız."} />
               </Field>
-              <Field label="Hikâyemiz (isteğe bağlı)" name="story" className="sm:col-span-2"><Textarea name="story" rows={3} defaultValue={inv?.story ?? ""} placeholder="Nasıl tanıştınız? Kısa bir not…" /></Field>
+              <Field label="Hikâyemize giriş (isteğe bağlı)" name="story" className="sm:col-span-2"><Textarea name="story" rows={3} defaultValue={inv?.story ?? ""} placeholder="Nasıl tanıştınız? Kısa bir not…" /></Field>
               <Field label="Mekân adı" name="venueName"><Input name="venueName" defaultValue={inv?.venueName ?? ""} /></Field>
               <Field label="Harita bağlantısı" name="mapUrl" hint="Google, Apple veya Yandex Haritalar"><Input name="mapUrl" type="text" inputMode="url" autoComplete="url" defaultValue={inv?.mapUrl ?? ""} placeholder="https://maps.app.goo.gl/…" /></Field>
               <Field label="Mekân adresi" name="venueAddress" className="sm:col-span-2"><Input name="venueAddress" defaultValue={inv?.venueAddress ?? ""} /></Field>
@@ -102,11 +125,7 @@ export default async function WeddingSitePage() {
                 <Textarea name="programme" rows={4} defaultValue={inv ? programmeToText(inv.programme) : "19:00 Karşılama\n20:00 Nikâh töreni\n20:30 Yemek ve eğlence"} />
               </Field>
               <Field label="Son yanıt tarihi (LCV)" name="rsvpDeadline"><Input name="rsvpDeadline" type="date" defaultValue={inv?.rsvpDeadline ?? ""} /></Field>
-              <Field label="Tema" name="theme">
-                <Select name="theme" defaultValue={inv?.theme ?? "klasik"}>
-                  {Object.entries(THEMES).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
-                </Select>
-              </Field>
+              <ThemePicker current={inv?.theme ?? "klasik"} title={inv?.title ?? ctx.coupleName} />
               <div className="space-y-3 rounded-xl border border-line bg-ivory p-4 sm:col-span-2">
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Icon name="Shield" className="size-4 text-brand" />Gizlilik</p>
                 <label className="flex items-start gap-2 text-sm">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CARD_H, CARD_TEMPLATES, CARD_W, cardDesignSchema, cardFileName, cardLayout, defaultCardDesign, jpegToPdf, parseCardDesign, switchTemplate, textWidth, wrapText, type TemplateKey } from "@/lib/invitation-card";
+import { PRODUCTS, defaultProductInput, productLayout, type ProductKey } from "@/lib/print-products";
+import { CARD_H, CARD_TEMPLATES, CARD_W, cardDesignSchema, cardFileName, cardLayout, contrast, defaultCardDesign, isPhotoTemplate, jpegToPdf, parseCardDesign, readable, switchTemplate, textWidth, wrapText, type TemplateKey } from "@/lib/invitation-card";
 
 const src = { names: ["Elif ", " Ahmet"], weddingDate: "2027-06-12", weddingTime: "19:00", venueName: "Deniz Salonu", place: "Kadıköy, İstanbul" };
 
@@ -55,6 +56,32 @@ describe("davetiye tasarım aracı", () => {
         expect(textWidth(o.text, o.font, o.size, o.ls)).toBeLessThanOrEqual(CARD_W);
       }
     }
+  });
+
+  it("tüm şablonlarda yazı ve vurgu rengi zeminde okunaklıdır; çizim her seferinde aynıdır", () => {
+    for (const k of Object.keys(CARD_TEMPLATES) as TemplateKey[]) {
+      const c = CARD_TEMPLATES[k].colors;
+      expect(contrast(c.ink, c.bg), k).toBeGreaterThan(4.5);
+      expect(contrast(readable(c.accent, c.bg), c.bg), k).toBeGreaterThanOrEqual(4.5);
+      const d = defaultCardDesign(k, src);
+      expect(cardLayout(d)).toEqual(cardLayout(d));
+      for (const pr of Object.keys(PRODUCTS) as ProductKey[]) {
+        const l = productLayout(pr, d, defaultProductInput("2027-06-12"));
+        // Basılı ürünlerde fotoğraf alanı ya da "fotoğraf ekleyin" yazısı kalmaz
+        expect(l.ops.some((o) => o.k === "image" || (o.k === "text" && o.text.includes("Fotoğraf"))), `${k}/${pr}`).toBe(false);
+      }
+    }
+  });
+
+  it("fotoğraflı şablon fotoğrafı alanı dolduracak biçimde kırpar; eski kayıtlar yeni alanlar olmadan da açılır", () => {
+    for (const k of (Object.keys(CARD_TEMPLATES) as TemplateKey[]).filter(isPhotoTemplate)) {
+      const l = cardLayout(defaultCardDesign(k, src), { photo: { src: "/x.jpg", w: 1600, h: 900, fx: 1, fy: 0 } });
+      const im = l.ops.find((o) => o.k === "image")!;
+      expect(im.k === "image" && Math.abs(im.w / im.h - 1600 / 900) < 0.01, k).toBe(true);
+    }
+    const { photo, envelope, ...old } = defaultCardDesign("zarif", src);
+    expect([photo, envelope]).toEqual([null, true]);
+    expect(parseCardDesign(old)).toMatchObject({ template: "zarif", photo: null, envelope: true });
   });
 
   it("karekod yalnızca seçildiğinde ve matris varsa çizilir; misafir satırı ayarla kapanır", () => {

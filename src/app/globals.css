@@ -169,3 +169,86 @@ body {
   th:first-child, td:first-child { padding-inline-start: 0; }
   th:last-child, td:last-child { padding-inline-end: 0; }
 }
+
+/* ───────── Davetiye zarfı (düğün sitesi) ───────── */
+.envelope {
+  position: relative;
+  aspect-ratio: 10 / 7;
+  perspective: 1400px;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 28px rgb(36 27 43 / 0.22));
+}
+.envelope > span {
+  position: absolute;
+  inset: 0;
+}
+.envelope .envelope-back {
+  border-radius: 10px;
+  background: var(--env-liner);
+}
+.envelope .envelope-card {
+  inset: 5% 7% 5%;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.65s;
+}
+.envelope .envelope-flap {
+  bottom: auto;
+  height: 62%;
+  transform-origin: top;
+  transition: transform 0.6s ease-in;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.16));
+}
+.envelope .envelope-flap-in {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(rgb(255 255 255 / 0.2), rgb(0 0 0 / 0.04)), var(--env-paper);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.envelope .envelope-seal {
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: -34px 0 0 -42px;
+  border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 7px rgb(255 255 255 / 0.12),
+    inset 0 -4px 8px rgb(0 0 0 / 0.28),
+    inset 0 3px 5px rgb(255 255 255 / 0.3),
+    0 4px 8px rgb(0 0 0 / 0.25);
+  transition:
+    opacity 0.35s ease,
+    scale 0.35s ease;
+}
+.envelope:hover .envelope-seal {
+  scale: 1.05;
+}
+.envelope[data-state="opening"] .envelope-seal {
+  opacity: 0;
+  scale: 1.25;
+}
+.envelope[data-state="opening"] .envelope-flap {
+  transform: rotateX(178deg);
+  opacity: 0;
+  transition:
+    transform 0.6s ease-in,
+    opacity 0.1s linear 0.55s;
+}
+.envelope[data-state="opening"] .envelope-card {
+  transform: translateY(-46%);
+}
+.envelope-card-in {
+  animation: envelope-card-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes envelope-card-in {
+  from {
+    opacity: 0.2;
+    transform: translateY(40px) scale(0.86);
+  }
+}

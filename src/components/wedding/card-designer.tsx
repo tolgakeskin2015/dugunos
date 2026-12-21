@@ -1,12 +1,14 @@
 "use client";
-import { useMemo, useState, useTransition } from "react";
+import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import type { ActionState } from "@/lib/action";
-import { CARD_FONTS, CARD_TEMPLATES, INVITE_TYPES, cardLayout, switchTemplate, type CardDesign, type FontKey, type InviteType, type QrMatrix, type TemplateKey } from "@/lib/invitation-card";
+import { CARD_FONTS, CARD_TEMPLATES, COLOR_SETS, INVITE_TYPES, TEMPLATE_GROUPS, cardLayout, isPhotoTemplate, switchTemplate, type TemplateGroup, type CardDesign, type FontKey, type InviteType, type QrMatrix, type TemplateKey } from "@/lib/invitation-card";
 import { saveInvitationCard } from "@/server/actions/wedding-site";
+import { PhotoButton } from "./site-content-editor";
+import { uploadPhoto } from "./upload-photos";
 import { downloadCard } from "./card-export";
 import { InvitationCardSvg } from "./invitation-card";
 
@@ -26,6 +28,9 @@ const TEXT_FIELDS: { key: TextKey; label: string; max: number; hint?: string; ar
   { key: "footer", label: "Alt not (isteğe bağlı)", max: 100, hint: "ör. Katılımınızı 1 Haziran'a kadar bildirmenizi rica ederiz." },
 ];
 
+/** Şablon küçük resimlerinde çift henüz fotoğraf yüklemediyse gösterilen örnek (indirilen davetiyede yer almaz) */
+const SAMPLE = { src: "/images/hero-cift.w1024.webp", w: 1600, h: 914, fx: 0.72, fy: 0.3 };
+
 export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial: CardDesign; qr: QrMatrix | null; canSave: boolean; hasSite: boolean; saved: boolean }) {
   const [d, setD] = useState<CardDesign>(initial);
   const [guestView, setGuestView] = useState(false);
@@ -33,19 +38,44 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
   const [state, setState] = useState<ActionState>(undefined);
   const [pending, start] = useTransition();
   const [dirty, setDirty] = useState(false);
+  const [group, setGroup] = useState<TemplateGroup | "hepsi">("hepsi");
+  const [uploading, setUploading] = useState(false);
 
   const set = (patch: Partial<CardDesign>) => {
     setD((x) => ({ ...x, ...patch }));
     setDirty(true);
     setState(undefined);
   };
-  const layout = useMemo(() => cardLayout(d, { qr, guestName: guestView ? "Misafirinizin Adı" : null }), [d, qr, guestView]);
-  const exportLayout = useMemo(() => cardLayout(d, { qr }), [d, qr]);
-  const thumbs = useMemo(() => (Object.keys(CARD_TEMPLATES) as TemplateKey[]).map((k) => ({ k, layout: cardLayout(switchTemplate(d, k)) })), [d]);
+  const photo = useMemo(() => (d.photo ? { ...d.photo, src: `/panel/gorsel/${d.photo.id}` } : null), [d.photo]);
+  const layout = useMemo(() => cardLayout(d, { qr, photo, guestName: guestView ? "Misafirinizin Adı" : null }), [d, qr, photo, guestView]);
+  const exportLayout = useMemo(() => cardLayout(d, { qr, photo }), [d, qr, photo]);
+  // Küçük resimler yazarken önizlemeyi yavaşlatmasın diye gecikmeli güncellenir
+  const slow = useDeferredValue(d);
+  const thumbs = useMemo(
+    () =>
+      (Object.keys(CARD_TEMPLATES) as TemplateKey[])
+        .filter((k) => group === "hepsi" || CARD_TEMPLATES[k].group === group)
+        .map((k) => ({ k, layout: cardLayout(switchTemplate(slow, k), { photo: slow.photo ? { ...slow.photo, src: `/panel/gorsel/${slow.photo.id}` } : SAMPLE }) })),
+    [slow, group],
+  );
+  const needsPhoto = isPhotoTemplate(d.template) && !d.photo;
+  const pickPhoto = async (files: File[]) => {
+    setUploading(true);
+    setState(undefined);
+    try {
+      const p = await uploadPhoto(files[0], "card_photo");
+      set({ photo: { id: p.id, w: p.w, h: p.h, fx: 0.5, fy: 0.4 } });
+    } catch (e) {
+      setState({ error: e instanceof Error ? e.message : "Fotoğraf yüklenemedi." });
+    } finally {
+      setUploading(false);
+    }
+  };
   const t = CARD_TEMPLATES[d.template];
   const colorsChanged = d.colors.bg !== t.colors.bg || d.colors.ink !== t.colors.ink || d.colors.accent !== t.colors.accent;
 
   const download = async (kind: "png" | "pdf") => {
+    if (needsPhoto) return setState({ error: "Bu şablon fotoğraflı: önce fotoğrafınızı ekleyin ya da başka bir şablon seçin." });
     setBusy(kind);
     try {
       await downloadCard(exportLayout, d, kind);
@@ -57,11 +87,16 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_420px]">
-      <div className="space-y-5">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+      <div className="min-w-0 space-y-5">
         <section className="rounded-2xl border border-line bg-white p-5">
-          <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="LayoutGrid" className="size-5 text-brand" />Şablon seçin</h2>
-          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="LayoutGrid" className="size-5 text-brand" />Şablon seçin <span className="text-sm font-normal text-muted">{Object.keys(CARD_TEMPLATES).length} tasarım</span></h2>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Şablon türü">
+            {(["hepsi", ...Object.keys(TEMPLATE_GROUPS)] as (TemplateGroup | "hepsi")[]).map((g) => (
+              <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ${group === g ? "bg-brand text-white" : "bg-ivory text-ink hover:bg-powder-50"}`}>{g === "hepsi" ? "Tümü" : TEMPLATE_GROUPS[g]}</button>
+            ))}
+          </div>
+          <div className="mt-4 grid max-h-[640px] grid-cols-2 gap-3 overflow-y-auto pr-1 sm:grid-cols-4">
             {thumbs.map(({ k, layout: l }) => (
               <button
                 key={k}
@@ -76,6 +111,21 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
             ))}
           </div>
         </section>
+
+        {isPhotoTemplate(d.template) && (
+          <section className="rounded-2xl border border-line bg-white p-5">
+            <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Camera" className="size-5 text-brand" />Fotoğrafınız</h2>
+            <p className="mt-1 text-sm text-muted">{d.photo ? "Yüzler ortalanmadıysa kaydırarak ayarlayın." : "Bu şablon sizin fotoğrafınızla tamamlanır. Baskı için büyük boyutlu, net bir fotoğraf seçin."}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-5">
+              <PhotoButton label={uploading ? "Yükleniyor…" : d.photo ? "Fotoğrafı değiştir" : "Fotoğraf yükle"} disabled={uploading} onFiles={pickPhoto} />
+              {d.photo && ([["fx", "Sola – sağa"], ["fy", "Yukarı – aşağı"]] as const).map(([k, label]) => (
+                <label key={k} className="text-sm text-ink">{label}
+                  <input type="range" min={0} max={100} value={Math.round(d.photo![k] * 100)} onChange={(e) => set({ photo: { ...d.photo!, [k]: Number(e.target.value) / 100 } })} className="ml-3 w-36 align-middle accent-brand" />
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="PenLine" className="size-5 text-brand" />Yazılar</h2>
@@ -104,6 +154,14 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
 
         <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="flex items-center gap-2 font-semibold text-ink"><Icon name="Brush" className="size-5 text-brand" />Renkler ve yazı tipleri</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {COLOR_SETS.map((x) => (
+              <button key={x.label} type="button" onClick={() => set({ colors: { ...x.colors } })} className="flex items-center gap-2 rounded-full border border-line py-1.5 pr-3 pl-1.5 text-sm hover:border-brand/40">
+                <span aria-hidden className="flex overflow-hidden rounded-full ring-1 ring-line">{[x.colors.bg, x.colors.accent, x.colors.ink].map((c) => <span key={c} className="h-6 w-3" style={{ background: c }} />)}</span>
+                {x.label}
+              </button>
+            ))}
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {([
               ["bg", "Zemin"],
@@ -139,6 +197,10 @@ export function CardDesigner({ initial, qr, canSave, hasSite, saved }: { initial
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1 accent-brand" checked={d.attach} onChange={(e) => set({ attach: e.target.checked })} />
             <span>Bu davetiyeyi misafirlerin kişiye özel bağlantısında göster. <span className="text-muted">Misafir, bağlantıyı açınca önce davetiyenizi görür, altında katılım yanıtını verir.</span></span>
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1 accent-brand" checked={d.envelope} onChange={(e) => set({ envelope: e.target.checked })} />
+            <span>Davetiyeyi mühürlü zarf içinde gönder. <span className="text-muted">Misafir mühre dokununca zarf açılır ve kart çıkar.</span></span>
           </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1 accent-brand" checked={d.greetGuest} onChange={(e) => set({ greetGuest: e.target.checked })} />
