@@ -2,9 +2,11 @@
 
 @theme {
   /* DüğünOS kurumsal renkleri — tek kaynak (JS tarafı: src/lib/brand.ts) */
-  --color-brand: #ff005e; /* Ana pembe: aksiyon butonları, bağlantılar */
-  --color-brand-600: #e60055;
-  --color-brand-700: #c2004a;
+  /* Aksiyon pembesi: logodaki #FF005E'nin WCAG AA (4.5:1) kontrastını sağlayan tonu.
+     Beyaz yazılı pembe butonlar ve pembe bağlantı metinleri bu tonla okunaklı olur; logo dosyaları değişmez. */
+  --color-brand: #dc0052;
+  --color-brand-600: #c2004a;
+  --color-brand-700: #a3003e;
   --color-brand-50: #fff2f7;
   --color-brand-soft: #ff5fa3; /* Yardımcı pembe */
   --color-powder: #ffe6f1; /* Açık pudra: yardımcı arka planlar */

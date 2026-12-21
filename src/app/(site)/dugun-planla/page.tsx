@@ -112,11 +112,11 @@ export default async function PlanWizardPage({ searchParams }: SP) {
   const weddingMonth = input.date ? AYLAR[Number(input.date.slice(5, 7)) - 1] : null;
 
   const saveCta = hasProject ? (
-    <Link href="/panel/planlama" className="brand-gradient inline-flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(255_0_94/0.8)]">
+    <Link href="/panel/planlama" className="brand-gradient inline-flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(220_0_82/0.8)]">
       <Icon name="LayoutDashboard" className="size-4.5" /> Panelimdeki plana git
     </Link>
   ) : (
-    <Link href={saveHref} className="brand-gradient inline-flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(255_0_94/0.8)]">
+    <Link href={saveHref} className="brand-gradient inline-flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(220_0_82/0.8)]">
       <Icon name="Heart" className="size-4.5" /> {isCouple ? "Planımı panelime kaydet" : "Planımı ücretsiz kaydet"}
     </Link>
   );

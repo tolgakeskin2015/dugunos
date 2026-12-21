@@ -28,7 +28,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
   const action = tab === "salon" ? "/ara" : tab === "alisveris" ? "/kategoriler" : tab === "planla" ? "/dugun-planla" : "/plan";
 
   return (
-    <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(255_0_94/0.35)] backdrop-blur sm:p-4">
+    <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(220_0_82/0.35)] backdrop-blur sm:p-4">
       <div role="tablist" aria-label="Arama türü" className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button
@@ -133,7 +133,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
             </label>
           </div>
         </div>
-        <button type="submit" className="brand-gradient flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl px-7 text-[16px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(255_0_94/0.8)] lg:h-auto">
+        <button type="submit" className="brand-gradient flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl px-7 text-[16px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(220_0_82/0.8)] lg:h-auto">
           <Icon name="Search" className="size-5" />
           {active.cta}
           <Icon name="Sparkles" className="size-4 text-amber-300" />

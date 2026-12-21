@@ -55,7 +55,7 @@ export function TopNav({ items, root }: { items: { href: string; label: string; 
             href={it.href}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[15px] font-semibold whitespace-nowrap",
-              active ? "brand-gradient text-white shadow-[0_6px_16px_-8px_rgb(255_0_94/0.8)]" : "text-ink hover:bg-powder-50",
+              active ? "brand-gradient text-white shadow-[0_6px_16px_-8px_rgb(220_0_82/0.8)]" : "text-ink hover:bg-powder-50",
             )}
           >
             <Icon name={it.icon} className="size-5" />

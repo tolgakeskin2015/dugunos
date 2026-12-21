@@ -42,7 +42,7 @@ export function HowItWorks() {
               <span className="grid size-12 place-items-center rounded-2xl bg-powder text-brand">
                 <Icon name={s.icon} className="size-6" strokeWidth={1.6} />
               </span>
-              <span className="font-display text-sm font-semibold tracking-widest text-plum/60">0{i + 1}</span>
+              <span className="font-display text-sm font-semibold tracking-widest text-plum/80">0{i + 1}</span>
             </div>
             <h3 className="mt-4 font-display text-lg font-semibold text-ink">{s.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.text}</p>
@@ -212,7 +212,7 @@ export function PlanBand() {
                 </li>
               ))}
             </ul>
-            <Link href="/dugun-planla" className="mt-8 inline-flex h-14 items-center gap-2.5 rounded-full bg-brand px-8 text-base font-semibold text-white shadow-[0_14px_30px_-12px_rgb(255_0_94/0.9)] hover:bg-brand-600">
+            <Link href="/dugun-planla" className="mt-8 inline-flex h-14 items-center gap-2.5 rounded-full bg-brand px-8 text-base font-semibold text-white shadow-[0_14px_30px_-12px_rgb(220_0_82/0.9)] hover:bg-brand-600">
               <Icon name="Sparkles" className="size-5" /> Düğününü Planla <Icon name="ArrowRight" className="size-5" />
             </Link>
           </div>

@@ -107,7 +107,7 @@ export function PlanWizard({ cities, initial = {}, compact = false }: { cities: 
       <div className="px-5 py-6 sm:px-7 sm:py-7">
         <div key={cur.key} className="plan-step">
           <div className="flex items-start gap-3.5">
-            <span className="brand-gradient grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-[0_10px_20px_-10px_rgb(255_0_94/0.8)]">
+            <span className="brand-gradient grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-[0_10px_20px_-10px_rgb(220_0_82/0.8)]">
               <Icon name={cur.icon} className="size-5.5" />
             </span>
             <div>
@@ -309,7 +309,7 @@ export function PlanWizard({ cities, initial = {}, compact = false }: { cities: 
             type="button"
             onClick={next}
             disabled={!canNext}
-            className="brand-gradient ml-auto flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(255_0_94/0.8)] disabled:opacity-50"
+            className="brand-gradient ml-auto flex h-12 items-center gap-2 rounded-full px-7 text-[15px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(220_0_82/0.8)] disabled:opacity-50"
           >
             {step === last ? (
               <>

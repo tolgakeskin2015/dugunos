@@ -16,6 +16,7 @@ import { priceStats } from "@/lib/price-stats";
 import { todayISO } from "@/lib/dates";
 import { listLiveDeals } from "@/server/queries/deals";
 import { categoryReviews, nationalPriceRows, offeredCounts } from "@/server/queries/kategori-icerik";
+import { responsiveImg } from "@/lib/responsive-image";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ il?: string }> };
 
@@ -62,7 +63,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
         <div className="flex items-center gap-5">
           {(l.category.imageUrl ?? l.parent?.imageUrl) && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={(l.category.imageUrl ?? l.parent?.imageUrl)!} alt="" className="hidden h-24 w-40 shrink-0 rounded-2xl object-cover shadow-[var(--shadow-soft)] sm:block" />
+            <img {...responsiveImg((l.category.imageUrl ?? l.parent?.imageUrl)!, "160px")} alt="" className="hidden h-24 w-40 shrink-0 rounded-2xl object-cover shadow-[var(--shadow-soft)] sm:block" />
           )}
           <div>
           <h1 className="font-display text-4xl font-semibold text-plum">{l.category.name}</h1>

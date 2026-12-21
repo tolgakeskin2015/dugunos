@@ -14,6 +14,7 @@ import {
   type ReservationStatus,
 } from "@/lib/reservation-flow";
 import { notify } from "@/server/notify";
+import { syncReservationExpense } from "@/server/reservation-budget";
 
 type Result = { ok: true } | { ok: false; error: string };
 type Row = typeof s.reservations.$inferSelect;
@@ -147,6 +148,8 @@ export async function transitionReservation(input: TransitionInput): Promise<Res
         note: input.note,
         metadata: { ...(resourceId !== r.resourceId ? { resourceId } : {}), ...(patch.depositAmount != null ? { depositAmount: patch.depositAmount } : {}) },
       });
+      // Çiftin bütçesindeki otomatik harcama rezervasyonla birlikte güncellenir
+      if (r.coupleId) await syncReservationExpense(tx, r.id, input.to, r.totalAmount);
       return null;
     });
     if (err) return { ok: false, error: err };

@@ -9,6 +9,13 @@ import { requireBusiness } from "@/server/authz";
 import { saveBusinessStyle } from "@/server/actions/business-style";
 import { isBridalBusiness } from "@/server/queries/business-style";
 import { GELINLIK_ATTRIBUTES, STYLE_TAGS } from "@/lib/styles";
+import { and, asc, eq, isNull } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { getCities } from "@/server/queries/public";
+import { addGalleryPhotos, removeGalleryPhoto, saveBusinessVideos, saveServiceAreas, setCoverPhoto } from "@/server/actions/business-gallery";
+import { MAX_VIDEOS, readVideos, videoWatchUrl } from "@/lib/video";
+import { Icon } from "@/components/ui/icon";
 
 export const metadata = { title: "Firma Ayarları" };
 const STATUS = { pending: ["İnceleniyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "neutral"] } as const;
@@ -17,7 +24,14 @@ export default async function SettingsPage() {
   const ctx = await requireBusiness();
   const b = ctx.business;
   const canEdit = ctx.role === "owner" || ctx.role === "manager";
-  const bridal = await isBridalBusiness(b.id);
+  const [bridal, gallery, areas, cities] = await Promise.all([
+    isBridalBusiness(b.id),
+    db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, b.id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).orderBy(asc(s.mediaAssets.createdAt)),
+    db.select({ cityId: s.serviceAreas.cityId }).from(s.serviceAreas).where(and(eq(s.serviceAreas.businessId, b.id), isNull(s.serviceAreas.districtId))),
+    getCities(),
+  ]);
+  const areaIds = new Set(areas.map((a) => a.cityId));
+  const videos = readVideos(b.settings);
   const chip = "flex cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-line has-[:checked]:bg-powder-50 has-[:checked]:text-brand has-[:checked]:ring-brand";
   const [label, tone] = STATUS[b.status as keyof typeof STATUS] ?? ["—", "neutral"];
   return (
@@ -42,10 +56,72 @@ export default async function SettingsPage() {
           </Field>
           <Field label="En yüksek misafir kapasitesi" name="capacity" hint="Mekânlar için. Salon/alan kaynaklarınız varsa en büyük kapasite otomatik kullanılır."><Input name="capacity" type="number" min={1} max={20000} defaultValue={b.capacity ?? ""} disabled={!canEdit} /></Field>
           <Field label="Adres" name="address" className="sm:col-span-2"><Textarea name="address" rows={2} defaultValue={b.address ?? ""} disabled={!canEdit} /></Field>
-          <Field label="Logo" name="logo" hint="JPG, PNG veya WEBP · en fazla 10 MB" className="sm:col-span-2"><FileInput direct={directUploadsEnabled()} name="logo" accept="image/jpeg,image/png,image/webp" disabled={!canEdit} /></Field>
+          <Field label="Logo" name="logo" hint="JPG, PNG veya WEBP · en fazla 10 MB" className="sm:col-span-2"><FileInput direct={directUploadsEnabled()} optimize name="logo" accept="image/jpeg,image/png,image/webp" disabled={!canEdit} /></Field>
           {canEdit && <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>}
         </ActionForm>
         <p className="border-t border-line px-5 py-3 text-xs text-muted">Vergi numarası ve yasal unvan değişiklikleri güvenlik nedeniyle destek talebiyle yapılır.</p>
+      </Card>
+      <Card id="galeri">
+        <CardHeader title="Fotoğraf galerisi ve kapak" icon="Image" />
+        <div className="space-y-4 px-5 pb-5">
+          <p className="text-sm text-muted">Profilinizde görünen gerçek iş fotoğraflarınız (en fazla 30). Yıldızlı fotoğraf profil kapağı olur; seçmezseniz ilk fotoğraf kullanılır. Büyük fotoğraflar yüklenirken otomatik olarak web boyutuna küçültülür.</p>
+          {gallery.length > 0 ? (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {gallery.map((g) => {
+                const isCover = b.coverAssetId ? b.coverAssetId === g.id : g.id === gallery[0].id;
+                return (
+                  <li key={g.id} className="overflow-hidden rounded-xl ring-1 ring-line">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/v1/media/${g.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-xs">
+                      {isCover ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-brand"><Icon name="Star" className="size-3.5" />Kapak</span>
+                      ) : canEdit ? (
+                        <form action={setCoverPhoto}><input type="hidden" name="id" value={g.id} /><button className="inline-flex items-center gap-1 text-muted hover:text-brand"><Icon name="Star" className="size-3.5" />Kapak yap</button></form>
+                      ) : <span />}
+                      {canEdit && <form action={removeGalleryPhoto}><input type="hidden" name="id" value={g.id} /><button className="text-muted hover:text-red-700" aria-label="Fotoğrafı kaldır"><Icon name="Trash2" className="size-3.5" /></button></form>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="rounded-xl bg-ivory px-4 py-3 text-sm text-muted ring-1 ring-line">Henüz galeri fotoğrafı yok. Fotoğraflı profiller çiftlerin karar vermesini kolaylaştırır.</p>
+          )}
+          {canEdit && gallery.length < 30 && (
+            <ActionForm action={addGalleryPhotos} resetOnSuccess className="flex flex-wrap items-end gap-3">
+              <Field label="Fotoğraf ekle" name="photos" hint="JPG, PNG veya WEBP · birden fazla seçebilirsiniz" className="min-w-0 flex-1"><FileInput direct={directUploadsEnabled()} optimize multiple name="photos" accept="image/jpeg,image/png,image/webp" required /></Field>
+              <SubmitButton variant="soft">Yükle</SubmitButton>
+              <div className="basis-full"><FormAlert /></div>
+            </ActionForm>
+          )}
+        </div>
+      </Card>
+      <Card id="videolar">
+        <CardHeader title="Video galerisi" icon="Video" />
+        <ActionForm action={saveBusinessVideos} className="space-y-3 px-5 pb-5">
+          <p className="text-sm text-muted">YouTube veya Vimeo&apos;daki tanıtım, düğün klibi ya da mekân turu videolarınızın bağlantısını her satıra bir tane yazın (en fazla {MAX_VIDEOS}). İsterseniz bağlantının sonuna <code>| başlık</code> ekleyin.</p>
+          <Field label="Video bağlantıları" name="videos">
+            <Textarea name="videos" rows={4} disabled={!canEdit} placeholder={"https://www.youtube.com/watch?v=… | Salon turu\nhttps://vimeo.com/…"} defaultValue={videos.map((v) => `${videoWatchUrl(v)}${v.title ? ` | ${v.title}` : ""}`).join("\n")} />
+          </Field>
+          {canEdit && <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Kaydet</SubmitButton><FormAlert /></div>}
+        </ActionForm>
+      </Card>
+      <Card id="bolgeler">
+        <CardHeader title="Hizmet bölgeleri" icon="Map" />
+        <ActionForm action={saveServiceAreas} className="space-y-3 px-5 pb-5">
+          <p className="text-sm text-muted">Hizmet verdiğiniz illeri seçin. Bu iller için yapılan aramalarda ve il sayfalarında listelenirsiniz. Firmanızın bulunduğu il her zaman dahildir.</p>
+          <fieldset disabled={!canEdit} className="grid max-h-72 grid-cols-2 gap-1.5 overflow-y-auto rounded-xl p-1 ring-1 ring-line sm:grid-cols-4">
+            <legend className="sr-only">İller</legend>
+            {cities.map((c) => (
+              <label key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-powder-50">
+                <input type="checkbox" name="cityIds" value={c.id} defaultChecked={areaIds.has(c.id) || c.id === b.cityId} disabled={c.id === b.cityId} className="accent-brand" />
+                {c.name}
+              </label>
+            ))}
+          </fieldset>
+          {canEdit && <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Kaydet</SubmitButton><FormAlert /></div>}
+        </ActionForm>
       </Card>
       <Card id="tarz">
         <CardHeader title="Tarz ve özellikler" icon="Palette" />

@@ -132,6 +132,14 @@ describe("teklif iste ve mesajlaşma", () => {
     expect(res.confirmedByCoupleAt).toBeTruthy();
     expect(res.status).toBe("pending");
     expect(res.totalAmount).toBe(32_000_000);
+    // Kabul edilen gerçek teklif çiftin bütçesine planlanan harcama olarak düşer; firma onaylayınca sözleşmeli olur
+    const [exp] = await db.select().from(s.expenses).where(and(eq(s.expenses.sourceType, "reservation"), eq(s.expenses.sourceId, res.id)));
+    expect(exp).toMatchObject({ status: "planned", plannedAmount: 32_000_000, businessId: b.id, visibility: "shared" });
+    expect(exp.budgetItemId).toBeTruthy();
+    const { transitionReservation } = await import("@/server/reservations");
+    expect((await transitionReservation({ reservationId: res.id, to: "confirmed", actor: "business", actorUserId: b.owner.id, scope: { businessId: b.id } })).ok).toBe(true);
+    const [exp2] = await db.select().from(s.expenses).where(eq(s.expenses.id, exp.id));
+    expect(exp2).toMatchObject({ status: "contracted", contractAmount: 32_000_000 });
     const [tB] = await db.select().from(s.tenders).where(and(eq(s.tenders.requestId, requestId), eq(s.tenders.businessId, b.id)));
     expect((await getBusinessTender(b.id, tB.id))?.contact?.email).toBeTruthy();
     // Kabulden sonra o işletmeyle iletişim bilgisi paylaşılabilir

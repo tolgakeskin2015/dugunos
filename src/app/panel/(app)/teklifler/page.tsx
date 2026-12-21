@@ -15,8 +15,10 @@ import { listCoupleRequests } from "@/server/queries/quotes";
 export const metadata = { title: "Tekliflerim" };
 
 
-export default async function OffersPage() {
+export default async function OffersPage({ searchParams }: { searchParams: Promise<{ gonderildi?: string; eslesmeyen?: string }> }) {
   const ctx = await requireCouple("offers");
+  const sp = await searchParams;
+  const sentCount = Number(sp.gonderildi) || 0;
   const [requests, tree, cities, project] = await Promise.all([
     listCoupleRequests(ctx.coupleId),
     getCategoryTree(),
@@ -30,6 +32,12 @@ export default async function OffersPage() {
         <h1 className="font-display text-3xl font-semibold text-plum">Tekliflerim</h1>
         <p className="text-muted">Bir kez anlatın, bölgenizdeki doğrulanmış işletmelerden teklif toplayın. Teklifleri yan yana karşılaştırın, soru sorun, uygun olanı kabul edin.</p>
       </div>
+      {sentCount > 0 && (
+        <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-success">
+          {sentCount} hizmet için talebiniz uygun işletmelere iletildi. Teklifler geldikçe aşağıda listelenir ve bildirim alırsınız.
+          {sp.eslesmeyen ? <span className="mt-1 block text-amber-900">Şu hizmetler için bölgenizde doğrulanmış işletme bulunamadı: {sp.eslesmeyen.slice(0, 300)}. Farklı bir ilçe ya da il deneyebilirsiniz.</span> : null}
+        </p>
+      )}
       {canEdit && (
         <Card>
           <CardHeader title="Yeni teklif talebi" icon="Send" />

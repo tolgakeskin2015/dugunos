@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { inputClass } from "./form";
 import { requestUploadUrl } from "@/server/actions/uploads";
+import { shrinkImage } from "@/lib/client-image";
 
 type Staged = { ticket: string; name: string };
 
@@ -11,7 +12,8 @@ type Staged = { ticket: string; name: string };
  * yüklenir ve forma yalnızca imzalı bilet eklenir; böylece sunucunun istek boyutu sınırına takılmaz.
  * Yükleme bitmeden form gönderilmez.
  */
-export function FileInput({ name, direct, className, ...props }: Omit<React.ComponentProps<"input">, "type"> & { name: string; direct?: boolean }) {
+/** optimize=true: fotoğraflar yüklenmeden önce tarayıcıda web boyutuna küçültülür (belgelerde kullanmayın). */
+export function FileInput({ name, direct, optimize, className, ...props }: Omit<React.ComponentProps<"input">, "type"> & { name: string; direct?: boolean; optimize?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const [staged, setStaged] = useState<Staged[]>([]);
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,8 @@ export function FileInput({ name, direct, className, ...props }: Omit<React.Comp
           setBusy(true);
           try {
             const out: Staged[] = [];
-            for (const f of files) {
+            for (const original of files) {
+              const f = optimize ? await shrinkImage(original) : original;
               const r = await requestUploadUrl({ name: f.name, size: f.size, type: f.type });
               if ("error" in r) throw new Error(`${f.name}: ${r.error}`);
               const put = await fetch(r.url, { method: "PUT", body: f, headers: { "Content-Type": f.type } });

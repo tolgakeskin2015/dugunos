@@ -27,8 +27,10 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const viewer = await requireViewer("/panel/baslangic");
   const sp = await searchParams;
   const cities = await getCities();
-  const preNeeds = Array.isArray(sp.hizmet) ? sp.hizmet : sp.hizmet ? [sp.hizmet] : [];
-  const budgetDefault = sp.butce && /^\d+$/.test(sp.butce) ? Number(sp.butce).toLocaleString("tr-TR") : "";
+  // Planlayıcıdan gelen değerler: hizmetler tekrarlı ya da virgüllü, bütçe noktalı ya da düz yazılmış olabilir (parsePlanParams ile aynı kural)
+  const preNeeds = (Array.isArray(sp.hizmet) ? sp.hizmet : sp.hizmet ? [sp.hizmet] : []).flatMap((x) => x.split(",")).map((x) => x.trim()).filter(Boolean);
+  const budgetRaw = (sp.butce ?? "").replace(/[.\s₺]/g, "");
+  const budgetDefault = /^\d{1,10}$/.test(budgetRaw) ? Number(budgetRaw).toLocaleString("tr-TR") : "";
   return (
     <>
       <div className="mb-8 flex items-start gap-4">
