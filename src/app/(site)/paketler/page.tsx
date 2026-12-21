@@ -16,7 +16,7 @@ export default async function PackagesPage() {
       <h1 className="font-display text-4xl font-semibold text-plum">Evlilik Paketleri</h1>
       <p className="max-w-2xl text-muted">Paketler, doğrulanmış işletmelerin kendi hizmetlerinden veya iş ortaklarıyla birlikte oluşturduğu gerçek tekliflerdir.</p>
       {pkgs.length === 0 ? (
-        <Card><EmptyState icon="Gift" title="Henüz yayında paket yok" text="İşletmeler paket yayınladıkça burada listelenecek. Paket yönetimi işletmeler için Faz 2'de açılıyor." action={<ButtonLink href="/kayit/cift" size="sm">Planımı oluştur</ButtonLink>} /></Card>
+        <Card><EmptyState icon="Gift" title="Henüz yayında paket yok" text="İşletmeler paket yayınladıkça burada listelenecek. Bu sırada ücretsiz planınızı oluşturup firmalardan teklif isteyebilirsiniz." action={<ButtonLink href="/kayit/cift" size="sm">Planımı oluştur</ButtonLink>} /></Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
           {pkgs.map((p) => (

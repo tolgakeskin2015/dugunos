@@ -12,7 +12,7 @@ const FEATURES: Feature[] = [
 export default function Page() {
   return (
     <>
-      <Hero eyebrow="Çözümler" title="Evliliğin akıllı hali" text="DüğünOS adım adım büyüyor. Aşağıdaki çözümler yol haritamızdadır; hazır olduklarında bu sayfada 'Kullanımda' olarak işaretlenecektir." cta={[{ label: "Ücretsiz başla", href: "/kayit" }]} />
+      <Hero eyebrow="Çözümler" title="Evliliğin akıllı hali" text="DüğünOS adım adım büyüyor. Aşağıdaki çözümler yol haritamızdadır; hazır olduklarında bu sayfada 'Kullanımda' olarak işaretlenecektir." cta={[{ label: "Ücretsiz başla", href: "/kayit" }, { label: "Kullanımdaki özellikler", href: "/ciftler-icin" }]} image="/images/hero-cift.webp" />
       <FeatureList items={FEATURES} />
     </>
   );

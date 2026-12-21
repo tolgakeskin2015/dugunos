@@ -14,7 +14,7 @@ const FEATURES: Feature[] = [
 export default function Page() {
   return (
     <>
-      <Hero eyebrow="İşletmeler için" title="Düğün işletmeniz için yönetim sistemi" text="Rezervasyondan tahsilata işletmenizi tek panelden yönetin. Kayıt ücretsizdir; belgeleriniz doğrulandıktan sonra pazaryerinde yayınlanırsınız." cta={[{ label: "Ücretsiz işletme kaydı", href: "/kayit/isletme" }, { label: "Çözümler", href: "/cozumler" }]} />
+      <Hero eyebrow="İşletmeler için" title="Düğün işletmeniz için yönetim sistemi" text="Rezervasyondan tahsilata işletmenizi tek panelden yönetin. Kayıt ücretsizdir; belgeleriniz doğrulandıktan sonra pazaryerinde yayınlanırsınız." cta={[{ label: "Ücretsiz işletme kaydı", href: "/kayit/isletme" }, { label: "Çözümler", href: "/cozumler" }]} image="/images/panel-salon.webp" highlights={["Ücretsiz kayıt", "Doğrulanmış işletme rozeti", "Ücretli öne çıkarma yok"]} />
       <FeatureList items={FEATURES} />
     </>
   );
