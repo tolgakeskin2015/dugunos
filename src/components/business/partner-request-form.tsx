@@ -12,7 +12,7 @@ export function PartnerRequestForm({ partnerId, partnerName }: { partnerId: stri
       <Field label={`${partnerName} için öneriniz`} name="terms">
         <Textarea name="terms" rows={3} maxLength={1500} required placeholder="ör. Düğün salonumuzda çekim yapan çiftlere sizi öneriyoruz; ortak hafta içi paketi hazırlayabiliriz." />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_140px]">
         <Field label="Yönlendirme" name="referral">
           <Select name="referral" value={kind} onChange={(e) => setKind(e.target.value)}>{Object.entries(REFERRAL_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
         </Field>

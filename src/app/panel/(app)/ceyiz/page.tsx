@@ -205,8 +205,8 @@ export default async function TrousseauPage({ searchParams }: { searchParams: SP
             </Card>
           )}
           <Card className="p-5 text-sm">
-            <p className="flex items-center gap-2 font-semibold text-ink"><Icon name="Clock" className="size-4 text-amber-700" />Yakında</p>
-            <p className="mt-1 text-muted">Mağazalardan liste bazlı teklif alma ve toplu satın alma grupları sonraki aşamada gelecek. Şimdilik liste tamamen sizin; durumlar: {Object.values(TROUSSEAU_STATUS).join(", ")}.</p>
+            <p className="flex items-center gap-2 font-semibold text-ink"><Icon name="Sofa" className="size-4 text-brand" />Büyük alımlar için</p>
+            <p className="mt-1 text-muted">Mobilya ve beyaz eşyayı oda ölçüleriyle <Link href="/panel/ev-kurma" className="text-brand hover:underline">Ev Kurma Merkezim</Link>&apos;de, sipariş ve teslimatları <Link href="/panel/satin-alimlar" className="text-brand hover:underline">Satın Alımlarım</Link>&apos;da takip edin. Çeyiz durumları: {Object.values(TROUSSEAU_STATUS).join(", ")}.</p>
           </Card>
         </div>
       </div>

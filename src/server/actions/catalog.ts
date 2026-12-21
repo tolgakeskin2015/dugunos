@@ -11,6 +11,7 @@ import { MAX_PACKAGES, MAX_PACKAGE_ITEMS, MAX_SERVICES, PACKAGE_TIERS, PRICING_M
 import { parseTRYToKurus } from "@/lib/money";
 import { maskContactInfo } from "@/lib/quotes";
 import { AuthzError, assertBusiness } from "@/server/authz";
+import { moderationHeldIds } from "@/server/queries/catalog";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
@@ -51,6 +52,12 @@ const optInt = (v: string | undefined) => {
 };
 
 /** Hizmet ekler veya günceller. Yayına alma yalnızca onaylı işletmede; fiyatlar gerçek ve TL cinsinden. */
+const HELD_MSG = "Bu kayıt DüğünOS denetim ekibi tarafından yayından kaldırıldı. Bildirimdeki notu düzeltip kaydettiğinizde yeniden yayına alınır.";
+
+async function moderationHold(kind: "package" | "service", id: string) {
+  return (await moderationHeldIds(kind, [id])).has(id);
+}
+
 export async function saveService(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await assertBusiness(["owner", "manager"]);
@@ -96,6 +103,7 @@ export async function saveService(_: ActionState, fd: FormData): Promise<ActionS
         .where(and(eq(s.services.id, d.id), eq(s.services.businessId, ctx.businessId)))
         .returning({ id: s.services.id });
       if (!res.length) return { error: "Hizmet bulunamadı." };
+      if (wantsPublish && (await moderationHold("service", d.id))) await audit({ actorUserId: ctx.viewer.id, action: "service.resubmit", entityType: "service", entityId: d.id });
     } else {
       const [{ n }] = await db.select({ n: count() }).from(s.services).where(eq(s.services.businessId, ctx.businessId));
       if (n >= MAX_SERVICES) return { error: `En fazla ${MAX_SERVICES} hizmet ekleyebilirsiniz.` };
@@ -121,6 +129,7 @@ export async function setServiceStatus(fd: FormData) {
     else await db.delete(s.services).where(where);
   } else {
     if (op === "active" && ctx.business.status !== "approved") throw new AuthzError("İşletmeniz onaylandıktan sonra yayınlayabilirsiniz.");
+    if (op === "active" && (await moderationHold("service", id))) throw new AuthzError(HELD_MSG);
     await db.update(s.services).set({ status: op, updatedAt: new Date() }).where(where);
   }
   refresh(ctx.business.slug);
@@ -196,6 +205,7 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
           .where(and(eq(s.packages.id, d.id), eq(s.packages.ownerBusinessId, ctx.businessId)))
           .returning({ id: s.packages.id });
         if (!res.length) throw new AuthzError("Paket bulunamadı.");
+        if (wantsPublish && (await moderationHold("package", d.id))) await audit({ actorUserId: ctx.viewer.id, action: "package.resubmit", entityType: "package", entityId: d.id }, tx);
         await tx.delete(s.packageItems).where(eq(s.packageItems.packageId, d.id));
       } else {
         const [{ n }] = await tx.select({ n: count() }).from(s.packages).where(eq(s.packages.ownerBusinessId, ctx.businessId));
@@ -221,6 +231,7 @@ export async function setPackageStatus(fd: FormData) {
   if (op === "delete") await db.delete(s.packages).where(where);
   else {
     if (op === "active" && ctx.business.status !== "approved") throw new AuthzError("İşletmeniz onaylandıktan sonra yayınlayabilirsiniz.");
+    if (op === "active" && (await moderationHold("package", id))) throw new AuthzError(HELD_MSG);
     await db.update(s.packages).set({ status: op, updatedAt: new Date() }).where(where);
   }
   refresh(ctx.business.slug);

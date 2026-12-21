@@ -292,3 +292,36 @@ export async function setUserSuspended(fd: FormData) {
   await audit({ actorUserId: viewer.id, action: suspend ? "user.suspend" : "user.reactivate", entityType: "user", entityId: userId });
   revalidatePath("/yonetim", "layout");
 }
+
+// ───────────── Pazaryeri denetimi ─────────────
+
+/** Kurallara aykırı paket veya hizmeti yayından kaldırır (duraklatır) ya da yeniden yayına alır; işletme sahibi gerekçeyle bilgilendirilir. */
+export async function moderateListing(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin("admin.businesses.manage");
+    const kind = z.enum(["package", "service"]).parse(fd.get("kind"));
+    const id = uuid.parse(fd.get("id"));
+    const status = z.enum(["paused", "active"]).parse(fd.get("status"));
+    const reason = z.string().trim().max(500).parse(fd.get("reason") ?? "");
+    if (status === "paused" && reason.length < 5) return { error: "Yayından kaldırma gerekçesini yazın (işletme görür)." };
+    const table = kind === "package" ? s.packages : s.services;
+    const [row] =
+      kind === "package"
+        ? await db.select({ name: s.packages.name, businessId: s.packages.ownerBusinessId }).from(s.packages).where(eq(s.packages.id, id))
+        : await db.select({ name: s.services.name, businessId: s.services.businessId }).from(s.services).where(eq(s.services.id, id));
+    if (!row?.businessId) return { error: "Kayıt bulunamadı." };
+    await db.update(table).set({ status }).where(eq(table.id, id));
+    await audit({ actorUserId: viewer.id, action: `${kind}.${status === "paused" ? "moderate_pause" : "moderate_restore"}`, entityType: kind, entityId: id, metadata: { reason } });
+    const owners = await db.select({ userId: s.businessMembers.userId }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, row.businessId), eq(s.businessMembers.role, "owner")));
+    const label = kind === "package" ? "paketiniz" : "hizmetiniz";
+    for (const o of owners)
+      await notify(o.userId, status === "paused"
+        ? { type: "business_status", title: `“${row.name}” ${label} yayından kaldırıldı`, body: `DüğünOS denetim ekibinin notu: ${reason}\nDüzenleyip yeniden yayına alabilirsiniz.`, link: "/isletme/urunler" }
+        : { type: "business_status", title: `“${row.name}” ${label} yeniden yayında`, link: "/isletme/urunler" });
+    revalidatePath("/yonetim/moduller");
+    revalidatePath("/paketler");
+    return { ok: true, message: status === "paused" ? "Yayından kaldırıldı, işletme bilgilendirildi." : "Yeniden yayına alındı." };
+  } catch (e) {
+    return fail(e);
+  }
+}

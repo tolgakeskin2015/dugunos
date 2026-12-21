@@ -318,7 +318,7 @@ Bu ürünleri kampanya dönemlerinde zamana yayarak almak bütçeyi rahatlatır.
 
 Alışveriş ipuçları için: [Çeyiz alışverişi ipuçları](/rehber/ceyiz-alisverisi-ipuclari)
 
-> **Not:** Platformumuzdaki interaktif çeyiz listesi aracı Faz 3'te gelecek. Şimdilik bu planı kendi listenize uyarlayabilirsiniz.`,
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.`,
     faq: [
       { q: "Çeyize ne zaman başlanmalı?", a: "Ölçüden bağımsız tekstil ve küçük ürünlere erken başlanabilir; mobilya, beyaz eşya, perde ve halı ise ev netleştikten sonra alınmalıdır." },
       { q: "Ev belli olmadan çeyiz alınır mı?", a: "Havlu, nevresim, mutfak tekstili ve el emeği ürünler gibi ölçüye bağlı olmayan ürünler alınabilir." },

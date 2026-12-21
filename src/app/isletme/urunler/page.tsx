@@ -10,6 +10,7 @@ import { PackageForm, ServiceForm } from "@/components/business/catalog-forms";
 import { LISTING_STATUS, MAX_PACKAGES, MAX_SERVICES, PACKAGE_TIERS, PRICE_SUFFIX, PRICING_MODELS, packageTotal } from "@/lib/catalog";
 import { formatTRY } from "@/lib/money";
 import { setPackageStatus, setServiceStatus } from "@/server/actions/catalog";
+import { moderationHeldIds } from "@/server/queries/catalog";
 import { requireBusiness } from "@/server/authz";
 
 export const metadata = { title: "Paket & Hizmet Yönetimi" };
@@ -35,6 +36,15 @@ function StatusButton({ action, id, op, label, tone = "brand" }: { action: (fd: 
   );
 }
 
+function HeldNote() {
+  return (
+    <span className="inline-flex basis-full items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+      <Icon name="TriangleAlert" className="mt-0.5 size-3.5 shrink-0" />
+      DüğünOS denetim ekibi bu kaydı yayından kaldırdı. Bildirimlerinizdeki notu düzeltip “Düzenle” ile kaydettiğinizde yeniden yayına alınır.
+    </span>
+  );
+}
+
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
   const ctx = await requireBusiness();
   const { sekme } = await searchParams;
@@ -55,6 +65,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   for (const it of items) byPkg.set(it.packageId, [...(byPkg.get(it.packageId) ?? []), it]);
   const liveServices = services.filter((x) => x.sv.status !== "archived");
   const serviceOptions = liveServices.map(({ sv }) => ({ id: sv.id, name: sv.name, price: tl(sv.basePrice) }));
+  const [heldSv, heldPk] = await Promise.all([moderationHeldIds("service", liveServices.map((x) => x.sv.id)), moderationHeldIds("package", pkgs.map((p) => p.id))]);
   const activeSv = liveServices.filter((x) => x.sv.status === "active").length;
   const activePk = pkgs.filter((p) => p.status === "active").length;
 
@@ -130,7 +141,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     </div>
                     {canManage && (
                       <div className="flex flex-wrap items-center gap-2">
-                        {sv.status === "active" ? <StatusButton action={setServiceStatus} id={sv.id} op="paused" label="Yayından al" /> : canPublish && <StatusButton action={setServiceStatus} id={sv.id} op="active" label="Yayına al" />}
+                        {heldSv.has(sv.id) ? <HeldNote /> : sv.status === "active" ? <StatusButton action={setServiceStatus} id={sv.id} op="paused" label="Yayından al" /> : canPublish && <StatusButton action={setServiceStatus} id={sv.id} op="active" label="Yayına al" />}
                         <StatusButton action={setServiceStatus} id={sv.id} op="delete" label="Hizmeti sil" tone="danger" />
                       </div>
                     )}
@@ -187,7 +198,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     </ul>
                     {canManage && (
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                        {p.status === "active" ? <StatusButton action={setPackageStatus} id={p.id} op="draft" label="Yayından al" /> : canPublish && <StatusButton action={setPackageStatus} id={p.id} op="active" label="Yayına al" />}
+                        {heldPk.has(p.id) ? <HeldNote /> : p.status === "active" ? <StatusButton action={setPackageStatus} id={p.id} op="draft" label="Yayından al" /> : canPublish && <StatusButton action={setPackageStatus} id={p.id} op="active" label="Yayına al" />}
                         <StatusButton action={setPackageStatus} id={p.id} op="delete" label="Paketi sil" tone="danger" />
                       </div>
                     )}

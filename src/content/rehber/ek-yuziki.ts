@@ -54,7 +54,7 @@ Anlaşılan tüm detayları sözleşmeye işletin: [Düğün sözleşmesinde dik
 
 Düğün günü bu firmalarla birlikte çalışacaksınız. Nazik ve net bir iletişim, gün boyunca daha özenli bir hizmet almanıza da yardımcı olur.
 
-> **Not:** DüğünOS'ta firmalardan teklif toplama özelliği Faz 2'de eklenecek. Şimdilik firmaların profil sayfalarından doğrudan iletişime geçebilirsiniz.`,
+> **Not:** DüğünOS'ta tek bir talep oluşturup birden fazla firmadan [teklif toplayabilir](/panel/teklifler), gelen teklifleri yan yana karşılaştırabilirsiniz.`,
     faq: [
       { q: "Düğün salonuyla pazarlık yapılır mı?", a: "Evet, saygılı ve hazırlıklı bir pazarlık mümkündür; tarih esnekliği, paket içeriği ve ödeme koşulları en çok konuşulan konulardır." },
       { q: "Düğün firmalarıyla pazarlıkta en etkili yöntem nedir?", a: "Birden fazla yazılı teklif almak, esnek olmak ve doğrudan indirim yerine paket içeriğini konuşmak genellikle en verimli yoldur." },

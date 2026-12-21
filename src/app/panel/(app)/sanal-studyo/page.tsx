@@ -1,18 +1,9 @@
-import { ComingSoon } from "@/components/panel/coming-soon";
-import { requireCouple } from "@/server/authz";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Sanal Gelinlik Stüdyosu" };
-
-export default async function Page() {
-  await requireCouple();
-  return (
-    <ComingSoon
-      title="Sanal Gelinlik Stüdyosu"
-      icon="WandSparkles"
-      phase="Faz 5 — İleri teknolojiler"
-      description="Fotoğrafınızı yükleyerek işletme kataloglarındaki gelinlik ve damatlıkları yapay zekâ ile görselleştirme."
-      features={["Gelinlik / damatlık deneme", "Saç, makyaj, duvak ve aksesuar önizleme", "Gerçek mağazadan prova randevusu", "Fotoğraflar yalnızca açık izninizle işlenir ve istediğiniz an silinir", "Görselleştirme beden uyumu garantisi değildir"]}
-      dependsOn={["Görüntü üretim modeli sağlayıcısı (ücretli servis — onayınız gerekir)"]}
-    />
-  );
+/**
+ * Sanal deneme (görüntü üreten yapay zekâ) ücretli bir servis gerektirdiği için şu an kapalıdır.
+ * Eski bağlantılar prova takvimine yönlendirilir; gerçek mağazada prova randevuları orada planlanır.
+ */
+export default function Page() {
+  redirect("/panel/provalar");
 }

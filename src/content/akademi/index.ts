@@ -4,7 +4,7 @@
  * "akademi" bölümündeki yazılar da /akademi altında bunlarla birlikte listelenir.
  *
  * İçerik kuralları: uydurma istatistik, fiyat veya oran yok. Panelde henüz olmayan bir özellikten söz
- * edilirse "henüz yok" / "Faz 2" diye açıkça belirtilir. Hukuki konular genel bilgidir ve resmî kaynağa bağlanır.
+ * edilirse "henüz yok" diye açıkça belirtilir. Hukuki konular genel bilgidir ve resmî kaynağa bağlanır.
  */
 import { MUSTERI } from "./musteri";
 import { VITRIN } from "./vitrin";

@@ -97,12 +97,12 @@ Tüketici işlemlerinde, belirli parasal sınırın altındaki uyuşmazlıklar i
 
 DüğünOS'ta bir teklif kabul edildiğinde rezervasyon oluşur ve takviminize işlenir. Yazılı sözleşmenizi şimdilik kendi şablonunuzla hazırlayıp çiftle ayrıca imzalamanız gerekir.
 
-> Teklif onayından otomatik sözleşme oluşturma, sürüm takibi ve e-imza henüz DüğünOS'ta yok; Faz 2 kapsamında planlanıyor. E-imza için anlaşmalı bir e-imza sağlayıcısı gerekir.`,
+> DüğünOS'ta hazırladığınız sözleşmeyi İşletme Paneli → Belgeler → Müşteri sözleşmeleri bölümünden PDF olarak yükleyip çiftin hesabından onaylatabilirsiniz; onay tarih ve saatiyle kayda geçer. Otomatik sözleşme oluşturma ve e-imza yoktur; e-imza için anlaşmalı bir e-imza sağlayıcısı gerekir.`,
     faq: [
       { q: "Düğün sözleşmesi yazılı mı olmalı?", a: "Hukuken sözlü anlaşmalar da geçerli olabilir, ama ispat ve anlaşmazlıkların önlenmesi için yazılı sözleşme şarttır. Tüketici işlemlerinde bilgilendirme yükümlülükleri de yazılı belgeyi gerektirir." },
       { q: "Çift düğünü iptal ederse kaporayı iade etmem gerekir mi?", a: "Bu, sözleşmedeki iptal maddesine ve kaporanın hukuki niteliğine bağlıdır. Sözleşmede açıkça yazmak ve dengeli bir iptal kuralı belirlemek gerekir. Somut durumlar için bir avukata danışın." },
       { q: "Sözleşmede fotoğraf kullanım izni gerekli mi?", a: "Evet. Çiftin ve misafirlerin fotoğraflarını tanıtımda kullanmak istiyorsanız bunun için ayrı ve isteğe bağlı bir izin almanız gerekir." },
-      { q: "DüğünOS sözleşme oluşturuyor mu?", a: "Henüz değil. Otomatik sözleşme ve e-imza Faz 2 kapsamında planlanıyor; şimdilik kendi sözleşme şablonunuzu kullanmanız gerekir." },
+      { q: "DüğünOS sözleşme oluşturuyor mu?", a: "Sözleşmeyi siz kendi şablonunuzla hazırlarsınız. DüğünOS'ta bu sözleşmeyi yükleyip çiftin hesabından onaylatabilir, onay kaydını saklayabilirsiniz; otomatik sözleşme ve e-imza yoktur." },
     ],
     panel: [
       { label: "Sözleşmeler ve belgeler", href: "/isletme/belgeler" },
@@ -187,12 +187,12 @@ Her ödemenin tarihini, tutarını, yöntemini (havale, kart, nakit) sözleşmed
 
 DüğünOS'un [Ödeme & Finans](/isletme/finans) bölümünde aldığınız ödemeleri kayıt altına alabilirsiniz. Bu kayıtlar sizin iç kayıtlarınızdır.
 
-> DüğünOS müşteri parası tutmaz ve şu an platform üzerinden online ödeme alınamaz. Lisanslı bir ödeme kuruluşu ile online ödeme altyapısı Faz 2 kapsamında planlanıyor.`,
+> DüğünOS müşteri parası tutmaz ve şu an platform üzerinden online ödeme alınamaz. Kaporayı kendi banka hesabınıza alır, Ödeme & Finans bölümüne kaydedersiniz.`,
     faq: [
       { q: "Kaparo iade edilir mi?", a: "Kaparo (bağlanma parası) kural olarak toplam bedelden düşülür ve kendiliğinden bir cayma hakkı vermez. İptal durumunda ne olacağı sözleşmedeki iptal maddesine ve genel hükümlere bağlıdır. Somut durum için avukata danışın." },
       { q: "Cayma parası ile kaparo arasındaki fark nedir?", a: "Cayma parası sözleşmede açıkça kararlaştırılır; parayı veren cayarsa parayı kaybeder, alan cayarsa iki katını öder. Böyle bir kararlaştırma yoksa verilen para bağlanma parası sayılır." },
       { q: "Kapora ne kadar olmalı?", a: "Kanunda düğün hizmetleri için belirlenmiş sabit bir oran yoktur. Tarihi boş bırakmanın size maliyetini ve iptal riskini düşünerek makul bir tutar belirleyin ve sözleşmede açıkça yazın." },
-      { q: "DüğünOS üzerinden kapora alabilir miyim?", a: "Şu an hayır. DüğünOS müşteri parası tutmaz; Ödeme & Finans bölümü yalnızca tahsilatlarınızı kaydetmenizi sağlar. Online ödeme Faz 2 kapsamında planlanıyor." },
+      { q: "DüğünOS üzerinden kapora alabilir miyim?", a: "Şu an hayır. DüğünOS müşteri parası tutmaz; Ödeme & Finans bölümü yalnızca tahsilatlarınızı kaydetmenizi sağlar." },
     ],
     panel: [
       { label: "Ödeme ve finans", href: "/isletme/finans" },

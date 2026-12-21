@@ -72,14 +72,14 @@ export default async function ReportsPage() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon="Wallet" label="Son 12 ay net tahsilat" value={formatTRY(year.collected)} hint={`Bu ay ${formatTRY(thisM.collected)}${change !== null ? ` · geçen aya göre ${change >= 0 ? "+" : ""}%${change}` : ""}`} />
         <Kpi icon="CalendarCheck" label="Yeni rezervasyon" value={String(year.booked)} hint={year.bookedValue ? `Toplam ${formatTRY(year.bookedValue)}` : undefined} />
         <Kpi icon="Hourglass" label="Gelecek etkinliklerin tutarı" value={formatTRY(t.upcomingValue)} hint="Bekleyen, kapora bekleyen ve kesinleşen" />
         <Kpi icon="Star" label="Doğrulanmış puan" value={t.rating ? t.rating.toFixed(1) : "—"} hint={t.reviewCount ? `${t.reviewCount} değerlendirme` : "Henüz değerlendirme yok"} />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader title="Aylık net tahsilat" icon="TrendingUp" />
           <div className="px-5 pb-5"><AreaChart data={months.map((m) => ({ label: mLabel(m.month), value: m.collected }))} format={(v) => formatTRY(v)} /></div>
@@ -90,7 +90,7 @@ export default async function ReportsPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardHeader title="Önümüzdeki 6 ayın doluluğu" icon="CalendarRange" action={{ label: "Takvim", href: "/isletme/takvim" }} />
           <div className="overflow-x-auto px-5 pb-5">
@@ -138,7 +138,7 @@ export default async function ReportsPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card>
           <CardHeader title="Teklif talepleri ve teklifleriniz" icon="Send" />
           <div className="px-5 pb-5"><BarChart tone="plum" data={months.map((m) => ({ label: mLabel(m.month), value: m.tenders }))} empty="Bölgenizdeki çiftlerden talep geldikçe burada görünür." /></div>

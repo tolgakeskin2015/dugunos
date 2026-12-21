@@ -26,11 +26,23 @@ const EMPTY_TIERS = [
   { tier: "luks", title: "Lüks Paket", items: "Salon · Organizasyon · Fotoğraf & Video · Gelin arabası" },
 ] as const;
 
+/**
+ * Eski içerikte "planned" olarak kayıtlı, artık yayında olan özellikler. Yönetici paneli kaydı güncellemese de
+ * ana sayfada "Yakında" görünmesin diye bilinen bağlantılar canlı sayılır; eski başlıklar güncel adla gösterilir.
+ */
+const LIVE_FEATURES: Record<string, Partial<Feature>> = {
+  "/cozumler#yapay-zeka": { icon: "Sparkles", title: "Akıllı Asistan", text: "Planınıza bakıp sıradaki adımları gösterir." },
+  "/cozumler#salon-tasarimi": { icon: "LayoutGrid", title: "Masa ve Oturma Planı", text: "Masaları kurun, misafirleri yerleştirin." },
+  "/cozumler#ihale": {},
+  "/isletmeler-icin#b2b": { title: "İşletmeler Arası İş Ortaklığı", text: "Ortaklıklar, karşılıklı öneriler ve paketler." },
+};
+const upgradeFeature = (f: Feature): Feature => (f.status === "planned" && f.href in LIVE_FEATURES ? { ...f, ...LIVE_FEATURES[f.href], status: "live" } : f);
+
 export default async function HomePage() {
   const [hero, tiles, features, cities, pkgs, stats] = await Promise.all([
     getSiteContent<Hero>("home.hero"),
     getSiteContent<Tile[]>("home.categoryTiles"),
-    getSiteContent<Feature[]>("home.features"),
+    getSiteContent<Feature[]>("home.features").then((list) => list.map(upgradeFeature)),
     getCities(),
     getHomePackages(),
     getPublicStats(),
@@ -117,7 +129,7 @@ export default async function HomePage() {
                       <p className="font-display font-semibold text-ink">{t.title}</p>
                       <p className="mt-1 text-[13px] leading-snug text-muted">{t.items}</p>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-                        <span className="text-[13px] font-semibold text-plum">Fiyatlar yakında</span>
+                        <span className="text-[13px] font-semibold text-plum">Teklif alın</span>
                         <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-brand group-hover:bg-powder-50">
                           <Icon name="ArrowRight" className="size-4" />
                         </span>

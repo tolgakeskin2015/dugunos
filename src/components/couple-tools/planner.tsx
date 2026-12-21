@@ -38,7 +38,7 @@ export function PlannerItemForm({
   defaultGroup?: string;
 }) {
   return (
-    <ActionForm action={savePlannerItem} resetOnSuccess={!item} className="grid gap-3 sm:grid-cols-6">
+    <ActionForm action={savePlannerItem} resetOnSuccess={!item} className="grid grid-cols-1 gap-3 sm:grid-cols-6">
       <input type="hidden" name="key" value={plannerKey} />
       <input type="hidden" name="id" value={item?.id ?? ""} />
       <Field label="Ad" name="title" className="sm:col-span-3"><Input name="title" maxLength={160} required defaultValue={item?.title ?? ""} placeholder={titlePlaceholder} /></Field>

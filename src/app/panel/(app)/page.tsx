@@ -17,6 +17,10 @@ import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { dayPlanItems, giftRecords, guests, invitations, realWeddings } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { listCoupleRequests } from "@/server/queries/quotes";
+import { listPublicPackages } from "@/server/queries/catalog";
+import { REQUEST_STATUS } from "@/lib/quotes";
+import { PACKAGE_TIERS } from "@/lib/catalog";
 
 type Tile = { label: string; slug: string; image: string; icon: string };
 
@@ -41,6 +45,11 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
         story: sql<boolean>`exists (select 1 from ${realWeddings} where ${realWeddings.coupleId} = ${ctx.coupleId})`,
       })
       .from(sql`(select 1) as x`),
+  ]);
+  const canOffers = hasCoupleScope(ctx, "offers");
+  const [recentRequests, nearbyPackages] = await Promise.all([
+    canOffers ? listCoupleRequests(ctx.coupleId).then((r) => r.slice(0, 3)) : Promise.resolve([]),
+    listPublicPackages({ cityId: project.cityId ?? undefined, limit: 3 }).then(async (r) => (r.length ? r : listPublicPackages({ limit: 3 }))),
   ]);
   const cd = countdown(project.weddingDate, project.weddingTime ?? "20:00");
   const ready = readiness(tasks);
@@ -148,7 +157,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
         </Link>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Planlama adımları */}
         {canTasks && (
           <Card className="xl:col-span-4">
@@ -234,7 +243,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-[11px] text-muted">Öneriler planınızdaki verilerden kural tabanlı üretilir. Yapay zekâ asistanı Faz 4&apos;te eklenecektir.</p>
+            <p className="mt-3 text-[11px] text-muted">Öneriler planınızdaki verilerden üretilir. Daha fazlası için <Link href="/panel/asistan" className="text-brand hover:underline">Akıllı Asistan</Link>.</p>
           </div>
         </Card>
 
@@ -257,20 +266,55 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card className="xl:col-span-5">
           <CardHeader title="Son Tekliflerim" icon="FileText" action={{ label: "Tüm Teklifler", href: "/panel/teklifler" }} />
-          <EmptyState
-            compact
-            icon="Gavel"
-            title="Henüz teklif yok"
-            text="Komple Evlilik İhale Merkezi ile tek talepte tüm ihtiyaçlarınız için teklif alabileceksiniz (Faz 2). Şimdilik kategorilerden işletmeleri inceleyebilirsiniz."
-            action={<ButtonLink href="/kategoriler" size="sm" variant="outline">İşletmeleri Keşfet</ButtonLink>}
-          />
+          {recentRequests.length === 0 ? (
+            <EmptyState
+              compact
+              icon="Gavel"
+              title="Henüz teklif talebiniz yok"
+              text="İhtiyacınızı bir kez yazın; bölgenizdeki doğrulanmış işletmeler size teklif göndersin, siz yan yana karşılaştırın."
+              action={<ButtonLink href="/panel/teklifler" size="sm">Teklif iste</ButtonLink>}
+            />
+          ) : (
+            <ul className="divide-y divide-line px-5 pb-3">
+              {recentRequests.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/panel/teklifler/${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{r.category} · {r.city}</span>
+                      <span className="text-xs text-muted">{r.invited} işletmeye iletildi · {formatDate(r.createdAt, { day: "numeric", month: "short" })}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <Badge tone={r.bids > 0 ? "brand" : "neutral"}>{r.bids} teklif</Badge>
+                      <Badge tone={REQUEST_STATUS[r.status]?.tone ?? "neutral"}>{REQUEST_STATUS[r.status]?.label ?? r.status}</Badge>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
         <Card className="xl:col-span-4">
-          <CardHeader title="Size Özel Evlilik Paketleri" icon="Gift" action={{ label: "Tüm Paketler", href: "/paketler" }} />
-          <EmptyState compact icon="Package" title="Paket önerisi henüz yok" text="Bölgenizdeki doğrulanmış işletmeler paket yayımladıkça bütçenize uygun olanlar burada listelenir." />
+          <CardHeader title="Evlilik Paketleri" icon="Gift" action={{ label: "Tüm Paketler", href: "/paketler" }} />
+          {nearbyPackages.length === 0 ? (
+            <EmptyState compact icon="Package" title="Henüz yayında paket yok" text="Doğrulanmış işletmeler paket yayımladıkça gerçek fiyatlarıyla burada listelenir. Beklemeden teklif isteyebilirsiniz." action={<ButtonLink href="/panel/teklifler" size="sm" variant="outline">Teklif iste</ButtonLink>} />
+          ) : (
+            <ul className="divide-y divide-line px-5 pb-3">
+              {nearbyPackages.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/firma/${p.businessSlug}#paketler`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
+                      <span className="block truncate text-xs text-muted">{PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? "Paket"} · {p.businessName}, {p.city}</span>
+                    </span>
+                    <span className="shrink-0 text-sm font-bold text-plum">{p.total ? formatTRY(p.total) : "Teklifle"}{p.total && p.hasUnpriced ? "+" : ""}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
         <Card className="xl:col-span-3">
           <CardHeader title="Takvimim" icon="Calendar" />

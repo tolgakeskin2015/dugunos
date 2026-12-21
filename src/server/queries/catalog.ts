@@ -65,3 +65,17 @@ export async function listPublicServices(businessId: string) {
     .orderBy(asc(s.services.name))
     .limit(40);
 }
+
+/**
+ * Yönetici tarafından yayından kaldırılmış ve işletmenin henüz düzenleyip yeniden göndermediği kayıtlar.
+ * Son denetim kaydı "moderate_pause" olan kimlikleri döner (ayrı sütun gerektirmez; denetim kaydından okunur).
+ */
+export async function moderationHeldIds(kind: "package" | "service", ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await db
+    .selectDistinctOn([s.auditLogs.entityId], { id: s.auditLogs.entityId, action: s.auditLogs.action })
+    .from(s.auditLogs)
+    .where(and(eq(s.auditLogs.entityType, kind), inArray(s.auditLogs.entityId, ids), inArray(s.auditLogs.action, [`${kind}.moderate_pause`, `${kind}.moderate_restore`, `${kind}.resubmit`])))
+    .orderBy(s.auditLogs.entityId, desc(s.auditLogs.createdAt));
+  return new Set(rows.filter((r) => r.action === `${kind}.moderate_pause` && r.id).map((r) => r.id!));
+}

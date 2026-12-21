@@ -32,7 +32,7 @@ function PublishToggle({ canPublish, active }: { canPublish: boolean; active?: b
 export function ServiceForm({ d, categories, canPublish, submitLabel = "Hizmeti kaydet" }: { d: ServiceDefaults; categories: { id: string; name: string }[]; canPublish: boolean; submitLabel?: string }) {
   const [model, setModel] = useState(d.pricingModel ?? "fixed");
   return (
-    <ActionForm action={saveService} resetOnSuccess={!d.id} className="grid gap-3 sm:grid-cols-4">
+    <ActionForm action={saveService} resetOnSuccess={!d.id} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
       <input type="hidden" name="id" value={d.id ?? ""} />
       <Field label="Hizmet adı" name="name" className="sm:col-span-2"><Input name="name" maxLength={200} required defaultValue={d.name ?? ""} placeholder="ör. Kır düğünü organizasyonu" /></Field>
       <Field label="Kategori" name="categoryId" className="sm:col-span-2">
@@ -87,7 +87,7 @@ export function PackageForm({ d, services, canPublish, submitLabel = "Paketi kay
   const total = items.reduce((t, it) => t + (parseTRYToKurus(it.amount) ?? 0), 0);
   const unpriced = items.some((it) => (it.description || it.serviceId) && !it.amount);
   return (
-    <ActionForm action={savePackage} resetOnSuccess={!d.id} className="grid gap-3 sm:grid-cols-4">
+    <ActionForm action={savePackage} resetOnSuccess={!d.id} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
       {!d.id && <ResetOnOk onOk={() => setItems([blank(), blank()])} />}
       <input type="hidden" name="id" value={d.id ?? ""} />
       <input type="hidden" name="items" value={JSON.stringify(items)} />
@@ -100,7 +100,7 @@ export function PackageForm({ d, services, canPublish, submitLabel = "Paketi kay
         <p className="mb-1.5 text-sm font-medium text-ink">Paket kalemleri</p>
         <div className="space-y-2">
           {items.map((it, i) => (
-            <div key={i} className="grid grid-cols-[1fr_auto] gap-2 rounded-xl border border-line p-2 sm:grid-cols-[200px_1fr_140px_auto]">
+            <div key={i} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] gap-2 rounded-xl border border-line p-2 sm:grid-cols-[200px_minmax(0,1fr)_140px_auto]">
               <select
                 aria-label={`${i + 1}. kalem hizmeti`}
                 value={it.serviceId ?? ""}
@@ -108,13 +108,13 @@ export function PackageForm({ d, services, canPublish, submitLabel = "Paketi kay
                   const sv = services.find((x) => x.id === e.target.value);
                   update(i, { serviceId: e.target.value, description: it.description || sv?.name || "", amount: it.amount || sv?.price || "" });
                 }}
-                className="col-span-2 rounded-lg border border-line bg-white px-2 py-2 text-sm sm:col-span-1"
+                className="col-span-3 min-w-0 rounded-lg border border-line bg-white px-2 py-2 text-sm sm:col-span-1"
               >
                 <option value="">Serbest kalem</option>
                 {services.map((sv) => <option key={sv.id} value={sv.id}>{sv.name}</option>)}
               </select>
-              <input aria-label={`${i + 1}. kalem açıklaması`} value={it.description} maxLength={255} onChange={(e) => update(i, { description: e.target.value })} placeholder="ör. 4 saat salon kullanımı" className="rounded-lg border border-line px-3 py-2 text-sm" />
-              <input aria-label={`${i + 1}. kalem tutarı`} value={it.amount} inputMode="decimal" onChange={(e) => update(i, { amount: e.target.value })} placeholder="Tutar (₺)" className="rounded-lg border border-line px-3 py-2 text-sm" />
+              <input aria-label={`${i + 1}. kalem açıklaması`} value={it.description} maxLength={255} onChange={(e) => update(i, { description: e.target.value })} placeholder="ör. 4 saat salon kullanımı" className="min-w-0 rounded-lg border border-line px-3 py-2 text-sm" />
+              <input aria-label={`${i + 1}. kalem tutarı`} value={it.amount} inputMode="decimal" onChange={(e) => update(i, { amount: e.target.value })} placeholder="Tutar (₺)" className="min-w-0 rounded-lg border border-line px-3 py-2 text-sm" />
               <button type="button" onClick={() => setItems((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== i) : [blank()]))} className="grid place-items-center rounded-lg px-2 text-muted hover:bg-red-50 hover:text-red-700" aria-label={`${i + 1}. kalemi kaldır`}>
                 <Icon name="Trash2" className="size-4" />
               </button>

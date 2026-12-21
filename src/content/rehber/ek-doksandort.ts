@@ -44,7 +44,7 @@ Pudra, krem, beyaz ve açık tonlar gelin bohçasında klasik seçimdir. Günlü
 
 Yeni alınan gecelik ve pijamaları kullanmadan önce bir kez yıkamak tavsiye edilir: [Çeyiz yıkama rehberi](/rehber/ceyiz-yikama). Saten ve dantel parçaları file torbada, düşük ısıda yıkayın ve askıda kurutun. Uzun süre saklanacaksa nefes alan pamuklu torbalara koyun: [Çeyiz saklama](/rehber/ceyiz-saklama)
 
-> **Not:** Çeyiz listesini adım adım takip edebileceğiniz araç Faz 3'te eklenecek; şimdilik listeyi bu rehberlerle hazırlayabilirsiniz.`,
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.`,
     faq: [
       { q: "Çeyize kaç tane gecelik alınır?", a: "Kesin bir sayı yoktur; genellikle bir özel takım, birkaç günlük pijama ve mevsime göre bir sabahlık yeterli ve dengeli bir başlangıçtır." },
       { q: "Çeyizlik sabahlık hangi kumaştan olmalı?", a: "Bohça için saten ve dantel detaylı modeller şık durur; günlük kullanım için pamuk, modal ya da kış için kadife ve polar daha rahattır." },

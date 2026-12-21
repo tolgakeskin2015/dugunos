@@ -73,7 +73,7 @@ DüğünOS'ta çiftlerin talepleri [Teklifler](/isletme/teklifler) bölümüne d
 - **Ret nedeni.** Çift teklifinizi reddederken bir neden seçebilir. Bu nedenleri zaman içinde toplu görmek, fiyatınızın mı, kapsamınızın mı yoksa yanıt hızınızın mı sorun olduğunu anlamanızı sağlar.
 - **Kabul sonrası.** Çift teklifi kabul ettiğinde bir rezervasyon oluşur; sizin onayınızla kesinleşir ve takviminize işlenir.
 
-> Teklif onayından otomatik sözleşme üretme ve e-imza henüz DüğünOS'ta yok (Faz 2 kapsamında). Şimdilik sözleşmenizi kendi şablonunuzla hazırlayıp çiftle ayrıca imzalamanız gerekir.
+> DüğünOS'ta sözleşmenizi Belgeler bölümünden PDF olarak yükleyip çiftin hesabından onaylatabilirsiniz; onay tarih ve saatiyle kayda geçer. Otomatik sözleşme üretme ve e-imza yoktur; sözleşmeyi kendi şablonunuzla hazırlar, ıslak imzayı ayrıca alırsınız.
 
 ## Kısa bir örnek teklif metni
 

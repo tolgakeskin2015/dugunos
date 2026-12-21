@@ -353,7 +353,7 @@ Bahçe, otel ya da sahil nikâhlarında ses sistemi ve hoparlör yerleşimini me
     excerpt: "Çeyiz alışverişinde sıralama, ölçü, kalite kontrolü ve fatura takibi.",
     body: `Çeyiz alışverişi heyecanlı ama yorucu bir süreçtir. Plansız başlandığında aynı ürün iki kez alınabilir, eve sığmayan eşyalar çıkabilir. Birkaç basit kuralla bu süreci hem keyifli hem verimli hale getirebilirsiniz. Liste için [Çeyiz listesi](/rehber/ceyiz-listesi).
 
-> Çeyiz listesi aracı DüğünOS'ta henüz hazır değil; Faz 3'te eklenmesi planlanıyor. Şimdilik bu rehberdeki listeleri kullanabilirsiniz.
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.
 
 ## 1. Ev belli olmadan büyük alışveriş yapmayın
 
