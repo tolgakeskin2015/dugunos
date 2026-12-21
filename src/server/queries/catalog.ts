@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { packageTotal } from "@/lib/catalog";
+import { getKind, packageHighlights, packagePrice, readDetails, type Currency, type PackageDetails } from "@/lib/package-kinds";
 import { isDemoEnv } from "@/lib/env";
 
 export type PublicPackage = {
@@ -18,13 +18,21 @@ export type PublicPackage = {
   total: number;
   hasUnpriced: boolean;
   items: { description: string; amount: number | null }[];
+  /** Kategoriye özel tür ve ayrıntılar */
+  kind: string | null;
+  kindLabel: string;
+  details: PackageDetails;
+  price: { amount: number | null; currency: Currency; basis: string; from: boolean };
+  highlights: { label: string; value: string }[];
+  cover: string | null;
+  updatedAt: Date;
 };
 
 /**
  * Yayındaki paketler: yalnızca onaylı işletmelerin "active" paketleri; demo paketler yalnızca demo ortamında.
  * businessId verilirse o işletmenin paketleri (firma profili).
  */
-export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; limit?: number } = {}): Promise<PublicPackage[]> {
+export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; kind?: string; id?: string; limit?: number } = {}): Promise<PublicPackage[]> {
   const rows = await db
     .select({ p: s.packages, businessName: s.businesses.displayName, businessSlug: s.businesses.slug, city: s.cities.name, category: s.categories.name })
     .from(s.packages)
@@ -39,6 +47,8 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
         opts.businessId ? eq(s.packages.ownerBusinessId, opts.businessId) : undefined,
         opts.cityId ? eq(s.businesses.cityId, opts.cityId) : undefined,
         opts.tier ? eq(s.packages.tier, opts.tier) : undefined,
+        opts.kind ? eq(s.packages.kind, opts.kind) : undefined,
+        opts.id ? eq(s.packages.id, opts.id) : undefined,
       ),
     )
     .orderBy(desc(s.packages.updatedAt))
@@ -51,8 +61,37 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
     .orderBy(asc(s.packageItems.sortOrder));
   return rows.map((r) => {
     const its = items.filter((i) => i.packageId === r.p.id).map((i) => ({ description: i.description ?? "", amount: i.amount }));
-    return { id: r.p.id, name: r.p.name, tier: r.p.tier, description: r.p.description, isDemo: r.p.isDemo, businessName: r.businessName, businessSlug: r.businessSlug, city: r.city, category: r.category, items: its, ...packageTotal(its) };
+    const details = readDetails(r.p.details);
+    const price = packagePrice(r.p.kind, details, its);
+    return {
+      id: r.p.id,
+      name: r.p.name,
+      tier: r.p.tier,
+      description: r.p.description,
+      isDemo: r.p.isDemo,
+      businessName: r.businessName,
+      businessSlug: r.businessSlug,
+      city: r.city,
+      category: r.category,
+      items: its,
+      total: price.currency === "TRY" ? (price.amount ?? 0) : 0,
+      hasUnpriced: price.from,
+      kind: r.p.kind,
+      kindLabel: getKind(r.p.kind).label,
+      details,
+      price,
+      highlights: packageHighlights(r.p.kind, details),
+      cover: details.photos[0]?.id ?? null,
+      updatedAt: r.p.updatedAt,
+    };
   });
+}
+
+/** Tek paketin herkese açık ayrıntısı (paket sayfası). */
+export async function getPublicPackage(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const [p] = await listPublicPackages({ id, limit: 1 });
+  return p ?? null;
 }
 
 /** Firma profilinde gösterilen yayındaki hizmetler. */
