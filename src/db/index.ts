@@ -2,6 +2,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
+import { serialQueries } from "./serial";
 import { env } from "@/lib/env";
 
 type Drizzle = ReturnType<typeof makeDb>;
@@ -36,7 +37,7 @@ function workersDb(): Drizzle {
       : // Workers bir istekte en fazla 6 eşzamanlı dış bağlantıya izin verir; aşılınca bağlantılar
         // sessizce bekler ve sayfa hiç açılmaz (canlıda /yonetim ve dolu panolarda yaşandı).
         // İstek başına tek bağlantı: sorgular sıraya girer ama asla kilitlenmez.
-        postgres(env.DATABASE_URL, { max: 1, prepare: !pooled, fetch_types: false, connect_timeout: 10, idle_timeout: 5 });
+        serialQueries(postgres(env.DATABASE_URL, { max: 1, prepare: !pooled, fetch_types: false, connect_timeout: 10, idle_timeout: 5 }));
     d = makeDb(client);
     perRequest.set(cf.ctx, d);
   }

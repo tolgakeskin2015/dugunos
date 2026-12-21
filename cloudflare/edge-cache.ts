@@ -178,3 +178,41 @@ export function canonicalHostRedirect(req: Request, canonicalHost = "dugunos.com
   url.protocol = "https:";
   return new Response(null, { status: 301, headers: { location: url.toString(), "cache-control": "public, max-age=86400" } });
 }
+
+/* ───────── Takılan sayfa için süre sınırı ───────── */
+
+export const PAGE_DEADLINE_MS = 20_000;
+
+/** Sayfa (HTML) ve RSC isteği mi? API, medya ve dosyalar süre sınırına girmez. */
+export function isPageRequest(req: Request): boolean {
+  if (req.method !== "GET") return false;
+  const path = new URL(req.url).pathname;
+  if (path.startsWith("/api/") || path.startsWith("/_next/") || /\.[a-z0-9]{2,5}$/i.test(path)) return false;
+  return req.headers.has("rsc") || (req.headers.get("accept") ?? "").includes("text/html");
+}
+
+const RETRY_PAGE = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa yükleniyor | DüğünOS</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAFAFC;color:#241B2B;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}a,button{display:inline-block;margin-top:16px;border:0;border-radius:999px;background:#DC0052;color:#fff;font-weight:600;font-size:15px;padding:12px 24px;text-decoration:none}p{color:#6b6472;max-width:420px}</style></head>
+<body><main><h1 style="font-size:22px">Sayfa beklenenden uzun sürdü</h1><p id="m">Birkaç saniye içinde otomatik olarak yeniden deneniyor…</p><button type="button" id="b">Şimdi yeniden dene</button></main>
+<script>(function(){var k="dos_retry:"+location.pathname,n=+(sessionStorage.getItem(k)||0);document.getElementById("b").addEventListener("click",function(){location.reload()});if(n<2){sessionStorage.setItem(k,String(n+1));setTimeout(function(){location.reload()},1500)}else{sessionStorage.removeItem(k);document.getElementById("m").textContent="Bağlantı yavaş görünüyor. Lütfen biraz sonra tekrar deneyin."}})();</script></body></html>`;
+
+/**
+ * Sunucu bir sayfaya süre sınırı içinde cevap başlatmazsa sonsuza kadar beyaz ekran yerine
+ * kendini yeniden deneyen kısa bir sayfa döner (503, önbelleğe alınmaz). RSC isteğinde 503
+ * Next yönlendiricisini tam sayfa yüklemeye geçirir.
+ */
+export async function withDeadline(req: Request, origin: (r: Request) => Promise<Response>, ms = PAGE_DEADLINE_MS): Promise<Response> {
+  if (!isPageRequest(req)) return origin(req);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<Response>((resolve) => {
+    timer = setTimeout(() => {
+      console.error(`[deadline] ${ms} ms içinde cevap yok: ${new URL(req.url).pathname}`);
+      resolve(new Response(RETRY_PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "2" } }));
+    }, ms);
+  });
+  try {
+    return await Promise.race([origin(req), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

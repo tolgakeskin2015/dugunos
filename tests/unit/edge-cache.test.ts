@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalHostRedirect, FRESH_SECONDS, isCacheable, withEdgeCache, withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
+import { canonicalHostRedirect, FRESH_SECONDS, isCacheable, isPageRequest, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
 
 function memCache(): EdgeCache & { size: () => number } {
   const m = new Map<string, Response>();
@@ -120,5 +120,32 @@ describe("istemci IP'si", () => {
     expect(clientIp(new Headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 203.0.113.7" }))).toBe("203.0.113.7");
     expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 198.51.100.9" }))).toBe("198.51.100.9");
     expect(clientIp(new Headers())).toBe("unknown");
+  });
+});
+
+describe("withDeadline", () => {
+  const html = (path: string, extra: Record<string, string> = {}) => new Request(`https://dugunos.com${path}`, { headers: { accept: "text/html", ...extra } });
+  const never = () => new Promise<Response>(() => {});
+
+  it("cevap vermeyen sayfada kendini yenileyen 503 döner", async () => {
+    const r = await withDeadline(html("/yonetim"), never, 20);
+    expect(r.status).toBe(503);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(await r.text()).toContain("yeniden");
+  });
+
+  it("RSC isteği de sınıra girer; zamanında gelen cevap aynen döner", async () => {
+    const r1 = await withDeadline(new Request("https://dugunos.com/yonetim", { headers: { rsc: "1" } }), never, 20);
+    expect(r1.status).toBe(503);
+    const r2 = await withDeadline(html("/yonetim"), async () => new Response("ok"), 20);
+    expect(await r2.text()).toBe("ok");
+  });
+
+  it("API, dosya ve POST istekleri sınırsızdır", () => {
+    expect(isPageRequest(html("/api/v1/media/x"))).toBe(false);
+    expect(isPageRequest(html("/icons/icon-192.png"))).toBe(false);
+    expect(isPageRequest(new Request("https://dugunos.com/yonetim", { method: "POST", headers: { accept: "text/html" } }))).toBe(false);
+    expect(isPageRequest(new Request("https://dugunos.com/yonetim", { headers: { accept: "*/*" } }))).toBe(false);
+    expect(isPageRequest(html("/yonetim/firma-davetleri"))).toBe(true);
   });
 });
