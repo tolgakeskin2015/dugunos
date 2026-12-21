@@ -193,7 +193,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
             <CardHeader title="Bütçe Takibim" icon="Wallet" />
             <div className="flex flex-col items-center gap-4 px-5 pb-5 sm:flex-row xl:flex-col">
               <Donut
-                size={140}
+                size={160}
                 segments={[
                   { value: sum.spent, color: "#FF005E", label: "Harcanan" },
                   { value: sum.planned, color: "#FF5FA3", label: "Planlanan" },
@@ -201,7 +201,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
                 ]}
               >
                 <div>
-                  <p className="text-lg font-bold text-ink">{formatTRY(sum.total)}</p>
+                  <p className="text-base font-bold leading-tight text-ink">{formatTRY(sum.total)}</p>
                   <p className="text-xs text-muted">Toplam Bütçe</p>
                 </div>
               </Donut>

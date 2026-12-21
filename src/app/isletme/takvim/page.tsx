@@ -121,11 +121,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             ) : (
               <ul className="divide-y divide-line px-5 pb-3">
                 {cal.appts.map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm sm:flex-nowrap">
                     <span className="w-24 shrink-0 text-muted">{formatDate(a.startsAt, { day: "numeric", month: "short" })} {formatTime(a.startsAt)}</span>
-                    <span className="font-medium">{a.title}</span>
+                    <span className="min-w-0 flex-1 font-medium">{a.title}</span>
                     <Badge tone="neutral">{APPT[a.kind as keyof typeof APPT] ?? a.kind}</Badge>
-                    {a.customerName && <span className="ml-auto text-muted">{a.customerName}</span>}
+                    {a.customerName && <span className="basis-full text-xs text-muted sm:basis-auto sm:text-sm">{a.customerName}</span>}
                   </li>
                 ))}
               </ul>

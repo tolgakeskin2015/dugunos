@@ -25,16 +25,16 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-[1400px] space-y-5">
       {yetki && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Bu bölüm için yetkiniz yok.</p>}
       <div>
-        <h1 className="font-display text-3xl font-semibold text-plum">Genel Kontrol Merkezi</h1>
+        <h1 className="font-display text-2xl font-semibold text-plum sm:text-3xl">Genel Kontrol Merkezi</h1>
         <p className="text-muted">Hoş geldiniz, {viewer.firstName}. Tüm sayılar gerçek kayıtlardan hesaplanır; demo kayıtlar hariç tutulur.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
         {kpis.map((k) => {
           const inner = (
-            <Card className="flex h-full items-center gap-3 p-4">
-              <Icon name={k.icon} className="size-8 shrink-0 text-brand" />
+            <Card className="flex h-full flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+              <Icon name={k.icon} className="size-7 shrink-0 text-brand sm:size-8" />
               <div className="min-w-0">
-                <p className="truncate text-sm text-muted">{k.label}</p>
+                <p className="text-sm leading-snug text-muted">{k.label}</p>
                 <p className="text-2xl font-bold text-ink">{k.value}</p>
                 {k.hint && <p className="text-xs text-muted">{k.hint}</p>}
               </div>
