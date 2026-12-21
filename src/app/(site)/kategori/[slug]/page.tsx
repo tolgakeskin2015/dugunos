@@ -56,7 +56,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
           ))}
         </ul>
       )}
-      <BusinessGrid items={l.businesses} emptyTitle="Bu kategoride henüz doğrulanmış işletme yok" emptyText="DüğünOS yeni yayında. İşletmeler doğrulandıkça burada listelenecek. İhtiyacınızı plana ekleyin; uygun işletmeler katıldığında haberdar olun." />
+      <BusinessGrid items={l.businesses} emptyTitle={`${l.category.name} kategorisindeki ilk işletmeler yolda`} emptyText="Yalnızca belgeleri doğrulanmış işletmeleri listeleriz. İhtiyacınızı ücretsiz planınıza ekleyin; uygun işletmeler katıldığında haberdar olun." />
       {guides.length > 0 && (
         <section aria-labelledby="kategori-rehber" className="space-y-4 pt-4">
           <div className="flex items-end justify-between gap-4">

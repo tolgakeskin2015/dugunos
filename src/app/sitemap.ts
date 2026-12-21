@@ -1,3 +1,4 @@
+import { ACADEMY } from "@/content/akademi";
 import type { MetadataRoute } from "next";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
@@ -58,6 +59,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       { url: `${base}/rehber`, lastModified: new Date(GUIDES.map((g) => g.updated).sort().at(-1)!) },
       ...[...Object.keys(AUDIENCES), ...Object.keys(TOPICS)].map((a) => ({ url: `${base}/rehber/${a}` })),
       ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), images: [`${base}${g.image}`] })),
+      ...ACADEMY.map((a) => ({ url: `${base}/akademi/${a.slug}`, lastModified: new Date(a.updated), images: [`${base}${a.image}`] })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),
       ...pages.map((p) => ({ url: `${base}/${p.section}/${p.slug}`, lastModified: p.updatedAt ?? undefined })),

@@ -1,11 +1,14 @@
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { LaunchEmpty } from "@/components/public/launch-empty";
+import { GuideGrid } from "@/components/public/guide";
+import { getGuide } from "@/content/rehber";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/public/listing";
 import { listPublicPackages } from "@/server/queries/catalog";
 import { PackageCard } from "@/components/public/package-card";
 
 export const metadata = { title: "Evlilik Paketleri", alternates: { canonical: "/paketler" } };
+
+const guidesBySlug = (slugs: string[]) => slugs.map((s) => getGuide(s)).filter((g): g is NonNullable<ReturnType<typeof getGuide>> => Boolean(g));
 
 export default async function PackagesPage() {
   const pkgs = await listPublicPackages();
@@ -15,7 +18,13 @@ export default async function PackagesPage() {
       <h1 className="font-display text-4xl font-semibold text-plum">Evlilik Paketleri</h1>
       <p className="max-w-2xl text-muted">Paketler, doğrulanmış işletmelerin kendi hizmetlerinden veya iş ortaklarıyla birlikte oluşturduğu gerçek tekliflerdir.</p>
       {pkgs.length === 0 ? (
-        <Card><EmptyState icon="Gift" title="Henüz yayında paket yok" text="İşletmeler paket yayınladıkça burada listelenecek. İşletmeyseniz paketlerinizi panelinizdeki Paket & Hizmet Yönetimi'nden yayınlayabilirsiniz." action={<ButtonLink href="/kayit/cift" size="sm">Planımı oluştur</ButtonLink>} /></Card>
+        <>
+          <LaunchEmpty icon="Gift" title="Gerçek fiyatlı evlilik paketleri burada listelenir" text="Paketler yalnızca doğrulanmış işletmeler yayımladığında listelenir; tahmini veya uydurma fiyat göstermeyiz. Paketler yayımlandığında planınıza uygun olanları size bildiririz." actions={<><ButtonLink href="/kayit/cift">Ücretsiz planımı oluştur</ButtonLink><ButtonLink href="/kayit/isletme" variant="outline">Paket yayımlamak istiyorum</ButtonLink></>} />
+          <section aria-label="Paket seçmeden önce okuyun" className="space-y-4 pt-6">
+            <h2 className="font-display text-2xl font-semibold text-plum">Paket seçmeden önce okuyun</h2>
+            <GuideGrid items={guidesBySlug(["dugun-butcesi-nasil-hazirlanir", "dugun-sozlesmesi-nelere-dikkat", "dugun-firmalariyla-pazarlik"])} />
+          </section>
+        </>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{pkgs.map((p) => <PackageCard key={p.id} p={p} />)}</div>
       )}
