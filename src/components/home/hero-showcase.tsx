@@ -308,7 +308,7 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
           </button>
         </div>
 
-        <div className="absolute top-28 left-[57%] hidden size-32 place-items-center rounded-full border-2 border-amber-300/80 bg-plum/85 p-4 text-center lg:grid">
+        <div className="pointer-events-none absolute top-28 left-[60%] hidden size-32 place-items-center rounded-full border-2 border-amber-300/80 bg-plum/85 p-4 text-center 2xl:grid">
           <div>
             <Icon name="Crown" className="mx-auto size-6 text-amber-300" />
             <p className="mt-1 font-display text-lg leading-tight font-semibold text-white">{intro.badge}</p>
