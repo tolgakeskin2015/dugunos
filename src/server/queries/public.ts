@@ -80,8 +80,11 @@ export async function getPublicStats() {
 export type PublicBusinessCard = Awaited<ReturnType<typeof listPublicBusinesses>>[number];
 
 /** Yalnızca onaylı (doğrulanmış) işletmeler listelenir. */
-export async function listPublicBusinesses(opts: { categoryIds?: string[]; cityId?: number; districtId?: number; limit?: number }) {
+export async function listPublicBusinesses(opts: { categoryIds?: string[]; cityId?: number; districtId?: number; limit?: number; attr?: Record<string, string>; style?: string }) {
   const conds = [eq(businesses.status, "approved")];
+  // Model sayfaları: gelinlik niteliği (yaka/etek/kol/tarz) ve tarz etiketi filtresi
+  for (const [g, v] of Object.entries(opts.attr ?? {})) conds.push(sql`coalesce(${businesses.attributes} -> ${g}, '[]'::jsonb) @> ${JSON.stringify([v])}::jsonb`);
+  if (opts.style) conds.push(sql`${businesses.styleTags} @> ${JSON.stringify([opts.style])}::jsonb`);
   if (!isDemoEnv) conds.push(eq(businesses.isDemo, false));
   if (opts.cityId && opts.districtId) {
     conds.push(

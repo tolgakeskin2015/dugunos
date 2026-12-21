@@ -9,6 +9,7 @@ import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
 import { AUDIENCES, GUIDES, TOPICS } from "@/content/rehber";
 import { TOOLS } from "@/content/araclar";
+import { KATEGORI_MODELLERI } from "@/content/modeller";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), images: [`${base}${g.image}`] })),
       ...ACADEMY.map((a) => ({ url: `${base}/akademi/${a.slug}`, lastModified: new Date(a.updated), images: [`${base}${a.image}`] })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
+      // Model ve tür rehberleri (kalıcı içerik); tek tek model sayfaları firma sayısına bağlı olduğundan haritaya girmez
+      ...KATEGORI_MODELLERI.map((k) => ({ url: `${base}/kategori/${k.kategori}/modeller` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),
       ...pages.map((p) => ({ url: `${base}/${p.section}/${p.slug}`, lastModified: p.updatedAt ?? undefined })),
       ...stories.map((r) => ({ url: `${base}/gercek-dugunler/${r.slug}`, lastModified: r.updatedAt })),

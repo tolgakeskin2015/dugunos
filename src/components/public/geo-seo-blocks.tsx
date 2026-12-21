@@ -71,13 +71,13 @@ export function PriceBlock({ place, title, stats }: { place: string; title: stri
 }
 
 /** Kategoriye özgü kalıcı rehber yazısı. */
-export function CategoryArticle({ c, place, localTiming }: { c: KategoriYerel; place: string; localTiming?: string | null }) {
-  const y = (s: string) => yerlestir(s, place);
+export function CategoryArticle({ c, place, localTiming, yer }: { c: KategoriYerel; place: string; localTiming?: string | null; yer?: string }) {
+  const y = (s: string) => yerlestir(s, yer ?? place).replaceAll("Türkiye bölgesinde", "Türkiye genelinde");
   const t = c.baslik.toLocaleLowerCase("tr");
   return (
     <article className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{place} {t} seçerken nelere dikkat edilmeli?</h2>
+        <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{place ? `${place} ${t}` : c.baslik} seçerken nelere dikkat edilmeli?</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-6 text-ink/80">{c.dikkat.map((d) => <li key={d}>{y(d)}</li>)}</ul>
       </Card>
       <Card className="p-5 sm:p-6">
