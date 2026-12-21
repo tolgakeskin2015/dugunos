@@ -7,6 +7,7 @@ import { getCoupleContext, hasCoupleScope, requireViewer } from "@/server/authz"
 import { getDashboardExtras, unreadCount } from "@/server/queries/couple";
 import { panelHref } from "@/lib/nav";
 import { unreadMessageCount } from "@/server/queries/quotes";
+import { EmailVerifyBanner } from "@/components/panel/email-verify-banner";
 
 
 export default async function CoupleLayout({ children }: { children: React.ReactNode }) {
@@ -59,6 +60,7 @@ export default async function CoupleLayout({ children }: { children: React.React
         )
       }
     >
+      {!viewer.emailVerified && <EmailVerifyBanner email={viewer.email} />}
       {children}
     </PanelShell>
   );

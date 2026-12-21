@@ -14,6 +14,7 @@ import { unreadCount } from "@/server/queries/couple";
 import { switchBusiness } from "@/server/actions/business";
 import { appealBusinessDecision } from "@/server/actions/trust";
 import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
+import { EmailVerifyBanner } from "@/components/panel/email-verify-banner";
 
 export const metadata = { title: "İşletme Yönetim Paneli", robots: { index: false } };
 
@@ -66,6 +67,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
         </Link>
       }
     >
+      {!viewer.emailVerified && <EmailVerifyBanner email={viewer.email} />}
       {b.status !== "approved" && (
         <div className={`mb-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${b.status === "pending" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-red-200 bg-red-50 text-red-800"}`}>
           <Icon name={b.status === "pending" ? "Clock" : "TriangleAlert"} className="mt-0.5 size-5 shrink-0" />

@@ -16,6 +16,7 @@ import { requestMeta } from "@/lib/request";
 import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
 import { sendMail } from "@/server/mail";
+import { sendVerificationEmail } from "@/server/email-verification";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { panelHref } from "@/lib/nav";
 import { KVKK_VERSION } from "@/lib/legal";
@@ -71,6 +72,7 @@ export async function registerCouple(_: ActionState, fd: FormData): Promise<Acti
   await recordConsents(user.id, fd, ip);
   await createSession(user.id, { mfaPassed: true });
   await audit({ actorUserId: user.id, action: "user.register", entityType: "user", entityId: user.id, metadata: { accountType: "couple" } });
+  await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });
   redirect(safeNext(fd.get("next"), "/panel/baslangic"));
 }
 
@@ -177,6 +179,7 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
     if (e instanceof UploadError) {
       // Hesap oluştu; kullanıcı belgelerini panelden tamamlayabilir.
       await createSession(user.id, { mfaPassed: true });
+      await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });
       redirect(`/isletme/belgeler?hata=${encodeURIComponent(e.message)}`);
     }
     throw e;
@@ -187,6 +190,7 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
   await recordConsents(user.id, fd, ip);
   await audit({ actorUserId: user.id, action: "business.register", entityType: "business", entityId: business.id });
   await createSession(user.id, { mfaPassed: true });
+  await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });
   redirect("/isletme?kayit=tamam");
 }
 
@@ -274,3 +278,16 @@ export async function resetPassword(_: ActionState, fd: FormData): Promise<Actio
   redirect("/giris?sifre=yenilendi");
 }
 
+
+// ───────────── E-posta doğrulama ─────────────
+
+export async function resendVerificationEmail(_: ActionState, _fd: FormData): Promise<ActionState> {
+  const viewer = await getSessionViewer();
+  if (!viewer) return { error: "Oturumunuzun süresi dolmuş. Lütfen tekrar giriş yapın." };
+  if (viewer.emailVerified) return { ok: true, message: "E-posta adresiniz zaten doğrulanmış." };
+  if (!(await rateLimit(`verify-mail:${viewer.id}`, 3, 3600))) return { error: "Kısa sürede çok fazla istek gönderdiniz. Bir saat sonra tekrar deneyin." };
+  const sent = await sendVerificationEmail({ id: viewer.id, email: viewer.email, firstName: viewer.firstName });
+  return sent
+    ? { ok: true, message: `Doğrulama bağlantısı ${viewer.email} adresine gönderildi. Gelen kutunuzu ve gereksiz klasörünü kontrol edin.` }
+    : { error: "E-posta şu anda gönderilemedi. Lütfen biraz sonra tekrar deneyin." };
+}
