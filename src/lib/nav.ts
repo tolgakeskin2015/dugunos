@@ -6,6 +6,7 @@ export const PUBLIC_NAV = [
     label: "Çiftler İçin",
     href: "/ciftler-icin",
     children: [
+      { label: "Düğününü planla", href: "/dugun-planla" },
       { label: "Akıllı evlilik planı", href: "/ciftler-icin#plan" },
       { label: "Ortak çift hesabı", href: "/ciftler-icin#ortak-hesap" },
       { label: "Bütçe yönetimi", href: "/ciftler-icin#butce" },

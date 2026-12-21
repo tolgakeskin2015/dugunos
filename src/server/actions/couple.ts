@@ -1,4 +1,5 @@
 "use server";
+import { budgetSplitForNeeds } from "@/lib/wedding-plan";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
@@ -106,7 +107,7 @@ export async function completeOnboarding(_: ActionState, fd: FormData): Promise<
       projectId = p.id;
       const total = d.totalBudget ?? 0;
       const [b] = await tx.insert(s.weddingBudgets).values({ projectId, totalAmount: total }).returning();
-      await tx.insert(s.budgetItems).values(splitBudget(total).map((x, i) => ({ budgetId: b.id, key: x.key, name: x.name, allocatedAmount: x.amount, sortOrder: i })));
+      await tx.insert(s.budgetItems).values(splitBudget(total, budgetSplitForNeeds(d.needs)).map((x, i) => ({ budgetId: b.id, key: x.key, name: x.name, allocatedAmount: x.amount, sortOrder: i })));
       const tasks = buildTasks(d.weddingDate || null, d.needs);
       if (tasks.length) await tx.insert(s.weddingTasks).values(tasks.map((t) => ({ ...t, projectId: projectId!, ownerUserId: viewer.id })));
     } else {
