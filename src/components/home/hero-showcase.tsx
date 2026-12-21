@@ -3,6 +3,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
+import { responsiveImg } from "@/lib/responsive-image";
+
+/** <picture> yedeği: eşleşmeyen ekran boyutunda hiçbir görsel indirilmez. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /**
  * Ana sayfanın hareketli tanıtım alanı.
@@ -109,6 +113,21 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
   const hovering = useRef(false);
   const focused = useRef(false);
   const tablist = useRef<HTMLDivElement>(null);
+  // Yalnızca ilk sahnenin görseli hemen yüklenir; diğerleri sayfa yüklendikten sonra boşta ya da sahne değişince gelir.
+  const [loaded, setLoaded] = useState<boolean[]>(() => slides.map((_, i) => i === 0));
+  const loadAll = useCallback(() => setLoaded((l) => (l.every(Boolean) ? l : l.map(() => true))), []);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      timer = setTimeout(loadAll, 3000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (timer) clearTimeout(timer);
+    };
+  }, [loadAll]);
 
   // Mobilde sekmeler yatay kayar: etkin sekmeyi sayfayı dikey kaydırmadan görünür alana getir.
   useEffect(() => {
@@ -120,10 +139,11 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
 
   const go = useCallback(
     (i: number) => {
+      loadAll();
       setActive(((i % slides.length) + slides.length) % slides.length);
       setCycle((c) => c + 1);
     },
-    [slides.length],
+    [slides.length, loadAll],
   );
 
   useEffect(() => {
@@ -175,18 +195,20 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
     >
       {/* Masaüstü görsel katmanı (sağ yarı) */}
       <div aria-hidden className="pointer-events-none absolute top-0 right-0 hidden h-[560px] w-[56%] overflow-hidden md:block">
-        {slides.map((s, i) => (
-          <div key={s.key} className={cn("hero-slide-img absolute inset-0", i === active && "is-active")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={s.image}
-              alt=""
-              className="h-full w-full object-cover object-center"
-              fetchPriority={i === 0 ? "high" : "low"}
-              loading={i === 0 ? "eager" : "lazy"}
-            />
-          </div>
-        ))}
+        {slides.map((s, i) => {
+          const r = responsiveImg(s.image, "56vw");
+          return (
+            <div key={s.key} className={cn("hero-slide-img absolute inset-0", i === active && "is-active")}>
+              {loaded[i] && (
+                <picture>
+                  <source media="(min-width: 768px)" srcSet={r.srcSet ?? r.src} sizes={r.sizes} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={BLANK} alt="" className="h-full w-full object-cover object-center" fetchPriority={i === 0 ? "high" : "low"} decoding={i === 0 ? "sync" : "async"} />
+                </picture>
+              )}
+            </div>
+          );
+        })}
         <div className="hero-fade absolute inset-0" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ivory to-transparent" />
       </div>
@@ -194,12 +216,20 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
       <div className="relative mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 lg:px-10 lg:pt-10">
         {/* Mobil görsel */}
         <div className="relative mb-5 aspect-[16/9] w-full overflow-hidden rounded-3xl md:hidden">
-          {slides.map((s, i) => (
-            <div key={s.key} className={cn("hero-slide-img absolute inset-0", i === active && "is-active")}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.image} alt={i === active ? s.imageAlt : ""} className="h-full w-full object-cover" loading={i === 0 ? "eager" : "lazy"} />
-            </div>
-          ))}
+          {slides.map((s, i) => {
+            const r = responsiveImg(s.image, "calc(100vw - 32px)");
+            return (
+              <div key={s.key} className={cn("hero-slide-img absolute inset-0", i === active && "is-active")}>
+                {loaded[i] && (
+                  <picture>
+                    <source media="(max-width: 767px)" srcSet={r.srcSet ?? r.src} sizes={r.sizes} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={BLANK} alt={i === active ? s.imageAlt : ""} className="h-full w-full object-cover" fetchPriority={i === 0 ? "high" : "low"} decoding={i === 0 ? "sync" : "async"} />
+                  </picture>
+                )}
+              </div>
+            );
+          })}
           <div className="absolute right-3 bottom-3 flex gap-1.5">
             {slides.map((s, i) => (
               <span key={s.key} aria-hidden className={cn("h-1.5 rounded-full bg-white transition-all", i === active ? "w-6" : "w-1.5 opacity-60")} />
@@ -261,7 +291,7 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
                 <Title className="hero-line mt-4 font-display text-[38px] leading-[1.08] font-semibold text-plum sm:text-[50px] lg:text-[58px]" style={{ ["--d" as string]: "90ms" }}>
                   {s.title1}
                   <br />
-                  <em className="font-semibold text-brand">{s.title2}</em>
+                  <em className="font-semibold text-brand [font-family:var(--font-poppins-italic),var(--font-poppins),sans-serif]">{s.title2}</em>
                 </Title>
                 <p className="hero-line mt-4 max-w-[540px] text-lg text-ink/90 sm:text-xl" style={{ ["--d" as string]: "180ms" }}>
                   {s.text}
@@ -285,7 +315,7 @@ export function HeroShowcase({ intro, subtitle }: { intro: HeroIntro; subtitle: 
                       href={c.href}
                       className={cn(
                         "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
-                        c.primary ? "bg-brand text-white shadow-[0_8px_20px_-8px_rgb(255_0_94/0.6)] hover:bg-brand-600" : "border border-plum/25 bg-white/90 text-plum hover:border-brand hover:text-brand",
+                        c.primary ? "bg-brand text-white shadow-[0_8px_20px_-8px_rgb(220_0_82/0.6)] hover:bg-brand-600" : "border border-plum/25 bg-white/90 text-plum hover:border-brand hover:text-brand",
                       )}
                     >
                       {c.label}

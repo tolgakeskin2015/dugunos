@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { DemoBadge } from "@/components/ui/badge";
@@ -37,8 +37,11 @@ import { listPublishedRealWeddings } from "@/server/queries/real-weddings";
 import { todayISO } from "@/lib/dates";
 import { MIN_REVIEWS_FOR_SUMMARY } from "@/server/review-summary";
 import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
+import { businessAvailableOn } from "@/server/queries/search";
+import { readVideos, videoEmbedUrl } from "@/lib/video";
+import { formatDate } from "@/lib/dates";
 
-type P = { params: Promise<{ slug: string }> };
+type P = { params: Promise<{ slug: string }>; searchParams?: Promise<{ tarih?: string }> };
 
 const load = cache(async (slug: string) => {
   const [row] = await db
@@ -52,7 +55,7 @@ const load = cache(async (slug: string) => {
   if (!row) return null;
   const id = row.b.id;
   const [gallery, areas, summary, reviews] = await Promise.all([
-    db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).limit(12),
+    db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).orderBy(asc(s.mediaAssets.createdAt)).limit(30),
     db.select({ city: s.cities.name, district: s.districts.name }).from(s.serviceAreas).innerJoin(s.cities, eq(s.cities.id, s.serviceAreas.cityId)).leftJoin(s.districts, eq(s.districts.id, s.serviceAreas.districtId)).where(eq(s.serviceAreas.businessId, id)),
     getReviewSummary(id),
     listPublishedReviews(id, 20),
@@ -71,10 +74,14 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   };
 }
 
-export default async function BusinessProfile({ params }: P) {
+export default async function BusinessProfile({ params, searchParams }: P) {
   const r = await load((await params).slug);
   if (!r) notFound();
   const { b, city, district, category } = r;
+  const askDate = (await searchParams)?.tarih;
+  const validAsk = askDate && /^\d{4}-\d{2}-\d{2}$/.test(askDate) && askDate >= todayISO() && !Number.isNaN(Date.parse(askDate)) ? askDate : null;
+  const available = validAsk ? await businessAvailableOn(b.id, validAsk) : null;
+  const videos = readVideos(b.settings);
   const viewer = await getViewer();
   const [responseHours, favRow, deals, stories, services, pkgs, models, partners] = await Promise.all([
     businessResponseHours(b.id),
@@ -94,7 +101,9 @@ export default async function BusinessProfile({ params }: P) {
     ? await Promise.all([getCities(), cc!.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, cc!.projectId)).then((x) => x[0]) : Promise.resolve(undefined)])
     : [[], undefined];
   const livePartners = partners.filter((p) => isDemoEnv || !p.isDemo);
-  const heroImg = r.gallery[0]?.id ?? pkgs.find((p) => p.cover)?.cover ?? null;
+  // Kapak: işletmenin seçtiği galeri fotoğrafı, yoksa ilk galeri fotoğrafı, yoksa bir paket kapağı
+  const coverOk = b.coverAssetId && r.gallery.some((g) => g.id === b.coverAssetId);
+  const heroImg = (coverOk ? b.coverAssetId : null) ?? r.gallery[0]?.id ?? pkgs.find((p) => p.cover)?.cover ?? null;
   const hasAbout = Boolean(b.description) || b.styleTags.length > 0 || Object.keys(b.attributes).length > 0;
   const minPkg = pkgs.filter((p) => p.price.amount && p.price.currency === "TRY").sort((a, z) => (a.price.amount ?? 0) - (z.price.amount ?? 0))[0];
   const facts = [
@@ -110,7 +119,8 @@ export default async function BusinessProfile({ params }: P) {
     models.length ? { id: "modeller", label: "Modeller" } : null,
     services.length ? { id: "hizmetler", label: "Hizmetler" } : null,
     hasAbout ? { id: "hakkinda", label: "Hakkında" } : null,
-    r.gallery.length ? { id: "galeri", label: "Galeri" } : null,
+    r.gallery.length ? { id: "galeri", label: `Galeri (${r.gallery.length})` } : null,
+    videos.length ? { id: "videolar", label: "Videolar" } : null,
     { id: "yorumlar", label: "Değerlendirmeler" },
     { id: "iletisim", label: "İletişim" },
   ].filter((x): x is { id: string; label: string } => Boolean(x));
@@ -133,7 +143,7 @@ export default async function BusinessProfile({ params }: P) {
         <div className="relative h-36 bg-gradient-to-br from-plum via-plum-800 to-brand sm:h-52">
           {heroImg && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/media/${heroImg}`} alt="" className="absolute inset-0 size-full object-cover" />
+            <img src={`/api/v1/media/${heroImg}`} alt={`${b.displayName} kapak fotoğrafı`} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
           <div className="absolute top-3 right-3"><FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} /></div>
@@ -245,9 +255,24 @@ export default async function BusinessProfile({ params }: P) {
             <Card id="galeri">
               <CardHeader title="Galeri" icon="Image" />
               <div className="grid grid-cols-2 gap-2 px-5 pb-5 sm:grid-cols-3">
-                {r.gallery.map((g) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={g.id} src={`/api/v1/media/${g.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                {r.gallery.map((g, i) => (
+                  <a key={g.id} href={`/api/v1/media/${g.id}`} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:ring-brand">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/v1/media/${g.id}`} alt={`${b.displayName} – fotoğraf ${i + 1}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition hover:scale-[1.02]" />
+                  </a>
+                ))}
+              </div>
+            </Card>
+          )}
+          {videos.length > 0 && (
+            <Card id="videolar">
+              <CardHeader title="Videolar" icon="Video" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
+                {videos.map((v) => (
+                  <figure key={`${v.provider}-${v.id}`} className="overflow-hidden rounded-xl bg-ink/5 ring-1 ring-line">
+                    <iframe src={videoEmbedUrl(v)} title={v.title || `${b.displayName} videosu`} loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" className="aspect-video w-full" />
+                    {v.title && <figcaption className="px-3 py-2 text-sm text-ink">{v.title}</figcaption>}
+                  </figure>
                 ))}
               </div>
             </Card>
@@ -320,6 +345,21 @@ export default async function BusinessProfile({ params }: P) {
                 </div>
               </div>
             )}
+          </Card>
+          <Card id="musaitlik" className="scroll-mt-28 p-5 text-sm">
+            <p className="flex items-center gap-2 font-display text-lg font-semibold text-plum"><Icon name="CalendarCheck" className="size-5 text-brand" />Tarih müsaitliği</p>
+            <form method="get" action={`/firma/${b.slug}#musaitlik`} className="mt-3 flex gap-2">
+              <label className="sr-only" htmlFor="musaitlik-tarih">Düğün tarihi</label>
+              <input id="musaitlik-tarih" type="date" name="tarih" min={todayISO()} defaultValue={validAsk ?? ""} required className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm text-ink" />
+              <button className="h-10 shrink-0 rounded-xl bg-plum px-4 text-sm font-semibold text-white hover:bg-plum-800">Sorgula</button>
+            </form>
+            {validAsk && (
+              <p role="status" className={`mt-3 flex items-start gap-2 rounded-xl px-3 py-2 ${available ? "bg-emerald-50 text-success" : "bg-amber-50 text-amber-900"}`}>
+                <Icon name={available ? "CheckCircle2" : "CalendarX"} className="mt-0.5 size-4 shrink-0" />
+                <span>{formatDate(validAsk)}: {available ? "işletmenin takviminde müsait görünüyor." : "bu tarih işletmenin takviminde dolu görünüyor. Farklı bir tarih ya da seans için teklif isteyebilirsiniz."}</span>
+              </p>
+            )}
+            <p className="mt-2 text-xs text-muted">Sonuç işletmenin DüğünOS takvimindeki kapalı günler ve kesinleşmiş rezervasyonlara göre hesaplanır; kesin bilgi teklifte netleşir.</p>
           </Card>
           <Card id="iletisim">
             <CardHeader title="İletişim" icon="MapPin" />

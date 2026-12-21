@@ -6,7 +6,13 @@ import { Icon } from "@/components/ui/icon";
 import { SearchPanel } from "@/components/home/search-panel";
 import { HeroShowcase } from "@/components/home/hero-showcase";
 import { formatTRY } from "@/lib/money";
+import { responsiveImg } from "@/lib/responsive-image";
 import { getCities, getHomePackages, getPublicStats, getSiteContent } from "@/server/queries/public";
+import { JsonLd } from "@/components/public/guide";
+import { env } from "@/lib/env";
+import { BRAND } from "@/lib/brand";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 type Hero = { eyebrow: string; titleLine1: string; titleLine2: string; subtitle: string; imageUrl: string; badge: string };
 type Tile = { label: string; slug: string; image: string; icon: string };
@@ -48,8 +54,26 @@ export default async function HomePage() {
     getPublicStats(),
   ]);
 
+  const base = env.APP_URL;
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${base}/#organization`, name: BRAND.name, url: `${base}/`, logo: `${base}/og/logo-primary.png`, slogan: "Evliliğin akıllı hali." },
+            {
+              "@type": "WebSite",
+              "@id": `${base}/#website`,
+              name: BRAND.name,
+              url: `${base}/`,
+              inLanguage: "tr-TR",
+              publisher: { "@id": `${base}/#organization` },
+              potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${base}/ara?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+            },
+          ],
+        }}
+      />
       {/* ───────── Hero: hareketli tanıtım ───────── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-powder-50 via-ivory to-ivory">
         <HeroShowcase intro={hero} subtitle={renderBrand(hero.subtitle)} />
@@ -66,7 +90,7 @@ export default async function HomePage() {
           {tiles.map((t) => (
             <Link key={t.slug} href={`/kategori/${t.slug}`} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={t.image} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" />
+              <img {...responsiveImg(t.image, "(min-width: 1280px) 130px, (min-width: 640px) 20vw, 50vw")} alt="" width={600} height={360} className="aspect-[5/3] w-full object-cover" loading="lazy" decoding="async" />
               <span className="flex min-h-12 items-center justify-center gap-1.5 px-2 py-2 text-center text-[13px] leading-tight font-semibold text-ink group-hover:text-brand">
                 <Icon name={t.icon} className="size-4 shrink-0 text-brand" />
                 {t.label}
@@ -123,7 +147,7 @@ export default async function HomePage() {
                   <Link key={t.tier} href="/paketler" className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
                     <div className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={st.image} alt="" className="aspect-[16/8] w-full object-cover" loading="lazy" />
+                      <img {...responsiveImg(st.image, "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw")} alt="" width={900} height={600} className="aspect-[16/8] w-full object-cover" loading="lazy" decoding="async" />
                       <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
                         <Icon name={st.icon} className="size-3" /> {st.label}
                       </span>
@@ -144,10 +168,10 @@ export default async function HomePage() {
             : pkgs.map((p) => {
                 const st = TIER_STYLE[p.tier ?? "ekonomik"] ?? TIER_STYLE.ekonomik;
                 return (
-                  <Link key={p.id} href={`/isletme/${p.businessSlug}#paketler`} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
+                  <Link key={p.id} href={`/paketler/${p.id}`} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
                     <div className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={st.image} alt="" className="aspect-[16/7] w-full object-cover" loading="lazy" />
+                      <img {...responsiveImg(st.image, "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw")} alt="" width={900} height={600} className="aspect-[16/7] w-full object-cover" loading="lazy" decoding="async" />
                       <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
                         <Icon name={st.icon} className="size-3" /> {st.label}
                       </span>

@@ -5,7 +5,7 @@ import {
   Landmark, Layers, LayoutDashboard, LayoutGrid, Lightbulb, ListChecks, Lock, LogOut, Mail, Map, MapPin, Megaphone, Menu, MessageSquare, MonitorSmartphone,
   Music, Network, Package, Palmtree, PenLine, Pencil, Plane, Plus, Receipt, Refrigerator, Repeat, ScrollText, Search, Settings, Shield, ShieldCheck,
   Shirt, ShoppingBag, Sofa, Sparkles, Star, StickyNote, Store, Tags, Target, Trash2, TriangleAlert, Truck, Upload, UserPlus, UserRound, Users,
-  UsersRound, Wallet, WandSparkles, X, Send, Scale, Activity, Route, Brush, Ban, Braces, Globe, PlusCircle, Hourglass, CalendarX, CalendarClock, CalendarPlus, FileUp, Tag, Phone, Copy, RefreshCw, MailOpen, ExternalLink, Zap, Palette, Coins, Timer, Share2, Smartphone, CalendarRange, Download, Filter, PencilLine, Table, TrendingUp, Cake, CircleCheck, CircleX, UtensilsCrossed, BedDouble, ImagePlus, ArrowUp, ArrowDown, BadgeCheck, CalendarDays, type LucideIcon,
+  UsersRound, Wallet, WandSparkles, X, Send, Scale, Activity, Route, Brush, Ban, Braces, Globe, PlusCircle, Hourglass, CalendarX, CalendarClock, CalendarPlus, FileUp, Tag, Phone, Copy, RefreshCw, MailOpen, ExternalLink, Zap, Palette, Coins, Timer, Share2, Smartphone, CalendarRange, Download, Filter, PencilLine, Table, TrendingUp, Cake, CircleCheck, CircleX, UtensilsCrossed, BedDouble, ImagePlus, ArrowUp, ArrowDown, BadgeCheck, CalendarDays, Video, type LucideIcon,
 } from "lucide-react";
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -15,7 +15,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Landmark, Layers, LayoutDashboard, LayoutGrid, Lightbulb, ListChecks, Lock, LogOut, Mail, Map, MapPin, Megaphone, Menu, MessageSquare, MonitorSmartphone,
   Music, Network, Package, Palmtree, PenLine, Pencil, Plane, Plus, Receipt, Refrigerator, Repeat, ScrollText, Search, Settings, Shield, ShieldCheck,
   Shirt, ShoppingBag, Sofa, Sparkles, Star, StickyNote, Store, Tags, Target, Trash2, TriangleAlert, Truck, Upload, UserPlus, UserRound, Users,
-  UsersRound, Wallet, WandSparkles, X, Send, Scale, Activity, Route, Brush, Ban, Braces, Globe, PlusCircle, Hourglass, CalendarX, CalendarClock, CalendarPlus, FileUp, Tag, Phone, Copy, RefreshCw, MailOpen, ExternalLink, Zap, Palette, Coins, Timer, Share2, Smartphone, CalendarRange, Download, Filter, PencilLine, Table, TrendingUp, Cake, CircleCheck, CircleX, UtensilsCrossed, BedDouble, ImagePlus, ArrowUp, ArrowDown, BadgeCheck, CalendarDays,
+  UsersRound, Wallet, WandSparkles, X, Send, Scale, Activity, Route, Brush, Ban, Braces, Globe, PlusCircle, Hourglass, CalendarX, CalendarClock, CalendarPlus, FileUp, Tag, Phone, Copy, RefreshCw, MailOpen, ExternalLink, Zap, Palette, Coins, Timer, Share2, Smartphone, CalendarRange, Download, Filter, PencilLine, Table, TrendingUp, Cake, CircleCheck, CircleX, UtensilsCrossed, BedDouble, ImagePlus, ArrowUp, ArrowDown, BadgeCheck, CalendarDays, Video,
 };
 
 export function Icon({ name, className, strokeWidth = 1.75 }: { name: string; className?: string; strokeWidth?: number }) {

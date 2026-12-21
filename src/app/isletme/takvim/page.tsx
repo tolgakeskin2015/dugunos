@@ -7,7 +7,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { addAppointment, addResource, createReservation, saveParallelBookings } from "@/server/actions/business";
 import { STATUS_LABELS, STATUS_TONES, parallelLimit, type ReservationStatus } from "@/lib/reservation-flow";
@@ -16,7 +16,6 @@ import { requireBusiness } from "@/server/authz";
 import { getCalendarItems } from "@/server/queries/business";
 import { SessionBoard } from "@/components/business/session-board";
 import { ModuleHeader } from "@/components/panel/module-tabs";
-import { todayISO } from "@/lib/dates";
 import { sessionsFromSettings } from "@/lib/venue";
 import { saveSessions } from "@/server/actions/venue";
 
@@ -27,9 +26,10 @@ const APPT = { meeting: "Görüşme", fitting: "Prova", tasting: "Tadım", signi
 
 function parseMonth(v: string | undefined) {
   const m = /^(\d{4})-(\d{2})$/.exec(v ?? "");
-  const now = new Date();
-  const y = m ? Number(m[1]) : now.getFullYear();
-  const mo = m ? Number(m[2]) - 1 : now.getMonth();
+  // Varsayılan ay Türkiye saatine göre (sunucu UTC çalışır; ay sonu gece yarısı yanlış ay açılmasın)
+  const [ty, tm] = todayISO().split("-").map(Number);
+  const y = m ? Number(m[1]) : ty;
+  const mo = m ? Number(m[2]) - 1 : tm - 1;
   return { from: new Date(Date.UTC(y, mo, 1, -3)), to: new Date(Date.UTC(y, mo + 1, 1, -3)), y, mo };
 }
 const key = (y: number, mo: number) => `${new Date(Date.UTC(y, mo, 1)).getUTCFullYear()}-${String(new Date(Date.UTC(y, mo, 1)).getUTCMonth() + 1).padStart(2, "0")}`;

@@ -9,6 +9,7 @@ import { CURRENCIES, LIMITS, MAX_PHOTOS, PRICE_DAYS, PRICE_SESSIONS, formatMoney
 import { parseTRYToKurus } from "@/lib/money";
 import { savePackage } from "@/server/actions/catalog";
 import { requestUploadUrl } from "@/server/actions/uploads";
+import { shrinkImage } from "@/lib/client-image";
 import { ItemsEditor } from "./catalog-forms";
 
 export type EditorDefaults = {
@@ -202,7 +203,8 @@ export function PhotoManager({ labels, max = MAX_PHOTOS, existing, setExisting, 
 
   const onFiles = async (files: File[]) => {
     const room = max - total;
-    const take = files.slice(0, Math.max(0, room));
+    // Büyük telefon fotoğrafları yüklemeden önce web boyutuna küçültülür (sayfa hızı, depolama).
+    const take = await Promise.all(files.slice(0, Math.max(0, room)).map(shrinkImage));
     const added: Pending[] = take.map((f) => ({ key: `${Date.now()}-${Math.random()}`, label, preview: URL.createObjectURL(f), file: f, busy: direct }));
     setPending((x) => [...x, ...added]);
     if (!direct) return;

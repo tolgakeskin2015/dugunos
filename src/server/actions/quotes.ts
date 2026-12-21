@@ -10,7 +10,7 @@ import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
-import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
+import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, MAX_SERVICES_PER_REQUEST, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 import { formatDate } from "@/lib/dates";
 import { syncCrm } from "@/server/crm-sync";
@@ -18,6 +18,7 @@ import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, lo
 import { notify } from "@/server/notify";
 import { logReservationEvent } from "@/server/reservations";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
+import { addReservationExpense } from "@/server/reservation-budget";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
@@ -42,7 +43,8 @@ async function notifyCouple(coupleId: string, n: { type: string; title: string; 
  * İşletmeler çiftin iletişim bilgisini görmez; yazışma ve teklif platform içinde yürür.
  */
 export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<ActionState> {
-  let requestId: string;
+  const created: string[] = [];
+  const skipped: string[] = [];
   try {
     const ctx = await assertCouple("offers", { edit: true });
     const parsed = z
@@ -63,68 +65,82 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     const budget = d.budget ? parseTRYToKurus(d.budget) : null;
     if (d.budget && budget === null) return { error: "Bütçeyi rakamla yazın (ör. 150.000)." };
 
+    // Hedef işletmeler: formdan seçilenler (profilden tek firma) ya da bölge+kategori eşleşmesi
+    const chosen = fd.getAll("businessIds").map(String).filter((x) => uuid.safeParse(x).success);
+    // Tek taleple birden çok hizmet: ek hizmetler yalnızca bölge eşleşmeli taleplerde (profilden tek firmaya değil)
+    const extra = chosen.length ? [] : fd.getAll("extraCategoryIds").map(String).filter((x) => uuid.safeParse(x).success && x !== d.categoryId);
+    const wanted = [d.categoryId, ...new Set(extra)].slice(0, MAX_SERVICES_PER_REQUEST);
+
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.requests).where(and(eq(s.requests.coupleId, ctx.coupleId), gte(s.requests.createdAt, new Date(Date.now() - 86400_000))));
-    if (n >= MAX_REQUESTS_PER_DAY) return { error: "Bugün için talep sınırına ulaştınız. Yarın tekrar deneyin." };
+    if (n + wanted.length > MAX_REQUESTS_PER_DAY) return { error: n >= MAX_REQUESTS_PER_DAY ? "Bugün için talep sınırına ulaştınız. Yarın tekrar deneyin." : `Bugün en fazla ${MAX_REQUESTS_PER_DAY - n} hizmet için daha talep oluşturabilirsiniz.` };
 
     const tree = await getCategoryTree();
-    const parent = tree.find((p) => p.id === d.categoryId);
-    const child = tree.flatMap((p) => p.children).find((c) => c.id === d.categoryId);
-    if (!parent && !child) return { error: "Kategori bulunamadı." };
-    const categoryIds = parent ? [parent.id, ...parent.children.map((c) => c.id)] : [d.categoryId];
+    const findCat = (id: string) => tree.find((p) => p.id === id) ?? tree.flatMap((p) => p.children).find((c) => c.id === id);
+    if (!findCat(d.categoryId)) return { error: "Kategori bulunamadı." };
     if (d.districtId) {
       const [dist] = await db.select({ id: s.districts.id }).from(s.districts).where(and(eq(s.districts.id, d.districtId), eq(s.districts.cityId, d.cityId)));
       if (!dist) return { error: "İlçe bu ile ait değil." };
     }
 
-    // Hedef işletmeler: formdan seçilenler (profilden tek firma) ya da bölge+kategori eşleşmesi
-    const chosen = fd.getAll("businessIds").map(String).filter((x) => uuid.safeParse(x).success);
-    let targets: string[];
-    if (chosen.length) {
-      const rows = await db
-        .select({ id: s.businesses.id })
-        .from(s.businesses)
-        .where(and(inArray(s.businesses.id, chosen.slice(0, MAX_BUSINESSES_PER_REQUEST)), eq(s.businesses.status, "approved"), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)));
-      targets = rows.map((r) => r.id);
-    } else {
-      const matched = await listPublicBusinesses({ categoryIds, cityId: d.cityId, districtId: d.districtId, limit: MAX_BUSINESSES_PER_REQUEST });
-      targets = matched.map((b) => b.id);
+    for (const categoryId of wanted) {
+      const cat = findCat(categoryId);
+      if (!cat) continue;
+      const parent = tree.find((p) => p.id === categoryId);
+      const categoryIds = parent ? [parent.id, ...parent.children.map((c) => c.id)] : [categoryId];
+      let targets: string[];
+      if (chosen.length) {
+        const rows = await db
+          .select({ id: s.businesses.id })
+          .from(s.businesses)
+          .where(and(inArray(s.businesses.id, chosen.slice(0, MAX_BUSINESSES_PER_REQUEST)), eq(s.businesses.status, "approved"), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)));
+        targets = rows.map((r) => r.id);
+      } else {
+        const matched = await listPublicBusinesses({ categoryIds, cityId: d.cityId, districtId: d.districtId, limit: MAX_BUSINESSES_PER_REQUEST });
+        targets = matched.map((b) => b.id);
+      }
+      if (!targets.length) {
+        skipped.push(cat.name);
+        continue;
+      }
+      // Ek hizmetlerde bütçe ana hizmete yazılır; ek hizmetler bütçesiz gider (firmalar kendi fiyatını önerir)
+      const itemBudget = categoryId === d.categoryId ? budget : null;
+      const requestId = await db.transaction(async (tx) => {
+        const [req] = await tx
+          .insert(s.requests)
+          .values({
+            coupleId: ctx.coupleId,
+            projectId: ctx.projectId,
+            createdBy: ctx.viewer.id,
+            kind: "single",
+            cityId: d.cityId,
+            districtId: d.districtId ?? null,
+            eventDate: d.eventDate ?? null,
+            dateFlex: d.eventDate ? d.dateFlex : "undecided",
+            guestCount: d.guestCount ?? null,
+            totalBudget: itemBudget,
+            notes: d.notes,
+            status: "open",
+            publishedAt: new Date(),
+            closesAt: new Date(Date.now() + REQUEST_OPEN_DAYS * 86400_000),
+          })
+          .returning({ id: s.requests.id });
+        const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId, budget: itemBudget }).returning({ id: s.requestItems.id });
+        await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
+        await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: d.eventDate ?? null, note: "DüğünOS teklif talebi" });
+        return req.id;
+      });
+      for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${cat.name}`, link: "/isletme/teklifler" });
+      await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: d.eventDate ?? null, guestCount: d.guestCount ?? null });
+      await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length } });
+      created.push(requestId);
     }
-    if (!targets.length) return { error: "Bu bölge ve kategoride şu an doğrulanmış işletme yok. Farklı bir ilçe ya da il seçebilirsiniz." };
-
-    requestId = await db.transaction(async (tx) => {
-      const [req] = await tx
-        .insert(s.requests)
-        .values({
-          coupleId: ctx.coupleId,
-          projectId: ctx.projectId,
-          createdBy: ctx.viewer.id,
-          kind: "single",
-          cityId: d.cityId,
-          districtId: d.districtId ?? null,
-          eventDate: d.eventDate ?? null,
-          dateFlex: d.eventDate ? d.dateFlex : "undecided",
-          guestCount: d.guestCount ?? null,
-          totalBudget: budget,
-          notes: d.notes,
-          status: "open",
-          publishedAt: new Date(),
-          closesAt: new Date(Date.now() + REQUEST_OPEN_DAYS * 86400_000),
-        })
-        .returning({ id: s.requests.id });
-      const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId: d.categoryId, budget }).returning({ id: s.requestItems.id });
-      await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
-      await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: d.eventDate ?? null, note: "DüğünOS teklif talebi" });
-      return req.id;
-    });
-    const catName = (parent ?? child)!.name;
-    for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${catName}`, link: "/isletme/teklifler" });
-    await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: d.eventDate ?? null, guestCount: d.guestCount ?? null });
-    await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length } });
+    if (!created.length) return { error: "Bu bölge ve kategoride şu an doğrulanmış işletme yok. Farklı bir ilçe ya da il seçebilirsiniz." };
     revalidatePath("/panel", "layout");
   } catch (e) {
     return fail(e);
   }
-  redirect(`/panel/teklifler/${requestId}?gonderildi=1`);
+  if (created.length === 1 && !skipped.length) redirect(`/panel/teklifler/${created[0]}?gonderildi=1`);
+  redirect(`/panel/teklifler?gonderildi=${created.length}${skipped.length ? `&eslesmeyen=${encodeURIComponent(skipped.join(", "))}` : ""}`);
 }
 
 export async function cancelQuoteRequest(fd: FormData) {
@@ -169,6 +185,10 @@ export async function respondToBid(fd: FormData) {
   const day = row.req.eventDate ?? project?.weddingDate ?? null;
   const startsAt = day ? new Date(`${day}T18:00:00+03:00`) : new Date(Date.now() + 30 * 86400_000);
   const [couple] = await db.select({ name: s.couples.displayName }).from(s.couples).where(eq(s.couples.id, ctx.coupleId));
+  // Teklifin hizmet kategorisi (bütçe kalemini bulmak için): talepte birden çok hizmet varsa firmanın ana kategorisine uyan kalem
+  const reqItems = await db.select({ categoryId: s.requestItems.categoryId }).from(s.requestItems).where(eq(s.requestItems.requestId, row.req.id));
+  const [bizCat] = await db.select({ id: s.businesses.primaryCategoryId }).from(s.businesses).where(eq(s.businesses.id, row.bid.businessId));
+  const reqItem = reqItems.find((i) => i.categoryId === bizCat?.id) ?? reqItems[0] ?? (bizCat?.id ? { categoryId: bizCat.id } : undefined);
   const others = await db.transaction(async (tx) => {
     await tx.update(s.bids).set({ status: "accepted" }).where(eq(s.bids.id, id));
     const rest = await tx.update(s.bids).set({ status: "rejected" }).where(and(eq(s.bids.requestId, row.req.id), ne(s.bids.id, id), eq(s.bids.status, "submitted"))).returning({ businessId: s.bids.businessId });
@@ -187,6 +207,8 @@ export async function respondToBid(fd: FormData) {
       createdBy: ctx.viewer.id,
     }).returning({ id: s.reservations.id });
     await logReservationEvent(tx, { reservationId: created.id, actorUserId: ctx.viewer.id, side: "couple", kind: "created", to: "pending", note: "Çift teklifi kabul etti; firma onayı bekleniyor." });
+    // Gerçek teklif bütçeye işlenir: kabul edilen tutar ilgili bütçe kalemine planlanan harcama olur
+    await addReservationExpense(tx, { reservationId: created.id, projectId: ctx.projectId ?? null, businessId: row.bid.businessId, categoryId: reqItem?.categoryId ?? null, amount: row.bid.totalAmount, ownerUserId: ctx.viewer.id, dueDate: day });
     await syncCrm(tx, { businessIds: [row.bid.businessId], coupleId: ctx.coupleId, stage: "won", eventDate: day });
     await syncCrm(tx, { businessIds: rest.map((r) => r.businessId), coupleId: ctx.coupleId, stage: "lost" });
     return rest;

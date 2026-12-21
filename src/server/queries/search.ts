@@ -33,6 +33,34 @@ function dayRange(iso: string) {
 }
 
 /**
+ * Bir işletmenin verilen günde müsait sayılma koşulları (b = businesses takma adı). Aramadaki tarih filtresi ve
+ * firma profilindeki "tarih sorgula" aynı kuralı kullanır:
+ * - işletme genelinde kapalı gün yok;
+ * - kaynak seçilmeden kesinleşmiş rezervasyonlar eşzamanlı hizmet sınırını (parallelBookings) doldurmamış;
+ * - takvim kaynağı (salon, araç…) varsa en az biri o gün boş ve (kişi sayısı verildiyse) yeterli kapasitede.
+ */
+function availabilityConds(day: SQL, misafir: number | null, hasCalendar: SQL): SQL[] {
+  return [
+    sql`not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day})`,
+    sql`(select count(*) from reservations rs0 where rs0.business_id = b.id and rs0.resource_id is null
+      and rs0.status in ('awaiting_deposit','confirmed','disputed') and tstzrange(rs0.starts_at, rs0.ends_at) && ${day})
+      < (case when (b.settings ->> 'parallelBookings') ~ '^[0-9]{1,2}$' then (b.settings ->> 'parallelBookings')::int else 1 end)`,
+    sql`(not ${hasCalendar} or exists (
+      select 1 from bookable_resources r where r.business_id = b.id and r.is_active
+        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
+        and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day})
+        and (${misafir}::int is null or r.capacity is null or r.capacity >= ${misafir}::int)))`,
+  ];
+}
+
+/** Firma profilindeki tarih sorgusu: yalnızca "müsait görünüyor / dolu" bilgisi döner, rezervasyon ayrıntısı açılmaz. */
+export async function businessAvailableOn(businessId: string, iso: string): Promise<boolean> {
+  const hasCal = sql`exists (select 1 from bookable_resources r0 where r0.business_id = b.id and r0.is_active)`;
+  const rows = await db.execute<{ ok: boolean }>(sql`select (${sql.join(availabilityConds(dayRange(iso), null, hasCal), sql` and `)}) as ok from businesses b where b.id = ${businessId}`);
+  return Boolean((rows as unknown as { ok: boolean }[])[0]?.ok);
+}
+
+/**
  * Gelişmiş arama. Tüm sayılar gerçek veriden gelir:
  * - Müsaitlik: işletmenin kapalı günleri ve kaynaklarının (salon, araç…) rezervasyonları.
  * - Kapasite: kaynakların en büyüğü, yoksa işletmenin beyanı.
@@ -59,21 +87,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
   if (f.fiyat) conds.push(sql`b.price_from is not null and b.price_from <= ${f.fiyat}`);
   if (f.misafir) conds.push(sql`x.capacity is not null and x.capacity >= ${f.misafir}`);
   if (f.puan) conds.push(sql`x.rating is not null and x.rating >= ${f.puan}`);
-  if (f.tarih) {
-    const day = dayRange(f.tarih);
-    // İşletme genelinde kapalı gün yok
-    conds.push(sql`not exists (select 1 from availability a where a.business_id = b.id and a.kind = 'blocked' and a.resource_id is null and tstzrange(a.starts_at, a.ends_at) && ${day})`);
-    // Kaynak seçilmeden kesinleşmiş rezervasyonlar firmanın eşzamanlı hizmet sınırını doldurduysa o gün dolu sayılır
-    conds.push(sql`(select count(*) from reservations rs0 where rs0.business_id = b.id and rs0.resource_id is null
-      and rs0.status in ('awaiting_deposit','confirmed','disputed') and tstzrange(rs0.starts_at, rs0.ends_at) && ${day})
-      < (case when (b.settings ->> 'parallelBookings') ~ '^[0-9]{1,2}$' then (b.settings ->> 'parallelBookings')::int else 1 end)`);
-    // Kaynağı varsa: en az bir kaynak o gün boş olmalı
-    conds.push(sql`(not x.has_calendar or exists (
-      select 1 from bookable_resources r where r.business_id = b.id and r.is_active
-        and not exists (select 1 from reservations rs where rs.resource_id = r.id and rs.status not in ('cancelled','completed') and tstzrange(rs.starts_at, rs.ends_at) && ${day})
-        and not exists (select 1 from availability a2 where a2.resource_id = r.id and a2.kind = 'blocked' and tstzrange(a2.starts_at, a2.ends_at) && ${day})
-        and (${f.misafir ?? null}::int is null or r.capacity is null or r.capacity >= ${f.misafir ?? null}::int)))`);
-  }
+  if (f.tarih) conds.push(...availabilityConds(dayRange(f.tarih), f.misafir ?? null, sql`x.has_calendar`));
   const order =
     f.sirala === "puan"
       ? sql`x.rating desc nulls last, x.review_count desc, b.display_name`

@@ -128,10 +128,10 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           </Field>
           <p className="-mt-2 text-xs text-muted">Belgeler yalnızca DüğünOS doğrulama ekibi tarafından görüntülenir ve herkese açık yayımlanmaz.</p>
           <Field label="Firma logosu" name="logo" hint="(isteğe bağlı)">
-            <FileInput direct={directUploadsEnabled()} name="logo" accept="image/jpeg,image/png,image/webp" />
+            <FileInput direct={directUploadsEnabled()} optimize name="logo" accept="image/jpeg,image/png,image/webp" />
           </Field>
           <Field label="İşletme fotoğrafları" name="photos" hint="(isteğe bağlı, en fazla 10)">
-            <FileInput direct={directUploadsEnabled()} name="photos" multiple accept="image/jpeg,image/png,image/webp" />
+            <FileInput direct={directUploadsEnabled()} optimize name="photos" multiple accept="image/jpeg,image/png,image/webp" />
           </Field>
         </Section>
 

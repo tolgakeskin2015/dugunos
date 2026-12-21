@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRESH_SECONDS, isCacheable, withEdgeCache, type EdgeCache } from "../../cloudflare/edge-cache";
+import { canonicalHostRedirect, FRESH_SECONDS, isCacheable, withEdgeCache, withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
 
 function memCache(): EdgeCache & { size: () => number } {
   const m = new Map<string, Response>();
@@ -81,5 +81,44 @@ describe("kenar önbelleği", () => {
     expect(cache.size()).toBe(2);
     const r = await withEdgeCache(new Request("https://dugunos.com/x", { headers: { rsc: "1" } }), ctx(), cache, async () => html("yeni"));
     expect(await r.text()).toBe("rsc");
+  });
+});
+
+describe("tek adres ve herkese açık görsel önbelleği", () => {
+  it("www adresini yol ve sorguyu koruyarak 301 ile ana alan adına yönlendirir", () => {
+    const r = canonicalHostRedirect(new Request("https://www.dugunos.com/kategori/gelinlik?sayfa=2"));
+    expect(r?.status).toBe(301);
+    expect(r?.headers.get("location")).toBe("https://dugunos.com/kategori/gelinlik?sayfa=2");
+    expect(canonicalHostRedirect(new Request("https://dugunos.com/"))).toBeNull();
+  });
+
+  it("yalnızca public işaretli görselleri saklar; özel dosyaları asla saklamaz", async () => {
+    const cache = memCache();
+    const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    let n = 0;
+    const pub = async () => new Response(`img${++n}`, { status: 200, headers: { "content-type": "image/webp", "cache-control": "public, max-age=86400" } });
+    const c = ctx();
+    const a = await withMediaCache(new Request(`https://dugunos.com/api/v1/media/${id}`), c, cache, pub);
+    await c.flush();
+    expect(a?.headers.get("x-dos-cache")).toBe("MISS");
+    const b = await withMediaCache(new Request(`https://dugunos.com/api/v1/media/${id}`, { headers: { cookie: "dos_session=x" } }), c, cache, pub);
+    expect(await b?.text()).toBe("img1");
+    expect(b?.headers.get("x-dos-cache")).toBe("HIT");
+
+    const priv = memCache();
+    const p = async () => new Response("gizli", { status: 200, headers: { "content-type": "application/pdf", "cache-control": "private, no-store" } });
+    await withMediaCache(new Request(`https://dugunos.com/api/v1/media/${id}`), c, priv, p);
+    await c.flush();
+    expect(priv.size()).toBe(0);
+    expect(await withMediaCache(new Request("https://dugunos.com/api/health"), c, priv, p)).toBeNull();
+  });
+});
+
+describe("istemci IP'si", () => {
+  it("Cloudflare başlığını esas alır; sahte X-Forwarded-For ile hız sınırı atlatılamaz", async () => {
+    const { clientIp } = await import("../../src/lib/request");
+    expect(clientIp(new Headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 203.0.113.7" }))).toBe("203.0.113.7");
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 198.51.100.9" }))).toBe("198.51.100.9");
+    expect(clientIp(new Headers())).toBe("unknown");
   });
 });

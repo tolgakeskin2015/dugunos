@@ -13,8 +13,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Görseller zaten WebP; Cloudflare Workers'ta Next görsel optimizasyonu ek servis gerektirir.
-  images: { unoptimized: true },
+  // Cloudflare Workers'ta Next görsel optimizasyonu ek ücretli servis gerektirir; bunun yerine
+  // önceden üretilmiş küçük WebP kopyalarından srcset kurulur (src/lib/image-loader.ts).
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", deviceSizes: [320, 480, 640, 768, 1024, 1280, 1600], imageSizes: [96, 160, 240] },
   experimental: {
     // Kayıt formunda belge/logo/fotoğraf yüklemeleri için (dosya başına 10 MB sınırı sunucuda ayrıca uygulanır)
     serverActions: { bodySizeLimit: "40mb" },

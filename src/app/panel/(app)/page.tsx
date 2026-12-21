@@ -22,6 +22,7 @@ import { listPublicPackages } from "@/server/queries/catalog";
 import { formatMoney } from "@/lib/package-kinds";
 import { REQUEST_STATUS } from "@/lib/quotes";
 import { PACKAGE_TIERS } from "@/lib/catalog";
+import { responsiveImg } from "@/lib/responsive-image";
 
 type Tile = { label: string; slug: string; image: string; icon: string };
 
@@ -87,7 +88,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card className="relative overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/panel-cift.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover md:block" />
+          <img {...responsiveImg("/images/panel-cift.webp", "55vw")} alt="" className="absolute inset-y-0 right-0 hidden h-full w-[55%] object-cover md:block" />
           <div className="absolute inset-y-0 right-0 hidden w-[55%] bg-gradient-to-r from-white via-white/40 to-transparent md:block" />
           <div className="relative p-6 md:max-w-[56%]">
             <h1 className="font-display text-[32px] leading-tight font-semibold text-plum">Merhaba {ctx.coupleName} 👋</h1>
@@ -149,7 +150,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
         {tiles.slice(0, 9).map((t) => (
           <Link key={t.slug} href={`/kategori/${t.slug}`} className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={t.image} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" />
+            <img {...responsiveImg(t.image, "(min-width: 1024px) 160px, 33vw")} alt="" className="aspect-[5/3] w-full object-cover" loading="lazy" decoding="async" />
             <span className="block px-1.5 py-2 text-center text-[13px] leading-tight font-semibold text-ink">{t.label}</span>
           </Link>
         ))}

@@ -2,6 +2,8 @@
 import { parseTRYToKurus } from "./money";
 export const MAX_BUSINESSES_PER_REQUEST = 10;
 export const MAX_REQUESTS_PER_DAY = 10;
+/** Tek formla en fazla bu kadar farklı hizmet için teklif istenebilir (her hizmet ayrı talep olur). */
+export const MAX_SERVICES_PER_REQUEST = 6;
 export const REQUEST_OPEN_DAYS = 21;
 
 const PHONE = /(\+?90[\s-]?)?\(?0?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/g;

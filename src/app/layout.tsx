@@ -8,7 +8,9 @@ import { BRAND } from "@/lib/brand";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
 // Playfair yalnızca çiftlerin düğün sitesi temalarında (font-serif) kullanılır.
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin", "latin-ext"], display: "swap", weight: ["500", "600", "700"], style: ["normal", "italic"], preload: false });
-const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin", "latin-ext"], display: "swap", weight: ["500", "600", "700"], style: ["normal", "italic"] });
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin", "latin-ext"], display: "swap", weight: ["500", "600", "700"], style: ["normal"] });
+// İtalik yalnızca ana sayfa tanıtımındaki vurgu satırında kullanılır: önceden yüklenmez (ilk açılışta 6 font dosyası az iner).
+const poppinsItalic = Poppins({ variable: "--font-poppins-italic", subsets: ["latin", "latin-ext"], display: "swap", weight: ["600"], style: ["italic"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "https://dugunos.com"),
@@ -25,7 +27,7 @@ export const viewport: Viewport = { themeColor: BRAND.colors.pink };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${inter.variable} ${poppins.variable} ${playfair.variable} h-full antialiased`}>
+    <html lang="tr" className={`${inter.variable} ${poppins.variable} ${poppinsItalic.variable} ${playfair.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NavProgress />
         {children}

@@ -128,3 +128,53 @@ export async function withEdgeCache(req: Request, ctx: Ctx, cache: EdgeCache, or
   const res = await refresh();
   return isStorable(res) ? forClient(res, "MISS") : res;
 }
+
+/* ───────── Herkese açık yüklenen görseller (/api/v1/media/<id>) ───────── */
+
+export const MEDIA_EDGE_SECONDS = 60 * 60 * 6;
+const MEDIA_PATH = /^\/api\/v1\/media\/[0-9a-f-]{36}$/i;
+
+/**
+ * Firma galerisi, paket ve logo gibi herkese açık dosyalar her istekte veritabanı + depolama okuması yapıyordu.
+ * Yalnızca uygulamanın "public" işaretlediği yanıtlar (Cache-Control: public) kenarda 6 saat saklanır;
+ * özel dosyalar "private, no-store" döndüğü için hiç saklanmaz. Anahtar yalnızca adrestir (çerez fark etmez,
+ * çünkü saklanan her yanıt zaten herkese açıktır).
+ */
+export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>): Promise<Response | null> {
+  if (req.method !== "GET") return null;
+  const url = new URL(req.url);
+  if (!MEDIA_PATH.test(url.pathname)) return null;
+  const key = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+  let hit: Response | undefined;
+  try {
+    hit = await cache.match(key);
+  } catch {
+    hit = undefined;
+  }
+  if (hit) {
+    const headers = new Headers(hit.headers);
+    headers.set("x-dos-cache", "HIT");
+    return new Response(hit.body, { status: hit.status, headers });
+  }
+  const res = await origin(req);
+  const cc = res.headers.get("cache-control") ?? "";
+  if (res.status !== 200 || !/^public/.test(cc) || res.headers.has("set-cookie") || !res.body) return res;
+  const [a, b] = res.body.tee();
+  const stored = new Headers(res.headers);
+  stored.set("cache-control", `public, max-age=${MEDIA_EDGE_SECONDS}`);
+  ctx.waitUntil(cache.put(key, new Response(a, { status: 200, headers: stored })).catch(() => undefined));
+  const out = new Headers(res.headers);
+  out.set("x-dos-cache", "MISS");
+  return new Response(b, { status: 200, headers: out });
+}
+
+/* ───────── Tek adres: www → dugunos.com ───────── */
+
+/** www.dugunos.com isteklerini kalıcı (301) olarak ana alan adına yönlendirir; yol ve sorgu korunur. */
+export function canonicalHostRedirect(req: Request, canonicalHost = "dugunos.com"): Response | null {
+  const url = new URL(req.url);
+  if (url.hostname !== `www.${canonicalHost}`) return null;
+  url.hostname = canonicalHost;
+  url.protocol = "https:";
+  return new Response(null, { status: 301, headers: { location: url.toString(), "cache-control": "public, max-age=86400" } });
+}

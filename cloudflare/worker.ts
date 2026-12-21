@@ -6,16 +6,20 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import handler from "../.open-next/worker.js";
-import { withEdgeCache, type EdgeCache } from "./edge-cache";
+import { canonicalHostRedirect, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
 type NextHandler = { fetch(req: Request, env: unknown, ctx: Ctx): Promise<Response> };
 
 const worker = {
   async fetch(req: Request, env: unknown, ctx: Ctx): Promise<Response> {
+    const redirect = canonicalHostRedirect(req);
+    if (redirect) return redirect;
     const next = handler as NextHandler;
     const cache = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
     if (!cache) return next.fetch(req, env, ctx);
+    const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
+    if (media) return media;
     return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
   },
 };

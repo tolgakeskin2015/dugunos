@@ -13,6 +13,7 @@ import { requireBusiness } from "@/server/authz";
 import { getBusinessDashboard, getBusinessPackages, getBusinessTasks, getCalendarItems, getPartnerships, monthStart } from "@/server/queries/business";
 import { MiniCalendar } from "@/components/business/mini-calendar";
 import { businessInsights } from "@/server/queries/business-assistant";
+import { responsiveImg } from "@/lib/responsive-image";
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev) return null;
@@ -50,7 +51,7 @@ export default async function BusinessOverview() {
         {/* Görsel ayrı bir kırpma katmanında: Hızlı İşlem menüsü kartın dışına taşabilsin */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/panel-salon.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[48%] object-cover md:block" />
+          <img {...responsiveImg("/images/panel-salon.webp", "48vw")} alt="" className="absolute inset-y-0 right-0 hidden h-full w-[48%] object-cover md:block" />
           <div className="absolute inset-y-0 right-0 hidden w-[48%] bg-gradient-to-r from-white via-white/30 to-transparent md:block" />
         </div>
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-6">
@@ -164,7 +165,7 @@ export default async function BusinessOverview() {
                   <li key={p.id} className="overflow-hidden rounded-xl border border-line">
                     <span className="relative block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/images/paket/${tier}.webp`} alt="" className="aspect-[4/3] w-full object-cover" />
+                      <img {...responsiveImg(`/images/paket/${tier}.webp`, "(min-width: 1024px) 240px, 50vw")} alt="" className="aspect-[4/3] w-full object-cover" />
                       <span className="brand-gradient absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">{label}</span>
                     </span>
                     <span className="line-clamp-2 block px-2 pt-1.5 text-xs leading-snug text-muted" title={p.name}>{p.name}</span>

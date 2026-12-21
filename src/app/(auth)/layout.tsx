@@ -1,4 +1,5 @@
 import { Logo } from "@/components/ui/logo";
+import { responsiveImg } from "@/lib/responsive-image";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
       <aside className="relative hidden overflow-hidden lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/panel-cift.webp" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img {...responsiveImg("/images/panel-cift.webp", "50vw")} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-plum/85 via-plum/20 to-transparent" />
         <div className="absolute inset-x-10 bottom-12 text-white">
           <p className="font-display text-3xl leading-tight font-semibold">Evliliğin akıllı hali.</p>

@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/public/listing";
 import { getCategoryTree } from "@/server/queries/public";
+import { responsiveImg } from "@/lib/responsive-image";
 
 export const metadata = { title: "Tüm Kategoriler", description: "Düğün mekanından gelinliğe, kuyumcudan balayına evliliğe dair tüm hizmet ve ürün kategorileri.", alternates: { canonical: "/kategoriler" } };
 
@@ -18,7 +19,7 @@ export default async function CategoriesPage() {
             <Link href={`/kategori/${p.slug}`} tabIndex={-1} aria-hidden>
               {p.imageUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={p.imageUrl} alt="" loading="lazy" className="aspect-[5/2] w-full object-cover" />
+                <img {...responsiveImg(p.imageUrl, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw")} alt="" loading="lazy" decoding="async" className="aspect-[5/2] w-full object-cover" />
               ) : (
                 <span className="relative grid aspect-[5/2] w-full place-items-center overflow-hidden bg-powder-50">
                   <span aria-hidden className="absolute -top-10 -right-8 size-40 rounded-full bg-powder" />

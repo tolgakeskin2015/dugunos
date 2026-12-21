@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/dates";
 import Link from "next/link";
 import { asc, desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
@@ -279,7 +280,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                       <p className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
                         <span className="inline-flex items-center gap-1"><Icon name="Image" className="size-3.5" />{details.photos.length} fotoğraf</span>
                         <span className="inline-flex items-center gap-1"><Icon name="Tags" className="size-3.5" />{details.prices.length || its.length} fiyat satırı</span>
-                        <span className="inline-flex items-center gap-1"><Icon name="Clock" className="size-3.5" />{p.updatedAt.toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} güncellendi</span>
+                        <span className="inline-flex items-center gap-1"><Icon name="Clock" className="size-3.5" />{formatDate(p.updatedAt, { day: "numeric", month: "short" })} güncellendi</span>
                       </p>
                       {canManage && (
                         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
