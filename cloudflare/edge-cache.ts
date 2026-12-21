@@ -1,0 +1,130 @@
+/**
+ * Giriş yapmamış ziyaretçiler için kenar önbelleği (Cloudflare Cache API, ücretsiz).
+ *
+ * Neden: Tüm herkese açık sayfalar her istekte sunucuda yeniden üretiliyor ve her seferinde
+ * Frankfurt'taki veritabanına yeni bağlantı açılıyordu (0,3–2 sn; yoğunlukta 10 sn üzeri).
+ * Burada oturumsuz GET isteklerinin yanıtı Cloudflare'in o şehirdeki veri merkezinde saklanır:
+ * - FRESH_SECONDS içinde gelen istekler doğrudan önbellekten döner;
+ * - sonrasında eski kopya hemen gösterilir ve sayfa arka planda yenilenir (stale-while-revalidate);
+ * - STALE_SECONDS geçince kopya silinir, istek normal şekilde üretilir.
+ * Oturum, aktif işletme veya düğün sitesi erişim çerezi olan istekler hiç önbelleğe girmez.
+ */
+
+export const FRESH_SECONDS = 120;
+export const STALE_SECONDS = 60 * 60 * 24;
+const STORED_AT = "x-dos-stored-at";
+
+/** Kişiye özel veya işlem yapan yollar: asla önbelleğe alınmaz. */
+const BYPASS_PREFIXES = [
+  "/api/",
+  "/panel",
+  "/isletme",
+  "/yonetim",
+  "/dugun/",
+  "/d/",
+  "/akis/",
+  "/plan",
+  "/giris",
+  "/kayit",
+  "/davet",
+  "/sifre-sifirla",
+  "/sifremi-unuttum",
+  "/e-posta-dogrula",
+  "/abonelikten-cik",
+  "/_next/",
+];
+
+/** Bu çerezlerden biri varsa sayfa kişiye özeldir (dos_cookie_pref yalnızca çerez tercihidir, sayfayı değiştirmez). */
+const PRIVATE_COOKIE = /(?:^|;\s*)(dos_session|dos_biz|dos_dv_[^=]*)=/;
+
+/** Next.js istemci gezintisi (RSC) yanıtlarını değiştiren başlıklar: önbellek anahtarına eklenir. */
+const VARY_HEADERS = ["rsc", "next-router-prefetch", "next-router-segment-prefetch", "next-router-state-tree", "next-url"];
+
+export function isCacheable(req: Request): boolean {
+  if (req.method !== "GET") return false;
+  const url = new URL(req.url);
+  const path = url.pathname;
+  if (BYPASS_PREFIXES.some((p) => path === p.replace(/\/$/, "") || path.startsWith(p))) return false;
+  if (PRIVATE_COOKIE.test(req.headers.get("cookie") ?? "")) return false;
+  if (req.headers.get("authorization")) return false;
+  // Sunucu işlemleri (Server Actions) POST'tur; yine de başlık varsa geç.
+  if (req.headers.get("next-action")) return false;
+  return true;
+}
+
+async function sha256(s: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Önbellek anahtarı: tam adres + RSC başlıkları (Cache API yalnızca GET Request anahtarı kabul eder). */
+export async function cacheKey(req: Request): Promise<Request> {
+  const url = new URL(req.url);
+  const parts = VARY_HEADERS.map((h) => `${h}=${req.headers.get(h) ?? ""}`).join("&");
+  url.searchParams.set("__dos_v", (await sha256(parts)).slice(0, 24));
+  return new Request(url.toString(), { method: "GET" });
+}
+
+/** Yalnızca başarılı, çerez yazmayan ve kendini "önbelleğe alma" diye işaretlemeyen yanıtlar saklanır. */
+export function isStorable(res: Response): boolean {
+  if (res.status !== 200) return false;
+  if (res.headers.has("set-cookie")) return false;
+  const type = res.headers.get("content-type") ?? "";
+  if (!/text\/html|text\/x-component/.test(type)) return false;
+  // Next yalnızca dinamik sayfalarda "private, no-cache, no-store" yazar; route handler'ların açık no-store'u korunur.
+  const cc = res.headers.get("cache-control") ?? "";
+  if (/no-store/.test(cc) && !/private, no-cache, no-store, max-age=0, must-revalidate/.test(cc)) return false;
+  return true;
+}
+
+function forStorage(res: Response, now: number): Response {
+  const headers = new Headers(res.headers);
+  headers.set("cache-control", `public, max-age=${STALE_SECONDS}`);
+  headers.set(STORED_AT, String(now));
+  headers.delete("set-cookie");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+/** Tarayıcıya giden kopya: tarayıcı saklamasın (giriş yapınca eski "Giriş Yap" düğmesi görünmesin). */
+function forClient(res: Response, state: "HIT" | "STALE" | "MISS"): Response {
+  const headers = new Headers(res.headers);
+  headers.set("cache-control", "private, no-cache, no-store, max-age=0, must-revalidate");
+  headers.delete(STORED_AT);
+  headers.set("x-dos-cache", state);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+export type EdgeCache = { match(key: Request): Promise<Response | undefined>; put(key: Request, res: Response): Promise<void> };
+type Ctx = { waitUntil(p: Promise<unknown>): void };
+
+export async function withEdgeCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, now = Date.now()): Promise<Response> {
+  if (!isCacheable(req)) return origin(req);
+  const key = await cacheKey(req);
+
+  const refresh = async (): Promise<Response> => {
+    const res = await origin(req);
+    if (!isStorable(res)) return res;
+    const [a, b] = res.body ? res.body.tee() : [null, null];
+    const toStore = forStorage(new Response(a, res), now);
+    ctx.waitUntil(cache.put(key, toStore).catch(() => undefined));
+    return new Response(b, res);
+  };
+
+  let hit: Response | undefined;
+  try {
+    hit = await cache.match(key);
+  } catch {
+    hit = undefined;
+  }
+  if (hit) {
+    const storedAt = Number(hit.headers.get(STORED_AT) ?? 0);
+    const age = (now - storedAt) / 1000;
+    if (age < FRESH_SECONDS) return forClient(hit, "HIT");
+    if (age < STALE_SECONDS) {
+      ctx.waitUntil(refresh().then((r) => r.body?.cancel()).catch(() => undefined));
+      return forClient(hit, "STALE");
+    }
+  }
+  const res = await refresh();
+  return isStorable(res) ? forClient(res, "MISS") : res;
+}
