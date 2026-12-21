@@ -96,7 +96,7 @@ export default async function WeddingSitePage() {
               </Field>
               <Field label="Hikâyemiz (isteğe bağlı)" name="story" className="sm:col-span-2"><Textarea name="story" rows={3} defaultValue={inv?.story ?? ""} placeholder="Nasıl tanıştınız? Kısa bir not…" /></Field>
               <Field label="Mekân adı" name="venueName"><Input name="venueName" defaultValue={inv?.venueName ?? ""} /></Field>
-              <Field label="Harita bağlantısı" name="mapUrl" hint="Google, Apple veya Yandex Haritalar"><Input name="mapUrl" type="url" defaultValue={inv?.mapUrl ?? ""} placeholder="https://maps.app.goo.gl/…" /></Field>
+              <Field label="Harita bağlantısı" name="mapUrl" hint="Google, Apple veya Yandex Haritalar"><Input name="mapUrl" type="text" inputMode="url" autoComplete="url" defaultValue={inv?.mapUrl ?? ""} placeholder="https://maps.app.goo.gl/…" /></Field>
               <Field label="Mekân adresi" name="venueAddress" className="sm:col-span-2"><Input name="venueAddress" defaultValue={inv?.venueAddress ?? ""} /></Field>
               <Field label="Gün akışı" name="programme" hint={'Her satıra bir madde: "19:00 Nikâh"'} className="sm:col-span-2">
                 <Textarea name="programme" rows={4} defaultValue={inv ? programmeToText(inv.programme) : "19:00 Karşılama\n20:00 Nikâh töreni\n20:30 Yemek ve eğlence"} />

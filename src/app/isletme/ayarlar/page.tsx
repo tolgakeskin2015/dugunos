@@ -35,7 +35,7 @@ export default async function SettingsPage() {
           <Field label="Tanıtım" name="description" className="sm:col-span-2"><Textarea name="description" rows={5} defaultValue={b.description ?? ""} disabled={!canEdit} /></Field>
           <Field label="Telefon" name="phone"><Input name="phone" defaultValue={b.phone ?? ""} disabled={!canEdit} /></Field>
           <Field label="E-posta" name="email"><Input name="email" type="email" defaultValue={b.email ?? ""} disabled={!canEdit} /></Field>
-          <Field label="Web sitesi" name="website" className="sm:col-span-2"><Input name="website" defaultValue={b.website ?? ""} placeholder="https://" disabled={!canEdit} /></Field>
+          <Field label="Web sitesi" name="website" className="sm:col-span-2"><Input name="website" defaultValue={b.website ?? ""} inputMode="url" autoComplete="url" placeholder="ornek.com" disabled={!canEdit} /></Field>
           <Field label="Başlayan fiyat (₺)" name="priceFrom" hint="Aramada fiyat filtresi ve kartlarda gösterilir. Gerçek, güncel fiyat yazın."><Input name="priceFrom" inputMode="numeric" defaultValue={b.priceFrom ? String(b.priceFrom / 100) : ""} disabled={!canEdit} /></Field>
           <Field label="Fiyat birimi" name="priceUnit">
             <Select name="priceUnit" defaultValue={b.priceUnit ?? "paket"} disabled={!canEdit}><option value="kisi">Kişi başı</option><option value="paket">Paket</option><option value="saat">Saatlik</option><option value="gun">Günlük</option><option value="adet">Adet</option></Select>

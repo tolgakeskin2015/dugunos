@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { withHttps } from "@/lib/url";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -32,7 +33,7 @@ const eventSchema = z.object({
   eventTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Saat seçin.").or(z.literal("")).default(""),
   venueName: z.string().trim().max(200).optional(),
   venueAddress: z.string().trim().max(500).optional(),
-  mapUrl: z.string().trim().max(1000).optional(),
+  mapUrl: z.preprocess(withHttps, z.string().max(1000)).optional(),
   allGuests: z.literal("on").optional(),
 });
 
