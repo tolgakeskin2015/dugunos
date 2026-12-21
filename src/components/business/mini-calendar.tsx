@@ -11,8 +11,8 @@ export function MiniCalendar({ busyDays, today, month }: { busyDays: string[]; t
   return (
     <div>
       <p className="mb-2 text-center font-semibold capitalize">{label}</p>
-      <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
-        {DAYS.map((d) => <span key={d} className="pb-1 text-xs text-muted">{d}</span>)}
+      <div className="grid min-w-[224px] grid-cols-7 gap-y-1 text-center text-sm">
+        {DAYS.map((d) => <span key={d} className="pb-1 text-[11px] text-muted">{d}</span>)}
         {Array.from({ length: offset }).map((_, i) => <span key={`e${i}`} />)}
         {Array.from({ length: days }, (_, i) => {
           const key = `${y}-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;

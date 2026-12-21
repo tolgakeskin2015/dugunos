@@ -19,7 +19,7 @@ export function CardHeader({ title, icon, action, className }: { title: ReactNod
         {title}
       </h2>
       {action && (
-        <Link href={action.href} className="flex items-center gap-1 text-[13px] font-medium text-brand hover:underline">
+        <Link href={action.href} className="flex shrink-0 items-center gap-1 text-[13px] font-medium whitespace-nowrap text-brand hover:underline">
           {action.label} <Icon name="ArrowRight" className="size-3.5" />
         </Link>
       )}

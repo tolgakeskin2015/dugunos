@@ -14,13 +14,21 @@ export default async function CategoriesPage() {
       <h1 className="font-display text-4xl font-semibold text-plum">Tüm Kategoriler</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tree.map((p) => (
-          <Card key={p.id} className="overflow-hidden">
-            {p.imageUrl && (
-              <Link href={`/kategori/${p.slug}`} tabIndex={-1} aria-hidden>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+          <Card key={p.id} className="overflow-hidden transition hover:shadow-[var(--shadow-card)]">
+            <Link href={`/kategori/${p.slug}`} tabIndex={-1} aria-hidden>
+              {p.imageUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={p.imageUrl} alt="" loading="lazy" className="aspect-[5/2] w-full object-cover" />
-              </Link>
-            )}
+              ) : (
+                <span className="relative grid aspect-[5/2] w-full place-items-center overflow-hidden bg-powder-50">
+                  <span aria-hidden className="absolute -top-10 -right-8 size-40 rounded-full bg-powder" />
+                  <span aria-hidden className="absolute -bottom-12 -left-6 size-32 rounded-full bg-brand-50" />
+                  <span className="relative grid size-20 place-items-center rounded-3xl bg-white shadow-[var(--shadow-soft)]">
+                    <Icon name={p.icon ?? "Tag"} className="size-10 text-brand" strokeWidth={1.4} />
+                  </span>
+                </span>
+              )}
+            </Link>
             <div className="p-5">
             <Link href={`/kategori/${p.slug}`} className="flex items-center gap-3 text-lg font-semibold text-ink hover:text-brand">
               <Icon name={p.icon ?? "Tag"} className="size-6 text-brand" /> {p.name}

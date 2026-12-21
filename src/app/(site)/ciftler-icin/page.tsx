@@ -19,7 +19,7 @@ const FEATURES: Feature[] = [
 export default function Page() {
   return (
     <>
-      <Hero eyebrow="Çiftler için" title="Evliliğinizi birlikte, tek yerden planlayın" text="Planlama, bütçe, misafirler, davetiye ve düğün günü: tüm hazırlıklar eşinizle ortak bir hesapta. Çiftler için her zaman ücretsiz." cta={[{ label: "Ücretsiz hesap oluştur", href: "/kayit/cift" }, { label: "Stil testini çöz", href: "/stil-testi" }]} />
+      <Hero eyebrow="Çiftler için" title="Evliliğinizi birlikte, tek yerden planlayın" text="Planlama, bütçe, misafirler, davetiye ve düğün günü: tüm hazırlıklar eşinizle ortak bir hesapta. Çiftler için her zaman ücretsiz." cta={[{ label: "Ücretsiz hesap oluştur", href: "/kayit/cift" }, { label: "Stil testini çöz", href: "/stil-testi" }]} image="/images/panel-cift.webp" highlights={["Her zaman ücretsiz", "Eşinizle ortak hesap", "Kart bilgisi gerekmez"]} />
       <FeatureList items={FEATURES} />
     </>
   );

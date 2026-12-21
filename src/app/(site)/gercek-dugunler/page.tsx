@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { LaunchEmpty } from "@/components/public/launch-empty";
+import { GuideGrid } from "@/components/public/guide";
+import { getGuide } from "@/content/rehber";
 import { ButtonLink } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/public/listing";
 import { RealWeddingCard } from "@/components/public/real-wedding-card";
@@ -19,6 +20,8 @@ export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
     robots: il || any.length === 0 ? { index: false, follow: true } : undefined,
   };
 }
+
+const guidesBySlug = (slugs: string[]) => slugs.map((s) => getGuide(s)).filter((g): g is NonNullable<ReturnType<typeof getGuide>> => Boolean(g));
 
 export default async function RealWeddingsPage({ searchParams }: P) {
   const { il } = await searchParams;
@@ -43,7 +46,13 @@ export default async function RealWeddingsPage({ searchParams }: P) {
         <button className="h-10 rounded-full brand-gradient px-5 text-sm font-semibold text-white">Filtrele</button>
       </form>
       {list.length === 0 ? (
-        <Card><EmptyState icon="Camera" title="Henüz yayında hikâye yok" text="Düğününüzü DüğünOS ile planladıysanız, panelinizdeki Gerçek Düğünümüz bölümünden hikâyenizi paylaşabilirsiniz." action={<ButtonLink href="/panel/gercek-dugunumuz" size="sm">Hikâyemi paylaş</ButtonLink>} /></Card>
+        <>
+          <LaunchEmpty icon="Camera" title="İlk gerçek düğün hikâyeleri yolda" text="Burada yalnızca DüğünOS ile planlanmış gerçek düğünler, çiftin izniyle yayımlanır. Düğününüzü DüğünOS ile planladıysanız hikâyenizi panelinizden paylaşabilirsiniz." actions={<><ButtonLink href="/panel/gercek-dugunumuz">Hikâyemi paylaş</ButtonLink><ButtonLink href="/kayit/cift" variant="outline">Ücretsiz plan oluştur</ButtonLink></>} />
+          <section aria-label="İlham veren rehberler" className="space-y-4 pt-6">
+            <h2 className="font-display text-2xl font-semibold text-plum">İlham veren rehberler</h2>
+            <GuideGrid items={guidesBySlug(["dugun-gunu-akisi", "dugun-fotografcisi-nasil-secilir", "balayi-planlama-rehberi"])} />
+          </section>
+        </>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{list.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
       )}
