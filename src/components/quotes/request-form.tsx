@@ -51,7 +51,7 @@ export function QuoteRequestForm({
         <Select name="dateFlex" defaultValue="exact"><option value="exact">Tarih kesin</option><option value="flexible">Birkaç gün esnek</option><option value="undecided">Henüz belli değil</option></Select>
       </Field>
       <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={1} max={10000} defaultValue={defaults.guestCount ?? ""} /></Field>
-      <Field label="Bütçe (₺, isteğe bağlı)" name="budget"><Input name="budget" inputMode="numeric" placeholder="ör. 150.000" /></Field>
+      <Field label="Bütçe (₺, isteğe bağlı)" name="budget"><Input name="budget" inputMode="numeric" maxLength={30} placeholder="ör. 150.000" /></Field>
       <Field label="İhtiyacınız" name="notes" className="sm:col-span-2" hint="Konsept, saat, özel istekler… Telefon veya e-posta yazmayın; iletişim teklifi kabul edince açılır.">
         <Textarea name="notes" rows={4} minLength={10} maxLength={3000} required />
       </Field>

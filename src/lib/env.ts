@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import "./zod-tr";
 
 /**
  * `next build` sırasında (ör. Cloudflare Workers Builds) gizli değişkenler tanımlı olmayabilir;
