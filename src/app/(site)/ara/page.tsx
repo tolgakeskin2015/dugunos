@@ -21,7 +21,9 @@ export const metadata: Metadata = { title: "İşletme Ara", robots: { index: fal
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function SearchPage({ searchParams }: SP) {
-  const f = parseSearchParams(await searchParams);
+  const rawSp = await searchParams;
+  const f = parseSearchParams(rawSp);
+  const cumle = typeof rawSp.cumle === "string" ? rawSp.cumle.slice(0, 300) : undefined;
   const [tree, cities, viewer] = await Promise.all([getCategoryTree(), getCities(), getViewer()]);
   const parent = tree.find((p) => p.slug === f.kategori);
   const child = tree.flatMap((p) => p.children).find((c) => c.slug === f.kategori);
@@ -59,6 +61,16 @@ export default async function SearchPage({ searchParams }: SP) {
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "İşletme ara" }]} />
       <h1 className="font-display text-4xl font-semibold text-plum">{catName ?? "Düğün hizmetleri"}{city ? ` · ${city.name}` : ""}</h1>
+      <Card className="p-4 sm:p-5">
+        <form action="/ara/cumle" method="get" className="flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="cumle-s" className="sr-only">Ne aradığınızı bir cümleyle yazın</label>
+          <input id="cumle-s" name="s" defaultValue={cumle ?? ""} maxLength={300} className={`${inputClass} flex-1`} placeholder="Örn. Kadıköy'de 150 kişilik bahçeli mekân, kişi başı 900 TL" />
+          <button className="brand-gradient h-11 shrink-0 rounded-full px-6 font-semibold text-white">Akıllı ara</button>
+        </form>
+        <p className="mt-2 text-xs text-muted">
+          {cumle ? <>“{cumle}” cümlesinden anladıklarımız aşağıdaki filtrelere işlendi. Yanlış anladığımız bir filtreyi × ile kaldırabilirsiniz.</> : "Yeri, hizmeti, kişi sayısını, bütçeyi, tarihi ve tarzı tek cümleyle yazın; filtreleri sizin için dolduralım."}
+        </p>
+      </Card>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <Card className="h-fit p-5">
           <form action="/ara" method="get" className="space-y-4 text-sm">

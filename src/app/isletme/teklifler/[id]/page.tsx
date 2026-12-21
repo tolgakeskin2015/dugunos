@@ -15,6 +15,8 @@ import { requireBusiness } from "@/server/authz";
 import { getBusinessTender, getThread, markRead } from "@/server/queries/quotes";
 import { TemplatePicker } from "@/components/quotes/template-picker";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
+import { draftBid } from "@/lib/bid-draft";
+import { and } from "drizzle-orm";
 
 export const metadata = { title: "Teklif talebi" };
 
@@ -38,6 +40,21 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
     body: fillTemplate(x.body, { cift: t.couple, tarih: t.r.eventDate ? formatDate(t.r.eventDate) : null, misafir: t.r.guestCount, firma: ctx.business.displayName }),
   }));
   const lines = t.items.map((i) => `${i.description} | ${toTL(i.amount)}`).join("\n");
+  // Akıllı taslak: henüz teklif yoksa, işletmenin kendi hizmet fiyatlarından doldurulur (ücretsiz, kural tabanlı)
+  const draft = !t.bid && open
+    ? draftBid({
+        services: await db
+          .select({ name: s.services.name, pricingModel: s.services.pricingModel, basePrice: s.services.basePrice, minGuests: s.services.minGuests, maxGuests: s.services.maxGuests, categoryId: s.services.categoryId })
+          .from(s.services)
+          .where(and(eq(s.services.businessId, ctx.businessId), eq(s.services.status, "active"))),
+        categoryId: t.categoryId,
+        guestCount: t.r.guestCount,
+        couple: t.couple,
+        business: ctx.business.displayName,
+        eventDate: t.r.eventDate ? formatDate(t.r.eventDate) : null,
+        startingPrice: { amount: ctx.business.priceFrom, unit: ctx.business.priceUnit },
+      })
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -78,17 +95,26 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
           <CardHeader title={t.bid?.status === "submitted" ? "Teklifinizi güncelleyin" : "Teklif verin"} icon="Gavel" />
           {open && canManage ? (
             <div className="space-y-4 px-5 pb-5">
+              {!t.bid && (
+                <p className={`rounded-xl px-3 py-2 text-xs ${draft ? "bg-powder-50 text-ink" : "bg-ivory text-muted"}`}>
+                  {draft ? (
+                    <><strong>Akıllı taslak hazır:</strong> {draft.used.join(", ")} fiyatınızdan ve talebin kişi sayısından dolduruldu. Göndermeden önce kalemleri ve mesajı kontrol edin.</>
+                  ) : (
+                    <>Firma ayarlarınıza başlayan fiyatınızı girerseniz, gelen her talep için teklif taslağı kendiliğinden hazırlanır. <Link href="/isletme/ayarlar" className="text-brand underline">Firma ayarları</Link></>
+                  )}
+                </p>
+              )}
               <ActionForm action={submitBid} className="space-y-3">
                 <input type="hidden" name="tenderId" value={t.t.id} />
                 <Field label="Kalemler (her satıra: açıklama | tutar)" name="lines" hint="Ör. Salon kirası | 120.000 — Boş bırakırsanız yalnızca toplam tutar gösterilir.">
-                  <Textarea name="lines" rows={5} defaultValue={lines} placeholder={"Salon kirası | 120.000\nYemek (kişi başı 900 ₺ × 300) | 270.000"} />
+                  <Textarea name="lines" rows={5} defaultValue={lines || draft?.lines || ""} placeholder={"Salon kirası | 120.000\nYemek (kişi başı 900 ₺ × 300) | 270.000"} />
                 </Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Toplam (₺)" name="total" hint="Kalem varsa boş bırakın"><Input name="total" inputMode="numeric" defaultValue={t.bid && !t.items.length ? toTL(t.bid.totalAmount) : ""} /></Field>
                   <Field label="Geçerlilik (gün)" name="validDays"><Input name="validDays" type="number" min={1} max={90} defaultValue={14} required /></Field>
                 </div>
                 <TemplatePicker templates={templates} target="message" />
-                <Field label="Çifte mesajınız" name="message"><Textarea name="message" rows={3} minLength={10} maxLength={4000} required defaultValue={t.bid?.message ?? ""} /></Field>
+                <Field label="Çifte mesajınız" name="message"><Textarea name="message" rows={3} minLength={10} maxLength={4000} required defaultValue={t.bid?.message ?? draft?.message ?? ""} /></Field>
                 <Field label="Kapora ve iptal koşulları" name="cancellationTerms"><Textarea name="cancellationTerms" rows={2} maxLength={2000} defaultValue={t.bid?.cancellationTerms ?? ""} /></Field>
                 <div className="flex items-center gap-3"><SubmitButton pendingText="Gönderiliyor…">{t.bid?.status === "submitted" ? "Teklifi güncelle" : "Teklifi gönder"}</SubmitButton><FormAlert /></div>
               </ActionForm>
