@@ -3,14 +3,40 @@ import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 
+/**
+ * Sorgu en fazla `ms` bekler; aşılırsa yedek değer döner ve günlüğe yazılır.
+ * Canlıda (Workers + Hyperdrive) çok sayıda eşzamanlı sorguda panonun hiç açılmaması yaşandı;
+ * sorgular sırayla ve süre sınırıyla çalışır, böylece sayfa her durumda görüntülenir.
+ */
+async function withTimeout<T>(name: string, q: PromiseLike<T>, fallback: T, ms = 6000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(q),
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => {
+          console.error(`[admin-dashboard] sorgu zaman aşımı: ${name}`);
+          resolve(fallback);
+        }, ms);
+      }),
+    ]);
+  } catch (e) {
+    console.error(`[admin-dashboard] sorgu hatası: ${name}`, e instanceof Error ? e.message : e);
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function getAdminDashboard() {
   const since = new Date(Date.now() - 30 * 86400_000);
-  const [byStatus, [couples], [newCouples], [reservations], [tickets], byCity, recent] = await Promise.all([
-    db.select({ status: s.businesses.status, n: count() }).from(s.businesses).where(eq(s.businesses.isDemo, false)).groupBy(s.businesses.status),
-    db.select({ n: count() }).from(s.couples),
-    db.select({ n: count() }).from(s.couples).where(gte(s.couples.createdAt, since)),
-    db.select({ n: count() }).from(s.reservations).where(sql`${s.reservations.status} in ('pending','confirmed','awaiting_deposit','disputed')`),
-    db.select({ n: count() }).from(s.supportTickets).where(sql`${s.supportTickets.status} in ('open','in_progress')`),
+  const byStatus = await withTimeout("byStatus", db.select({ status: s.businesses.status, n: count() }).from(s.businesses).where(eq(s.businesses.isDemo, false)).groupBy(s.businesses.status), []);
+  const [couples] = await withTimeout("couples", db.select({ n: count() }).from(s.couples), [{ n: 0 }]);
+  const [newCouples] = await withTimeout("newCouples", db.select({ n: count() }).from(s.couples).where(gte(s.couples.createdAt, since)), [{ n: 0 }]);
+  const [reservations] = await withTimeout("reservations", db.select({ n: count() }).from(s.reservations).where(sql`${s.reservations.status} in ('pending','confirmed','awaiting_deposit','disputed')`), [{ n: 0 }]);
+  const [tickets] = await withTimeout("tickets", db.select({ n: count() }).from(s.supportTickets).where(sql`${s.supportTickets.status} in ('open','in_progress')`), [{ n: 0 }]);
+  const byCity = await withTimeout(
+    "byCity",
     db
       .select({ name: s.cities.name, n: count() })
       .from(s.businesses)
@@ -19,12 +45,17 @@ export async function getAdminDashboard() {
       .groupBy(s.cities.name)
       .orderBy(desc(count()))
       .limit(8),
+    [],
+  );
+  const recent = await withTimeout(
+    "recent",
     db
       .select({ id: s.auditLogs.id, action: s.auditLogs.action, entityType: s.auditLogs.entityType, createdAt: s.auditLogs.createdAt, sensitive: s.auditLogs.sensitive })
       .from(s.auditLogs)
       .orderBy(desc(s.auditLogs.createdAt))
       .limit(8),
-  ]);
+    [],
+  );
   const st = Object.fromEntries(byStatus.map((r) => [r.status, r.n])) as Record<string, number>;
   return { businesses: st, couples: couples.n, newCouples: newCouples.n, reservations: reservations.n, openTickets: tickets.n, byCity, recent };
 }
