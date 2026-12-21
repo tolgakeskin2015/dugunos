@@ -1,12 +1,14 @@
 import { z } from "zod";
+import { decorateExtra, type DecorCtx, type PhotoSrc } from "./card-decor";
+import { isDark, mix } from "./card-art";
 
 /**
  * Davetiye tasarım aracı: şablonlar, tasarım doğrulaması ve çizim düzeni.
  *
  * Düzen (cardLayout) saf bir fonksiyondur ve basit çizim komutları üretir. Aynı komutlar
  * sayfada SVG olarak, indirirken de <canvas> üzerinde çizilir; böylece ekranda görülen ile
- * indirilen görsel/PDF birebir aynı olur. Şablonlardaki süslemeler bu dosyada çizilen
- * basit geometrik şekillerdir (dışarıdan alınmış görsel veya lisanslı çizim yoktur).
+ * indirilen görsel/PDF birebir aynı olur. Şablonlardaki süslemeler card-art.ts ve card-decor.ts içinde
+ * üretilen özgün çizimlerdir (dışarıdan alınmış görsel veya lisanslı çizim yoktur).
  */
 
 export const CARD_W = 1000;
@@ -18,26 +20,85 @@ export const CARD_FONTS = {
   greatvibes: { label: "Great Vibes (el yazısı)", kind: "script", width: 0.42 },
   alexbrush: { label: "Alex Brush (el yazısı)", kind: "script", width: 0.4 },
   dancing: { label: "Dancing Script (el yazısı)", kind: "script", width: 0.47 },
+  pinyon: { label: "Pinyon Script (hat yazısı)", kind: "script", width: 0.42 },
+  parisienne: { label: "Parisienne (el yazısı)", kind: "script", width: 0.44 },
   playfair: { label: "Playfair Display (klasik)", kind: "serif", width: 0.53 },
   cormorant: { label: "Cormorant Garamond (zarif)", kind: "serif", width: 0.47 },
   cinzel: { label: "Cinzel (büyük harf)", kind: "caps", width: 0.72 },
+  marcellus: { label: "Marcellus (zarif büyük harf)", kind: "caps", width: 0.68 },
   montserrat: { label: "Montserrat (modern)", kind: "sans", width: 0.6 },
+  josefin: { label: "Josefin Sans (ince modern)", kind: "sans", width: 0.52 },
 } as const;
 export type FontKey = keyof typeof CARD_FONTS;
 const FONT_KEYS = Object.keys(CARD_FONTS) as [FontKey, ...FontKey[]];
 
 export type Colors = { bg: string; ink: string; accent: string };
 
+export const TEMPLATE_GROUPS = {
+  cicekli: "Çiçekli",
+  fotografli: "Fotoğraflı",
+  turk: "Türk motifli",
+  klasik: "Klasik ve sade",
+  luks: "Yaldızlı ve koyu",
+  dogal: "Bohem ve doğal",
+} as const;
+export type TemplateGroup = keyof typeof TEMPLATE_GROUPS;
+
+type TemplateDef = { label: string; group: TemplateGroup; colors: Colors; nameFont: FontKey; bodyFont: FontKey; heading: string; photo?: boolean };
+const H1 = "Evleniyoruz";
+const H2 = "Düğünümüze davetlisiniz";
+
 export const CARD_TEMPLATES = {
-  zarif: { label: "Zarif çerçeve", colors: { bg: "#FCF9F7", ink: "#30202B", accent: "#B08D57" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: "Evleniyoruz" },
-  botanik: { label: "Botanik", colors: { bg: "#F6F7F2", ink: "#2F3A2F", accent: "#6B8F71" }, nameFont: "alexbrush", bodyFont: "cormorant", heading: "Düğünümüze davetlisiniz" },
-  kemer: { label: "Pudra kemer", colors: { bg: "#F4DCE5", ink: "#30202B", accent: "#A82D60" }, nameFont: "playfair", bodyFont: "playfair", heading: "Evleniyoruz" },
-  modern: { label: "Modern", colors: { bg: "#FFFFFF", ink: "#1F1F1F", accent: "#A82D60" }, nameFont: "cinzel", bodyFont: "montserrat", heading: "Düğünümüze davetlisiniz" },
-  gece: { label: "Gece mavisi", colors: { bg: "#1E2A44", ink: "#F5EFE3", accent: "#D4B26A" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: "Evleniyoruz" },
-  bohem: { label: "Bohem", colors: { bg: "#F7F1EA", ink: "#4A3428", accent: "#C0714F" }, nameFont: "dancing", bodyFont: "montserrat", heading: "Düğünümüze davetlisiniz" },
-} as const satisfies Record<string, { label: string; colors: Colors; nameFont: FontKey; bodyFont: FontKey; heading: string }>;
+  gul: { label: "Gül bahçesi", group: "cicekli", colors: { bg: "#FFFBF9", ink: "#4A2F3A", accent: "#DB94A4" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: H1 },
+  foto_kemer: { label: "Çiçekli kemer", group: "fotografli", photo: true, colors: { bg: "#FFFCF9", ink: "#44313A", accent: "#D79AA0" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: H1 },
+  cini: { label: "İznik çinisi", group: "turk", colors: { bg: "#FFFFFF", ink: "#1B2B55", accent: "#1F4E9E" }, nameFont: "playfair", bodyFont: "cormorant", heading: H2 },
+  artdeco: { label: "Art deco", group: "luks", colors: { bg: "#17171C", ink: "#F5EBD6", accent: "#CFA75B" }, nameFont: "marcellus", bodyFont: "josefin", heading: H1 },
+  okaliptus: { label: "Okaliptüs", group: "cicekli", colors: { bg: "#FBFCFA", ink: "#2F4038", accent: "#6F8F7D" }, nameFont: "pinyon", bodyFont: "cormorant", heading: H2 },
+  foto_tam: { label: "Tam sayfa fotoğraf", group: "fotografli", photo: true, colors: { bg: "#231A22", ink: "#FFFFFF", accent: "#E3C08A" }, nameFont: "greatvibes", bodyFont: "montserrat", heading: H1 },
+  suluboya: { label: "Suluboya anemon", group: "cicekli", colors: { bg: "#FFFFFF", ink: "#34405A", accent: "#8FA3C9" }, nameFont: "alexbrush", bodyFont: "cormorant", heading: H2 },
+  selcuklu: { label: "Selçuklu yıldızı", group: "turk", colors: { bg: "#123B38", ink: "#F6EEDC", accent: "#D0A85C" }, nameFont: "marcellus", bodyFont: "cormorant", heading: H2 },
+  zarif: { label: "Zarif çerçeve", group: "klasik", colors: { bg: "#FCF9F7", ink: "#30202B", accent: "#B08D57" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: H1 },
+  pampas: { label: "Pampas kemeri", group: "dogal", colors: { bg: "#F5ECE1", ink: "#51392B", accent: "#C98B6B" }, nameFont: "parisienne", bodyFont: "cormorant", heading: H1 },
+  foto_celenk: { label: "Çelenkli portre", group: "fotografli", photo: true, colors: { bg: "#FBFCF9", ink: "#33413A", accent: "#D9A5A0" }, nameFont: "pinyon", bodyFont: "cormorant", heading: H2 },
+  bordo: { label: "Bordo güller", group: "luks", colors: { bg: "#FBF4EE", ink: "#4B1626", accent: "#9C2A44" }, nameFont: "pinyon", bodyFont: "cormorant", heading: H1 },
+  kina: { label: "Kına mandalası", group: "turk", colors: { bg: "#6B1226", ink: "#FBEBD0", accent: "#E0B25C" }, nameFont: "parisienne", bodyFont: "cormorant", heading: "Kına gecemize davetlisiniz" },
+  dantel: { label: "Dantel", group: "klasik", colors: { bg: "#EFE3DA", ink: "#4B3A36", accent: "#A98467" }, nameFont: "pinyon", bodyFont: "cormorant", heading: H2 },
+  cicekli_gece: { label: "Çiçekli gece", group: "luks", colors: { bg: "#17243A", ink: "#F8F1E6", accent: "#D9A8B0" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: H1 },
+  istanbul: { label: "İstanbul silueti", group: "turk", colors: { bg: "#FDF5EE", ink: "#2E3A55", accent: "#3F5276" }, nameFont: "playfair", bodyFont: "cormorant", heading: H2 },
+  monogram: { label: "Monogram çelenk", group: "klasik", colors: { bg: "#FFFDFA", ink: "#3A3530", accent: "#C89B8C" }, nameFont: "cormorant", bodyFont: "cormorant", heading: H1 },
+  foto_polaroid: { label: "Polaroid", group: "fotografli", photo: true, colors: { bg: "#F8F3EC", ink: "#463730", accent: "#C99A82" }, nameFont: "dancing", bodyFont: "josefin", heading: H1 },
+  zeytin: { label: "Zeytin dalı", group: "dogal", colors: { bg: "#FAF9F2", ink: "#3B4128", accent: "#A48A4E" }, nameFont: "cormorant", bodyFont: "cormorant", heading: H2 },
+  lavanta: { label: "Lavanta", group: "dogal", colors: { bg: "#FBFAFD", ink: "#43385C", accent: "#8E7CB8" }, nameFont: "alexbrush", bodyFont: "cormorant", heading: H2 },
+  foto_yirtik: { label: "Yırtık kâğıt", group: "fotografli", photo: true, colors: { bg: "#F1E9DF", ink: "#3D2F2A", accent: "#A9694F" }, nameFont: "parisienne", bodyFont: "josefin", heading: H1 },
+  sahil: { label: "Sahil", group: "dogal", colors: { bg: "#FFFCF6", ink: "#1F4A5B", accent: "#3E8CA3" }, nameFont: "dancing", bodyFont: "josefin", heading: H2 },
+  isiklar: { label: "Işıklar altında", group: "luks", colors: { bg: "#2C2530", ink: "#FBF1E0", accent: "#F0C274" }, nameFont: "greatvibes", bodyFont: "josefin", heading: H2 },
+  kelebek: { label: "Kelebekler", group: "cicekli", colors: { bg: "#FDFBFE", ink: "#3C3558", accent: "#9C93CF" }, nameFont: "alexbrush", bodyFont: "cormorant", heading: H1 },
+  foto_cerceve: { label: "Modern çerçeve", group: "fotografli", photo: true, colors: { bg: "#FFFFFF", ink: "#232323", accent: "#B08D57" }, nameFont: "marcellus", bodyFont: "josefin", heading: H1 },
+  sade: { label: "Sade kemer", group: "klasik", colors: { bg: "#FBFAF7", ink: "#33302C", accent: "#9A8567" }, nameFont: "marcellus", bodyFont: "josefin", heading: H1 },
+  botanik: { label: "Botanik", group: "dogal", colors: { bg: "#F6F7F2", ink: "#2F3A2F", accent: "#6B8F71" }, nameFont: "alexbrush", bodyFont: "cormorant", heading: H2 },
+  kemer: { label: "Pudra kemer", group: "klasik", colors: { bg: "#F4DCE5", ink: "#30202B", accent: "#A82D60" }, nameFont: "playfair", bodyFont: "playfair", heading: H1 },
+  modern: { label: "Modern", group: "klasik", colors: { bg: "#FFFFFF", ink: "#1F1F1F", accent: "#A82D60" }, nameFont: "cinzel", bodyFont: "montserrat", heading: H2 },
+  gece: { label: "Gece mavisi", group: "luks", colors: { bg: "#1E2A44", ink: "#F5EFE3", accent: "#D4B26A" }, nameFont: "greatvibes", bodyFont: "cormorant", heading: H1 },
+  bohem: { label: "Bohem", group: "dogal", colors: { bg: "#F7F1EA", ink: "#4A3428", accent: "#C0714F" }, nameFont: "dancing", bodyFont: "montserrat", heading: H2 },
+} as const satisfies Record<string, TemplateDef>;
 export type TemplateKey = keyof typeof CARD_TEMPLATES;
 const TEMPLATE_KEYS = Object.keys(CARD_TEMPLATES) as [TemplateKey, ...TemplateKey[]];
+/** Şablon çiftin fotoğrafını kullanıyor mu */
+export const isPhotoTemplate = (t: TemplateKey) => !!(CARD_TEMPLATES[t] as TemplateDef).photo;
+
+/** Her şablona uygulanabilen hazır renk uyumları */
+export const COLOR_SETS: { label: string; colors: Colors }[] = [
+  { label: "Pudra", colors: { bg: "#FFFBF9", ink: "#4A2F3A", accent: "#DB94A4" } },
+  { label: "Bordo", colors: { bg: "#FBF4EE", ink: "#4B1626", accent: "#9C2A44" } },
+  { label: "Adaçayı", colors: { bg: "#FAFBF7", ink: "#2F4038", accent: "#7F9B86" } },
+  { label: "Tozlu mavi", colors: { bg: "#FFFFFF", ink: "#34405A", accent: "#8FA3C9" } },
+  { label: "Lila", colors: { bg: "#FCFAFE", ink: "#43385C", accent: "#9A88C4" } },
+  { label: "Terrakota", colors: { bg: "#F8EFE6", ink: "#51392B", accent: "#C4765A" } },
+  { label: "Şampanya", colors: { bg: "#FBF7F0", ink: "#463A2A", accent: "#B8955A" } },
+  { label: "Lacivert altın", colors: { bg: "#17243A", ink: "#F8F1E6", accent: "#D4B26A" } },
+  { label: "Zümrüt altın", colors: { bg: "#123B38", ink: "#F6EEDC", accent: "#D0A85C" } },
+  { label: "Siyah altın", colors: { bg: "#17171C", ink: "#F5EBD6", accent: "#CFA75B" } },
+];
 
 /** Davetiye türleri: seçilince üst başlık ve davet metni hazır metinle doldurulur (çift değiştirebilir). */
 export const INVITE_TYPES = {
@@ -51,6 +112,16 @@ export type InviteType = keyof typeof INVITE_TYPES;
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Renk #RRGGBB biçiminde olmalı.");
 const line = (max: number) => z.string().trim().max(max).default("");
+
+const cardPhotoSchema = z.object({
+  id: z.string().uuid(),
+  w: z.number().int().min(1).max(10_000),
+  h: z.number().int().min(1).max(10_000),
+  /** Odak noktası (0–1): kırpılırken ekranda kalacak bölge */
+  fx: z.number().min(0).max(1).default(0.5),
+  fy: z.number().min(0).max(1).default(0.4),
+});
+export type CardPhoto = z.infer<typeof cardPhotoSchema>;
 
 export const cardDesignSchema = z.object({
   template: z.enum(TEMPLATE_KEYS),
@@ -74,6 +145,10 @@ export const cardDesignSchema = z.object({
   greetGuest: z.boolean().default(true),
   /** Kişiye özel davetiye bağlantısında gösterilsin mi */
   attach: z.boolean().default(true),
+  /** Misafir bağlantısında kart zarfın içinden çıksın mı */
+  envelope: z.boolean().default(true),
+  /** Fotoğraflı şablonlarda kullanılan fotoğraf (özel dosya; yalnızca davetiye bağlantısından görünür) */
+  photo: cardPhotoSchema.nullable().default(null),
 });
 export type CardDesign = z.infer<typeof cardDesignSchema>;
 
@@ -121,6 +196,8 @@ export function defaultCardDesign(template: TemplateKey, src: CardSource): CardD
     qr: false,
     greetGuest: true,
     attach: true,
+    envelope: true,
+    photo: null,
   };
 }
 
@@ -134,11 +211,15 @@ export function switchTemplate(d: CardDesign, template: TemplateKey): CardDesign
 // ───────────── Çizim komutları ─────────────
 
 export type Matrix = [number, number, number, number, number, number];
+/** foil: renk yerine yaldız geçişi kullanılır (durakları card-art.ts › foilStops) */
 export type CardOp =
-  | { k: "rect"; x: number; y: number; w: number; h: number; r?: number; fill?: string; stroke?: string; sw?: number; o?: number }
-  | { k: "circle"; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number; o?: number }
-  | { k: "path"; d: string; fill?: string; stroke?: string; sw?: number; o?: number; m?: Matrix }
-  | { k: "text"; x: number; y: number; text: string; font: FontKey; size: number; fill: string; weight?: number; italic?: boolean; ls?: number; anchor?: "middle" | "start" | "end"; o?: number };
+  | { k: "rect"; x: number; y: number; w: number; h: number; r?: number; fill?: string; stroke?: string; sw?: number; o?: number; foil?: boolean }
+  | { k: "circle"; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number; o?: number; foil?: boolean }
+  | { k: "path"; d: string; fill?: string; stroke?: string; sw?: number; o?: number; m?: Matrix; foil?: boolean }
+  | { k: "text"; x: number; y: number; text: string; font: FontKey; size: number; fill: string; weight?: number; italic?: boolean; ls?: number; anchor?: "middle" | "start" | "end"; o?: number }
+  | { k: "image"; src: string; x: number; y: number; w: number; h: number; clip: string; m?: Matrix }
+  /** Yukarıdan aşağı saydamlık geçişi (fotoğraf üstünde okunaklılık). stops: [konum, saydamlık] */
+  | { k: "fade"; x: number; y: number; w: number; h: number; color: string; stops: [number, number][] };
 
 /** clip: "circle" → yuvarlak etiket (dışı beyaz kalır) */
 export type CardLayout = { w: number; h: number; bg: string; ops: CardOp[]; clip?: "circle" };
@@ -176,7 +257,8 @@ export function fitSize(text: string, font: FontKey, size: number, maxW: number,
 
 const upper = (s: string) => s.toLocaleUpperCase("tr-TR");
 
-export type Area = { top: number; bottom: number; width: number };
+/** inline: isimler tek satırda yazılır (fotoğraflı şablonlarda yer kazanmak için) */
+export type Area = { top: number; bottom: number; width: number; inline?: boolean };
 
 const rot = (deg: number, x: number, y: number, s = 1): Matrix => {
   const r = (deg * Math.PI) / 180;
@@ -184,7 +266,7 @@ const rot = (deg: number, x: number, y: number, s = 1): Matrix => {
 };
 
 /** Şablon süslemeleri ve içerik alanı */
-export function decorate(t: TemplateKey, c: Colors, H: number = CARD_H): { ops: CardOp[]; area: Area } {
+export function decorate(t: TemplateKey, c: Colors, H: number = CARD_H, ctx: DecorCtx = {}): { ops: CardOp[]; area: Area } {
   const W = CARD_W;
   const ops: CardOp[] = [];
   switch (t) {
@@ -257,9 +339,30 @@ export function decorate(t: TemplateKey, c: Colors, H: number = CARD_H): { ops: 
         const a = (i * 30 * Math.PI) / 180;
         ops.push({ k: "path", d: `M${820 + Math.cos(a) * 66} ${170 + Math.sin(a) * 66} L${820 + Math.cos(a) * 88} ${170 + Math.sin(a) * 88}`, stroke: c.accent, sw: 4, o: 0.85 });
       }
-      return { ops, area: { top: 230, bottom: H - 360, width: 740 } };
+      return { ops, area: { top: 285, bottom: H - 360, width: 740 } };
     }
+    default:
+      return decorateExtra(t, c, H, ctx);
   }
+}
+
+const lum = (h: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+/** Rengi, zemin üzerinde en az min kontrastına ulaşana kadar koyulaştırır (koyu zeminde açar). */
+export function readable(color: string, bg: string, min = 4.5) {
+  const to = isDark(bg) ? "#FFFFFF" : "#1E1420";
+  let out = color;
+  for (let i = 1; i <= 20 && contrast(out, bg) < min; i++) out = mix(color, to, i / 20);
+  return out;
 }
 
 type Block = { h: number; draw: (y: number, s: number) => CardOp[] };
@@ -268,9 +371,11 @@ type Block = { h: number; draw: (y: number, s: number) => CardOp[] };
  * Tasarımdan çizim komutlarını üretir. İçerik, şablonun içerik alanına dikey olarak ortalanır;
  * sığmazsa tüm yazılar orantılı küçültülür.
  */
-export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?: QrMatrix | null } = {}): CardLayout {
+export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?: QrMatrix | null; photo?: PhotoSrc | null } = {}): CardLayout {
   const c = d.colors;
-  const deco = decorate(d.template, c);
+  const deco = decorate(d.template, c, CARD_H, { names: [d.name1, d.name2], photo: opts.photo, photoSlot: true });
+  // Açık tonlu vurgu rengi (ör. pudra) süslemede kalır; yazıda okunaklı olması için zemine göre koyulaştırılır/açılır
+  const textAccent = readable(c.accent, c.bg);
   const { area } = deco;
   const nameKind = CARD_FONTS[d.nameFont].kind;
   const bodyKind = CARD_FONTS[d.bodyFont].kind;
@@ -279,6 +384,8 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
 
   const build = (s: number): Block[] => {
     const blocks: Block[] = [];
+    // Cormorant küçük harfleri alçak bir yazı tipidir; telefonda okunaklı kalması için büyütülür
+    const bs = s * (d.bodyFont === "cormorant" ? 1.17 : 1);
     const W = area.width;
     const txt = (y: number, text: string, font: FontKey, size: number, fill: string, extra: Partial<Extract<CardOp, { k: "text" }>> = {}): CardOp => ({ k: "text", x: CARD_W / 2, y, text, font, size, fill, anchor: "middle", ...extra });
     const lines = (text: string, font: FontKey, size: number, fill: string, lh: number, extra: Partial<Extract<CardOp, { k: "text" }>> = {}, gap = 0) => {
@@ -290,13 +397,13 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
     const space = (h: number) => blocks.push({ h, draw: () => [] });
 
     if (d.heading) {
-      const size = 26 * s;
-      lines(upper(d.heading), d.bodyFont, size, c.accent, size * 1.5, { ls: 6 * s, weight: 600 });
+      const size = 26 * bs;
+      lines(upper(d.heading), d.bodyFont, size, textAccent, size * 1.5, { ls: 6 * s, weight: 600 });
       space(34 * s);
     }
 
     if (d.familyLeft || d.familyRight) {
-      const size = 24 * s;
+      const size = 24 * bs;
       const both = d.familyLeft && d.familyRight;
       if (both) {
         const colW = W / 2 - 20;
@@ -316,7 +423,14 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
     }
 
     const names = [d.name1, d.name2].filter(Boolean);
-    if (names.length) {
+    const single = names.join(nameKind === "script" ? " & " : "  &  ");
+    if (names.length === 2 && area.inline) {
+      const ls = nameKind === "caps" ? 5 * s : 0;
+      const text = nameKind === "caps" ? upper(single) : single;
+      const size = fitSize(text, d.nameFont, (nameKind === "script" ? 104 : nameKind === "caps" ? 62 : 74) * s, W, 34 * s, ls);
+      blocks.push({ h: size * 1.2, draw: (y) => [txt(y + size * 0.88, text, d.nameFont, size, c.ink, { ls, weight: nameKind === "serif" ? 600 : 400 })] });
+      space(20 * s);
+    } else if (names.length) {
       const base = (nameKind === "script" ? 118 : nameKind === "caps" ? 70 : 84) * s;
       const shown = nameKind === "caps" ? names.map(upper) : names;
       const ls = nameKind === "caps" ? 8 * s : 0;
@@ -329,7 +443,7 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
         draw: (y) => {
           const out: CardOp[] = [txt(y + size * 0.82, shown[0], d.nameFont, size, c.ink, { ls, weight: nameKind === "serif" ? 600 : 400 })];
           if (shown[1]) {
-            out.push(txt(y + lh + amp * 0.9, "&", d.nameFont === "cinzel" || d.nameFont === "montserrat" ? "cormorant" : d.nameFont, amp, c.accent, { italic: nameKind !== "script" }));
+            out.push(txt(y + lh + amp * 0.9, "&", d.nameFont === "cinzel" || d.nameFont === "montserrat" ? "cormorant" : d.nameFont, amp, textAccent, { italic: nameKind !== "script" }));
             out.push(txt(y + lh + ampH + size * 0.82, shown[1], d.nameFont, size, c.ink, { ls, weight: nameKind === "serif" ? 600 : 400 }));
           }
           return out;
@@ -348,39 +462,39 @@ export function cardLayout(d: CardDesign, opts: { guestName?: string | null; qr?
     }
 
     if (opts.guestName && d.greetGuest) {
-      const size = 30 * s;
+      const size = 30 * bs;
       lines(`Sayın ${opts.guestName}`, d.bodyFont, size, c.ink, size * 1.4, { italic: bodyKind === "serif", weight: 600 });
       space(10 * s);
     }
 
     if (d.message) {
-      const size = 32 * s;
+      const size = 32 * bs;
       lines(bodyUpper ? upper(d.message) : d.message, d.bodyFont, size, c.ink, size * 1.42, { o: 0.9 });
       space(34 * s);
     }
 
     if (d.dateText) {
-      const size = 42 * s;
-      lines(bodyUpper ? upper(d.dateText) : d.dateText, d.bodyFont, size, c.accent, size * 1.3, { weight: 600 });
+      const size = 42 * bs;
+      lines(bodyUpper ? upper(d.dateText) : d.dateText, d.bodyFont, size, textAccent, size * 1.3, { weight: 600 });
     }
     if (d.timeText) {
-      const size = 30 * s;
+      const size = 30 * bs;
       lines(bodyUpper ? upper(d.timeText) : d.timeText, d.bodyFont, size, c.ink, size * 1.35);
     }
     if (d.dateText || d.timeText) space(28 * s);
 
     if (d.venue) {
-      const size = 32 * s;
+      const size = 32 * bs;
       lines(upper(d.venue), d.bodyFont, size, c.ink, size * 1.35, { weight: 600, ls: 2 * s });
     }
     if (d.address) {
-      const size = 24 * s;
+      const size = 24 * bs;
       lines(d.address, d.bodyFont, size, c.ink, size * 1.4, { o: 0.75 });
     }
     if (d.footer) {
       space(26 * s);
-      const size = 25 * s;
-      lines(bodyUpper ? upper(d.footer) : d.footer, d.bodyFont, size, c.accent, size * 1.4, { italic: bodyKind === "serif" });
+      const size = 25 * bs;
+      lines(bodyUpper ? upper(d.footer) : d.footer, d.bodyFont, size, textAccent, size * 1.4, { italic: bodyKind === "serif" });
     }
 
     if (qr) {

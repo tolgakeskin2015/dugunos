@@ -38,7 +38,7 @@ export default async function CardDesignPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-plum">Davetiye Tasarla</h1>
-          <p className="mt-1 text-sm text-muted">Hazır şablonlardan birini seçin, yazıları ve renkleri değiştirin. Görsel veya PDF olarak indirin, misafirlerinizin kişiye özel bağlantısına ekleyin. Ücretsizdir.</p>
+          <p className="mt-1 text-sm text-muted">Çiçekli, fotoğraflı, Türk motifli ve yaldızlı şablonlardan birini seçin; yazıları ve renkleri değiştirin. Görsel veya PDF olarak indirin, misafirlerinizin kişiye özel bağlantısına ekleyin. Ücretsizdir.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {saved ? (saved.attach && inv?.isPublic ? <Badge tone="success">Misafir bağlantılarında</Badge> : <Badge tone="neutral">Kayıtlı</Badge>) : null}

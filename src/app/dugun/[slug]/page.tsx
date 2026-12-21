@@ -5,6 +5,9 @@ import { AccessCodeForm } from "@/components/wedding/access-code-form";
 import { getPublicWeddingSite, hasSiteAccess } from "@/server/queries/wedding-site";
 import { approvedGuestbook, publicEvents } from "@/server/queries/wedding-extras";
 import { EventsSection, GuestbookList } from "@/components/wedding/extras";
+import { getSiteContent } from "@/server/queries/site-content";
+import { visibleContent } from "@/lib/site-content";
+import { SectionTitle } from "@/components/wedding/site-view";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,9 +33,10 @@ export default async function WeddingSitePublic({ params }: Props) {
       </div>
     );
   }
-  const [events, entries] = await Promise.all([
+  const [events, entries, { content }] = await Promise.all([
     invitation.showDetailsPublicly ? publicEvents(invitation.projectId) : Promise.resolve([]),
     invitation.guestbookEnabled ? approvedGuestbook(invitation.id) : Promise.resolve([]),
+    getSiteContent(invitation.projectId),
   ]);
   return (
     <WeddingSiteView
@@ -41,15 +45,17 @@ export default async function WeddingSitePublic({ params }: Props) {
       weddingTime={row.weddingTime}
       place={[row.districtName, row.cityName].filter(Boolean).join(", ") || null}
       showDetails={invitation.showDetailsPublicly}
+      content={visibleContent(content, "genel")}
+      photoBase={`/dugun/${slug}/gorsel/`}
     >
       <EventsSection events={events} theme={invitation.theme} />
       {entries.length > 0 && (
-        <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
-          <h2 className="font-serif text-2xl font-semibold text-plum">Anı defteri</h2>
+        <section>
+          <SectionTitle theme={invitation.theme}>Anı defteri</SectionTitle>
           <GuestbookList entries={entries} theme={invitation.theme} />
         </section>
       )}
-      <section className="rounded-3xl border border-dashed border-line bg-white/70 p-6 text-center text-sm text-ink/75">
+      <section className="rounded-3xl border border-dashed border-(--w-line) bg-(--w-card) p-6 text-center text-sm">
         Katılım yanıtınızı (LCV) size gönderilen kişisel davetiye bağlantısından verebilirsiniz.
       </section>
     </WeddingSiteView>

@@ -19,7 +19,7 @@ export function CardDownloadButton({ layout, names }: { layout: CardLayout; name
           setBusy(false);
         }
       }}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 text-sm font-semibold text-(--w-accent,var(--color-brand)) hover:underline disabled:opacity-60"
     >
       <Icon name="Image" className="size-4" />
       {busy ? "Hazırlanıyor…" : "Davetiyeyi kaydet"}

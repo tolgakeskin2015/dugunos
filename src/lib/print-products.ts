@@ -1,4 +1,5 @@
-import { CARD_FONTS, CARD_W, decorate, fitSize, wrapText, type Area, type CardDesign, type CardLayout, type CardOp, type Colors, type FontKey, type TemplateKey } from "./invitation-card";
+import { decorateRoundExtra, decorateSmallExtra } from "./card-decor";
+import { CARD_FONTS, CARD_W, decorate, fitSize, readable, wrapText, type Area, type CardDesign, type CardLayout, type CardOp, type Colors, type FontKey, type TemplateKey } from "./invitation-card";
 
 /**
  * Davetiyeyle aynı tasarımda (şablon, renk, yazı tipi) basılı ürünler: nikâh şekeri etiketi, masa kartı,
@@ -123,6 +124,8 @@ function decorateSmall(t: TemplateKey, c: Colors, H: number): { ops: CardOp[]; a
       [150, 110, 70].forEach((r, i) => ops.push({ k: "path", d: `M${W - r - 40} ${H} A${r} ${r} 0 0 1 ${W + r - 40} ${H}`, stroke: c.accent, sw: 22, o: 0.3 + i * 0.25 }));
       ops.push({ k: "circle", cx: 110, cy: 100, r: 30, fill: c.accent, o: 0.85 });
       break;
+    default:
+      ops.push(...decorateSmallExtra(t, c, H));
   }
   return { ops, area: { top: 80, bottom: H - 80, width: 760 } };
 }
@@ -138,7 +141,7 @@ function decorateRound(t: TemplateKey, c: Colors): { ops: CardOp[]; area: Area }
     ops.push({ k: "circle", cx: 500, cy: 150, r: 34, fill: c.accent, o: 0.85 });
   } else if (t === "zarif" || t === "kemer") {
     ops.push({ k: "circle", cx: 500, cy: 140, r: 9, fill: c.accent });
-  }
+  } else if (t !== "modern") ops.push(...decorateRoundExtra(t, c));
   return { ops, area: { top: 230, bottom: 820, width: 660 } };
 }
 
@@ -234,6 +237,7 @@ export const parseTables = (text: string) =>
  */
 export function productLayout(product: ProductKey, d: CardDesign, input: ProductInput, variant?: { table?: string; guest?: { name: string; table: string | null } }): CardLayout {
   const c = d.colors;
+  const accent = readable(c.accent, c.bg);
   const H = PRODUCTS[product].h;
   const nameKind = CARD_FONTS[d.nameFont].kind;
   const caps = (s: string) => (nameKind === "caps" ? upper(s) : s);
@@ -245,35 +249,35 @@ export function productLayout(product: ProductKey, d: CardDesign, input: Product
   switch (product) {
     case "etiket":
       items = [
-        { text: upper(input.top), font: d.bodyFont, size: 46, fill: c.accent, ls: 6, weight: 600, gapAfter: 20, single: true },
+        { text: upper(input.top), font: d.bodyFont, size: 46, fill: accent, ls: 6, weight: 600, gapAfter: 20, single: true },
         { text: caps(couple), font: d.nameFont, size: nameKind === "script" ? 130 : 84, fill: c.ink, gapAfter: 22, single: true, min: 40 },
         { text: bodyCaps(input.line), font: d.bodyFont, size: 40, fill: c.ink, o: 0.85, gapAfter: 16 },
-        { text: input.date, font: d.bodyFont, size: 44, fill: c.accent, weight: 600 },
+        { text: input.date, font: d.bodyFont, size: 44, fill: accent, weight: 600 },
       ];
       break;
     case "masa":
       items = [
-        { text: upper("Masa"), font: d.bodyFont, size: 34, fill: c.accent, ls: 8, weight: 600, gapAfter: 6 },
+        { text: upper("Masa"), font: d.bodyFont, size: 34, fill: accent, ls: 8, weight: 600, gapAfter: 6 },
         { text: caps(variant?.table ?? "1"), font: d.nameFont, size: nameKind === "script" ? 200 : 150, fill: c.ink, gapAfter: 24, single: true, min: 50 },
         { text: caps(couple), font: d.nameFont, size: nameKind === "script" ? 60 : 38, fill: c.ink, o: 0.85, single: true, gapAfter: 4 },
-        { text: input.date, font: d.bodyFont, size: 28, fill: c.accent },
+        { text: input.date, font: d.bodyFont, size: 28, fill: accent },
       ];
       break;
     case "isimlik":
       items = [
         { text: caps(variant?.guest?.name ?? "Misafir Adı"), font: d.nameFont, size: nameKind === "script" ? 130 : 84, fill: c.ink, gapAfter: 14, single: true, min: 36 },
-        { text: variant?.guest?.table ? bodyCaps(variant.guest.table) : "", font: d.bodyFont, size: 40, fill: c.accent, weight: 600, ls: 3 },
+        { text: variant?.guest?.table ? bodyCaps(variant.guest.table) : "", font: d.bodyFont, size: 40, fill: accent, weight: 600, ls: 3 },
       ];
       break;
     case "menu": {
       const groups = parseMenu(input.menu);
       items = [
-        { text: upper("Menü"), font: d.bodyFont, size: 54, fill: c.accent, ls: 12, weight: 600, gapAfter: 18 },
+        { text: upper("Menü"), font: d.bodyFont, size: 54, fill: accent, ls: 12, weight: 600, gapAfter: 18 },
         { text: caps(couple), font: d.nameFont, size: nameKind === "script" ? 120 : 70, fill: c.ink, gapAfter: 12, single: true },
         { text: input.date, font: d.bodyFont, size: 36, fill: c.ink, o: 0.8, gapAfter: 90 },
       ];
       groups.forEach((g, gi) => {
-        if (g.title) items.push({ text: upper(g.title), font: d.bodyFont, size: 40, fill: c.accent, weight: 600, ls: 4, gapAfter: 14 });
+        if (g.title) items.push({ text: upper(g.title), font: d.bodyFont, size: 40, fill: accent, weight: 600, ls: 4, gapAfter: 14 });
         g.items.forEach((it, i) => items.push({ text: bodyCaps(it), font: d.bodyFont, size: 46, fill: c.ink, gapAfter: i === g.items.length - 1 ? (gi === groups.length - 1 ? 0 : 70) : 14 }));
       });
       if (!groups.length) items.push({ text: "Menünüzü yazın", font: d.bodyFont, size: 34, fill: c.ink, o: 0.5, italic: true });
@@ -281,12 +285,12 @@ export function productLayout(product: ProductKey, d: CardDesign, input: Product
     }
     case "pano":
       items = [
-        { text: upper(input.top), font: d.bodyFont, size: 44, fill: c.accent, ls: 10, weight: 600, gapAfter: 50 },
+        { text: upper(input.top), font: d.bodyFont, size: 44, fill: accent, ls: 10, weight: 600, gapAfter: 50 },
         { text: caps(d.name1), font: d.nameFont, size: nameKind === "script" ? 170 : 110, fill: c.ink, single: true, min: 50 },
-        { text: d.name2 ? "&" : "", font: nameKind === "script" ? d.nameFont : "cormorant", size: 90, fill: c.accent, italic: nameKind !== "script" },
+        { text: d.name2 ? "&" : "", font: nameKind === "script" ? d.nameFont : "cormorant", size: 90, fill: accent, italic: nameKind !== "script" },
         { text: caps(d.name2), font: d.nameFont, size: nameKind === "script" ? 170 : 110, fill: c.ink, single: true, min: 50, gapAfter: 50 },
         { text: bodyCaps(input.line), font: d.bodyFont, size: 38, fill: c.ink, o: 0.85, gapAfter: 34 },
-        { text: input.date, font: d.bodyFont, size: 46, fill: c.accent, weight: 600 },
+        { text: input.date, font: d.bodyFont, size: 46, fill: accent, weight: 600 },
       ];
       break;
   }

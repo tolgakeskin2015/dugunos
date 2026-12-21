@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { withHttps } from "@/lib/url";
 import { cookies } from "next/headers";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, isNull, lt, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -12,7 +12,7 @@ import { safeEqual, sha256 } from "@/lib/crypto";
 import { todayISO } from "@/lib/dates";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
-import { cardDesignSchema } from "@/lib/invitation-card";
+import { cardDesignSchema, isPhotoTemplate } from "@/lib/invitation-card";
 import { RSVP_LABEL, THEMES, clampAttending, normalizeSiteSlug, parseProgramme, rsvpClosed } from "@/lib/wedding-site";
 import { AuthzError, assertCouple } from "@/server/authz";
 import { overallStatus } from "@/lib/wedding-events";
@@ -233,8 +233,21 @@ export async function saveInvitationCard(design: unknown): Promise<ActionState> 
     const d = parsed.data;
     if (!d.name1 && !d.name2) return { error: "En az bir isim yazın." };
     const [inv] = await db.select({ id: s.invitations.id, slug: s.invitations.slug }).from(s.invitations).where(eq(s.invitations.projectId, ctx.projectId));
+    if (isPhotoTemplate(d.template) && !d.photo) return { error: "Bu şablon fotoğraflı: önce bir fotoğraf ekleyin ya da başka bir şablon seçin." };
+    if (d.photo) {
+      const [m] = await db
+        .select({ id: s.mediaAssets.id })
+        .from(s.mediaAssets)
+        .where(and(eq(s.mediaAssets.id, d.photo.id), eq(s.mediaAssets.coupleId, ctx.coupleId), eq(s.mediaAssets.purpose, "card_photo"), isNull(s.mediaAssets.deletedAt)));
+      if (!m) return { error: "Davetiye fotoğrafı bulunamadı. Lütfen yeniden yükleyin." };
+    }
     if (!inv) return { error: "Önce düğün sitenizi oluşturun; tasarım misafir bağlantılarına oradan eklenir." };
     await db.update(s.invitations).set({ card: d, updatedAt: new Date() }).where(eq(s.invitations.id, inv.id));
+    // Artık kullanılmayan eski davetiye fotoğrafları (son bir gün hariç: diğer eş o sırada tasarımla uğraşıyor olabilir)
+    await db
+      .update(s.mediaAssets)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(s.mediaAssets.coupleId, ctx.coupleId), eq(s.mediaAssets.purpose, "card_photo"), isNull(s.mediaAssets.deletedAt), lt(s.mediaAssets.createdAt, new Date(Date.now() - 86_400_000)), d.photo ? ne(s.mediaAssets.id, d.photo.id) : undefined));
     revalidatePath("/panel/davetiye-tasarla");
     revalidatePath("/panel/dugun-sitesi");
     revalidatePath(`/dugun/${inv.slug}`);
