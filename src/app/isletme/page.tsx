@@ -84,7 +84,7 @@ export default async function BusinessOverview() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
         {kpis.map((k) => (
           <Card key={k.label} className="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
             <Icon name={k.icon} className="size-8 shrink-0 text-brand sm:size-10" strokeWidth={1.5} />
@@ -100,9 +100,9 @@ export default async function BusinessOverview() {
       <div className="grid gap-5 xl:grid-cols-12">
         <Card className="xl:col-span-5">
           <CardHeader title="Takvim & Rezervasyonlar" icon="Calendar" action={{ label: "Takvime git", href: "/isletme/takvim" }} />
-          <div className="grid gap-4 px-5 pb-5 md:grid-cols-[1fr_1fr]">
+          <div className="grid gap-4 px-5 pb-5 md:grid-cols-[1fr_1fr] xl:grid-cols-[232px_1fr] 2xl:grid-cols-[1fr_1fr]">
             <MiniCalendar busyDays={[...busyDays]} today={todayKey} />
-            <div>
+            <div className="min-w-0">
               <p className="mb-2 text-sm font-semibold text-ink">Bugünün Programı ({formatDate(new Date(), { day: "numeric", month: "long" })})</p>
               {todays.length === 0 ? (
                 <EmptyState compact icon="CalendarCheck" title="Bugün kayıt yok" action={<ButtonLink href="/isletme/takvim#yeni" size="sm" variant="outline">Rezervasyon Ekle</ButtonLink>} />
