@@ -3,7 +3,7 @@ import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { contentPages } from "@/db/schema";
-import { AUDIENCES, GUIDES, TOPICS, guidesFor, guidesForTopic } from "@/content/rehber";
+import { AUDIENCES, TOPICS, guidesFor, guidesForTopic } from "@/content/rehber";
 import { Breadcrumbs } from "@/components/public/listing";
 import { AudienceTabs, GuideGrid, JsonLd, PlanCtaBox } from "@/components/public/guide";
 import { Card } from "@/components/ui/card";
@@ -28,7 +28,7 @@ export default async function GuideHub() {
           "@type": "CollectionPage",
           name: "DüğünOS Düğün Rehberi",
           url: `${base}/rehber`,
-          mainEntity: { "@type": "ItemList", itemListElement: GUIDES.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/rehber/${g.slug}`, name: g.title })) },
+          mainEntity: { "@type": "ItemList", itemListElement: (Object.keys(AUDIENCES) as (keyof typeof AUDIENCES)[]).flatMap((a) => guidesFor(a).slice(0, 9)).map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/rehber/${g.slug}`, name: g.title })) },
         }}
       />
       <div className="space-y-4">
@@ -43,7 +43,8 @@ export default async function GuideHub() {
             <h2 id={`bolum-${a}`} className="font-display text-2xl font-semibold text-plum">{AUDIENCES[a].title}</h2>
             <Link href={`/rehber/${a}`} className="shrink-0 text-sm font-semibold text-brand hover:underline">Tümünü gör</Link>
           </div>
-          <GuideGrid items={guidesFor(a)} priorityFirst={idx === 0} />
+          {/* Ana rehber sayfası her bölümden ilk 9 yazıyı gösterir; tamamı "Tümünü gör" sayfasında */}
+          <GuideGrid items={guidesFor(a).slice(0, 9)} priorityFirst={idx === 0} />
         </section>
       ))}
       <section aria-labelledby="konular" className="space-y-4">

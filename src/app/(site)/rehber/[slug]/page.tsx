@@ -188,10 +188,12 @@ function GuideArticle({ g }: { g: Guide }) {
             <div className="rounded-2xl border border-line bg-white p-5">
               <p className="font-semibold text-plum">{a.title}</p>
               <ul className="mt-3 space-y-2 text-sm">
-                {guidesFor(g.audience).filter((x) => x.slug !== g.slug).map((x) => (
+                {/* Tümü listelenmez: yüzlerce bağlantı her yazıyı megabaytlarca büyütüp telefonda yavaşlatıyordu */}
+                {guidesFor(g.audience).filter((x) => x.slug !== g.slug).slice(0, 12).map((x) => (
                   <li key={x.slug}><Link href={`/rehber/${x.slug}`} className="text-muted hover:text-brand">{x.title}</Link></li>
                 ))}
               </ul>
+              <Link href={`/rehber/${g.audience}`} className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Tümünü gör</Link>
             </div>
           </div>
         </aside>
