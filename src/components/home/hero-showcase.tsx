@@ -51,8 +51,8 @@ function buildSlides(intro: HeroIntro, subtitle: ReactNode): Slide[] {
         { icon: "Star", label: "Yalnızca gerçek çiftlerden yorumlar" },
       ],
       ctas: [
-        { label: "Ücretsiz Kayıt Ol", href: "/kayit", primary: true },
-        { label: "Kategorileri Keşfet", href: "/kategoriler" },
+        { label: "Düğününü Planla", href: "/dugun-planla", primary: true },
+        { label: "Ücretsiz Kayıt Ol", href: "/kayit" },
       ],
     },
     {
@@ -72,8 +72,8 @@ function buildSlides(intro: HeroIntro, subtitle: ReactNode): Slide[] {
         { icon: "Mail", label: "Online davetiye ve LCV takibi" },
       ],
       ctas: [
-        { label: "Ücretsiz Çift Hesabı Aç", href: "/kayit/cift", primary: true },
-        { label: "Çiftler İçin", href: "/ciftler-icin" },
+        { label: "Düğününü Planla", href: "/dugun-planla", primary: true },
+        { label: "Ücretsiz Çift Hesabı Aç", href: "/kayit/cift" },
       ],
     },
     {

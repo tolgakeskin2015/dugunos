@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BusinessBand, FreeTools, GuidesTeaser, HowItWorks, PopularCities } from "@/components/home/home-sections";
+import { BusinessBand, FreeTools, GuidesTeaser, HowItWorks, PlanBand, PopularCities } from "@/components/home/home-sections";
 import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
@@ -68,6 +68,9 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* ───────── Düğününü Planla ───────── */}
+      <PlanBand />
 
       {/* ───────── Özellik şeridi ───────── */}
       <section aria-label="DüğünOS çözümleri" className="mx-auto mt-10 max-w-[1400px] px-4 sm:px-6 lg:px-10">

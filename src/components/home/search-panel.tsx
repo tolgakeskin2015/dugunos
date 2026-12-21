@@ -8,7 +8,7 @@ import { useDistricts } from "./district-select";
 type City = { id: number; name: string; slug: string };
 
 const TABS = [
-  { key: "planla", label: "Düğün Planla", icon: "Heart", cta: "Akıllı Plan Oluştur" },
+  { key: "planla", label: "Düğün Planla", icon: "Heart", cta: "Planımı Oluştur" },
   { key: "alisveris", label: "Alışveriş Yap", icon: "ShoppingBag", cta: "Ürünleri Keşfet" },
   { key: "teklif", label: "Teklif Al (İhale)", icon: "Gavel", cta: "Teklif Talebi Oluştur" },
   { key: "salon", label: "Salon & Organizasyon", icon: "Landmark", cta: "Mekânları Göster" },
@@ -25,7 +25,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
   const active = TABS.find((t) => t.key === tab)!;
 
   // Sekmeye göre form hedefi
-  const action = tab === "salon" ? "/ara" : tab === "alisveris" ? "/kategoriler" : "/plan";
+  const action = tab === "salon" ? "/ara" : tab === "alisveris" ? "/kategoriler" : tab === "planla" ? "/dugun-planla" : "/plan";
 
   return (
     <div className="rounded-[28px] border border-white/70 bg-white/85 p-3 shadow-[0_20px_50px_-20px_rgb(255_0_94/0.35)] backdrop-blur sm:p-4">
@@ -48,7 +48,7 @@ export function SearchPanel({ cities }: { cities: City[] }) {
         ))}
       </div>
       <form action={action} method="get" className="flex flex-col gap-2.5 lg:flex-row lg:items-stretch">
-        <input type="hidden" name="mod" value={tab} />
+        {tab !== "planla" && <input type="hidden" name="mod" value={tab} />}
         {tab === "salon" && <input type="hidden" name="kategori" value="dugun-mekanlari" />}
         <label className={cn(field, "lg:flex-[1.5]")}>
           <Icon name="MapPin" className="size-5 shrink-0 text-ink" />

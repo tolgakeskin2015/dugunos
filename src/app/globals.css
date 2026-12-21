@@ -113,3 +113,40 @@ body {
     transform: scaleX(1);
   }
 }
+
+/* ───────── Düğününü Planla sihirbazı ───────── */
+.plan-step {
+  animation: plan-step-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes plan-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.plan-bar {
+  transform-origin: left;
+  animation: plan-bar-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes plan-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-step,
+  .plan-bar {
+    animation: none;
+  }
+}
+@media print {
+  .plan-no-print,
+  header,
+  footer {
+    display: none !important;
+  }
+  .plan-print-break {
+    break-inside: avoid;
+  }
+}
