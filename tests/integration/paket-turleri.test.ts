@@ -140,4 +140,13 @@ describe("kategoriye özel paketler", () => {
     expect(own).toMatchObject({ id: p.id, status: "draft" });
     expect(await getOwnPackagePreview(p.id, salon.owner)).toBeNull();
   });
+
+  it("taslak paketi düzenleyip yayına alır (tek bağlantılı ortamda da kilitlenmez)", async () => {
+    await asBusiness(biz.owner, biz.id);
+    const [p] = await db.select().from(s.packages).where(and(eq(s.packages.name, "Taslak Fethiye balayı"), eq(s.packages.ownerBusinessId, biz.id)));
+    const r = await savePackage(undefined, fd({ id: p.id, name: p.name, tier: "ekonomik", kind: "balayi", details: JSON.stringify(honeymoon), publish: "1" }));
+    expect(r).toMatchObject({ ok: true, message: "Paket yayında." });
+    const [after] = await db.select().from(s.packages).where(eq(s.packages.id, p.id));
+    expect(after.status).toBe("active");
+  }, 15000);
 });

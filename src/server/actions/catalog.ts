@@ -274,6 +274,9 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
       updatedAt: new Date(),
       ...(kindKey && details && photos ? { kind: kindKey, details: { ...details, photos } } : {}),
     };
+    // Denetim kontrolü işlem dışında yapılır: Workers'ta istek başına tek bağlantı var (max: 1),
+    // işlem içinde `db` ile sorgu atmak bağlantıyı bekleyip kilitlenir.
+    const resubmit = Boolean(d.id && wantsPublish && (await moderationHold("package", d.id)));
     await db.transaction(async (tx) => {
       let packageId = d.id;
       if (d.id) {
@@ -283,7 +286,7 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
           .where(and(eq(s.packages.id, d.id), eq(s.packages.ownerBusinessId, ctx.businessId)))
           .returning({ id: s.packages.id });
         if (!res.length) throw new AuthzError("Paket bulunamadı.");
-        if (wantsPublish && (await moderationHold("package", d.id))) await audit({ actorUserId: ctx.viewer.id, action: "package.resubmit", entityType: "package", entityId: d.id }, tx);
+        if (resubmit) await audit({ actorUserId: ctx.viewer.id, action: "package.resubmit", entityType: "package", entityId: d.id }, tx);
         await tx.delete(s.packageItems).where(eq(s.packageItems.packageId, d.id));
       } else {
         const [{ n }] = await tx.select({ n: count() }).from(s.packages).where(eq(s.packages.ownerBusinessId, ctx.businessId));
