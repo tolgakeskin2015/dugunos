@@ -9,3 +9,4 @@ export * from "./comms";
 export * from "./platform";
 export * from "./couple-tools";
 export * from "./venue";
+export * from "./growth";
