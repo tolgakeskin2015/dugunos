@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MenuDetails } from "@/components/ui/menu-details";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -45,26 +46,29 @@ export default async function BusinessOverview() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <Card className="relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/panel-salon.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[48%] object-cover md:block" />
-        <div className="absolute inset-y-0 right-0 hidden w-[48%] bg-gradient-to-r from-white via-white/30 to-transparent md:block" />
+      <Card className="relative z-20">
+        {/* Görsel ayrı bir kırpma katmanında: Hızlı İşlem menüsü kartın dışına taşabilsin */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/panel-salon.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-[48%] object-cover md:block" />
+          <div className="absolute inset-y-0 right-0 hidden w-[48%] bg-gradient-to-r from-white via-white/30 to-transparent md:block" />
+        </div>
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <h1 className="font-display text-[30px] font-semibold text-plum">Hoş Geldiniz, {ctx.viewer.firstName} {ctx.viewer.lastName} 👋</h1>
+            <h1 className="font-display text-2xl font-semibold text-plum sm:text-[30px]">Hoş Geldiniz, {ctx.viewer.firstName} {ctx.viewer.lastName} 👋</h1>
             <p className="text-ink">{ctx.business.displayName} – İşletme Yönetim Merkezi</p>
           </div>
-          <div className="flex items-center gap-4 rounded-2xl bg-white/90 px-4 py-2.5">
-            <Icon name="Calendar" className="size-8 text-brand" />
-            <span className="leading-tight">
-              <span className="block font-semibold">{formatDate(new Date())}</span>
+          <div className="flex w-full items-center gap-3 rounded-2xl bg-white/90 py-2.5 sm:w-auto sm:gap-4 sm:px-4">
+            <Icon name="Calendar" className="size-8 shrink-0 text-brand" />
+            <span className="min-w-0 flex-1 leading-tight sm:flex-none">
+              <span className="block font-semibold whitespace-nowrap">{formatDate(new Date())}</span>
               <span className="text-sm text-muted">{formatDate(new Date(), { weekday: "long" })}</span>
             </span>
-            <details className="relative">
-              <summary className="brand-gradient flex h-10 cursor-pointer list-none items-center gap-2 rounded-full px-4 text-sm font-semibold text-white">
+            <MenuDetails className="relative">
+              <summary className="brand-gradient flex h-10 cursor-pointer list-none items-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap text-white">
                 Hızlı İşlem <Icon name="Plus" className="size-4" />
               </summary>
-              <div className="absolute right-0 z-20 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)]">
+              <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)]">
                 {[
                   ["Yeni Rezervasyon", "/isletme/takvim#yeni"],
                   ["Müşteri Ekle", "/isletme/musteriler#yeni"],
@@ -74,19 +78,19 @@ export default async function BusinessOverview() {
                   <Link key={h} href={h} className="block rounded-xl px-3 py-2 text-sm hover:bg-powder-50">{l}</Link>
                 ))}
               </div>
-            </details>
+            </MenuDetails>
           </div>
         </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
         {kpis.map((k) => (
-          <Card key={k.label} className="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
-            <Icon name={k.icon} className="size-8 shrink-0 text-brand sm:size-10" strokeWidth={1.5} />
+          <Card key={k.label} className="flex flex-col items-start gap-2 p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+            <Icon name={k.icon} className="size-7 shrink-0 text-brand sm:size-10" strokeWidth={1.5} />
             <div className="min-w-0">
-              <p className="truncate text-sm text-ink">{k.label}</p>
+              <p className="text-sm leading-snug text-ink sm:truncate">{k.label}</p>
               <p className="flex flex-wrap items-baseline gap-x-2 text-xl font-bold sm:text-2xl text-plum">{k.value} {k.extra}</p>
-              {k.hint && <p className="truncate text-xs text-muted">{k.hint}</p>}
+              {k.hint && <p className="line-clamp-2 text-xs text-muted sm:truncate">{k.hint}</p>}
             </div>
           </Card>
         ))}
@@ -152,7 +156,7 @@ export default async function BusinessOverview() {
           {pkgs.length === 0 ? (
             <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Hizmetlerinizi paketleyin; yayınladığınız paketler profilinizde ve Evlilik Paketleri sayfasında gerçek fiyatlarıyla listelenir." action={<ButtonLink href="/isletme/urunler?sekme=paketler" size="sm" variant="outline">Paket oluştur</ButtonLink>} />
           ) : (
-            <ul className="grid grid-cols-3 gap-3 px-5 pb-5">
+            <ul className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-3">
               {pkgs.map((p) => {
                 const tier = p.tier === "luks" ? "luks" : p.tier === "premium" ? "premium" : "ekonomik";
                 const label = tier === "luks" ? "Lüks" : tier === "premium" ? "Premium" : "Ekonomik";
@@ -163,7 +167,7 @@ export default async function BusinessOverview() {
                       <img src={`/images/paket/${tier}.webp`} alt="" className="aspect-[4/3] w-full object-cover" />
                       <span className="brand-gradient absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">{label}</span>
                     </span>
-                    <span className="block truncate px-2 pt-1.5 text-xs text-muted" title={p.name}>{p.name}</span>
+                    <span className="line-clamp-2 block px-2 pt-1.5 text-xs leading-snug text-muted" title={p.name}>{p.name}</span>
                     <span className="block px-2 pb-2 font-bold text-ink">{p.total ? formatTRY(p.total) : "Teklifle"}</span>
                   </li>
                 );
