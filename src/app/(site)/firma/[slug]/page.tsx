@@ -162,7 +162,7 @@ export default async function BusinessProfile({ params }: P) {
               <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
             </Card>
           )}
-          <Card>
+          <Card id="yorumlar">
             <CardHeader title="Değerlendirmeler" icon="Star" />
             {r.reviews.length === 0 || !r.summary ? (
               <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan ve rezervasyonunu kendi hesabından onaylayan çiftler değerlendirme yazabilir." />
