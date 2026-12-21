@@ -19,6 +19,7 @@ import { dayPlanItems, giftRecords, guests, invitations, realWeddings } from "@/
 import { eq } from "drizzle-orm";
 import { listCoupleRequests } from "@/server/queries/quotes";
 import { listPublicPackages } from "@/server/queries/catalog";
+import { formatMoney } from "@/lib/package-kinds";
 import { REQUEST_STATUS } from "@/lib/quotes";
 import { PACKAGE_TIERS } from "@/lib/catalog";
 
@@ -304,12 +305,12 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
             <ul className="divide-y divide-line px-5 pb-3">
               {nearbyPackages.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/firma/${p.businessSlug}#paketler`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
+                  <Link href={`/paketler/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
-                      <span className="block truncate text-xs text-muted">{PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? "Paket"} · {p.businessName}, {p.city}</span>
+                      <span className="block truncate text-xs text-muted">{p.kind ? p.kindLabel : (PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? "Paket")} · {p.businessName}, {p.city}</span>
                     </span>
-                    <span className="shrink-0 text-sm font-bold text-plum">{p.total ? formatTRY(p.total) : "Teklifle"}{p.total && p.hasUnpriced ? "+" : ""}</span>
+                    <span className="shrink-0 text-sm font-bold text-plum">{p.price.amount ? formatMoney(p.price.amount, p.price.currency) : "Teklifle"}{p.price.amount && p.price.from ? "+" : ""}</span>
                   </Link>
                 </li>
               ))}

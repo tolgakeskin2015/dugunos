@@ -100,7 +100,7 @@ export async function recentRequests(filter: "open" | "unanswered" | "all", limi
 
 export async function listedPackages(limit = 60) {
   return db
-    .select({ id: s.packages.id, name: s.packages.name, tier: s.packages.tier, status: s.packages.status, updatedAt: s.packages.updatedAt, business: s.businesses.displayName, slug: s.businesses.slug, items: sql<number>`(select count(*) from package_items i where i.package_id = ${s.packages.id})::int`, total: sql<number>`(select coalesce(sum(i.amount), 0) from package_items i where i.package_id = ${s.packages.id})::bigint` })
+    .select({ id: s.packages.id, name: s.packages.name, tier: s.packages.tier, kind: s.packages.kind, details: s.packages.details, status: s.packages.status, updatedAt: s.packages.updatedAt, business: s.businesses.displayName, slug: s.businesses.slug, items: sql<number>`(select count(*) from package_items i where i.package_id = ${s.packages.id})::int`, total: sql<number>`(select coalesce(sum(i.amount), 0) from package_items i where i.package_id = ${s.packages.id})::bigint` })
     .from(s.packages)
     .innerJoin(s.businesses, eq(s.businesses.id, s.packages.ownerBusinessId))
     .where(inArray(s.packages.status, ["active", "paused"]))

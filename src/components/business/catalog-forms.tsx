@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea, useFormResult } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
-import { MAX_PACKAGE_ITEMS, PACKAGE_TIERS, PRICING_MODELS, type PackageItemInput } from "@/lib/catalog";
+import { MAX_PACKAGE_ITEMS, PRICING_MODELS, type PackageItemInput } from "@/lib/catalog";
 import { formatTRY, parseTRYToKurus } from "@/lib/money";
-import { savePackage, saveService } from "@/server/actions/catalog";
+import { saveService } from "@/server/actions/catalog";
 
 export type ServiceDefaults = {
   id?: string;
@@ -63,16 +63,7 @@ export function ServiceForm({ d, categories, canPublish, submitLabel = "Hizmeti 
   );
 }
 
-export type PackageDefaults = { id?: string; name?: string; tier?: string; description?: string | null; status?: string; items?: PackageItemInput[] };
 
-function ResetOnOk({ onOk }: { onOk: () => void }) {
-  const st = useFormResult();
-  useEffect(() => {
-    if (st?.ok) onOk();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [st]);
-  return null;
-}
 
 function ItemsError() {
   const st = useFormResult();
@@ -80,23 +71,15 @@ function ItemsError() {
   return msg ? <p className="text-[13px] text-red-700">{msg}</p> : null;
 }
 
-export function PackageForm({ d, services, canPublish, submitLabel = "Paketi kaydet" }: { d: PackageDefaults; services: { id: string; name: string; price: string }[]; canPublish: boolean; submitLabel?: string }) {
+
+/** Kalemli paket düzenleyici: her kalem bir hizmete bağlanabilir veya serbest yazılır. */
+export function ItemsEditor({ items, setItems, services }: { items: PackageItemInput[]; setItems: React.Dispatch<React.SetStateAction<PackageItemInput[]>>; services: { id: string; name: string; price: string }[] }) {
   const blank = (): PackageItemInput => ({ description: "", amount: "", serviceId: "" });
-  const [items, setItems] = useState<PackageItemInput[]>(d.items?.length ? d.items : [blank(), blank()]);
   const update = (i: number, patch: Partial<PackageItemInput>) => setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const total = items.reduce((t, it) => t + (parseTRYToKurus(it.amount) ?? 0), 0);
   const unpriced = items.some((it) => (it.description || it.serviceId) && !it.amount);
   return (
-    <ActionForm action={savePackage} resetOnSuccess={!d.id} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-      {!d.id && <ResetOnOk onOk={() => setItems([blank(), blank()])} />}
-      <input type="hidden" name="id" value={d.id ?? ""} />
-      <input type="hidden" name="items" value={JSON.stringify(items)} />
-      <Field label="Paket adı" name="name" className="sm:col-span-3"><Input name="name" maxLength={200} required defaultValue={d.name ?? ""} placeholder="ör. Hafta içi düğün paketi" /></Field>
-      <Field label="Seviye" name="tier">
-        <Select name="tier" defaultValue={d.tier ?? "standart"}>{Object.entries(PACKAGE_TIERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
-      </Field>
-      <Field label="Açıklama" name="description" className="sm:col-span-4"><Textarea name="description" rows={2} maxLength={2000} defaultValue={d.description ?? ""} placeholder="Paketin kime uygun olduğu, geçerli olduğu günler, koşullar…" /></Field>
-      <div className="sm:col-span-4">
+    <>
         <p className="mb-1.5 text-sm font-medium text-ink">Paket kalemleri</p>
         <div className="space-y-2">
           {items.map((it, i) => (
@@ -129,12 +112,6 @@ export function PackageForm({ d, services, canPublish, submitLabel = "Paketi kay
         </div>
         <p className="mt-1 text-xs text-muted">Tutarı boş bırakılan kalem “fiyat için teklif alın” olarak gösterilir.</p>
         <ItemsError />
-      </div>
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
-        <SubmitButton>{submitLabel}</SubmitButton>
-        <PublishToggle canPublish={canPublish} active={d.status === "active"} />
-        <FormAlert />
-      </div>
-    </ActionForm>
+    </>
   );
 }

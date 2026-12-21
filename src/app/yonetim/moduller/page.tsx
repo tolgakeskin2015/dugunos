@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { PACKAGE_TIERS, PRICE_SUFFIX } from "@/lib/catalog";
+import { formatMoney, getKind, packagePrice, readDetails } from "@/lib/package-kinds";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { referralLabel } from "@/lib/partners";
@@ -233,8 +234,8 @@ async function Listings({ canModerate }: { canModerate: boolean }) {
             {pkgs.map((p) => (
               <li key={p.id} className="flex flex-wrap items-start gap-x-4 gap-y-1 py-3 text-sm">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-ink">{p.name}{p.tier && <span className="ml-2 text-xs text-muted">{PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? p.tier}</span>}</p>
-                  <p className="text-xs text-muted"><Link href={`/firma/${p.slug}#paketler`} className="hover:text-brand">{p.business}</Link> · {p.items} kalem · {Number(p.total) > 0 ? formatTRY(Number(p.total)) : "Fiyat teklifle"} · {formatDate(p.updatedAt)}</p>
+                  <p className="font-medium text-ink">{p.status === "active" ? <Link href={`/paketler/${p.id}`} className="hover:text-brand">{p.name}</Link> : p.name}<span className="ml-2 text-xs text-muted">{p.kind ? getKind(p.kind).label : (PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? p.tier)}</span></p>
+                  <p className="text-xs text-muted"><Link href={`/firma/${p.slug}#paketler`} className="hover:text-brand">{p.business}</Link> · {(() => { const d = readDetails(p.details); const pr = packagePrice(p.kind, d, Number(p.total) > 0 ? [{ amount: Number(p.total) }] : []); return `${p.kind ? `${d.photos.length} fotoğraf · ${d.prices.length} fiyat satırı` : `${p.items} kalem`} · ${pr.amount ? formatMoney(pr.amount, pr.currency) : "Fiyat teklifle"}`; })()} · {formatDate(p.updatedAt)}</p>
                 </div>
                 {statusBadge(p.status)}
                 {canModerate && <div className="basis-full"><ModerateForm kind="package" id={p.id} status={p.status} /></div>}

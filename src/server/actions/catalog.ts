@@ -12,9 +12,12 @@ import { parseTRYToKurus } from "@/lib/money";
 import { maskContactInfo } from "@/lib/quotes";
 import { AuthzError, assertBusiness } from "@/server/authz";
 import { moderationHeldIds } from "@/server/queries/catalog";
+import { getKind, kindForCategory, MAX_PHOTOS, readDetails, type PackageDetails, type PackagePhoto } from "@/lib/package-kinds";
+import { parseDetails } from "@/lib/package-details";
+import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 
 function fail(e: unknown): ActionState {
-  if (e instanceof AuthzError) return { error: e.message };
+  if (e instanceof AuthzError || e instanceof UploadError) return { error: e.message };
   throw e;
 }
 const refresh = (slug?: string) => {
@@ -144,7 +147,20 @@ const packageSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   items: z.string().default("[]"),
   publish: z.string().optional(),
+  kind: z.string().max(24).optional(),
+  details: z.string().max(200_000).optional(),
+  photos: z.string().max(10_000).optional(),
+  newPhotoLabels: z.string().max(5_000).optional(),
 });
+
+/** İşletmenin paket oluşturabileceği türler: kayıtlı kategorilerinden türetilir. */
+async function allowedPackageKinds(businessId: string, primary: string) {
+  const ids = [...(await allowedCategoryIds(businessId, primary))];
+  const cats = await db.select({ slug: s.categories.slug, moduleKey: s.categories.moduleKey }).from(s.categories).where(inArray(s.categories.id, ids));
+  const out = new Set(cats.map(kindForCategory));
+  out.add("genel");
+  return out;
+}
 
 const itemSchema = z.array(
   z.object({
@@ -168,8 +184,27 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
     } catch {
       return { fieldErrors: { items: "Paket kalemleri okunamadı. Sayfayı yenileyip tekrar deneyin." } };
     }
+    // Türe özel paket: türün alanları doğrulanır; kalemler yalnızca kalemli türlerde zorunludur
+    let kindKey: string | null = null;
+    let details: Omit<PackageDetails, "photos"> | null = null;
+    if (d.kind) {
+      if (!(await allowedPackageKinds(ctx.businessId, ctx.business.primaryCategoryId)).has(d.kind)) return { error: "Bu paket türü firmanızın kategorilerine uygun değil." };
+      const kind = getKind(d.kind);
+      kindKey = kind.key;
+      let rawDetails: unknown;
+      try {
+        rawDetails = JSON.parse(d.details ?? "{}");
+      } catch {
+        return { fieldErrors: { details: "Paket bilgileri okunamadı. Sayfayı yenileyip tekrar deneyin." } };
+      }
+      const r = parseDetails(kind, rawDetails);
+      if (!r.ok) return { fieldErrors: { [r.field]: r.error, details: r.error } };
+      details = r.details;
+    }
+    const itemized = !kindKey || getKind(kindKey).itemized;
     const rows = raw.filter((r) => r.description || r.amount || r.serviceId);
-    if (rows.length === 0) return { fieldErrors: { items: "Pakete en az bir kalem ekleyin." } };
+    if (itemized && rows.length === 0) return { fieldErrors: { items: "Pakete en az bir kalem ekleyin." } };
+    if (!itemized) rows.length = 0;
     if (rows.length > MAX_PACKAGE_ITEMS) return { fieldErrors: { items: `Bir pakette en fazla ${MAX_PACKAGE_ITEMS} kalem olabilir.` } };
 
     const serviceIds = [...new Set(rows.map((r) => r.serviceId).filter((x): x is string => Boolean(x)))];
@@ -195,7 +230,50 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
     const wantsPublish = d.publish === "1";
     if (wantsPublish && ctx.business.status !== "approved") return { error: "İşletmeniz onaylandıktan sonra paket yayınlayabilirsiniz. Taslak olarak kaydedebilirsiniz." };
 
-    const values = { name: d.name, tier: d.tier, description: d.description || null, updatedAt: new Date() };
+    // Fotoğraflar: korunanlar (işletmeye ait paket fotoğrafı olmalı) + yeni yüklenenler
+    let photos: PackagePhoto[] | null = null;
+    let removed: string[] = [];
+    if (kindKey) {
+      const kind = getKind(kindKey);
+      const label = (l: unknown) => (typeof l === "string" && kind.photoLabels.includes(l) ? l : kind.photoLabels[kind.photoLabels.length - 1]);
+      let keep: PackagePhoto[] = [];
+      let newLabels: unknown[] = [];
+      try {
+        keep = z.array(z.object({ id: z.string().uuid(), label: z.string().max(40) })).max(MAX_PHOTOS).parse(JSON.parse(d.photos || "[]"));
+        newLabels = z.array(z.string().max(40)).max(MAX_PHOTOS).parse(JSON.parse(d.newPhotoLabels || "[]"));
+      } catch {
+        return { fieldErrors: { photos: "Fotoğraf bilgisi okunamadı. Sayfayı yenileyip tekrar deneyin." } };
+      }
+      const prev = d.id
+        ? readDetails((await db.select({ details: s.packages.details }).from(s.packages).where(and(eq(s.packages.id, d.id), eq(s.packages.ownerBusinessId, ctx.businessId))))[0]?.details).photos
+        : [];
+      const prevIds = new Set(prev.map((p) => p.id));
+      keep = keep.filter((p) => prevIds.has(p.id)).map((p) => ({ id: p.id, label: label(p.label) }));
+      removed = prev.filter((p) => !keep.some((k) => k.id === p.id)).map((p) => p.id);
+      const { files, cleanup } = await collectFormFiles(fd, "newPhotos");
+      if (keep.length + files.length > MAX_PHOTOS) {
+        await cleanup();
+        return { fieldErrors: { photos: `Bir pakete en fazla ${MAX_PHOTOS} fotoğraf ekleyebilirsiniz.` } };
+      }
+      const added: PackagePhoto[] = [];
+      try {
+        for (const [i, f] of files.entries()) {
+          const asset = await storeUpload(f, { purpose: "package_photo", ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "public", allow: ["image"] });
+          added.push({ id: asset.id, label: label(newLabels[i]) });
+        }
+      } finally {
+        await cleanup();
+      }
+      photos = [...keep, ...added];
+    }
+
+    const values = {
+      name: d.name,
+      tier: d.tier,
+      description: d.description || null,
+      updatedAt: new Date(),
+      ...(kindKey && details && photos ? { kind: kindKey, details: { ...details, photos } } : {}),
+    };
     await db.transaction(async (tx) => {
       let packageId = d.id;
       if (d.id) {
@@ -213,7 +291,8 @@ export async function savePackage(_: ActionState, fd: FormData): Promise<ActionS
         const [p] = await tx.insert(s.packages).values({ ownerBusinessId: ctx.businessId, ...values, status: wantsPublish ? "active" : "draft", isDemo: ctx.business.isDemo }).returning({ id: s.packages.id });
         packageId = p.id;
       }
-      await tx.insert(s.packageItems).values(items.map((it, i) => ({ packageId, ...it, providerBusinessId: ctx.businessId, sortOrder: i })));
+      if (items.length) await tx.insert(s.packageItems).values(items.map((it, i) => ({ packageId, ...it, providerBusinessId: ctx.businessId, sortOrder: i })));
+      if (removed.length) await tx.update(s.mediaAssets).set({ deletedAt: new Date() }).where(and(inArray(s.mediaAssets.id, removed), eq(s.mediaAssets.businessId, ctx.businessId)));
     });
     await audit({ actorUserId: ctx.viewer.id, action: d.id ? "package.update" : "package.create", entityType: "business", entityId: ctx.businessId });
     refresh(ctx.business.slug);
@@ -228,8 +307,11 @@ export async function setPackageStatus(fd: FormData) {
   const id = z.string().uuid().parse(fd.get("id"));
   const op = z.enum(["active", "draft", "delete"]).parse(fd.get("op"));
   const where = and(eq(s.packages.id, id), eq(s.packages.ownerBusinessId, ctx.businessId));
-  if (op === "delete") await db.delete(s.packages).where(where);
-  else {
+  if (op === "delete") {
+    const [p] = await db.delete(s.packages).where(where).returning({ details: s.packages.details });
+    const ids = p ? readDetails(p.details).photos.map((x) => x.id) : [];
+    if (ids.length) await db.update(s.mediaAssets).set({ deletedAt: new Date() }).where(and(inArray(s.mediaAssets.id, ids), eq(s.mediaAssets.businessId, ctx.businessId)));
+  } else {
     if (op === "active" && ctx.business.status !== "approved") throw new AuthzError("İşletmeniz onaylandıktan sonra yayınlayabilirsiniz.");
     if (op === "active" && (await moderationHold("package", id))) throw new AuthzError(HELD_MSG);
     await db.update(s.packages).set({ status: op, updatedAt: new Date() }).where(where);

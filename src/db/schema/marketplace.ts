@@ -240,6 +240,10 @@ export const packages = pgTable(
     name: varchar("name", { length: 200 }).notNull(),
     tier: varchar("tier", { length: 16 }), // ekonomik | standart | premium | luks
     description: text("description"),
+    /** Kategoriye özel paket türü (src/lib/package-kinds.ts): balayi | salon | gelinlik | fotograf | … */
+    kind: varchar("kind", { length: 24 }),
+    /** Türe özel ayrıntılar: alanlar, dönem fiyatları, dahil/hariç, oteller, program, fotoğraflar (PackageDetails) */
+    details: jsonb("details").notNull().default({}),
     status: varchar("status", { length: 16 }).notNull().default("draft"), // draft | active | confirmed | archived
     confirmedAt: ts("confirmed_at"),
     confirmedBy: uuid("confirmed_by").references(() => users.id),
