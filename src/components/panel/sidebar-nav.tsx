@@ -48,7 +48,7 @@ export function TopNav({ items, root }: { items: { href: string; label: string; 
   return (
     <nav aria-label="Üst menü" className="hidden items-center gap-1 overflow-x-auto lg:flex">
       {items.map((it) => {
-        const active = it.href === root ? path === root : path.startsWith(it.href);
+        const active = it.href === root || it.href === "/" ? path === it.href : path === it.href || path.startsWith(it.href + "/");
         return (
           <Link
             key={it.href}
