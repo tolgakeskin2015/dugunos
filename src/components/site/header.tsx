@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PUBLIC_NAV, panelHref } from "@/lib/nav";
 import { getViewer } from "@/server/authz";
+import { MenuDetails } from "@/components/ui/menu-details";
 
 export async function SiteHeader() {
   const viewer = await getViewer();
@@ -61,23 +62,45 @@ export async function SiteHeader() {
               </ButtonLink>
             </>
           )}
-          <details className="relative xl:hidden">
+          <MenuDetails className="relative xl:hidden">
             <summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full hover:bg-powder-50" aria-label="Menüyü aç">
               <Icon name="Menu" className="size-6" />
             </summary>
-            <div className="absolute top-12 right-0 w-72 rounded-2xl border border-line bg-white p-3 shadow-[var(--shadow-card)]">
-              {PUBLIC_NAV.map((item) => (
-                <Link key={item.href} href={item.href} className="block rounded-xl px-3 py-2.5 font-medium hover:bg-powder-50">
-                  {item.label}
-                </Link>
-              ))}
-              {!viewer && (
-                <Link href="/giris" className="mt-1 block rounded-xl px-3 py-2.5 font-medium text-brand hover:bg-powder-50">
-                  Giriş Yap
-                </Link>
+            <div className="absolute top-12 right-0 z-50 max-h-[calc(100dvh-88px)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)]">
+              {PUBLIC_NAV.map((item) =>
+                item.children ? (
+                  <details key={item.href} className="group/sub">
+                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2.5 font-medium text-ink hover:bg-powder-50 hover:text-brand">
+                      {item.label}
+                      <Icon name="ChevronDown" className="size-4 text-muted transition-transform group-open/sub:rotate-180" />
+                    </summary>
+                    <div className="mb-1 ml-3 border-l-2 border-powder pl-2">
+                      {item.children.map((c) => (
+                        <Link key={c.href} href={c.href} className="block rounded-lg px-3 py-2 text-sm text-ink hover:bg-powder-50 hover:text-brand">
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                ) : (
+                  <Link key={item.href} href={item.href} className="block rounded-xl px-3 py-2.5 font-medium text-ink hover:bg-powder-50 hover:text-brand">
+                    {item.label}
+                  </Link>
+                ),
               )}
+              <div className="mt-1 border-t border-line pt-1">
+                {viewer ? (
+                  <Link href={panelHref(viewer)} className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold text-brand hover:bg-powder-50">
+                    <Icon name="LayoutDashboard" className="size-4" /> Panelim
+                  </Link>
+                ) : (
+                  <Link href="/giris" className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold text-brand hover:bg-powder-50">
+                    <Icon name="Lock" className="size-4" /> Giriş Yap
+                  </Link>
+                )}
+              </div>
             </div>
-          </details>
+          </MenuDetails>
         </div>
       </div>
     </header>

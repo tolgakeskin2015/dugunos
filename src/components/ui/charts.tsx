@@ -13,7 +13,7 @@ export function Donut({ segments, size = 150, stroke = 18, children }: { segment
           <circle key={sg.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={sg.color} strokeWidth={stroke} strokeDasharray={`${lens[i]} ${c - lens[i]}`} strokeDashoffset={-offsets[i]} />
         ))}
       </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+      <div className="absolute grid place-items-center text-center" style={{ inset: stroke + 4 }}>{children}</div>
     </div>
   );
 }
