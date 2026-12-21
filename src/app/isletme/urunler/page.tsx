@@ -28,13 +28,17 @@ const TABS = [
 
 const tl = (k: number | null | undefined) => (k === null || k === undefined ? "" : String(k / 100));
 
-function StatusButton({ action, id, op, label, tone = "brand" }: { action: (fd: FormData) => Promise<void>; id: string; op: string; label: string; tone?: "brand" | "danger" }) {
+function StatusButton({ action, id, op, label, tone = "brand" }: { action: (fd: FormData) => Promise<void>; id: string; op: string; label: string; tone?: "brand" | "danger" | "primary" | "muted" }) {
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="op" value={op} />
       {tone === "danger" ? (
         <button className="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-700" aria-label={label} title={label}><Icon name="Trash2" className="size-4" /></button>
+      ) : tone === "primary" ? (
+        <button className="inline-flex items-center gap-1 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white hover:bg-brand-600"><Icon name="Send" className="size-3.5" />{label}</button>
+      ) : tone === "muted" ? (
+        <button className="rounded-full px-3 py-1 text-xs font-medium text-muted ring-1 ring-line hover:bg-ivory hover:text-ink">{label}</button>
       ) : (
         <button className="rounded-full px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand-50">{label}</button>
       )}
@@ -180,7 +184,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     </div>
                     {canManage && (
                       <div className="flex flex-wrap items-center gap-2">
-                        {heldSv.has(sv.id) ? <HeldNote /> : sv.status === "active" ? <StatusButton action={setServiceStatus} id={sv.id} op="paused" label="Yayından al" /> : canPublish && <StatusButton action={setServiceStatus} id={sv.id} op="active" label="Yayına al" />}
+                        {heldSv.has(sv.id) ? <HeldNote /> : sv.status === "active" ? <StatusButton action={setServiceStatus} id={sv.id} op="paused" label="Yayından kaldır" tone="muted" /> : canPublish && <StatusButton action={setServiceStatus} id={sv.id} op="active" label="Yayına al" tone="primary" />}
                         <StatusButton action={setServiceStatus} id={sv.id} op="delete" label="Hizmeti sil" tone="danger" />
                       </div>
                     )}
@@ -280,8 +284,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                       {canManage && (
                         <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
                           <Link href={`/isletme/urunler?sekme=paketler&duzenle=${p.id}`} className="inline-flex items-center gap-1 rounded-full bg-plum px-3 py-1 text-xs font-semibold text-white hover:bg-plum-800"><Icon name="Pencil" className="size-3.5" />Düzenle</Link>
-                          {heldPk.has(p.id) ? <HeldNote /> : p.status === "active" ? <StatusButton action={setPackageStatus} id={p.id} op="draft" label="Yayından al" /> : canPublish && <StatusButton action={setPackageStatus} id={p.id} op="active" label="Yayına al" />}
-                          {p.status === "active" && ctx.business.status === "approved" && <Link href={`/paketler/${p.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"><Icon name="ExternalLink" className="size-3.5" />Önizle</Link>}
+                          {!heldPk.has(p.id) && p.status !== "active" && canPublish && <StatusButton action={setPackageStatus} id={p.id} op="active" label="Yayına al" tone="primary" />}
+                          <Link href={`/paketler/${p.id}`} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand-50"><Icon name="Eye" className="size-3.5" />{p.status === "active" && ctx.business.status === "approved" ? "Sayfayı gör" : "Önizle"}</Link>
+                          {heldPk.has(p.id) ? <HeldNote /> : p.status === "active" && <StatusButton action={setPackageStatus} id={p.id} op="draft" label="Yayından kaldır" tone="muted" />}
                           <span className="ml-auto"><StatusButton action={setPackageStatus} id={p.id} op="delete" label="Paketi sil" tone="danger" /></span>
                         </div>
                       )}

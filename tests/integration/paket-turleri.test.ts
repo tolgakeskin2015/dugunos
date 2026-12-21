@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { and } from "drizzle-orm";
 import { savePackage, setPackageStatus } from "@/server/actions/catalog";
-import { getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
+import { getOwnPackagePreview, getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
 import { readDetails } from "@/lib/package-kinds";
 import { cookieJar } from "../support/jar";
 import { createBusiness, createUser, db, eq, loginAs, s } from "../support/factory";
@@ -126,5 +127,17 @@ describe("kategoriye özel paketler", () => {
     expect(pub?.price).toMatchObject({ amount: 85000, currency: "TRY", basis: "Kişi başı" });
     expect(pub?.details.prices[1]).toMatchObject({ days: "Cumartesi", session: "Akşam" });
     expect(pub?.details.lists.menu).toHaveLength(2);
+  });
+
+  it("yayında olmayan paketi yalnızca işletmenin kendi ekibi önizleyebilir", async () => {
+    await asBusiness(biz.owner, biz.id);
+    const r = await savePackage(undefined, fd({ name: "Taslak Fethiye balayı", tier: "ekonomik", kind: "balayi", details: JSON.stringify(honeymoon) }));
+    expect(r).toMatchObject({ ok: true });
+    const [p] = await db.select().from(s.packages).where(and(eq(s.packages.name, "Taslak Fethiye balayı"), eq(s.packages.ownerBusinessId, biz.id)));
+    expect(p.status).toBe("draft");
+    expect(await getPublicPackage(p.id)).toBeNull();
+    const own = await getOwnPackagePreview(p.id, biz.owner);
+    expect(own).toMatchObject({ id: p.id, status: "draft" });
+    expect(await getOwnPackagePreview(p.id, salon.owner)).toBeNull();
   });
 });

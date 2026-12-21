@@ -20,8 +20,8 @@ import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews
 import { QuoteRequestForm } from "@/components/quotes/request-form";
 import { FavoriteButton } from "@/components/search/result-card";
 import { formatTRY } from "@/lib/money";
-import { PRICE_UNIT_LABEL } from "@/lib/search";
 import { PackageCard } from "@/components/public/package-card";
+import { formatMoney } from "@/lib/package-kinds";
 import { PRICE_SUFFIX, PRICING_MODELS } from "@/lib/catalog";
 import { listPublicPackages, listPublicServices } from "@/server/queries/catalog";
 import { favoriteModelIds, listPublicModels } from "@/server/queries/models";
@@ -93,6 +93,27 @@ export default async function BusinessProfile({ params }: P) {
   const [cities, project] = canRequest
     ? await Promise.all([getCities(), cc!.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, cc!.projectId)).then((x) => x[0]) : Promise.resolve(undefined)])
     : [[], undefined];
+  const livePartners = partners.filter((p) => isDemoEnv || !p.isDemo);
+  const heroImg = r.gallery[0]?.id ?? pkgs.find((p) => p.cover)?.cover ?? null;
+  const hasAbout = Boolean(b.description) || b.styleTags.length > 0 || Object.keys(b.attributes).length > 0;
+  const minPkg = pkgs.filter((p) => p.price.amount && p.price.currency === "TRY").sort((a, z) => (a.price.amount ?? 0) - (z.price.amount ?? 0))[0];
+  const facts = [
+    minPkg ? { label: "Paketler başlangıç", value: formatMoney(minPkg.price.amount!, "TRY") } : b.priceFrom !== null ? { label: "Başlangıç fiyatı", value: formatTRY(b.priceFrom) } : null,
+    pkgs.length ? { label: "Yayındaki paket", value: String(pkgs.length) } : services.length ? { label: "Hizmet", value: String(services.length) } : null,
+    b.capacity !== null ? { label: "Kapasite", value: `${b.capacity.toLocaleString("tr-TR")} kişi` } : null,
+    { label: "Hizmet bölgesi", value: r.areas.length ? `${r.areas.length} bölge` : city.name },
+    { label: "Konum", value: `${district.name}, ${city.name}` },
+  ].filter((x): x is { label: string; value: string } => Boolean(x)).slice(0, 4);
+  const nav = [
+    deals.length ? { id: "kampanyalar", label: "Kampanyalar" } : null,
+    pkgs.length ? { id: "paketler", label: `Paketler (${pkgs.length})` } : null,
+    models.length ? { id: "modeller", label: "Modeller" } : null,
+    services.length ? { id: "hizmetler", label: "Hizmetler" } : null,
+    hasAbout ? { id: "hakkinda", label: "Hakkında" } : null,
+    r.gallery.length ? { id: "galeri", label: "Galeri" } : null,
+    { id: "yorumlar", label: "Değerlendirmeler" },
+    { id: "iletisim", label: "İletişim" },
+  ].filter((x): x is { id: string; label: string } => Boolean(x));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -105,44 +126,83 @@ export default async function BusinessProfile({ params }: P) {
     ...(r.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: r.rating.avg.toFixed(1), reviewCount: r.rating.n } } : {}),
   };
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
+    <div className="mx-auto max-w-[1200px] space-y-6 px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-10">
       {!b.isDemo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: category.name, href: `/${city.slug}/${category.slug}` }, { label: b.displayName }]} />
-      <Card className="flex flex-wrap items-center gap-5 p-6">
-        {b.logoAssetId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/v1/media/${b.logoAssetId}`} alt={`${b.displayName} logosu`} className="size-24 rounded-2xl object-cover ring-1 ring-line" />
-        ) : (
-          <span className="grid size-24 place-items-center rounded-2xl bg-powder font-display text-4xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
-        )}
-        <div className="min-w-0 flex-1">
-          <h1 className="flex flex-wrap items-center gap-3 font-display text-3xl font-semibold text-plum">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
-          <p className="text-muted">{category.name} · {district.name}, {city.name}</p>
-          <div className="mt-2 flex flex-wrap gap-3 text-sm">
-            <span className="inline-flex items-center gap-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-4" />Belgeleri doğrulanmış işletme</span>
-            {r.rating ? <span className="inline-flex items-center gap-1"><Icon name="Star" className="size-4 text-warning" />{r.rating.avg.toFixed(1)} · {r.rating.n} doğrulanmış değerlendirme</span> : <span className="text-muted">Henüz değerlendirme yok</span>}
-            {b.priceFrom !== null && <span>{formatTRY(b.priceFrom)}&apos;den başlayan{b.priceUnit ? ` (${PRICE_UNIT_LABEL[b.priceUnit] ?? b.priceUnit})` : ""}</span>}
-            {b.capacity !== null && <span>{b.capacity.toLocaleString("tr-TR")} kişiye kadar</span>}
-            {responseHours !== null && <span>Genellikle {responseHours < 1 ? "1 saatten kısa sürede" : `${responseHours} saatte`} teklif verir</span>}
+      <Card className="overflow-hidden">
+        <div className="relative h-36 bg-gradient-to-br from-plum via-plum-800 to-brand sm:h-52">
+          {heroImg && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/v1/media/${heroImg}`} alt="" className="absolute inset-0 size-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
+          <div className="absolute top-3 right-3"><FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} /></div>
+        </div>
+        <div className="flex flex-col gap-5 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
+            {b.logoAssetId ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/api/v1/media/${b.logoAssetId}`} alt={`${b.displayName} logosu`} className="relative z-10 -mt-12 size-24 shrink-0 rounded-2xl bg-white object-cover ring-4 ring-white shadow-md sm:-mt-14 sm:size-28" />
+            ) : (
+              <span className="relative z-10 -mt-12 grid size-24 shrink-0 place-items-center rounded-2xl bg-powder font-display text-4xl font-bold text-brand ring-4 ring-white shadow-md sm:-mt-14 sm:size-28">{b.displayName.slice(0, 1)}</span>
+            )}
+            <div className="min-w-0 pt-1">
+              <h1 className="flex flex-wrap items-center gap-3 font-display text-2xl font-semibold text-plum sm:text-3xl">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted"><span className="inline-flex items-center gap-1"><Icon name={category.icon ?? "Store"} className="size-4 text-brand" />{category.name}</span><span aria-hidden>·</span><span className="inline-flex items-center gap-1"><Icon name="MapPin" className="size-4 text-brand" />{district.name}, {city.name}</span></p>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-3.5" />Belgeleri doğrulanmış</span>
+                {r.rating ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-800"><Icon name="Star" className="size-3.5" />{r.rating.avg.toFixed(1)} · {r.rating.n} değerlendirme</span> : <span className="inline-flex items-center gap-1 rounded-full bg-ivory px-2.5 py-1 text-muted ring-1 ring-line">Henüz değerlendirme yok</span>}
+                {responseHours !== null && <span className="inline-flex items-center gap-1 rounded-full bg-powder-50 px-2.5 py-1 text-plum"><Icon name="Clock" className="size-3.5" />Genellikle {responseHours < 1 ? "1 saat içinde" : `${responseHours} saatte`} yanıtlar</span>}
+              </div>
+            </div>
+          </div>
+          <div className="hidden shrink-0 gap-2 md:flex">
+            <ButtonLink href="#teklif-al"><Icon name="Send" className="size-4" />Teklif al</ButtonLink>
+            <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`} variant="outline"><Icon name="Phone" className="size-4" />Ara</ButtonLink>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} />
-          <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`}><Icon name="Phone" className="size-4" />Ara</ButtonLink>
-          <ButtonLink href={`mailto:${b.email}`} variant="outline"><Icon name="Mail" className="size-4" />E-posta gönder</ButtonLink>
-        </div>
+        {facts.length > 0 && (
+          <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-4">
+            {facts.map((f, i) => (
+              <div key={f.label} className={`px-5 py-3 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line sm:border-t-0" : ""} ${i > 0 ? "sm:border-l" : ""}`}>
+                <dt className="text-xs text-muted">{f.label}</dt>
+                <dd className="mt-0.5 truncate text-sm font-semibold text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </Card>
+      {nav.length > 1 && (
+        <nav aria-label="Bölümler" className="sticky top-16 z-20 -mx-4 overflow-x-auto border-y border-line bg-white/95 px-4 backdrop-blur sm:mx-0 sm:rounded-full sm:border sm:px-2">
+          <ul className="flex gap-1 py-1.5 text-sm whitespace-nowrap">
+            {nav.map((n) => <li key={n.id}><a href={`#${n.id}`} className="block rounded-full px-3.5 py-1.5 font-medium text-muted hover:bg-powder-50 hover:text-brand">{n.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {deals.length > 0 && (
-            <Card>
+            <Card id="kampanyalar">
               <CardHeader title="Güncel kampanyalar" icon="Tag" />
               <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2">{deals.map((d) => <DealCard key={d.id} d={d} today={todayISO()} />)}</div>
             </Card>
           )}
-          <Card>
+          {pkgs.length > 0 && (
+            <Card id="paketler">
+              <CardHeader title="Paketler" icon="Gift" />
+              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{pkgs.map((p) => <PackageCard key={p.id} p={p} showBusiness={false} />)}</div>
+            </Card>
+          )}
+          {models.length > 0 && (
+            <Card id="modeller">
+              <CardHeader title="Modeller" icon="Shirt" action={{ label: "Kataloğu gör", href: `/modeller?kategori=${models[0].attrs.catalog}` }} />
+              <div className="grid grid-cols-2 gap-3 px-5 pb-5 md:grid-cols-3">{models.map((m) => <ModelCard key={m.id} m={m} fav={modelFavs.has(m.id)} canFav={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}%23modeller`} showStore={false} />)}</div>
+            </Card>
+          )}
+          {hasAbout && (
+          <Card id="hakkinda">
             <CardHeader title="Hakkında" icon="Info" />
-            <p className="px-5 pb-5 whitespace-pre-line text-ink">{b.description || "İşletme henüz tanıtım metni eklemedi."}</p>
+            {b.description && <p className="px-5 pb-5 leading-7 whitespace-pre-line text-ink">{b.description}</p>}
             {(b.styleTags.length > 0 || Object.keys(b.attributes).length > 0) && (
               <div className="space-y-2 border-t border-line px-5 py-4 text-sm">
                 {b.styleTags.length > 0 && (
@@ -156,17 +216,6 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             )}
           </Card>
-          {pkgs.length > 0 && (
-            <Card id="paketler">
-              <CardHeader title="Paketler" icon="Gift" />
-              <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{pkgs.map((p) => <PackageCard key={p.id} p={p} showBusiness={false} />)}</div>
-            </Card>
-          )}
-          {models.length > 0 && (
-            <Card id="modeller">
-              <CardHeader title="Modeller" icon="Shirt" action={{ label: "Kataloğu gör", href: `/modeller?kategori=${models[0].attrs.catalog}` }} />
-              <div className="grid grid-cols-2 gap-3 px-5 pb-5 md:grid-cols-3">{models.map((m) => <ModelCard key={m.id} m={m} fav={modelFavs.has(m.id)} canFav={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}%23modeller`} showStore={false} />)}</div>
-            </Card>
           )}
           {services.length > 0 && (
             <Card id="hizmetler">
@@ -193,7 +242,7 @@ export default async function BusinessProfile({ params }: P) {
             </Card>
           )}
           {r.gallery.length > 0 && (
-            <Card>
+            <Card id="galeri">
               <CardHeader title="Galeri" icon="Image" />
               <div className="grid grid-cols-2 gap-2 px-5 pb-5 sm:grid-cols-3">
                 {r.gallery.map((g) => (
@@ -209,11 +258,11 @@ export default async function BusinessProfile({ params }: P) {
               <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">{stories.map((r) => <RealWeddingCard key={r.id} r={r} />)}</div>
             </Card>
           )}
-          {partners.filter((p) => isDemoEnv || !p.isDemo).length > 0 && (
+          {livePartners.length > 0 && (
             <Card>
               <CardHeader title="Birlikte çalıştığı işletmeler" icon="Handshake" />
               <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
-                {partners.filter((p) => isDemoEnv || !p.isDemo).map((p) => (
+                {livePartners.map((p) => (
                   <li key={p.id}>
                     <Link href={`/firma/${p.slug}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-brand/40 hover:bg-powder-50">
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-powder font-display text-lg font-bold text-brand">{p.name.slice(0, 1)}</span>
@@ -247,22 +296,8 @@ export default async function BusinessProfile({ params }: P) {
             )}
           </Card>
         </div>
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title="İletişim" icon="MapPin" />
-            <dl className="space-y-2 px-5 pb-5 text-sm">
-              <div><dt className="text-muted">Adres</dt><dd>{b.address}</dd></div>
-              <div><dt className="text-muted">Telefon</dt><dd>{b.phone}</dd></div>
-              {b.website && <div><dt className="text-muted">Web</dt><dd><a href={b.website} rel="nofollow noopener" target="_blank" className="text-brand hover:underline">{b.website.replace(/^https?:\/\//, "")}</a></dd></div>}
-            </dl>
-          </Card>
-          {r.areas.length > 0 && (
-            <Card>
-              <CardHeader title="Hizmet bölgeleri" icon="Map" />
-              <ul className="flex flex-wrap gap-2 px-5 pb-5 text-sm">{r.areas.map((a, i) => <li key={i} className="rounded-full bg-powder-50 px-3 py-1">{a.district ? `${a.district}, ` : ""}{a.city}</li>)}</ul>
-            </Card>
-          )}
-          <Card id="teklif-al" className="p-5 text-sm">
+        <aside className="space-y-6 lg:sticky lg:top-32 lg:self-start">
+          <Card id="teklif-al" className="scroll-mt-28 border-t-4 border-t-brand p-5 text-sm">
             <p className="font-display text-xl font-semibold text-plum">Ücretsiz teklif alın</p>
             {canRequest ? (
               <div className="mt-3">
@@ -286,6 +321,21 @@ export default async function BusinessProfile({ params }: P) {
               </div>
             )}
           </Card>
+          <Card id="iletisim">
+            <CardHeader title="İletişim" icon="MapPin" />
+            <ul className="space-y-3 px-5 pb-5 text-sm">
+              <li className="flex gap-3"><Icon name="MapPin" className="mt-0.5 size-4 shrink-0 text-muted" /><span className="text-ink">{b.address}<span className="block text-xs text-muted">{district.name}, {city.name}</span></span></li>
+              <li className="flex gap-3"><Icon name="Phone" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={`tel:${b.phone.replace(/\s/g, "")}`} className="font-medium text-ink hover:text-brand">{b.phone}</a></li>
+              <li className="flex gap-3"><Icon name="Mail" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={`mailto:${b.email}`} className="truncate text-ink hover:text-brand">{b.email}</a></li>
+              {b.website && <li className="flex gap-3"><Icon name="Globe" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={b.website} rel="nofollow noopener" target="_blank" className="truncate text-brand hover:underline">{b.website.replace(/^https?:\/\//, "")}</a></li>}
+            </ul>
+          </Card>
+          {r.areas.length > 0 && (
+            <Card>
+              <CardHeader title="Hizmet bölgeleri" icon="Map" />
+              <ul className="flex flex-wrap gap-2 px-5 pb-5 text-sm">{r.areas.map((a, i) => <li key={i} className="rounded-full bg-powder-50 px-3 py-1">{a.district ? `${a.district}, ` : ""}{a.city}</li>)}</ul>
+            </Card>
+          )}
           <details className="rounded-2xl px-1 text-sm text-muted">
             <summary className="cursor-pointer text-xs font-semibold hover:text-brand">Bu işletmeyle ilgili bir sorun bildir</summary>
             {viewer ? (
@@ -304,7 +354,11 @@ export default async function BusinessProfile({ params }: P) {
               <p className="mt-2">Bildirim göndermek için <Link href={`/giris?next=/firma/${b.slug}`} className="font-semibold text-brand">giriş yapın</Link>.</p>
             )}
           </details>
-        </div>
+        </aside>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+        <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`} variant="outline" className="flex-1"><Icon name="Phone" className="size-4" />Ara</ButtonLink>
+        <ButtonLink href="#teklif-al" className="flex-1"><Icon name="Send" className="size-4" />Teklif al</ButtonLink>
       </div>
     </div>
   );

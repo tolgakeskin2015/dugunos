@@ -10,10 +10,18 @@ import { Icon } from "@/components/ui/icon";
 import { formatTRY } from "@/lib/money";
 import { PACKAGE_TIERS } from "@/lib/catalog";
 import { currentPriceRow, fieldText, formatMoney, formatRange, getKind } from "@/lib/package-kinds";
-import { getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
+import { getOwnPackagePreview, getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
+import { getViewer } from "@/server/authz";
 
 type P = { params: Promise<{ id: string }> };
-const load = cache((id: string) => getPublicPackage(id));
+/** Yayındaki paket herkese; taslak/yayından alınmış paket yalnızca işletmenin kendi üyelerine önizleme olarak açılır. */
+const load = cache(async (id: string) => {
+  const pub = await getPublicPackage(id);
+  if (pub) return { ...pub, preview: null as null | string };
+  const viewer = await getViewer();
+  const own = viewer ? await getOwnPackagePreview(id, viewer.id) : null;
+  return own ? { ...own, preview: own.status } : null;
+});
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = await load((await params).id);
@@ -24,7 +32,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     description: (p.description ?? `${p.businessName} (${p.city}) ${getKind(p.kind).label.toLocaleLowerCase("tr")} paketi${price}.`).slice(0, 160),
     alternates: { canonical: `/paketler/${p.id}` },
     openGraph: p.cover ? { images: [`/api/v1/media/${p.cover}`] } : undefined,
-    robots: p.isDemo ? { index: false } : undefined,
+    robots: p.isDemo || p.preview ? { index: false } : undefined,
   };
 }
 
@@ -62,6 +70,13 @@ export default async function PackagePage({ params }: P) {
   return (
     <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Evlilik Paketleri", href: "/paketler" }, { label: p.name }]} />
+
+      {p.preview && (
+        <div className="flex flex-col gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2"><Icon name="Eye" className="mt-0.5 size-4 shrink-0" /><span><strong>Önizleme:</strong> Bu paket {p.preview === "active" ? "henüz herkese açık değil (işletmeniz onay bekliyor)" : "şu an yayında değil"}. Bu sayfayı yalnızca işletmenizin ekibi görüyor.</span></p>
+          <Link href={`/isletme/urunler?sekme=paketler`} className="shrink-0 rounded-full bg-plum px-4 py-1.5 text-center text-xs font-semibold text-white hover:bg-plum-800">Paketlerime dön ve yayına al</Link>
+        </div>
+      )}
 
       <header className="space-y-2">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1 text-xs font-semibold text-plum"><Icon name={kind.icon} className="size-3.5" />{p.kind ? kind.label : "Paket"}{p.tier ? ` · ${PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? ""}` : ""}</p>

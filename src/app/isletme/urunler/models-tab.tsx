@@ -109,7 +109,7 @@ export async function ModelsTab({ businessId, categories, canManage, canPublish,
                   {canManage && (
                     <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
                       <Link href={`${BACK}&model=${r.id}`} className="inline-flex items-center gap-1 rounded-full bg-plum px-3 py-1 text-xs font-semibold text-white hover:bg-plum-800"><Icon name="Pencil" className="size-3.5" />Düzenle</Link>
-                      {r.status === "active" ? <Btn id={r.id} op="paused" label="Yayından al" /> : canPublish && <Btn id={r.id} op="active" label="Yayına al" />}
+                      {r.status === "active" ? <Btn id={r.id} op="paused" label="Yayından kaldır" /> : canPublish && <Btn id={r.id} op="active" label="Yayına al" />}
                       {r.status === "active" && <Link href={`/modeller/${r.id}`} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"><Icon name="ExternalLink" className="size-3.5" />Önizle</Link>}
                       <span className="ml-auto"><Btn id={r.id} op="delete" label="Modeli sil" tone="danger" /></span>
                     </div>
