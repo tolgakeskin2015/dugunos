@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { todayISO } from "@/lib/dates";
@@ -15,7 +15,7 @@ const liveConds = (today: string) => [
 ];
 
 /** Yayındaki kampanyalar: onaylı işletme, tarih aralığı içinde, aktif. Yakında bitenler önce. */
-export async function listLiveDeals(f: { cityId?: number; categoryId?: string; limit?: number } = {}) {
+export async function listLiveDeals(f: { cityId?: number; categoryId?: string; categoryIds?: string[]; limit?: number } = {}) {
   const today = todayISO();
   return db
     .select({
@@ -32,7 +32,7 @@ export async function listLiveDeals(f: { cityId?: number; categoryId?: string; l
     .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
     .innerJoin(s.districts, eq(s.districts.id, s.businesses.districtId))
     .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
-    .where(and(...liveConds(today), f.cityId ? eq(s.businesses.cityId, f.cityId) : undefined, f.categoryId ? eq(s.businesses.primaryCategoryId, f.categoryId) : undefined))
+    .where(and(...liveConds(today), f.cityId ? eq(s.businesses.cityId, f.cityId) : undefined, f.categoryId ? eq(s.businesses.primaryCategoryId, f.categoryId) : undefined, f.categoryIds?.length ? inArray(s.businesses.primaryCategoryId, f.categoryIds) : undefined))
     .orderBy(asc(s.businessDeals.validUntil), desc(s.businessDeals.createdAt))
     .limit(f.limit ?? 60);
 }

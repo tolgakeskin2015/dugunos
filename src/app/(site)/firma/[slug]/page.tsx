@@ -215,7 +215,7 @@ export default async function BusinessProfile({ params }: P) {
               <p className="border-t border-line px-5 py-3 text-xs text-muted">İki işletme de karşılıklı onay verdiğinde listelenir. Ücretli öne çıkarma değildir.</p>
             </Card>
           )}
-          <Card>
+          <Card id="yorumlar">
             <CardHeader title="Değerlendirmeler" icon="Star" />
             {r.reviews.length === 0 || !r.summary ? (
               <EmptyState compact icon="Star" title="Henüz değerlendirme yok" text="DüğünOS'ta yalnızca hizmeti gerçekten alan ve rezervasyonunu kendi hesabından onaylayan çiftler değerlendirme yazabilir." />

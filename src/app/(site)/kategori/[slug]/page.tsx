@@ -7,6 +7,15 @@ import { loadListing } from "@/server/queries/listing";
 import { guidesForCategory } from "@/content/rehber";
 import { GuideGrid } from "@/components/public/guide";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
+import { kategoriYerel } from "@/content/yerel";
+import { modellerForCategory, modellerFor } from "@/content/modeller";
+import { CategoryArticle, FaqSection, PriceBlock } from "@/components/public/geo-seo-blocks";
+import { CategoryDeals, CategoryReviews, ModelTeaser, OfferedModels } from "@/components/public/model-guide";
+import { categoryFaq } from "@/lib/geo-faq";
+import { priceStats } from "@/lib/price-stats";
+import { todayISO } from "@/lib/dates";
+import { listLiveDeals } from "@/server/queries/deals";
+import { categoryReviews, nationalPriceRows, offeredCounts } from "@/server/queries/kategori-icerik";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ il?: string }> };
 
@@ -33,6 +42,19 @@ export default async function CategoryPage({ params, searchParams }: P) {
   const [l, cities] = await Promise.all([loadListing(slug), getCities()]);
   if (!l) notFound();
   const guides = guidesForCategory([l.category.slug, ...(l.parent ? [l.parent.slug] : []), ...l.siblings.map((c) => c.slug)]);
+  // Liste ile aynı kapsam: ana kategoride kendisi + alt kategoriler, alt kategoride yalnızca kendisi
+  const ids = l.parent ? [l.category.id] : [l.category.id, ...l.siblings.map((c) => c.id)];
+  const idsKey = ids.join(",");
+  const [priceRowsAll, deals, reviews, offered] = await Promise.all([nationalPriceRows(idsKey), listLiveDeals({ categoryIds: ids, limit: 3 }), categoryReviews(idsKey, 3), offeredCounts(idsKey)]);
+  const prices = priceStats(priceRowsAll);
+  const yerel = kategoriYerel(l.category.slug, l.parent?.slug);
+  const baslik = yerel?.baslik ?? l.category.name;
+  const modelGuides = modellerForCategory(l.category.slug, l.parent ? [] : l.siblings.map((c) => c.slug));
+  const own = modellerFor(l.category.slug);
+  const realCount = l.businesses.filter((b) => !b.isDemo).length;
+  const faq = yerel
+    ? [...categoryFaq({ place: "Türkiye", title: baslik, firmCount: realCount, prices, priceFactors: yerel.fiyat, extra: yerel.sss }).map((f) => ({ s: f.s.replace(/^Türkiye (.)/, (_, ch: string) => ch.toLocaleUpperCase("tr")), c: f.c.replaceAll("Türkiye bölgesine", "Türkiye geneline").replaceAll("Türkiye bölgesinde", "Türkiye genelinde").replaceAll("Türkiye için", "Türkiye geneli için") })), ...(own?.sss ?? [])]
+    : (own?.sss ?? []);
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: "Kategoriler", href: "/kategoriler" }, ...(l.parent ? [{ label: l.parent.name, href: `/kategori/${l.parent.slug}` }] : []), { label: l.category.name }]} />
@@ -57,6 +79,12 @@ export default async function CategoryPage({ params, searchParams }: P) {
         </ul>
       )}
       <BusinessGrid items={l.businesses} emptyTitle={`${l.category.name} kategorisindeki ilk işletmeler yolda`} emptyText="Yalnızca belgeleri doğrulanmış işletmeleri listeleriz. İhtiyacınızı ücretsiz planınıza ekleyin; uygun işletmeler katıldığında haberdar olun." />
+      <CategoryDeals title={`${l.category.name} kampanyaları`} deals={deals} today={todayISO()} moreHref={`/kampanyalar?kategori=${l.category.slug}`} />
+      {modelGuides.map((k) => <ModelTeaser key={k.kategori} k={k} />)}
+      {own && <OfferedModels k={own} counts={offered.counts} total={offered.total} />}
+      <PriceBlock place="Türkiye geneli" title={baslik} stats={prices} />
+      {yerel && <CategoryArticle c={yerel} place="" yer="Türkiye" />}
+      <CategoryReviews title={`${l.category.name} için çift yorumları`} items={reviews} />
       {guides.length > 0 && (
         <section aria-labelledby="kategori-rehber" className="space-y-4 pt-4">
           <div className="flex items-end justify-between gap-4">
@@ -66,6 +94,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
           <GuideGrid items={guides} />
         </section>
       )}
+      <FaqSection title={`${baslik} hakkında sık sorulan sorular`} items={faq} />
     </div>
   );
 }
