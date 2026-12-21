@@ -6,6 +6,8 @@ import { registerBusiness } from "@/server/actions/auth";
 import { FileInput } from "@/components/ui/file-input";
 import { directUploadsEnabled } from "@/server/storage";
 import { getCategoryTree, getCities } from "@/server/queries/public";
+import { isInviteCode } from "@/lib/vendor-invite";
+import { loadInvite } from "@/server/vendor-invites";
 
 export const metadata = { title: "İşletme Kaydı" };
 // Kategori/il listesi ve yükleme yöntemi canlı ayarlardan gelir; derleme anında dondurulmaz.
@@ -22,8 +24,12 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   );
 }
 
-export default async function BusinessRegister() {
-  const [cities, tree] = await Promise.all([getCities(), getCategoryTree()]);
+export default async function BusinessRegister({ searchParams }: { searchParams: Promise<{ davet?: string }> }) {
+  const { davet } = await searchParams;
+  const [cities, tree, loaded] = await Promise.all([getCities(), getCategoryTree(), davet && isInviteCode(davet) ? loadInvite(davet) : null]);
+  // Davet bağlantısından gelindiyse bilinen bilgiler forma önceden yazılır
+  const inv = loaded && !loaded.invite.registeredAt ? loaded.invite : null;
+  const [first, ...rest] = (inv?.contactName ?? "").split(" ");
   return (
     <>
       <p className="text-sm font-semibold text-brand">İşletme sahibiyim</p>
@@ -31,19 +37,25 @@ export default async function BusinessRegister() {
       <p className="mt-2 text-muted">
         Kayıt ücretsizdir. Başvurunuz DüğünOS ekibi tarafından belgeleriyle incelenir; onaylandıktan sonra işletmeniz <strong>doğrulanmış işletme</strong> olarak pazaryerinde yayımlanır. Bu sürede yönetim panelinizi kullanabilirsiniz.
       </p>
+      {inv && (
+        <p className="mt-4 rounded-2xl border border-brand/20 bg-powder/60 px-4 py-3 text-sm text-plum">
+          <strong>{inv.businessName}</strong> için gönderilen davetle kayıt oluyorsunuz. Bildiğimiz bilgileri sizin için doldurduk, kontrol edip eksikleri tamamlayın.
+        </p>
+      )}
       <ActionForm action={registerBusiness} className="mt-8 space-y-5">
+        {inv && <input type="hidden" name="inviteCode" value={inv.code} />}
         <FormAlert />
         <Section n={1} title="Yetkili kişi ve giriş bilgileri">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Yetkili adı" name="firstName">
-              <Input name="firstName" autoComplete="given-name" required />
+              <Input name="firstName" autoComplete="given-name" defaultValue={first || undefined} required />
             </Field>
             <Field label="Yetkili soyadı" name="lastName">
-              <Input name="lastName" autoComplete="family-name" required />
+              <Input name="lastName" autoComplete="family-name" defaultValue={rest.join(" ") || undefined} required />
             </Field>
           </div>
           <Field label="Giriş e-postası" name="email">
-            <Input name="email" type="email" autoComplete="email" required />
+            <Input name="email" type="email" autoComplete="email" defaultValue={inv?.email ?? undefined} required />
           </Field>
           <Field label="Şifre" name="password" hint="(en az 10 karakter, harf ve rakam)">
             <Input name="password" type="password" autoComplete="new-password" required />
@@ -55,7 +67,7 @@ export default async function BusinessRegister() {
             <Input name="legalName" required />
           </Field>
           <Field label="Pazaryerinde görünecek ad" name="displayName">
-            <Input name="displayName" placeholder="Örn. Zeynep Düğün Salonu" required />
+            <Input name="displayName" placeholder="Örn. Zeynep Düğün Salonu" defaultValue={inv?.businessName} required />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Vergi dairesi" name="taxOffice">
@@ -65,14 +77,14 @@ export default async function BusinessRegister() {
               <Input name="taxNumber" inputMode="numeric" maxLength={11} required />
             </Field>
             <Field label="Firma telefonu" name="phone">
-              <Input name="phone" type="tel" placeholder="0 2xx xxx xx xx" required />
+              <Input name="phone" type="tel" placeholder="0 2xx xxx xx xx" defaultValue={inv?.phone ?? undefined} required />
             </Field>
             <Field label="Firma e-postası" name="businessEmail">
-              <Input name="businessEmail" type="email" required />
+              <Input name="businessEmail" type="email" defaultValue={inv?.email ?? undefined} required />
             </Field>
           </div>
           <Field label="Sektör" name="categoryId">
-            <Select name="categoryId" required defaultValue="">
+            <Select name="categoryId" required defaultValue={inv?.categoryId ?? ""}>
               <option value="" disabled>
                 Sektör seçin
               </option>
@@ -91,7 +103,7 @@ export default async function BusinessRegister() {
 
         <Section n={3} title="Adres ve hizmet bölgeleri">
           <div className="grid gap-4 sm:grid-cols-2">
-            <CityDistrictFields cities={cities} required selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
+            <CityDistrictFields cities={cities} defaultCity={inv?.cityId ?? undefined} defaultDistrict={inv?.districtId ?? undefined} required selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
           </div>
           <Field label="Firma adresi" name="address">
             <Input name="address" autoComplete="street-address" required />

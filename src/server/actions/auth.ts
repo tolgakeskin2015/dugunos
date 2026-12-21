@@ -16,6 +16,7 @@ import { requestMeta } from "@/lib/request";
 import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
 import { sendMail } from "@/server/mail";
+import { markInviteRegistered } from "@/server/vendor-invites";
 import { sendVerificationEmail } from "@/server/email-verification";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { panelHref } from "@/lib/nav";
@@ -162,6 +163,9 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
     if (plan) await tx.insert(s.subscriptions).values({ planId: plan.id, businessId: b.id, period: "free" });
     return { user: u, business: b };
   });
+  // Davet bağlantısıyla gelen firma: davet "kaydoldu" olur (transaction dışında; Workers'ta tek bağlantı var)
+  const inviteCode = String(fd.get("inviteCode") ?? "").slice(0, 16) || null;
+  await markInviteRegistered(inviteCode, business.id, d.businessEmail).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
 
   try {
     for (const f of licenseFiles) {
