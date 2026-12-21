@@ -13,6 +13,7 @@ import { parseTRYToKurus } from "@/lib/money";
 import { audit } from "@/lib/audit";
 import { ACTIVE_BUSINESS_COOKIE, AuthzError, assertBusiness, getViewer } from "@/server/authz";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
+import { notify } from "@/server/notify";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError || e instanceof UploadError) return { error: e.message };
@@ -288,10 +289,27 @@ export async function addAppointment(_: ActionState, fd: FormData): Promise<Acti
 export async function addBusinessTask(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await assertBusiness();
-    const parsed = z.object({ title: z.string().trim().min(2, "Görev girin.").max(200), date: isoDate.or(z.literal("")), time: hhmm.or(z.literal("")) }).safeParse(Object.fromEntries(fd));
+    const parsed = z
+      .object({
+        title: z.string().trim().min(2, "Görev girin.").max(200),
+        date: isoDate.or(z.literal("")),
+        time: hhmm.or(z.literal("")),
+        assignee: z.string().uuid().or(z.literal("")).default(""),
+        reservationId: z.string().uuid().or(z.literal("")).default(""),
+      })
+      .safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const d = parsed.data;
-    await db.insert(s.businessTasks).values({ businessId: ctx.businessId, title: d.title, dueAt: d.date ? at(d.date, d.time || "09:00") : null, createdBy: ctx.viewer.id });
+    if (d.assignee) {
+      const [m] = await db.select({ id: s.businessMembers.id }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, ctx.businessId), eq(s.businessMembers.userId, d.assignee)));
+      if (!m) return { fieldErrors: { assignee: "Bu kişi ekibinizde değil." } };
+    }
+    if (d.reservationId) {
+      const [r] = await db.select({ id: s.reservations.id }).from(s.reservations).where(and(eq(s.reservations.id, d.reservationId), eq(s.reservations.businessId, ctx.businessId)));
+      if (!r) return { fieldErrors: { reservationId: "Rezervasyon bulunamadı." } };
+    }
+    await db.insert(s.businessTasks).values({ businessId: ctx.businessId, title: d.title, dueAt: d.date ? at(d.date, d.time || "09:00") : null, createdBy: ctx.viewer.id, assigneeUserId: d.assignee || null, reservationId: d.reservationId || null });
+    if (d.assignee && d.assignee !== ctx.viewer.id) await notify(d.assignee, { type: "task_assigned", title: `Size yeni görev atandı: ${d.title}`, link: "/isletme/operasyon" }).catch(() => undefined);
     revalidatePath("/isletme", "layout");
     return { ok: true };
   } catch (e) {

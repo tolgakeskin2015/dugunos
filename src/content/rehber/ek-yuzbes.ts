@@ -64,7 +64,7 @@ DJ, canlı müzik, fotoğrafçı ve video çekimi çoğu zaman ayrı hizmetlerdi
 
 ## Ne zaman teklif almalı?
 
-Nişan tarihi netleştikten hemen sonra birkaç firmadan teklif almak, karşılaştırma için zaman kazandırır. Yoğun sezonda iyi firmaların takvimi erken dolabilir. Teklifleri aynı kapsamla istemek, karşılaştırmayı adil kılar. Platformumuzdaki teklif toplama özelliği Faz 2'de gelecek; şimdilik firmalarla doğrudan iletişime geçebilirsiniz.
+Nişan tarihi netleştikten hemen sonra birkaç firmadan teklif almak, karşılaştırma için zaman kazandırır. Yoğun sezonda iyi firmaların takvimi erken dolabilir. Teklifleri aynı kapsamla istemek, karşılaştırmayı adil kılar. DüğünOS'ta tek talep oluşturup birden fazla firmadan [teklif toplayabilir](/panel/teklifler) ve teklifleri yan yana karşılaştırabilirsiniz.
 
 ## Tasarruf ipuçları
 

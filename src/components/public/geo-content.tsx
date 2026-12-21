@@ -86,7 +86,7 @@ export function CategorySummary({ tree, counts, base }: { tree: TreeNode[]; coun
             <Link href={`${base}/${p.slug}`} className="flex items-center gap-3 font-semibold hover:text-brand">
               <Icon name={p.icon ?? "Tag"} className="size-5 text-brand" />
               <span className="flex-1">{p.name}</span>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${n > 0 ? "bg-green-50 text-success" : "bg-stone-100 text-stone-500"}`}>{n > 0 ? `${n} işletme` : "Yakında"}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${n > 0 ? "bg-green-50 text-success" : "bg-stone-100 text-stone-500"}`}>{n > 0 ? `${n} işletme` : "İşletme bekleniyor"}</span>
             </Link>
             <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
               {p.children.map((c) => <li key={c.id}><Link href={`${base}/${c.slug}`} className="hover:text-brand">{c.name}</Link></li>)}

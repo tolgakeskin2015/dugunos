@@ -281,7 +281,7 @@ Mağazadan alınan ürünlerde iade ve değişim koşulları satıcıya göre de
 
 Satın aldıklarınızı çeyiz listenize işlerken fatura ve garanti bilgisini de not edin: [Çeyiz listesi](/rehber/ceyiz-listesi)
 
-> **Not:** Çeyiz listesini ve belgeleri birlikte takip edebileceğiniz araç Faz 3'te eklenecek.`,
+> **Not:** Çeyiz listesini DüğünOS'taki [Çeyiz Listesi](/panel/ceyiz), belgeleri ise [Belgeler](/panel/belgeler) bölümünde ücretsiz takip edebilirsiniz.`,
     faq: [
       { q: "Çeyiz ürünlerinin faturası saklanmalı mı?", a: "Evet, fatura garanti başvurusu, iade, değişim ve olası şikâyetlerde genellikle istenen temel belgedir." },
       { q: "Garanti süresi ne zaman başlar?", a: "Ürüne ve satıcıya göre fatura tarihinden ya da kurulumdan başlayabilir; satın alırken sormak ve yazılı koşulları kontrol etmek gerekir." },

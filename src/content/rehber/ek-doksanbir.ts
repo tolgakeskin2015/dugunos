@@ -378,7 +378,7 @@ Yazıyı, yazı tipini ve rengini sipariş verirken yazılı olarak iletin ve te
     excerpt: "Çeyizde ürünlerden kaçar adet alınacağını belirlemek için rehber.",
     body: `Çeyiz hazırlarken en sık sorulan sorulardan biri "Kaç tane almalıyım?" sorusudur. Geçmişte çeyizler yıllarca yetecek kadar bol hazırlanırdı; bugün ise evlerin küçülmesi ve alışkanlıkların değişmesiyle ihtiyaç kadar almak öne çıkıyor. Bu rehber kesin rakamlar yerine, kendi ihtiyacınızı belirlemeniz için bir yöntem sunar. Tam liste için: [Çeyiz listesi](/rehber/ceyiz-listesi)
 
-> **Not:** Kişiselleştirilmiş çeyiz listesi aracı yol haritamızda yer alıyor (Faz 3) ve henüz kullanıma açık değil.
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.
 
 ## Adet belirlerken sorulacak sorular
 

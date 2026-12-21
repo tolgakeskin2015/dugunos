@@ -327,7 +327,7 @@ Elektronik ve beyaz eşyalarda fatura ve garanti belgesi, ileride sorun çıktı
 
 Çeyizin yeni eve taşınması ve yerleştirilmesi beklenenden uzun sürer. **Öneri:** Taşımayı düğünden önce planlayın: [Çeyiz paketleme ve taşıma](/rehber/ceyiz-paketleme-ve-tasima)
 
-> **Not:** DüğünOS'ta çeyiz listesi aracı henüz yapım aşamasındadır (Faz 3). Şimdilik bu rehberdeki listeleri kendi kontrol listeniz olarak kullanabilirsiniz.
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.
 
 ## Kısa özet
 

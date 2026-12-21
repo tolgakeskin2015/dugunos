@@ -140,8 +140,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             <Icon name="Info" className="size-4 text-brand" /> Planınız nasıl oluşturulur?
           </p>
           <p className="mt-1 text-muted">
-            Bu sürümde planlama adımları ve bütçe dağılımı, yanıtlarınıza göre kural tabanlı olarak oluşturulur. Kategori bütçeleri <strong>tahmini oransal dağılımdır</strong>, gerçek işletme fiyatı değildir. Gerçek fiyatlarla
-            çalışan yapay zekâ evlilik danışmanı Faz 4&apos;te devreye alınacaktır. Hiçbir rezervasyon, satın alma veya ödeme onayınız olmadan yapılmaz.
+            Bu sürümde planlama adımları ve bütçe dağılımı, yanıtlarınıza göre kural tabanlı olarak oluşturulur. Kategori bütçeleri <strong>tahmini oransal dağılımdır</strong>, gerçek işletme fiyatı değildir. Gerçek fiyatları
+            işletmelerden teklif isteyerek alırsınız. Hiçbir rezervasyon, satın alma veya ödeme onayınız olmadan yapılmaz.
           </p>
         </div>
         <SubmitButton size="lg" className="w-full" pendingText="Planınız hazırlanıyor…">

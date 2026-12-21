@@ -4,8 +4,8 @@ import { formatTRY } from "./money";
 type Summary = ReturnType<typeof summarizeBudget>;
 
 /**
- * Kural tabanlı öneriler (Faz 1). Yalnızca kullanıcının kendi verisinden türetilir, fiyat uydurmaz.
- * Faz 4'te sağlayıcıdan bağımsız yapay zekâ katmanı bu önerileri zenginleştirecek.
+ * Kural tabanlı öneriler. Yalnızca kullanıcının kendi verisinden türetilir, fiyat uydurmaz.
+ * Yapay zekâ anahtarı tanımlıysa asistan bu önerileri zenginleştirir.
  */
 export function buildSuggestions(input: { summary: Summary; overdueTasks: number; hasDate: boolean; partnerCount: number; guestCount: number; plannedGuests: number | null }) {
   const out: { text: string; href: string; tone: "warning" | "info" }[] = [];

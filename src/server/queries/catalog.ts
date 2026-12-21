@@ -1,0 +1,81 @@
+import "server-only";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { packageTotal } from "@/lib/catalog";
+import { isDemoEnv } from "@/lib/env";
+
+export type PublicPackage = {
+  id: string;
+  name: string;
+  tier: string | null;
+  description: string | null;
+  isDemo: boolean;
+  businessName: string;
+  businessSlug: string;
+  city: string;
+  category: string;
+  total: number;
+  hasUnpriced: boolean;
+  items: { description: string; amount: number | null }[];
+};
+
+/**
+ * Yayındaki paketler: yalnızca onaylı işletmelerin "active" paketleri; demo paketler yalnızca demo ortamında.
+ * businessId verilirse o işletmenin paketleri (firma profili).
+ */
+export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; limit?: number } = {}): Promise<PublicPackage[]> {
+  const rows = await db
+    .select({ p: s.packages, businessName: s.businesses.displayName, businessSlug: s.businesses.slug, city: s.cities.name, category: s.categories.name })
+    .from(s.packages)
+    .innerJoin(s.businesses, eq(s.businesses.id, s.packages.ownerBusinessId))
+    .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
+    .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
+    .where(
+      and(
+        eq(s.packages.status, "active"),
+        eq(s.businesses.status, "approved"),
+        isDemoEnv ? undefined : eq(s.packages.isDemo, false),
+        opts.businessId ? eq(s.packages.ownerBusinessId, opts.businessId) : undefined,
+        opts.cityId ? eq(s.businesses.cityId, opts.cityId) : undefined,
+        opts.tier ? eq(s.packages.tier, opts.tier) : undefined,
+      ),
+    )
+    .orderBy(desc(s.packages.updatedAt))
+    .limit(opts.limit ?? 60);
+  if (!rows.length) return [];
+  const items = await db
+    .select({ packageId: s.packageItems.packageId, description: s.packageItems.description, amount: s.packageItems.amount })
+    .from(s.packageItems)
+    .where(inArray(s.packageItems.packageId, rows.map((r) => r.p.id)))
+    .orderBy(asc(s.packageItems.sortOrder));
+  return rows.map((r) => {
+    const its = items.filter((i) => i.packageId === r.p.id).map((i) => ({ description: i.description ?? "", amount: i.amount }));
+    return { id: r.p.id, name: r.p.name, tier: r.p.tier, description: r.p.description, isDemo: r.p.isDemo, businessName: r.businessName, businessSlug: r.businessSlug, city: r.city, category: r.category, items: its, ...packageTotal(its) };
+  });
+}
+
+/** Firma profilinde gösterilen yayındaki hizmetler. */
+export async function listPublicServices(businessId: string) {
+  return db
+    .select({ id: s.services.id, name: s.services.name, description: s.services.description, pricingModel: s.services.pricingModel, basePrice: s.services.basePrice, minGuests: s.services.minGuests, maxGuests: s.services.maxGuests, priceRules: s.services.priceRules, category: s.categories.name })
+    .from(s.services)
+    .innerJoin(s.categories, eq(s.categories.id, s.services.categoryId))
+    .where(and(eq(s.services.businessId, businessId), eq(s.services.status, "active"), isDemoEnv ? undefined : eq(s.services.isDemo, false)))
+    .orderBy(asc(s.services.name))
+    .limit(40);
+}
+
+/**
+ * Yönetici tarafından yayından kaldırılmış ve işletmenin henüz düzenleyip yeniden göndermediği kayıtlar.
+ * Son denetim kaydı "moderate_pause" olan kimlikleri döner (ayrı sütun gerektirmez; denetim kaydından okunur).
+ */
+export async function moderationHeldIds(kind: "package" | "service", ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await db
+    .selectDistinctOn([s.auditLogs.entityId], { id: s.auditLogs.entityId, action: s.auditLogs.action })
+    .from(s.auditLogs)
+    .where(and(eq(s.auditLogs.entityType, kind), inArray(s.auditLogs.entityId, ids), inArray(s.auditLogs.action, [`${kind}.moderate_pause`, `${kind}.moderate_restore`, `${kind}.resubmit`])))
+    .orderBy(s.auditLogs.entityId, desc(s.auditLogs.createdAt));
+  return new Set(rows.filter((r) => r.action === `${kind}.moderate_pause` && r.id).map((r) => r.id!));
+}

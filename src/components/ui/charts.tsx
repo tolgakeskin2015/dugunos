@@ -73,3 +73,25 @@ export function AreaChart({ data, height = 170, format }: { data: { label: strin
     </svg>
   );
 }
+
+/** Dikey çubuk grafik (aylık sayılar). Boşsa açıklama metni gösterilir. */
+export function BarChart({ data, height = 160, format = (v) => String(v), empty, tone = "brand" }: { data: { label: string; value: number }[]; height?: number; format?: (v: number) => string; empty: string; tone?: "brand" | "plum" }) {
+  if (data.every((d) => d.value === 0))
+    return (
+      <div className="grid place-items-center rounded-xl border border-dashed border-line px-4 text-center text-sm text-muted" style={{ height }}>
+        <span>{empty}</span>
+      </div>
+    );
+  const max = Math.max(...data.map((d) => d.value), 1);
+  return (
+    <div className="flex items-end gap-1.5" style={{ height }} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(", ")}>
+      {data.map((d) => (
+        <div key={d.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+          <span className="text-[10px] font-semibold text-ink">{d.value ? format(d.value) : ""}</span>
+          <span className={`w-full rounded-t-md ${tone === "plum" ? "bg-plum" : "bg-brand"}`} style={{ height: `${Math.max((d.value / max) * 100, d.value ? 4 : 0)}%`, minHeight: d.value ? 3 : 0 }} />
+          <span className="text-[10px] text-muted">{d.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}

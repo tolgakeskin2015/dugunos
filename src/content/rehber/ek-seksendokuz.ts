@@ -334,7 +334,7 @@ Kına masraflarınızı düğün bütçenizle birlikte takip etmek için ücrets
     excerpt: "Çeyizi bütçeyi zorlamadan, önceliklere göre planlama rehberi.",
     body: `Çeyiz hazırlığı, düğün masraflarının en büyük kalemlerinden biri olabilir. Her şeyi bir anda almaya çalışmak hem bütçeyi zorlar hem de ihtiyaç duyulmayan eşyaların birikmesine yol açar. Planlı bir çeyiz, yeni evinizde gerçekten kullanacağınız eşyalara odaklanmanızı sağlar. Kapsamlı liste için: [Çeyiz listesi](/rehber/ceyiz-listesi)
 
-> **Not:** Kişiselleştirilmiş çeyiz listesi aracı yol haritamızda yer alıyor (Faz 3) ve henüz kullanıma açık değil. Şimdilik rehberlerimizdeki listeleri kullanabilirsiniz.
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.
 
 ## Önce ihtiyaçları belirleyin
 
@@ -381,7 +381,7 @@ Her gün kullanılacak ürünlerde (yatak, tencere, nevresim) kaliteye yatırım
     faq: [
       { q: "Çeyizde önce ne alınmalı?", a: "Temel beyaz eşya, yatak ve yatak odası tekstili, temel mutfak eşyaları, banyo tekstili ve temizlik malzemeleri öncelikli alınması gerekenlerdir." },
       { q: "Çeyizde nasıl tasarruf edilir?", a: "İhtiyaçları önceden belirlemek, indirim dönemlerini takip etmek, az kullanılacak ürünleri sonraya bırakmak ve bazı eşyaları hediye listesine eklemek tasarruf sağlar." },
-      { q: "Çeyiz listesi aracı var mı?", a: "Kişiselleştirilmiş çeyiz listesi aracı yol haritamızda (Faz 3) yer alıyor ve henüz kullanıma açık değil; şimdilik rehberlerimizdeki listeleri kullanabilirsiniz." },
+      { q: "Çeyiz listesi aracı var mı?", a: "Evet. DüğünOS'taki ücretsiz Çeyiz Listesi aracıyla (Çift Paneli → Çeyiz Listesi) alınanları, bütçeyi ve eksikleri takip edebilirsiniz." },
     ],
     services: [
       { label: "Çeyiz", href: "/kategori/ceyiz" },

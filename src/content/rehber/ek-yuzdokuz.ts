@@ -210,7 +210,7 @@ Hemen kullanmayacağınız hediyeleri kutularıyla, etiketleyerek ve kuru bir ye
     excerpt: "Yeni evin salonunu ve oturma odasını kurarken gerekenlerin düzenli listesi.",
     body: `Salon, yeni evin hem misafir ağırlanan hem de günlük yaşamın geçtiği merkezidir. Bu yüzden salon için yapılan alışveriş, çeyiz bütçesinin önemli bir bölümünü oluşturur. Bu listeyi kendi evinize ve ihtiyacınıza göre uyarlayabilirsiniz. Diğer odalar için: [Mutfak çeyiz listesi](/rehber/mutfak-ceyiz-listesi), [Yatak odası çeyiz listesi](/rehber/yatak-odasi-ceyiz-listesi), [Banyo çeyiz listesi](/rehber/banyo-ceyiz-listesi)
 
-> **Not:** Platformumuzdaki interaktif çeyiz listesi aracı Faz 3'te gelecek. Şimdilik bu listeyi kendi notlarınıza aktarabilirsiniz.
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.
 
 ## Mobilya
 

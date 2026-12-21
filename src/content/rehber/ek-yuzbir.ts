@@ -51,7 +51,7 @@ Düğünde takılan takıların kime ait olduğu ayrı bir konudur ve çeyiz sen
 
 Çeyiz senedi bazı ailelerde güvensizlik işareti gibi algılanabilir. Bunu bir anlaşmazlık beklentisi değil, düzenli kayıt tutma alışkanlığı olarak anlatmak ve iki ailenin de görüşünü almak, konuyu kırgınlık yaratmadan çözmeye yardımcı olur. Aileler arasındaki iletişim için: [Ailelerin ilk tanışması](/rehber/ailelerin-ilk-tanismasi)
 
-> **Not:** Çeyiz listesini dijital olarak takip edebileceğiniz araç Faz 3'te eklenecek.`,
+> **Not:** Bu listeyi DüğünOS'taki ücretsiz [Çeyiz Listesi](/panel/ceyiz) aracına aktarıp alınanları, bütçeyi ve eksikleri birlikte takip edebilirsiniz.`,
     faq: [
       { q: "Çeyiz senedi nedir?", a: "Gelinin evliliğe getirdiği eşyaların listesinin yazılı olarak kayıt altına alındığı, taraflar ve tanıklarca imzalanan belgedir." },
       { q: "Çeyiz senedi zorunlu mu?", a: "Hayır, zorunlu değildir; bazı yörelerde ve ailelerde yaygın bir gelenektir. Hukuki etkisi için bir avukata danışmanız önerilir." },

@@ -11,7 +11,7 @@ import { toggleBusinessTask } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessDashboard, getBusinessPackages, getBusinessTasks, getCalendarItems, getPartnerships, monthStart } from "@/server/queries/business";
 import { MiniCalendar } from "@/components/business/mini-calendar";
-import { listFollowUps } from "@/server/queries/quotes";
+import { businessInsights } from "@/server/queries/business-assistant";
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev) return null;
@@ -24,13 +24,8 @@ export default async function BusinessOverview() {
   const id = ctx.businessId;
   const m0 = monthStart();
   const m1 = monthStart(new Date(), 1);
-  const [dash, cal, tasks, partners, pkgs, followUps] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), listFollowUps(id)]);
-  // Bugün yapılabilecek, gerçek veriye dayalı işler (AI asistanı gelene kadar kural tabanlı)
-  const nudges = [
-    followUps.length > 0 && { text: `${followUps.length} teklif takip bekliyor`, href: "/isletme/teklifler" },
-    !ctx.business.autoReplyEnabled && { text: "Otomatik karşılamayı açın, yeni talepler beklemesin", href: "/isletme/mesajlar#otomatik-karsilama" },
-    ctx.business.styleTags.length === 0 && { text: "Tarzınızı seçin, stil testinde önerilin", href: "/isletme/ayarlar#tarz" },
-  ].filter(Boolean) as { text: string; href: string }[];
+  const [dash, cal, tasks, partners, pkgs, insights] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), businessInsights(ctx)]);
+  // Bugün yapılabilecek, gerçek veriye dayalı işler (kural tabanlı İşletme Asistanı)
   const todayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
   const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
   const todays = [
@@ -134,25 +129,19 @@ export default async function BusinessOverview() {
         </Card>
 
         <Card className="xl:col-span-3">
-          <CardHeader title="DüğünOS AI Asistanı" icon="Bot" />
+          <CardHeader title="İşletme Asistanı" icon="Sparkles" action={{ label: "Tümü", href: "/isletme/asistan" }} />
           <div className="px-5 pb-5">
-            {nudges.length > 0 && (
-              <ul className="mb-4 space-y-1.5">
-                {nudges.map((n) => (
-                  <li key={n.href}><Link href={n.href} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink hover:border-brand/40 hover:bg-powder-50"><Icon name="ArrowRight" className="size-4 text-brand" />{n.text}</Link></li>
+            {insights.length === 0 ? (
+              <p className="flex items-center gap-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-success"><Icon name="CheckCircle2" className="size-4" />Bugün bekleyen işiniz yok.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {insights.slice(0, 4).map((n) => (
+                  <li key={n.key}><Link href={n.href} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink hover:border-brand/40 hover:bg-powder-50"><Icon name={n.icon} className="size-4 shrink-0 text-brand" />{n.title}</Link></li>
                 ))}
               </ul>
             )}
-            <p className="text-sm text-muted">İşletmeniz için talep analizi, teklif taslağı, doluluk tahmini ve kampanya önerileri.</p>
-            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-              <Icon name="Clock" className="size-3.5" /> Faz 4&apos;te devreye girecek
-            </span>
-            <ul className="mt-3 space-y-1.5 text-sm text-ink">
-              {["Yeni talepleri analiz et", "Fiyat önerisi oluştur (yalnızca sizin fiyatlarınızla)", "Doluluk tahmini yap", "Pazarlama kampanyası öner"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><Icon name="CheckCircle2" className="size-4 text-brand" /> {t}</li>
-              ))}
-            </ul>
-            <ButtonLink href="/isletme/asistan" variant="soft" size="sm" className="mt-4 w-full">Ayrıntılar</ButtonLink>
+            <p className="mt-3 text-xs text-muted">Talepleriniz, tahsilatlarınız ve profilinizden hesaplanır.{insights.length > 4 ? ` ${insights.length - 4} öneri daha var.` : ""}</p>
+            <ButtonLink href="/isletme/asistan" variant="soft" size="sm" className="mt-3 w-full">Asistanı aç</ButtonLink>
           </div>
         </Card>
       </div>
@@ -161,7 +150,7 @@ export default async function BusinessOverview() {
         <Card className="xl:col-span-4">
           <CardHeader title="Aktif Evlilik Paketleriniz" icon="Gift" action={{ label: "Tümünü Gör", href: "/isletme/urunler" }} />
           {pkgs.length === 0 ? (
-            <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Paket yönetimi Faz 2 ile açılacak; paketleriniz pazaryerinde gerçek fiyatlarıyla listelenecek." />
+            <EmptyState compact icon="Package" title="Henüz paketiniz yok" text="Hizmetlerinizi paketleyin; yayınladığınız paketler profilinizde ve Evlilik Paketleri sayfasında gerçek fiyatlarıyla listelenir." action={<ButtonLink href="/isletme/urunler?sekme=paketler" size="sm" variant="outline">Paket oluştur</ButtonLink>} />
           ) : (
             <ul className="grid grid-cols-3 gap-3 px-5 pb-5">
               {pkgs.map((p) => {
@@ -221,7 +210,7 @@ export default async function BusinessOverview() {
         <CardHeader title={<>İş Ortağı Ağı <span className="text-sm font-normal text-muted">(DüğünOS Ekosistemi)</span></>} icon="Network" />
         <div className="grid gap-3 px-5 pb-5 md:grid-cols-[1fr_300px]">
           {partners.length === 0 ? (
-            <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Gelinlikçi, fotoğrafçı, organizasyoncu ve diğer işletmelerle ortaklık kurma özelliği Faz 2–3'te açılacak." />
+            <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Gelinlikçi, fotoğrafçı, organizasyoncu ve diğer işletmelerle ortaklık kurun; aktif ortaklarınız profilinizde görünür." action={<ButtonLink href="/isletme/is-ortaklari" size="sm" variant="outline">İş ortağı bul</ButtonLink>} />
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {partners.map((p) => (

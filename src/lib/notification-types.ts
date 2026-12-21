@@ -10,6 +10,7 @@ export const NOTIFICATION_TYPES: { key: string; label: string; audience: ("coupl
   { key: "new_message", label: "Yeni mesaj", audience: ["couple", "business"] },
   { key: "delivery_delayed", label: "Teslimat gecikmesi", audience: ["couple", "business"] },
   { key: "wedding_day_task", label: "Düğün günü görev bildirimi", audience: ["couple", "business"] },
+  { key: "task_assigned", label: "Bana görev atandığında", audience: ["business"] },
   { key: "invite_accepted", label: "Davet kabul edildi", audience: ["couple"] },
   { key: "guest_rsvp", label: "Misafir katılım yanıtı (LCV)", audience: ["couple"] },
   { key: "guest_photo", label: "Misafirlerden yeni fotoğraf", audience: ["couple"] },
