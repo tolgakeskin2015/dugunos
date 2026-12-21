@@ -76,7 +76,7 @@ export function EventsCard({
               <Field label="Tarih" name="eventDate"><Input name="eventDate" type="date" /></Field>
               <Field label="Saat" name="eventTime"><Input name="eventTime" type="time" /></Field>
               <Field label="Mekân" name="venueName" className="sm:col-span-2"><Input name="venueName" maxLength={200} /></Field>
-              <Field label="Harita bağlantısı" name="mapUrl" className="sm:col-span-2"><Input name="mapUrl" type="url" placeholder="https://maps.app.goo.gl/…" /></Field>
+              <Field label="Harita bağlantısı" name="mapUrl" className="sm:col-span-2"><Input name="mapUrl" type="text" inputMode="url" autoComplete="url" placeholder="https://maps.app.goo.gl/…" /></Field>
               <Field label="Adres" name="venueAddress" className="sm:col-span-4"><Input name="venueAddress" maxLength={500} /></Field>
               <label className="flex items-center gap-2 text-sm sm:col-span-4">
                 <input type="checkbox" name="allGuests" defaultChecked className="accent-brand" />

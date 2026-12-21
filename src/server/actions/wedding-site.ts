@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { withHttps } from "@/lib/url";
 import { cookies } from "next/headers";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -33,7 +34,7 @@ const siteSchema = z.object({
   story: z.string().trim().max(3000).optional(),
   venueName: z.string().trim().max(200).optional(),
   venueAddress: z.string().trim().max(500).optional(),
-  mapUrl: z.string().trim().max(1000).optional(),
+  mapUrl: z.preprocess(withHttps, z.string().max(1000)).optional(),
   theme: z.enum(Object.keys(THEMES) as [keyof typeof THEMES, ...(keyof typeof THEMES)[]]).default("klasik"),
   programme: z.string().max(2000).default(""),
   rsvpDeadline: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarih seçin.").or(z.literal("")).default(""),

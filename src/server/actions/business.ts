@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { withHttps } from "@/lib/url";
 import { cookies } from "next/headers";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -395,7 +396,7 @@ export async function updateBusinessProfile(_: ActionState, fd: FormData): Promi
         description: z.string().trim().max(3000).optional(),
         phone: z.string().trim().min(7, "Telefon girin.").max(32),
         email: z.string().trim().toLowerCase().email("Geçerli e-posta girin."),
-        website: z.string().trim().url("Geçerli adres girin (https://…)").or(z.literal("")).optional(),
+        website: z.preprocess(withHttps, z.string().url("Geçerli bir web adresi girin (ör. ornek.com)").or(z.literal(""))).optional(),
         address: z.string().trim().min(10, "Adres girin.").max(500),
         priceFrom: z.string().trim().max(30).optional(),
         priceUnit: z.enum(["kisi", "paket", "saat", "gun", "adet"]).or(z.literal("")).optional(),
