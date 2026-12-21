@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { SearchPanel } from "@/components/home/search-panel";
+import { HeroShowcase } from "@/components/home/hero-showcase";
 import { formatTRY } from "@/lib/money";
 import { getCities, getHomePackages, getPublicStats, getSiteContent } from "@/server/queries/public";
 
@@ -29,35 +30,10 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ───────── Hero ───────── */}
+      {/* ───────── Hero: hareketli tanıtım ───────── */}
       <section className="relative overflow-hidden bg-gradient-to-b from-powder-50 via-ivory to-ivory">
-        <div aria-hidden className="absolute top-0 right-0 hidden h-[560px] w-[56%] md:block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.imageUrl} alt="" className="h-full w-full object-cover object-center" fetchPriority="high" />
-          <div className="hero-fade absolute inset-0" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ivory to-transparent" />
-        </div>
-        <div className="relative mx-auto max-w-[1400px] px-4 pt-10 pb-8 sm:px-6 lg:px-10 lg:pt-14">
-          <div className="max-w-[720px]">
-            <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.35em] text-brand uppercase">
-              <span className="h-px w-8 bg-brand/50" /> {hero.eyebrow} <span className="h-px w-8 bg-brand/50" />
-            </p>
-            <h1 className="mt-4 font-display text-[42px] leading-[1.08] font-semibold text-plum sm:text-[54px] lg:text-[62px]">
-              {hero.titleLine1}
-              <br />
-              <em className="font-semibold text-brand">{hero.titleLine2}</em>
-            </h1>
-            <p className="mt-4 max-w-[520px] text-lg text-ink/90 sm:text-xl">{renderBrand(hero.subtitle)}</p>
-          </div>
-          {/* Mobil görsel */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero.imageUrl} alt="Gelin ve damat" className="mt-6 aspect-[16/9] w-full rounded-3xl object-cover md:hidden" />
-          <div className="absolute top-24 left-[54%] hidden size-32 place-items-center rounded-full border-2 border-amber-300/80 bg-plum/85 p-4 text-center lg:grid">
-            <div>
-              <Icon name="Crown" className="mx-auto size-6 text-amber-300" />
-              <p className="mt-1 font-display text-lg leading-tight font-semibold text-white">{hero.badge}</p>
-            </div>
-          </div>
+        <HeroShowcase intro={hero} subtitle={renderBrand(hero.subtitle)} />
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-8 sm:px-6 lg:px-10">
           <div className="relative z-10 mt-8 lg:mt-10">
             <SearchPanel cities={cities} />
           </div>
