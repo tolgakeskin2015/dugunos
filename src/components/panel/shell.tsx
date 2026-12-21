@@ -40,8 +40,8 @@ export function PanelShell({
     </div>
   );
   return (
-    <div className="flex min-h-screen bg-[#fbf6f8]">
-      <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 lg:block">{sidebar}</aside>
+    <div className="flex min-h-screen bg-[#fbf6f8] print:block print:bg-white">
+      <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 lg:block print:hidden">{sidebar}</aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
           <details className="relative lg:hidden">
@@ -81,7 +81,7 @@ export function PanelShell({
             </details>
           </div>
         </header>
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

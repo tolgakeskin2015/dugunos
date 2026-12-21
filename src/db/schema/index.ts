@@ -8,3 +8,4 @@ export * from "./operations";
 export * from "./comms";
 export * from "./platform";
 export * from "./couple-tools";
+export * from "./venue";

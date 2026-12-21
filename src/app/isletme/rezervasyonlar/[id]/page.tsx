@@ -14,6 +14,7 @@ import { STATUS_LABELS, STATUS_TONES, allowedTransitions, canReschedule, type Re
 import { changeReservationDate, changeReservationStatus } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
 import { getReservationEvents } from "@/server/reservations";
+import { getProfitability, getSchedules, isOverdue } from "@/server/queries/venue";
 
 export const metadata = { title: "Rezervasyon" };
 
@@ -52,6 +53,9 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
     db.select({ id: s.bookableResources.id, name: s.bookableResources.name }).from(s.bookableResources).where(and(eq(s.bookableResources.businessId, ctx.businessId), eq(s.bookableResources.isActive, true))).orderBy(asc(s.bookableResources.name)),
   ]);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
+  const canFinance = canManage || ctx.role === "accountant";
+  const [schedule, profitMap] = canFinance ? await Promise.all([getSchedules(ctx.businessId, { status: "all", reservationId: r.id }), getProfitability(ctx.businessId, [r.id])]) : [[], new Map()];
+  const profit = profitMap.get(r.id);
   const actions = canManage ? allowedTransitions("business", status) : [];
 
   return (
@@ -81,6 +85,35 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
           <div className="px-5 pb-5"><ReservationHistory events={events} /></div>
         </Card>
         <div className="space-y-5">
+          <Card>
+            <CardHeader title="Belgeler ve ödeme" icon="Files" />
+            <div className="space-y-3 px-5 pb-5 text-sm">
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/isletme/rezervasyonlar/${r.id}/sozlesme`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="ScrollText" className="size-3.5" />Sözleşme çıktısı</Link>
+                {canFinance && <Link href={`/isletme/finans/odeme-plani?rezervasyon=${r.id}#yeni`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="CalendarPlus" className="size-3.5" />Ödeme planı</Link>}
+              </div>
+              {profit && (
+                <dl className="grid grid-cols-2 gap-2 rounded-xl bg-powder-50 p-3 text-xs">
+                  <div><dt className="text-muted">Tahsil edilen</dt><dd className="font-semibold">{formatTRY(profit.collected)}</dd></div>
+                  <div><dt className="text-muted">Kalan</dt><dd className="font-semibold">{formatTRY(Math.max(0, profit.revenue - profit.collected))}</dd></div>
+                  <div><dt className="text-muted">Gider + stok</dt><dd className="font-semibold">{formatTRY(profit.expenses + profit.stockCost)}</dd></div>
+                  <div><dt className="text-muted">Tahmini kâr</dt><dd className={`font-semibold ${profit.profit < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(profit.profit)}</dd></div>
+                </dl>
+              )}
+              {schedule.length > 0 && (
+                <ul className="divide-y divide-line rounded-xl ring-1 ring-line">
+                  {schedule.map((x) => (
+                    <li key={x.id} className="flex items-center gap-2 px-3 py-2 text-xs">
+                      <span className="w-20 text-muted">{formatDate(x.dueDate, { day: "numeric", month: "short" })}</span>
+                      <span className="min-w-0 flex-1 truncate whitespace-nowrap">{x.label}</span>
+                      {x.status === "paid" ? <Badge tone="success">Ödendi</Badge> : x.status === "cancelled" ? <Badge tone="neutral">İptal</Badge> : isOverdue(x.dueDate) ? <Badge tone="danger">Gecikti</Badge> : <Badge tone="warning">Bekliyor</Badge>}
+                      <span className="w-24 text-right font-semibold">{formatTRY(x.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Card>
           {actions.length > 0 && (
             <Card>
               <CardHeader title="Sonraki adım" icon="ListChecks" />

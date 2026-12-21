@@ -175,6 +175,8 @@ export const customers = pgTable(
     eventDate: ts("event_date"),
     source: varchar("source", { length: 32 }).notNull().default("manual"), // manual | dugunos | referral
     stage: varchar("stage", { length: 32 }).notNull().default("lead"), // lead | offer | won | lost | completed
+    /** Müşteriyle ilgilenen satış temsilcisi (işletme üyesi) */
+    assignedUserId: uuid("assigned_user_id").references(() => users.id, { onDelete: "set null" }),
     notes: text("notes"),
     createdBy: uuid("created_by").references(() => users.id),
     createdAt: createdAt(),
