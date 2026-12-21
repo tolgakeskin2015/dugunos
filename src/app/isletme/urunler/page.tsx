@@ -11,6 +11,8 @@ import { PackageEditor, type EditorDefaults } from "@/components/business/packag
 import { LISTING_STATUS, MAX_PACKAGES, MAX_SERVICES, PACKAGE_TIERS, PRICE_SUFFIX, PRICING_MODELS } from "@/lib/catalog";
 import { formatMoney, getKind, kindForCategory, packageHighlights, packagePrice, readDetails, type PackageKind } from "@/lib/package-kinds";
 import { directUploadsEnabled } from "@/server/storage";
+import { isCatalogCategory } from "@/lib/model-catalog";
+import { ModelsTab } from "./models-tab";
 import { formatTRY } from "@/lib/money";
 import { setPackageStatus, setServiceStatus } from "@/server/actions/catalog";
 import { moderationHeldIds } from "@/server/queries/catalog";
@@ -21,6 +23,7 @@ export const metadata = { title: "Paket & Hizmet Yönetimi" };
 const TABS = [
   { key: "hizmetler", label: "Hizmetler", icon: "ListChecks" },
   { key: "paketler", label: "Paketler", icon: "Gift" },
+  { key: "modeller", label: "Model Kataloğu", icon: "Shirt" },
 ] as const;
 
 const tl = (k: number | null | undefined) => (k === null || k === undefined ? "" : String(k / 100));
@@ -48,9 +51,9 @@ function HeldNote() {
   );
 }
 
-export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ sekme?: string; yeni?: string; duzenle?: string }> }) {
+export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ sekme?: string; yeni?: string; duzenle?: string; model?: string }> }) {
   const ctx = await requireBusiness();
-  const { sekme, yeni, duzenle } = await searchParams;
+  const { sekme, yeni, duzenle, model } = await searchParams;
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const canPublish = ctx.business.status === "approved";
   const extra = await db.select({ id: s.businessCategories.categoryId }).from(s.businessCategories).where(eq(s.businessCategories.businessId, ctx.businessId));
@@ -74,7 +77,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const kindKeys = [...new Set([defaultKind, ...categories.map(kindForCategory), "genel"])];
   const kinds: PackageKind[] = kindKeys.map((k) => getKind(k));
   const panelTitle = kinds[0].key === "genel" ? "Paketler" : kinds[0].panelTitle;
-  const tab = TABS.find((t) => t.key === sekme)?.key ?? (yeni || duzenle ? "paketler" : defaultKind === "genel" ? "hizmetler" : "paketler");
+  const catalogCats = categories.filter((c) => isCatalogCategory(c.slug));
+  const tabs = TABS.filter((t) => t.key !== "modeller" || catalogCats.length > 0);
+  const tab = tabs.find((t) => t.key === sekme)?.key ?? (model ? "modeller" : yeni || duzenle ? "paketler" : catalogCats.length ? "modeller" : defaultKind === "genel" ? "hizmetler" : "paketler");
+  const modelCount = catalogCats.length ? (await db.select({ id: s.products.id }).from(s.products).where(eq(s.products.businessId, ctx.businessId))).length : 0;
 
   let editor: { kind: PackageKind; d: EditorDefaults; held: boolean } | null = null;
   if (tab === "paketler" && canManage) {
@@ -132,14 +138,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       )}
 
       <nav className="flex flex-wrap gap-2" aria-label="Katalog bölümleri">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <Link key={t.key} href={`/isletme/urunler?sekme=${t.key}`} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium ${tab === t.key ? "bg-brand text-white" : "bg-white ring-1 ring-line hover:bg-powder-50"}`}>
-            <Icon name={t.key === "paketler" ? kinds[0].icon : t.icon} className="size-4" />{t.key === "paketler" ? panelTitle : t.label} ({t.key === "hizmetler" ? liveServices.length : pkgs.length})
+            <Icon name={t.key === "paketler" ? kinds[0].icon : t.icon} className="size-4" />{t.key === "paketler" ? panelTitle : t.label} ({t.key === "hizmetler" ? liveServices.length : t.key === "modeller" ? modelCount : pkgs.length})
           </Link>
         ))}
       </nav>
 
-      {tab === "hizmetler" ? (
+      {tab === "modeller" ? (
+        <ModelsTab businessId={ctx.businessId} categories={catalogCats} canManage={canManage} canPublish={canPublish} edit={model} />
+      ) : tab === "hizmetler" ? (
         <>
           {canManage && liveServices.length < MAX_SERVICES && (
             <Card>

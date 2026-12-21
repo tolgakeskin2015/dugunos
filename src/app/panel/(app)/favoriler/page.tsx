@@ -11,6 +11,8 @@ import { formatTRY } from "@/lib/money";
 import { PRICE_UNIT_LABEL } from "@/lib/search";
 import { requireCouple } from "@/server/authz";
 import { compareBusinesses } from "@/server/queries/search";
+import { listPublicModels } from "@/server/queries/models";
+import { ModelCard } from "@/components/public/model-card";
 
 export const metadata = { title: "Favorilerim" };
 
@@ -27,6 +29,13 @@ export default async function FavoritesPage({ searchParams }: SP) {
     .leftJoin(s.userProfiles, eq(s.userProfiles.userId, s.favorites.userId))
     .where(and(eq(s.favorites.targetType, "business"), or(eq(s.favorites.userId, ctx.viewer.id), partnerIds.length ? and(inArray(s.favorites.userId, partnerIds), eq(s.favorites.isShared, true)) : undefined)));
   const ids = [...new Set(favs.map((x) => x.f.targetId))];
+  // Favori gelinlik/damatlık modelleri (kendi + eşin paylaştığı)
+  const modelFavs = await db
+    .select({ f: s.favorites })
+    .from(s.favorites)
+    .where(and(eq(s.favorites.targetType, "product"), or(eq(s.favorites.userId, ctx.viewer.id), partnerIds.length ? and(inArray(s.favorites.userId, partnerIds), eq(s.favorites.isShared, true)) : undefined)));
+  const models = await listPublicModels({ ids: [...new Set(modelFavs.map((x) => x.f.targetId))], limit: 60 });
+  const myModels = new Set(modelFavs.filter((x) => x.f.userId === ctx.viewer.id).map((x) => x.f.targetId));
   const [project] = ctx.projectId ? await db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId)) : [];
   const rows = await compareBusinesses(ids, project?.weddingDate);
   const k = (await searchParams).k;
@@ -46,10 +55,16 @@ export default async function FavoritesPage({ searchParams }: SP) {
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
         <h1 className="font-display text-3xl font-semibold text-plum">Favorilerim</h1>
-        <p className="text-muted">Beğendiğiniz işletmeler eşinizle ortak listede görünür. 2–4 işletme seçip yan yana karşılaştırın.</p>
+        <p className="text-muted">Beğendiğiniz işletmeler ve modeller eşinizle ortak listede görünür. 2–4 işletme seçip yan yana karşılaştırın.</p>
       </div>
+      {models.length > 0 && (
+        <Card>
+          <CardHeader title={`Favori modeller (${models.length})`} icon="Shirt" action={{ label: "Model kataloğu", href: "/modeller" }} />
+          <div className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-3 lg:grid-cols-4">{models.map((m) => <ModelCard key={m.id} m={m} fav={myModels.has(m.id)} canFav loginHref="/giris" />)}</div>
+        </Card>
+      )}
       {rows.length === 0 ? (
-        <EmptyState icon="Heart" title="Henüz favoriniz yok" text="İşletme aramasında veya profillerde kalp simgesine dokunarak ekleyebilirsiniz." action={<Link href="/ara" className="text-sm font-semibold text-brand">İşletme ara</Link>} />
+        <EmptyState icon="Heart" title={models.length ? "Henüz favori işletmeniz yok" : "Henüz favoriniz yok"} text="İşletme aramasında, profillerde veya model kataloğunda kalp simgesine dokunarak ekleyebilirsiniz." action={<span className="flex gap-4"><Link href="/ara" className="text-sm font-semibold text-brand">İşletme ara</Link><Link href="/modeller" className="text-sm font-semibold text-brand">Modellere göz at</Link></span>} />
       ) : (
         <>
           <div className="space-y-3">

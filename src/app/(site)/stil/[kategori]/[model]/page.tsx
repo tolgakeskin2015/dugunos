@@ -12,6 +12,10 @@ import { findModel, modelSearchHref, stilGorsel, type Model } from "@/content/mo
 import { getGuide } from "@/content/rehber";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 import { getCategoryBySlug, getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
+import { ModelCard } from "@/components/public/model-card";
+import { isCatalogCategory } from "@/lib/model-catalog";
+import { getViewer } from "@/server/authz";
+import { favoriteModelIds, listPublicModels } from "@/server/queries/models";
 
 const lowerFirst = (s: string) => s.charAt(0).toLocaleLowerCase("tr") + s.slice(1);
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).map(lowerFirst).join(", ")} ve ${lowerFirst(xs.at(-1)!)}` : lowerFirst(xs[0] ?? ""));
@@ -63,7 +67,9 @@ export default async function ModelPage({ params }: P) {
   const f = findModel(slug, model);
   if (!f) notFound();
   const { k, m } = f;
-  const [{ cat, firms }, baseCat] = await Promise.all([loadFirms(slug, m), getCategoryBySlug(slug)]);
+  const [{ cat, firms }, baseCat, models] = await Promise.all([loadFirms(slug, m), getCategoryBySlug(slug), isCatalogCategory(slug) ? listPublicModels({ catalog: slug, style: m.slug, limit: 8 }) : Promise.resolve([])]);
+  const viewer = models.length ? await getViewer() : null;
+  const favs = viewer?.accountType === "couple" ? await favoriteModelIds([viewer.id]) : new Set<string>();
   if (!baseCat) notFound();
   const guide = m.rehber ? getGuide(m.rehber) : null;
   const group = k.gruplar.find((g) => g.modeller.some((x) => x.slug === m.slug));
@@ -99,6 +105,19 @@ export default async function ModelPage({ params }: P) {
         <section aria-labelledby="model-rehber" className="space-y-3">
           <h2 id="model-rehber" className="font-display text-2xl font-semibold text-plum">Ayrıntılı rehber</h2>
           <div className="max-w-md"><GuideCard g={guide} /></div>
+        </section>
+      )}
+
+      {models.length > 0 && (
+        <section aria-labelledby="model-katalog" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="model-katalog" className="font-display text-2xl font-semibold text-plum">Mağazalardaki {lowerFirst(m.ad)} modelleri</h2>
+              <p className="mt-1 text-sm text-muted">Mağazaların bu stille etiketleyip fotoğraf ve fiyatıyla yüklediği modeller.</p>
+            </div>
+            <Link href={`/modeller?kategori=${slug}&stil=${m.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Tüm modeller <Icon name="ArrowRight" className="size-4" /></Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">{models.map((x) => <ModelCard key={x.id} m={x} fav={favs.has(x.id)} canFav={viewer?.accountType === "couple"} loginHref={`/giris?next=/stil/${slug}/${m.slug}`} />)}</div>
         </section>
       )}
 

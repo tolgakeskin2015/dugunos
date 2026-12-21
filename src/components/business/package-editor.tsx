@@ -22,13 +22,13 @@ export type EditorDefaults = {
 };
 
 type PriceInput = { label: string; start: string; end: string; days: string; session: string; price: string; note: string };
-type Pending = { key: string; label: string; preview: string; file?: File; ticket?: string; busy: boolean; error?: string };
+export type Pending = { key: string; label: string; preview: string; file?: File; ticket?: string; busy: boolean; error?: string };
 
 const tl = (k: number | null | undefined) => (k === null || k === undefined ? "" : String(k / 100).replace(".", ","));
 const blankPrice = (): PriceInput => ({ label: "", start: "", end: "", days: "", session: "", price: "", note: "" });
 const smallInput = "min-w-0 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none";
 
-function Section({ n, id, title, icon, hint, children }: { n: number; id: string; title: string; icon: string; hint?: string; children: ReactNode }) {
+export function Section({ n, id, title, icon, hint, children }: { n: number; id: string; title: string; icon: string; hint?: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 rounded-2xl border border-line bg-white">
       <header className="flex items-start gap-3 border-b border-line px-5 py-4">
@@ -43,7 +43,7 @@ function Section({ n, id, title, icon, hint, children }: { n: number; id: string
   );
 }
 
-function Chips({ options, value, onChange, label }: { options: string[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
+export function Chips({ options, value, onChange, label }: { options: string[]; value: string[]; onChange: (v: string[]) => void; label: string }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => {
@@ -169,13 +169,13 @@ const move = <T,>(xs: T[], i: number, d: -1 | 1) => {
   return out;
 };
 
-function ErrorFor({ name }: { name: string }) {
+export function ErrorFor({ name }: { name: string }) {
   const st = useFormResult();
   const m = st?.fieldErrors?.[name];
   return m ? <p className="mt-2 text-[13px] text-red-700">{m}</p> : null;
 }
 
-function DoneRedirect({ to }: { to: string }) {
+export function DoneRedirect({ to }: { to: string }) {
   const st = useFormResult();
   const router = useRouter();
   useEffect(() => {
@@ -184,7 +184,9 @@ function DoneRedirect({ to }: { to: string }) {
   return null;
 }
 
-function PhotoManager({ kind, existing, setExisting, pending, setPending, direct }: { kind: PackageKind; existing: PackagePhoto[]; setExisting: (f: (x: PackagePhoto[]) => PackagePhoto[]) => void; pending: Pending[]; setPending: (f: (x: Pending[]) => Pending[]) => void; direct: boolean }) {
+/** Etiketli çoklu fotoğraf yükleyici (paket ve model formları). Canlıda dosyalar doğrudan depolamaya yüklenir. */
+export function PhotoManager({ labels, max = MAX_PHOTOS, existing, setExisting, pending, setPending, direct }: { labels: string[]; max?: number; existing: PackagePhoto[]; setExisting: (f: (x: PackagePhoto[]) => PackagePhoto[]) => void; pending: Pending[]; setPending: (f: (x: Pending[]) => Pending[]) => void; direct: boolean }) {
+  const kind = { photoLabels: labels };
   const [label, setLabel] = useState(kind.photoLabels[0]);
   const fileRef = useRef<HTMLInputElement>(null);
   const localRef = useRef<HTMLInputElement>(null);
@@ -199,7 +201,7 @@ function PhotoManager({ kind, existing, setExisting, pending, setPending, direct
   }, [pending, direct]);
 
   const onFiles = async (files: File[]) => {
-    const room = MAX_PHOTOS - total;
+    const room = max - total;
     const take = files.slice(0, Math.max(0, room));
     const added: Pending[] = take.map((f) => ({ key: `${Date.now()}-${Math.random()}`, label, preview: URL.createObjectURL(f), file: f, busy: direct }));
     setPending((x) => [...x, ...added]);
@@ -256,7 +258,7 @@ function PhotoManager({ kind, existing, setExisting, pending, setPending, direct
             {labelSelect(p.label, (v) => setPending((x) => x.map((q) => (q.key === p.key ? { ...q, label: v } : q))), "Yeni fotoğraf etiketi")}
           </figure>
         ))}
-        {total < MAX_PHOTOS && (
+        {total < max && (
           <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line p-3 text-center sm:aspect-auto sm:min-h-[150px]">
             <Icon name="ImagePlus" className="size-6 text-brand" />
             <select value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Yüklenecek fotoğrafların etiketi" className="w-full max-w-[11rem] rounded-lg border border-line bg-white px-2 py-1 text-xs">
@@ -278,7 +280,7 @@ function PhotoManager({ kind, existing, setExisting, pending, setPending, direct
           </div>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted">{total}/{MAX_PHOTOS} fotoğraf · JPG, PNG veya WEBP, en fazla 10 MB. İlk fotoğraf kapak olarak kullanılır; her fotoğrafa etiket seçin ({kind.photoLabels.slice(0, 4).join(", ")}…).</p>
+      <p className="mt-2 text-xs text-muted">{total}/{max} fotoğraf · JPG, PNG veya WEBP, en fazla 10 MB. İlk fotoğraf kapak olarak kullanılır; her fotoğrafa etiket seçin ({kind.photoLabels.slice(0, 4).join(", ")}…).</p>
       <ErrorFor name="photos" />
     </div>
   );
@@ -481,7 +483,7 @@ export function PackageEditor({ kind, d, services, canPublish, direct, backHref 
       </Section>
 
       <Section n={++n} id="p-foto" title="Fotoğraflar" icon="Image" hint="Gerçek fotoğraflarınızı yükleyin; stok veya başka firmaya ait görsel kullanmayın.">
-        <PhotoManager kind={kind} existing={photos} setExisting={setPhotos} pending={pending} setPending={setPending} direct={direct} />
+        <PhotoManager labels={kind.photoLabels} existing={photos} setExisting={setPhotos} pending={pending} setPending={setPending} direct={direct} />
       </Section>
 
       <Section n={++n} id="p-kosul" title="Koşullar" icon="ScrollText">
@@ -512,7 +514,7 @@ export function PackageEditor({ kind, d, services, canPublish, direct, backHref 
 }
 
 /** Fotoğraf yüklemesi bitmeden form gönderilmez. */
-function UploadGuard({ busy }: { busy: boolean }) {
+export function UploadGuard({ busy }: { busy: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const form = ref.current?.closest("form");
