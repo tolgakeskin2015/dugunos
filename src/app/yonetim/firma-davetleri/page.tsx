@@ -36,7 +36,7 @@ function DesignPicker() {
           <label key={k} className="cursor-pointer rounded-2xl border border-line p-2 text-center text-xs has-[:checked]:border-brand has-[:checked]:ring-2 has-[:checked]:ring-brand/20">
             <input type="radio" name="design" value={k} defaultChecked={i === 0} className="sr-only" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/d/ornek/gorsel?tasarim=${k}&boyut=kare`} alt={d.label} loading="lazy" className="aspect-square w-full rounded-xl bg-powder object-cover" />
+            <img src={`/og/ornek-${k}.jpg`} width={480} height={480} alt={d.label} loading="lazy" className="aspect-square w-full rounded-xl bg-powder object-cover" />
             <span className="mt-1.5 block font-semibold">{d.label}</span>
           </label>
         ))}
