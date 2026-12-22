@@ -7,7 +7,9 @@ import { db } from "@/db";
 import { businesses, cities, contentPages, couples, districts, realWeddings } from "@/db/schema";
 import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
-import { AUDIENCES, GUIDES, TOPICS } from "@/content/rehber";
+import { AUDIENCES, TOPICS } from "@/content/rehber/types";
+// Yazıların tamamı değil, hafif liste (scripts/rehber-harita.ts): metinler Worker paketine ikinci kez girmesin
+import GUIDE_MAP from "@/content/rehber-harita.json";
 import { TOOLS } from "@/content/araclar";
 import { KATEGORI_MODELLERI } from "@/content/modeller";
 
@@ -57,9 +59,9 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       { url: `${base}/araclar` },
       ...TOOLS.map((t) => ({ url: `${base}/araclar/${t.slug}` })),
-      { url: `${base}/rehber`, lastModified: new Date(GUIDES.map((g) => g.updated).sort().at(-1)!) },
+      { url: `${base}/rehber`, lastModified: new Date(GUIDE_MAP.map(([, updated]) => updated).sort().at(-1)!) },
       ...[...Object.keys(AUDIENCES), ...Object.keys(TOPICS)].map((a) => ({ url: `${base}/rehber/${a}` })),
-      ...GUIDES.map((g) => ({ url: `${base}/rehber/${g.slug}`, lastModified: new Date(g.updated), images: [`${base}${g.image}`] })),
+      ...GUIDE_MAP.map(([slug, updated, image]) => ({ url: `${base}/rehber/${slug}`, lastModified: new Date(updated), images: [`${base}${image}`] })),
       ...ACADEMY.map((a) => ({ url: `${base}/akademi/${a.slug}`, lastModified: new Date(a.updated), images: [`${base}${a.image}`] })),
       ...cats.map((c) => ({ url: `${base}/kategori/${c.slug}` })),
       // Model ve tür rehberleri (kalıcı içerik); tek tek model sayfaları firma sayısına bağlı olduğundan haritaya girmez
