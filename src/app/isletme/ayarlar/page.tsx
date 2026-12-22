@@ -6,6 +6,10 @@ import { directUploadsEnabled } from "@/server/storage";
 import { AccountSections } from "@/components/account/account-sections";
 import { updateBusinessProfile } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
+import { saveProgramView } from "@/server/actions/program";
+import { professionOf } from "@/server/queries/profession";
+import { OPTIONAL_MODULES, PROFESSION_OPTIONS, chosenProfession, secondaryModules } from "@/lib/profession";
+import { BUSINESS_NAV } from "@/components/panel/nav-config";
 import { saveBusinessStyle } from "@/server/actions/business-style";
 import { isBridalBusiness } from "@/server/queries/business-style";
 import { GELINLIK_ATTRIBUTES, STYLE_TAGS } from "@/lib/styles";
@@ -30,6 +34,8 @@ export default async function SettingsPage() {
     db.select({ cityId: s.serviceAreas.cityId }).from(s.serviceAreas).where(and(eq(s.serviceAreas.businessId, b.id), isNull(s.serviceAreas.districtId))),
     getCities(),
   ]);
+  const prof = await professionOf(b);
+  const secondary = secondaryModules(b.settings, prof);
   const areaIds = new Set(areas.map((a) => a.cityId));
   const videos = readVideos(b.settings);
   const chip = "flex cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-line has-[:checked]:bg-powder-50 has-[:checked]:text-brand has-[:checked]:ring-brand";
@@ -60,6 +66,29 @@ export default async function SettingsPage() {
           {canEdit && <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>}
         </ActionForm>
         <p className="border-t border-line px-5 py-3 text-xs text-muted">Vergi numarası ve yasal unvan değişiklikleri güvenlik nedeniyle destek talebiyle yapılır.</p>
+      </Card>
+      <Card id="gorunum">
+        <CardHeader title="Program görünümü" icon="LayoutGrid" />
+        <ActionForm action={saveProgramView} className="space-y-4 px-5 pb-5">
+          <p className="text-sm text-muted">Menü adları, örnekler, takvim düzeni ve sözleşme metni mesleğinize göre gelir. Görünümü değiştirmek kayıtlarınızı değiştirmez.</p>
+          <Field label="Mesleğiniz" name="profession">
+            <Select key={chosenProfession(b.settings) ?? ""} name="profession" defaultValue={chosenProfession(b.settings) ?? ""} disabled={!canEdit}>
+              <option value="">Kategorime göre{chosenProfession(b.settings) ? "" : ` (${prof.label})`}</option>
+              {PROFESSION_OPTIONS.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+            </Select>
+          </Field>
+          <fieldset key={secondary.join()} disabled={!canEdit}>
+            <legend className="text-sm font-medium text-ink">Menüde öne çıkan bölümler</legend>
+            <p className="mb-2 text-xs text-muted">İşaretini kaldırdığınız bölüm silinmez, menünün en altındaki &quot;Diğer bölümler&quot; altına iner.</p>
+            <div className="flex flex-wrap gap-2">
+              {BUSINESS_NAV.filter((n) => OPTIONAL_MODULES.includes(n.href)).map((n) => (
+                <label key={n.href} className={chip}><input type="checkbox" name="modules" value={n.href} defaultChecked={!secondary.includes(n.href)} className="size-4 accent-[var(--color-brand)]" />{prof.nav[n.href] ?? n.label}</label>
+              ))}
+            </div>
+          </fieldset>
+          <FormAlert />
+          {canEdit && <SubmitButton>Görünümü kaydet</SubmitButton>}
+        </ActionForm>
       </Card>
       <Card id="galeri">
         <CardHeader title="Fotoğraf galerisi ve kapak" icon="Image" />

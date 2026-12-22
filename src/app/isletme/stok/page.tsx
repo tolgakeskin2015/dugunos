@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
+import { professionOf } from "@/server/queries/profession";
 import { ModuleHeader, ModuleTabs, Stat } from "@/components/panel/module-tabs";
 import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
@@ -25,6 +26,7 @@ const TABS = [
 
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ sekme?: string; kalem?: string }> }) {
   const ctx = await requireBusiness(["owner", "manager", "staff", "accountant"]);
+  const prof = await professionOf(ctx.business);
   const { sekme, kalem } = await searchParams;
   const tab = sekme === "hareketler" || sekme === "tedarikciler" ? sekme : "stok";
   const canEdit = ctx.role !== "accountant";
@@ -74,7 +76,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <ModuleHeader icon="Boxes" title="Stok & Satın Alma" text="Ekipman ve sarf malzemesi, satın almalar, etkinliğe çıkışlar ve tedarikçiler." />
+      <ModuleHeader icon="Boxes" title={prof.nav["/isletme/stok"] ?? "Stok & Satın Alma"} text="Ekipman ve sarf malzemesi, satın almalar, etkinliğe çıkışlar ve tedarikçiler." />
       <ModuleTabs tabs={TABS.map((t, i) => (i === 0 ? { ...t, count: low.length, alert: true } : t))} active={tab === "stok" ? "/isletme/stok" : `/isletme/stok?sekme=${tab}`} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Stok kalemi" value={items.filter(({ i }) => i.isActive).length} icon="Boxes" />
@@ -88,7 +90,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           <Card>
             <CardHeader title="Stok ve ekipman" icon="Boxes" />
             {items.length === 0 ? (
-              <EmptyState icon="Boxes" title="Henüz stok kalemi yok" text="Sandalye giydirme, masa örtüsü, peçete, mum, ses-ışık ekipmanı gibi kalemleri ekleyin. Kritik seviyeye düşenler burada uyarı verir." />
+              <EmptyState icon="Boxes" title="Henüz stok kalemi yok" text={prof.stockText} />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
                 <table className="w-full min-w-[820px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
@@ -118,7 +120,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               <CardHeader title="Stok kalemi ekle" icon="PlusCircle" />
               <ActionForm action={addStockItem} resetOnSuccess className="grid grid-cols-2 gap-3 px-5 pb-5">
                 <div className="col-span-2"><FormAlert /></div>
-                <Field label="Kalem adı" name="name" className="col-span-2"><Input name="name" placeholder="Sandalye giydirme (beyaz)" required /></Field>
+                <Field label="Kalem adı" name="name" className="col-span-2"><Input name="name" placeholder={prof.stockPlaceholder} required /></Field>
                 <Field label="Tür" name="kind"><Select name="kind">{Object.entries(STOCK_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
                 <Field label="Birim" name="unit"><Input name="unit" defaultValue="adet" required /></Field>
                 <Field label="Açılış miktarı" name="quantity"><Input name="quantity" type="number" min={0} defaultValue={0} /></Field>
@@ -167,7 +169,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           <Card>
             <CardHeader title={`Tedarikçiler (${suppliers.length})`} icon="Truck" />
             {suppliers.length === 0 ? (
-              <EmptyState icon="Truck" title="Henüz tedarikçi yok" text="Çiçekçi, pastane, içecek, temizlik, kiralık ekipman gibi tedarikçilerinizi ekleyin. DüğünOS'taki işletmelerle ortaklık için İş Ortakları bölümünü kullanın." />
+              <EmptyState icon="Truck" title="Henüz tedarikçi yok" text={`${prof.supplierText} DüğünOS'taki işletmelerle ortaklık için İş Ortakları bölümünü kullanın.`} />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
                 <table className="w-full min-w-[640px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">

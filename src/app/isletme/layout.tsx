@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { tenders } from "@/db/schema";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { BUSINESS_NAV, BUSINESS_TOPNAV } from "@/components/panel/nav-config";
+import { navForProfession, secondaryModules } from "@/lib/profession";
+import { professionOf } from "@/server/queries/profession";
 import { Icon } from "@/components/ui/icon";
 import { BUSINESS_ROLE_LABELS } from "@/lib/permissions";
 import { panelHref } from "@/lib/nav";
@@ -23,13 +25,13 @@ export default async function BusinessLayout({ children }: { children: React.Rea
   if (viewer.accountType !== "business") redirect(panelHref(viewer));
   const ctx = await getBusinessContext();
   if (!ctx) redirect("/kayit/isletme");
-  const [unread, [t], msgs] = await Promise.all([unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id })]);
+  const [prof, unread, [t], msgs] = await Promise.all([professionOf(ctx.business), unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id })]);
   const b = ctx.business;
   return (
     <PanelShell
       root="/isletme"
       subtitle="İşletme Yönetim Paneli"
-      nav={BUSINESS_NAV}
+      nav={navForProfession(BUSINESS_NAV, prof, secondaryModules(ctx.business.settings, prof))}
       topNav={BUSINESS_TOPNAV}
       badges={{ tenders: t.n, messages: msgs }}
       unread={unread}
@@ -53,6 +55,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
                 </form>
               ))}
             <Link href="/isletme/ayarlar" className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Firma ayarları</Link>
+            <Link href="/isletme/ayarlar#gorunum" className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Program görünümü: {prof.label}</Link>
             {b.status === "approved" && <Link href={`/firma/${b.slug}`} className="block rounded-lg px-2 py-1.5 text-sm hover:bg-white/10">Pazaryeri profilini gör</Link>}
           </div>
         </details>

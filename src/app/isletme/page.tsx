@@ -71,6 +71,7 @@ export default async function BusinessOverview() {
               </summary>
               <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-[var(--shadow-card)]">
                 {[
+                  ["Bugünün işleri", "/isletme/bugun"],
                   ["Yeni Rezervasyon", "/isletme/takvim#yeni"],
                   ["Müşteri Ekle", "/isletme/musteriler#yeni"],
                   ["Tahsilat Kaydet", "/isletme/finans#yeni"],
@@ -103,7 +104,7 @@ export default async function BusinessOverview() {
           <div className="grid gap-4 px-5 pb-5 md:grid-cols-[1fr_1fr] xl:grid-cols-[232px_1fr] 2xl:grid-cols-[1fr_1fr]">
             <MiniCalendar busyDays={[...busyDays]} today={todayKey} />
             <div className="min-w-0">
-              <p className="mb-2 text-sm font-semibold text-ink">Bugünün Programı ({formatDate(new Date(), { day: "numeric", month: "long" })})</p>
+              <p className="mb-2 text-sm font-semibold text-ink"><Link href="/isletme/bugun" className="hover:text-brand">Bugünün Programı ({formatDate(new Date(), { day: "numeric", month: "long" })})</Link></p>
               {todays.length === 0 ? (
                 <EmptyState compact icon="CalendarCheck" title="Bugün kayıt yok" action={<ButtonLink href="/isletme/takvim#yeni" size="sm" variant="outline">Rezervasyon Ekle</ButtonLink>} />
               ) : (

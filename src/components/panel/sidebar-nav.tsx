@@ -7,10 +7,12 @@ import type { NavItem } from "./nav-config";
 
 export function SidebarNav({ items, badges = {}, root }: { items: NavItem[]; badges?: Record<string, number>; root: string }) {
   const path = usePathname();
+  // Alt sayfası da menüde olan bölümlerde (Finans / Kasa) yalnızca en yakın eşleşme seçili görünür
+  const current = items.filter((it) => (it.href === root ? path === root : path === it.href || path.startsWith(it.href + "/"))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <ul className="space-y-0.5">
       {items.map((it, i) => {
-        const active = it.href === root ? path === root : path === it.href || path.startsWith(it.href + "/");
+        const active = it.href === current;
         const badge = it.badgeKey ? badges[it.badgeKey] : 0;
         const showGroup = it.group && it.group !== items[i - 1]?.group;
         return (

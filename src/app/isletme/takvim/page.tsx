@@ -12,6 +12,7 @@ import { formatTRY } from "@/lib/money";
 import { addAppointment, addResource, createReservation, saveParallelBookings } from "@/server/actions/business";
 import { STATUS_LABELS, STATUS_TONES, parallelLimit, type ReservationStatus } from "@/lib/reservation-flow";
 import { inviteCoupleToReservation } from "@/server/actions/reviews";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getCalendarItems } from "@/server/queries/business";
 import { SessionBoard } from "@/components/business/session-board";
@@ -44,9 +45,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     db.select({ id: s.customers.id, fullName: s.customers.fullName }).from(s.customers).where(eq(s.customers.businessId, ctx.businessId)).orderBy(asc(s.customers.fullName)),
   ]);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
-  const sessions = sessionsFromSettings(ctx.business.settings);
+  const prof = await professionOf(ctx.business);
+  const sessions = sessionsFromSettings(ctx.business.settings, prof.sessions);
   const activeRes = resources.filter((r) => r.isActive);
-  const halls = activeRes.filter((r) => r.kind === "hall");
+  // Panoda mesleğin ana kaynağı gösterilir (salonda salonlar, gelinlikçide kıyafetler, fotoğrafçıda ekipler…)
+  const halls = activeRes.filter((r) => r.kind === prof.resourceKind);
   const columns = (halls.length ? halls : activeRes).map((r) => ({ id: r.id as string | null, name: r.name }));
   if (!columns.length) columns.push({ id: null, name: "Tüm etkinlikler" });
   const pickDate = tarih && /^\d{4}-\d{2}-\d{2}$/.test(tarih) ? tarih : "";
@@ -57,7 +60,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ModuleHeader icon="CalendarCheck" title="Rezervasyon & Takvim" text="Salon ve seans bazında doluluğu görün, boş seansa tıklayıp rezervasyon açın." />
+        <ModuleHeader icon="CalendarCheck" title={prof.nav["/isletme/takvim"] ?? "Rezervasyon & Takvim"} text={prof.calendarText} />
         <div className="flex items-center gap-2">
           <Link href={`?ay=${key(y, mo - 1)}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Önceki ay"><Icon name="ChevronLeft" className="size-4" /></Link>
           <span className="min-w-36 text-center font-semibold capitalize">{monthLabel}</span>
@@ -68,7 +71,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
           <Card>
-            <CardHeader title="Seanslı doluluk panosu" icon="LayoutGrid" />
+            <CardHeader title={prof.boardTitle} icon="LayoutGrid" />
             <SessionBoard y={y} mo={mo} sessions={sessions} columns={columns} reservations={cal.res} monthKey={key(y, mo)} today={todayISO()} parallel={parallelLimit(ctx.business.settings)} />
           </Card>
           <Card>
@@ -117,7 +120,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <Card>
             <CardHeader title={`Randevular (${cal.appts.length})`} icon="Users" />
             {cal.appts.length === 0 ? (
-              <EmptyState compact icon="CalendarClock" title="Bu ay randevu yok" text="Görüşme, prova, tadım veya sözleşme imzası randevularınızı ekleyin." />
+              <EmptyState compact icon="CalendarClock" title="Bu ay randevu yok" text={prof.appointmentText} />
             ) : (
               <ul className="divide-y divide-line px-5 pb-3">
                 {cal.appts.map((a) => (
@@ -144,17 +147,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   {formatDate(pickDate)} {pickSession ? `· ${pickSession.label} seansı` : ""} {pickResource ? `· ${activeRes.find((r) => r.id === pickResource)?.name}` : ""} için dolduruldu.
                 </p>
               )}
-              <Field label="Başlık" name="title" className="col-span-2"><Input name="title" placeholder="Ayşe & Mehmet düğünü" required /></Field>
-              <Field label="Kaynak" name="resourceId" hint={resources.length === 0 ? "Önce kaynak ekleyin" : undefined}>
-                <Select name="resourceId" defaultValue={pickResource}><option value="">Kaynak yok</option>{resources.filter((r) => r.isActive).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
+              <Field label="Başlık" name="title" className="col-span-2"><Input name="title" placeholder={prof.titlePlaceholder} required /></Field>
+              <Field label={prof.resourceLabel} name="resourceId" hint={resources.length === 0 ? "aşağıdan ekleyin" : undefined}>
+                <Select name="resourceId" defaultValue={pickResource}><option value="">Seçilmedi</option>{resources.filter((r) => r.isActive).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
               </Field>
               <Field label="Müşteri" name="customerId">
                 <Select name="customerId" defaultValue=""><option value="">Seçilmedi</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.fullName}</option>)}</Select>
               </Field>
               <Field label="Başlangıç tarihi" name="date"><Input name="date" type="date" defaultValue={pickDate} required /></Field>
-              <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={pickSession?.start ?? "19:00"} required /></Field>
+              <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).start} required /></Field>
               <Field label="Bitiş tarihi" name="endDate" hint="Aynı gün ise boş bırakın"><Input name="endDate" type="date" /></Field>
-              <Field label="Bitiş saati" name="end"><Input name="end" type="time" defaultValue={pickSession?.end ?? "23:59"} required /></Field>
+              <Field label="Bitiş saati" name="end"><Input name="end" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).end} required /></Field>
               <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} /></Field>
               <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
               <Field label="Durum" name="status" className="col-span-2">
@@ -168,7 +171,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <ActionForm action={addAppointment} resetOnSuccess className="grid grid-cols-2 gap-3 px-5 pb-5">
               <div className="col-span-2"><FormAlert /></div>
               <Field label="Başlık" name="title" className="col-span-2"><Input name="title" required /></Field>
-              <Field label="Tür" name="kind"><Select name="kind">{Object.entries(APPT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+              <Field label="Tür" name="kind"><Select name="kind" defaultValue={prof.appointment}>{Object.entries(APPT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
               <Field label="Müşteri" name="customerId"><Select name="customerId" defaultValue=""><option value="">Seçilmedi</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.fullName}</option>)}</Select></Field>
               <Field label="Tarih" name="date"><Input name="date" type="date" required /></Field>
               <Field label="Saat" name="start"><Input name="start" type="time" defaultValue="14:00" required /></Field>
@@ -196,10 +199,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </Card>
           )}
           <Card>
-            <CardHeader title="Kaynaklar" icon="Layers" />
+            <CardHeader title={`Kaynaklar (${prof.resourceLabel.toLocaleLowerCase("tr")})`} icon="Layers" />
             <div className="px-5 pb-5">
               {resources.length === 0 ? (
-                <p className="mb-3 text-sm text-muted">Salon, gelinlik, araç veya ekip gibi rezerve edilebilir kaynaklarınızı tanımlayın. Doluluk oranı ve çift rezervasyon koruması bu kaynaklar üzerinden çalışır.</p>
+                <p className="mb-3 text-sm text-muted">{prof.resourceHint}</p>
               ) : (
                 <ul className="mb-4 space-y-1.5 text-sm">
                   {resources.map((r) => (
@@ -219,8 +222,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               {canManage && (
                 <ActionForm action={addResource} resetOnSuccess className="grid grid-cols-2 gap-3">
                   <div className="col-span-2"><FormAlert /></div>
-                  <Field label="Ad" name="name" className="col-span-2"><Input name="name" placeholder="Kristal Salon" required /></Field>
-                  <Field label="Tür" name="kind"><Select name="kind">{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+                  <Field label="Ad" name="name" className="col-span-2"><Input name="name" placeholder={prof.resourcePlaceholder} required /></Field>
+                  <Field label="Tür" name="kind"><Select name="kind" defaultValue={prof.resourceKind}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
                   <Field label="Kapasite" name="capacity"><Input name="capacity" type="number" min={0} /></Field>
                   <Field label="Tampon süre (saat)" name="bufferHours" hint="Temizlik/hazırlık" className="col-span-2"><Input name="bufferHours" type="number" min={0} defaultValue={0} /></Field>
                   <SubmitButton variant="outline" className="col-span-2">Kaynak ekle</SubmitButton>

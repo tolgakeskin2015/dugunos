@@ -69,6 +69,39 @@ export async function assertBusinessCapacity(tx: Tx, r: { id?: string; businessI
   return null;
 }
 
+/**
+ * İşletmenin kendi eklediği rezervasyon (takvim formu, kabul edilen teklif, Excel aktarımı). Çakışma kuralları tek yerdedir.
+ * Kullanıcıya gösterilecek bir engel varsa { error } döner.
+ */
+export async function insertBusinessReservation(
+  v: { businessId: string; resourceId?: string | null; customerId?: string | null; title: string; startsAt: Date; endsAt: Date; guestCount?: number | null; totalAmount?: number | null; status: "pending" | "confirmed" | "completed" },
+  actorUserId: string,
+  opts: { metadata?: Record<string, unknown>; before?: (tx: Tx) => Promise<string | null>; after?: (tx: Tx, id: string) => Promise<void> } = {},
+): Promise<{ id: string } | { error: string }> {
+  try {
+    return await db.transaction(async (tx) => {
+      const stop = await opts.before?.(tx);
+      if (stop) return { error: stop };
+      // Kaynak seçilmeden doğrudan kesin rezervasyon açılıyorsa firma bazında çifte rezervasyon kontrolü
+      if (v.status === "confirmed" && !v.resourceId) {
+        const msg = await assertBusinessCapacity(tx, v);
+        if (msg) return { error: msg };
+      }
+      const [res] = await tx
+        .insert(s.reservations)
+        .values({ ...v, confirmedByBusinessAt: v.status === "pending" ? null : new Date(), createdBy: actorUserId })
+        .returning({ id: s.reservations.id });
+      await logReservationEvent(tx, { reservationId: res.id, actorUserId, side: "business", kind: "created", to: v.status, metadata: opts.metadata });
+      await audit({ actorUserId, action: "reservation.create", entityType: "reservation", entityId: res.id, metadata: { businessId: v.businessId, ...opts.metadata } }, tx);
+      await opts.after?.(tx, res.id);
+      return { id: res.id };
+    });
+  } catch (e) {
+    if (pgCode(e) === "23P01") return { error: "Bu kaynak seçilen saatlerde başka bir rezervasyonla çakışıyor. Lütfen farklı bir zaman veya kaynak seçin." };
+    throw e;
+  }
+}
+
 async function partnerIds(coupleId: string) {
   const ms = await db.select({ userId: s.coupleMembers.userId }).from(s.coupleMembers).where(and(eq(s.coupleMembers.coupleId, coupleId), eq(s.coupleMembers.role, "partner")));
   return ms.map((m) => m.userId);

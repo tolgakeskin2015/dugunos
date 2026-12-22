@@ -5,6 +5,8 @@ import * as s from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
+import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { formatDate } from "@/lib/dates";
 import { addCustomer, setCustomerStage } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
@@ -39,6 +41,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <Link href={q("temsilci", "yok")} className={`rounded-full px-2.5 py-1 font-semibold ${temsilci === "yok" ? "bg-powder text-plum" : "text-muted hover:bg-powder-50"}`}>Atanmamış</Link>
           </div>
         )}
+        {canAssign && <Link href="/isletme/musteriler/aktar" className={buttonClass("outline", "sm")}><Icon name="FileUp" className="size-4" />Excel&apos;den aktar</Link>}
       </ModuleHeader>
       <div className="flex flex-wrap gap-2">
         <a href={q("asama")} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${!asama ? "brand-gradient text-white" : "bg-white text-ink ring-1 ring-line"}`}>Tümü ({all.length})</a>

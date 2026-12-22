@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STAFF_STATUS_SHORT, WAGE_TYPE, monthDays, staffEarned, type StaffStatus } from "@/lib/venue";
+import { professionOf } from "@/server/queries/profession";
 import { addLeave, addStaff, addStaffPayment, saveAttendance, setStaffActive } from "@/server/actions/venue";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions } from "@/server/queries/venue";
@@ -28,6 +29,7 @@ const TONE: Record<StaffStatus, string> = {
 
 export default async function StaffPage({ searchParams }: { searchParams: Promise<{ ay?: string; gun?: string }> }) {
   const ctx = await requireBusiness(["owner", "manager", "accountant"]);
+  const prof = await professionOf(ctx.business);
   const { ay, gun } = await searchParams;
   const t = todayISO();
   const m = /^(\d{4})-(\d{2})$/.exec(ay ?? "");
@@ -67,7 +69,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <ModuleHeader icon="UsersRound" title="Personel & Puantaj" text="Personel kartları, günlük puantaj, izinler ve personel ödemeleri.">
+      <ModuleHeader icon="UsersRound" title={prof.nav["/isletme/personel"] ?? "Personel & Puantaj"} text="Personel kartları, günlük puantaj, izinler ve personel ödemeleri.">
         <Link href={`?ay=${monthKey(-1)}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Önceki ay"><Icon name="ChevronLeft" className="size-4" /></Link>
         <span className="min-w-32 text-center font-semibold capitalize">{formatDate(from, { month: "long", year: "numeric" })}</span>
         <Link href={`?ay=${monthKey(1)}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Sonraki ay"><Icon name="ChevronRight" className="size-4" /></Link>
@@ -82,7 +84,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       <Card>
         <CardHeader title="Aylık puantaj çizelgesi" icon="Table" />
         {staff.length === 0 ? (
-          <EmptyState icon="UserPlus" title="Henüz personel kartı yok" text="Garson, komi, mutfak, temizlik ve organizasyon ekibinizi ekleyin. Panel hesabı olmaları gerekmez; puantaj ve ödemeleri buradan tutarsınız." />
+          <EmptyState icon="UserPlus" title="Henüz personel kartı yok" text={prof.staffText} />
         ) : (
           <>
             <div className="flex flex-wrap gap-x-3 gap-y-1 px-5 pb-3 text-xs text-muted">
@@ -241,7 +243,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
               <ActionForm action={addStaff} resetOnSuccess className="grid grid-cols-2 gap-3 px-5 pb-5">
                 <div className="col-span-2"><FormAlert /></div>
                 <Field label="Ad soyad" name="fullName" className="col-span-2"><Input name="fullName" required /></Field>
-                <Field label="Görev" name="title"><Input name="title" placeholder="Garson, şef, komi…" /></Field>
+                <Field label="Görev" name="title"><Input name="title" placeholder={prof.staffPlaceholder} /></Field>
                 <Field label="Telefon" name="phone"><Input name="phone" type="tel" /></Field>
                 <Field label="Ücret türü" name="wageType"><Select name="wageType">{Object.entries(WAGE_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
                 <Field label="Ücret (₺)" name="wageAmount"><Input name="wageAmount" inputMode="decimal" placeholder="1.500" /></Field>

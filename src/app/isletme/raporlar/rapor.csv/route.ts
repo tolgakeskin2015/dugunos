@@ -10,8 +10,8 @@ export async function GET() {
   const rows = await monthlyReport(ctx.businessId, 12);
   return csvResponse(
     [
-      ["Ay", "Net tahsilat (TL)", "Yeni rezervasyon", "Yeni rezervasyon tutarı (TL)", "Gerçekleşen etkinlik", "Gelen teklif talebi", "Verilen teklif", "Kazanılan teklif"],
-      ...rows.map((r) => [r.month, tl(r.collected), r.booked, tl(r.bookedValue), r.events, r.tenders, r.bids, r.won]),
+      ["Ay", "Net tahsilat (TL)", "Gider (TL)", "Kalan (TL)", "Yeni rezervasyon", "Yeni rezervasyon tutarı (TL)", "Gerçekleşen etkinlik", "Gelen teklif talebi", "Verilen teklif", "Kazanılan teklif"],
+      ...rows.map((r) => [r.month, tl(r.collected), tl(r.expenses), tl(r.collected - r.expenses), r.booked, tl(r.bookedValue), r.events, r.tenders, r.bids, r.won]),
     ],
     `dugunos-rapor-${new Date().toISOString().slice(0, 10)}.csv`,
   );

@@ -165,13 +165,15 @@ export default async function ReportsPage() {
       <Card>
         <CardHeader title="Aylık döküm" icon="Table" />
         <div className="overflow-x-auto px-5 pb-5">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ay</th><th className="text-right font-medium">Net tahsilat</th><th className="text-right font-medium">Yeni rezervasyon</th><th className="text-right font-medium">Rezervasyon tutarı</th><th className="text-right font-medium">Etkinlik</th><th className="text-right font-medium">Talep</th><th className="text-right font-medium">Teklif</th><th className="text-right font-medium">Kazanılan</th></tr></thead>
+          <table className="w-full min-w-[900px] text-sm">
+            <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ay</th><th className="text-right font-medium">Net tahsilat</th><th className="text-right font-medium">Gider</th><th className="text-right font-medium">Kalan</th><th className="text-right font-medium">Yeni rezervasyon</th><th className="text-right font-medium">Rezervasyon tutarı</th><th className="text-right font-medium">Etkinlik</th><th className="text-right font-medium">Talep</th><th className="text-right font-medium">Teklif</th><th className="text-right font-medium">Kazanılan</th></tr></thead>
             <tbody>
               {[...months].reverse().map((m) => (
                 <tr key={m.month} className="border-b border-line/60">
                   <td className="py-2 capitalize">{mLong(m.month)}</td>
-                  <td className="text-right font-semibold">{formatTRY(m.collected)}</td>
+                  <td className="text-right">{formatTRY(m.collected)}</td>
+                  <td className="text-right">{formatTRY(m.expenses)}</td>
+                  <td className={`text-right font-semibold ${m.collected - m.expenses < 0 ? "text-red-700" : ""}`}>{formatTRY(m.collected - m.expenses)}</td>
                   <td className="text-right">{m.booked}</td>
                   <td className="text-right">{m.bookedValue ? short(m.bookedValue) + " ₺" : "—"}</td>
                   <td className="text-right">{m.events}</td>

@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { formatDate, formatTime } from "@/lib/dates";
 import { BUSINESS_ROLE_LABELS } from "@/lib/permissions";
 import { addBusinessTask, toggleBusinessTask } from "@/server/actions/business";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessTasks } from "@/server/queries/business";
 import { listBusinessDayTasks } from "@/server/queries/day-plan";
@@ -25,6 +26,7 @@ const activeInvites = (settings: unknown) => {
 
 export default async function OperationsPage({ searchParams }: { searchParams: Promise<{ kisi?: string }> }) {
   const ctx = await requireBusiness();
+  const prof = await professionOf(ctx.business);
   const { kisi } = await searchParams;
   const [tasks, team, dayTasks, upcoming, [biz]] = await Promise.all([
     getBusinessTasks(ctx.businessId, 200),
@@ -44,7 +46,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
   const openCount = (uid: string) => tasks.filter((t) => t.status !== "done" && t.assigneeUserId === uid).length;
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <h1 className="font-display text-3xl font-semibold text-plum">Operasyon & Görevler</h1>
+      <h1 className="font-display text-3xl font-semibold text-plum">{prof.nav["/isletme/operasyon"] ?? "Operasyon & Görevler"}</h1>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-5">
           {dayTasks.length > 0 && (
@@ -65,7 +67,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
           <Card>
             <CardHeader title={`Açık görevler (${open.length})`} icon="ClipboardList" />
             <ActionForm action={addBusinessTask} resetOnSuccess className="grid gap-3 px-5 pb-4 sm:grid-cols-[1fr_150px_110px] sm:items-end">
-              <Field label="Görev" name="title"><Input name="title" placeholder="Salon çiçek düzenini kontrol et" required /></Field>
+              <Field label="Görev" name="title"><Input name="title" placeholder={prof.taskPlaceholder} required /></Field>
               <Field label="Tarih" name="date"><Input name="date" type="date" /></Field>
               <Field label="Saat" name="time"><Input name="time" type="time" /></Field>
               <Field label="Sorumlu" name="assignee">

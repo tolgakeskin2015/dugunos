@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Misafir listesi", url: "/panel/misafirler" },
       { name: "Düğün günü akışı", url: "/panel/dugun-gunu" },
-      { name: "İşletme paneli", url: "/isletme" },
+      { name: "İşletme: Bugün", url: "/isletme/bugun" },
     ],
   };
 }
