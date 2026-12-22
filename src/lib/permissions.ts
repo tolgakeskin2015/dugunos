@@ -25,6 +25,7 @@ export const ADMIN_PERMISSIONS = {
   "admin.categories.manage": "Kategori ve alt kategori yönetimi",
   "admin.geo.manage": "İl ve ilçe yönetimi",
   "admin.content.manage": "Ana sayfa, içerik ve SEO yönetimi",
+  "admin.social.manage": "Sosyal medya merkezi: içerik onayı, paylaşım ve hesap bağlantıları",
   "admin.plans.manage": "Abonelik paketleri yönetimi",
   "admin.support.manage": "Şikâyet ve destek talepleri",
   "admin.reviews.moderate": "Yorum denetimi (yayınlama, reddetme, gizleme, itirazlar)",
@@ -39,7 +40,7 @@ export const ADMIN_ROLES: Record<string, { name: string; permissions: AdminPermi
     name: "Operasyon",
     permissions: ["admin.dashboard", "admin.businesses.review", "admin.businesses.manage", "admin.couples.view", "admin.categories.manage", "admin.geo.manage", "admin.support.manage", "admin.reviews.moderate"],
   },
-  content_editor: { name: "İçerik Editörü", permissions: ["admin.dashboard", "admin.content.manage", "admin.categories.manage", "admin.reviews.moderate"] },
+  content_editor: { name: "İçerik Editörü", permissions: ["admin.dashboard", "admin.content.manage", "admin.categories.manage", "admin.reviews.moderate", "admin.social.manage"] },
   auditor: { name: "Denetçi", permissions: ["admin.dashboard", "admin.audit.view"] },
 };
 

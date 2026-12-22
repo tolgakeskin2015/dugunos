@@ -35,3 +35,7 @@ npm run cf:preview               # http://localhost:8787
 
 ## Sonraki göçler
 Göçler Cloudflare'den bağımsızdır: `DATABASE_URL_DIRECT` (5432) ile `npm run db:migrate`.
+
+## Zamanlanmış görev
+`wrangler.jsonc` → `triggers.crons` beş dakikada bir `cloudflare/worker.ts` içindeki `scheduled` işlevini çalıştırır; o da
+imzalı bir istekle `/api/v1/sosyal/cron` adresini çağırır. Ek gizli anahtar gerekmez. Ayrıntı: [SOSYAL-MEDYA.md](SOSYAL-MEDYA.md).

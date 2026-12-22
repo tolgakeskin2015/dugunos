@@ -8,6 +8,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Sosyal Medya Merkezi: zamanı gelen paylaşımlar (cloudflare/worker.ts → scheduled)
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true },
   // Gizli olmayan ayarlar. Gizli olanlar (DATABASE_URL, DATA_ENCRYPTION_KEY, S3_*, RESEND_API_KEY)
   // Cloudflare panelinden "Secret" olarak girilir: Workers → dugunos → Settings → Variables and Secrets.

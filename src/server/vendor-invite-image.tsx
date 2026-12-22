@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import QRCode from "qrcode";
 import { BRAND } from "@/lib/brand";
 import { env } from "@/lib/env";
+import { readPublicAsset } from "@/server/public-asset";
 import { INVITE_BENEFITS, INVITE_SIZES, inviteCopy, inviteShortLink, inviteUrl, type InviteSize, type InviteView } from "@/lib/vendor-invite";
 
 /**
@@ -12,24 +13,12 @@ import { INVITE_BENEFITS, INVITE_SIZES, inviteCopy, inviteShortLink, inviteUrl, 
  * Node.js'te diskten okunur (Worker kendi alan adına istek atamaz).
  */
 
-type CfContext = { env: { ASSETS?: { fetch: (r: Request) => Promise<Response> } } };
-const cfContextSymbol = Symbol.for("__cloudflare-context__");
 const cache = new Map<string, Promise<ArrayBuffer>>();
 
 function loadAsset(path: string): Promise<ArrayBuffer> {
   let p = cache.get(path);
   if (!p) {
-    p = (async () => {
-      const cf = (globalThis as Record<symbol, CfContext | undefined>)[cfContextSymbol];
-      if (cf?.env.ASSETS) {
-        const res = await cf.env.ASSETS.fetch(new Request(`https://assets.local${path}`));
-        if (!res.ok) throw new Error(`Varlık bulunamadı: ${path}`);
-        return res.arrayBuffer();
-      }
-      const { readFile } = await import("node:fs/promises");
-      const buf = await readFile(`${process.cwd()}/public${path}`);
-      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
-    })();
+    p = readPublicAsset(path);
     p.catch(() => cache.delete(path));
     cache.set(path, p);
   }

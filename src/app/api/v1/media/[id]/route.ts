@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { businessMembers, coupleMembers, mediaAssets } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { getAdminPermissions, getViewer } from "@/server/authz";
-import { readStored } from "@/server/storage";
+import { presignRead, readStored } from "@/server/storage";
 import { isProd } from "@/lib/env";
 
 const NOT_FOUND = () => new Response("Bulunamadı", { status: 404 });
@@ -43,6 +43,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       }
     }
     if (!allowed) return NOT_FOUND();
+  }
+
+  // Videolar Worker belleğinden geçmez; tarayıcı ileri-geri sarabilsin diye depolamadaki imzalı adrese yönlendirilir
+  if (asset.accessLevel === "public" && asset.mimeType.startsWith("video/")) {
+    const url = await presignRead(asset.storageKey);
+    if (url) return new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "private, max-age=3600" } });
   }
 
   const body = await readStored(asset.storageKey).catch(() => null);

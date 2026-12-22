@@ -1,0 +1,25 @@
+# Sosyal Medya Merkezi
+
+Panel: `/yonetim/sosyal-medya` (izin: `admin.social.manage`; süper yönetici ve içerik editörü).
+
+## Akış
+1. İçerik iki yoldan gelir: kodla gelen hazır paketler (`src/content/sosyal`) taslak olarak eklenir ya da panel stüdyosunda oluşturulur.
+2. Yönetici düzenler ve onaylar. Gönderi haftalık planın sıradaki boş saatine ya da seçilen saate yerleşir.
+3. Zamanlayıcı (5 dakikada bir) Instagram, Facebook ve YouTube'da paylaşır. TikTok ve X elle paylaşılır; zamanı gelince bildirim gider.
+4. "Tam otomatik" modda hazır paketler onay beklemeden sıraya girer.
+
+## Çift paylaşım koruması (`src/server/social/index.ts`)
+Durumlar: `planned → processing → sending → published | failed`, elle paylaşılanlar `manual`. Geri alınamaz "yayınla" çağrısından
+hemen önce `sending` yazılır. Sonuç bilinmiyorsa gönderi kendiliğinden tekrarlanmaz, yöneticiye bildirilir. 24 saatten fazla geciken plan paylaşılmaz.
+
+## Yeni içerik paketi ekleme
+1. `src/content/sosyal/tasarimlar.ts` sonuna yeni tasarımlar ekleyin (anahtar bir kez kullanılır, sonradan değiştirilmez).
+2. `node scripts/sosyal-uret.mjs` yalnızca eksik olanları üretir (Playwright Chromium ve ffmpeg gerekir). Metin düzeltmesi için `--metin`.
+3. Çıkan görsel ve videolara tek tek bakın, sonra testleri çalıştırın: `npx vitest run tests/unit/sosyal-medya.test.ts`.
+
+Kurallar: uydurma sayı, yorum ya da fiyat yazılmaz; metinler doğal Türkçe olur; seslendirmeli video, ses örneği onaylanmadan üretilmez.
+Müzikler (`public/sosyal/muzik`) kodla bestelenmiştir, telif gerektirmez.
+
+## Hesap bağlama
+Adımlar ve dönüş adresleri panelde "Hesaplar ve Ayarlar" sekmesindedir. Uygulama anahtarları ve erişim anahtarları veritabanında
+AES-256-GCM ile şifreli tutulur (`DATA_ENCRYPTION_KEY`); bu anahtar değişirse hesaplar yeniden bağlanır.
