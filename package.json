@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "rehber:harita": "tsx scripts/rehber-harita.ts",
+    "prebuild": "npm run rehber:harita",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
