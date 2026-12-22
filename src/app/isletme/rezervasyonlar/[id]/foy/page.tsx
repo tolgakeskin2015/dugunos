@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
+import { DealSummary } from "@/components/business/deal-summary";
 import { RowsEditor } from "@/components/business/rows-editor";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
@@ -13,7 +14,7 @@ import { editorColumns } from "@/lib/editor-columns";
 import { MAX_ROWS, getJobSheet, perGuestFromSettings, sheetRows, sheetText } from "@/lib/job-sheets";
 import { saveJobSheet, savePerGuest } from "@/server/actions/job-sheets";
 import { requireBusiness } from "@/server/authz";
-import { getSheet, staffNames } from "@/server/queries/job-sheets";
+import { getSheet, isoDay, staffNames } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 
 export const metadata = { title: "İş föyü" };
@@ -22,7 +23,8 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
   const ctx = await requireBusiness(["owner", "manager", "staff"]);
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const sheet = getJobSheet((await professionOf(ctx.business)).key);
+  const profession = (await professionOf(ctx.business)).key;
+  const sheet = getJobSheet(profession);
   if (!sheet) notFound();
   const [staff, [r], row] = await Promise.all([
     staffNames(ctx.businessId),
@@ -59,13 +61,14 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
                   ) : f.type === "select" ? (
                     <Select name={f.key} defaultValue={sheetText(data, f.key)}><option value="">Seçilmedi</option>{f.options!.map((o) => <option key={o}>{o}</option>)}</Select>
                   ) : (
-                    <Input name={f.key} type={f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "numeric" : f.type === "money" ? "decimal" : undefined} maxLength={300} defaultValue={sheetText(data, f.key)} placeholder={f.placeholder} />
+                    <Input name={f.key} type={f.type === "date" ? "date" : "text"} inputMode={f.type === "number" ? "numeric" : f.type === "money" || f.type === "decimal" ? "decimal" : undefined} maxLength={300} defaultValue={sheetText(data, f.key)} placeholder={f.placeholder} />
                   )}
                 </Field>
               ))}
             </div>
           </Card>
         ))}
+        <DealSummary profession={profession} data={data} settings={ctx.business.settings} endDay={isoDay(r.endsAt)} />
         <div className="space-y-3"><FormAlert /><SubmitButton>{sheet.title}nü kaydet</SubmitButton></div>
       </ActionForm>
       {sheet.perGuest && (ctx.role === "owner" || ctx.role === "manager") && (

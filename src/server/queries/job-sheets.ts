@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { getJobSheet, stepStates, type JobSheet } from "@/lib/job-sheets";
 import { todayISO } from "@/lib/dates";
+import { FOLLOW } from "@/lib/order-calc";
 
 const DAY = 864e5;
 export const isoDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
@@ -118,3 +119,17 @@ export const vehiclesOf = (businessId: string) =>
     .from(s.bookableResources)
     .where(and(eq(s.bookableResources.businessId, businessId), eq(s.bookableResources.isActive, true), eq(s.bookableResources.kind, "vehicle")))
     .orderBy(asc(s.bookableResources.name));
+
+/** Bütün işlerin föylerindeki açık kalemler (ödenmemiş otel, gelmemiş ürün, emanet), tarihi yakın olan önce. */
+export async function followItems(businessId: string, profession: string) {
+  const follow = FOLLOW[profession];
+  if (!follow) return [];
+  const rows = await db
+    .select({ id: s.reservations.id, title: s.reservations.title, data: s.jobSheets.data })
+    .from(s.jobSheets)
+    .innerJoin(s.reservations, eq(s.reservations.id, s.jobSheets.reservationId))
+    .where(and(eq(s.jobSheets.businessId, businessId), inArray(s.reservations.status, ["awaiting_deposit", "confirmed", "completed"]), gte(s.reservations.endsAt, new Date(Date.now() - 365 * DAY))))
+    .orderBy(asc(s.reservations.startsAt))
+    .limit(2000);
+  return rows.flatMap((r) => follow.items(r.data ?? {}).map((x) => ({ ...x, id: r.id, title: r.title }))).sort((a, b) => (a.day || "9").localeCompare(b.day || "9"));
+}

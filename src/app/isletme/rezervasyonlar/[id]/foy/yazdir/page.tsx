@@ -74,7 +74,7 @@ export default async function SheetPrint({ params }: { params: Promise<{ id: str
                   <table className="w-full text-sm">
                     <caption className="mb-1 text-left text-muted">{f.label}</caption>
                     <thead><tr className="border-b border-ink/40 text-left">{f.columns!.filter((c) => !c.internal).map((c) => <th key={c.key} className="py-1.5 pr-3 font-semibold">{c.label}</th>)}</tr></thead>
-                    <tbody>{sheetRows(data, f.key).map((v, i) => <tr key={i} className="border-b border-line">{f.columns!.filter((c) => !c.internal).map((c) => <td key={c.key} className="py-1.5 pr-3 align-top">{v[c.key]}</td>)}</tr>)}</tbody>
+                    <tbody>{sheetRows(data, f.key).map((v, i) => <tr key={i} className="border-b border-line">{f.columns!.filter((c) => !c.internal).map((c) => <td key={c.key} className="py-1.5 pr-3 align-top">{c.type === "date" && v[c.key] ? formatDate(v[c.key], { day: "numeric", month: "short", year: "numeric" }) : v[c.key]}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               ) : (
