@@ -64,7 +64,7 @@ export const EK_KIRKUC: Guide[] = [
     ],
     services: [
       { label: "Organizasyon", href: "/kategori/organizasyon" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "DJ", href: "/kategori/dj" },
     ],
     related: ["gelin-ve-damat-birbirine-hediye", "dugun-konusmasi-ornekleri", "baba-kiz-dansi", "dugun-giris-fikirleri"],
@@ -342,7 +342,7 @@ Nişandan sonraki süreç için bkz. [Nişan ile düğün arası](/rehber/nisan-
     services: [
       { label: "Nişan organizasyonu", href: "/kategori/nisan-organizasyonu" },
       { label: "Kuyumcu", href: "/kategori/kuyumcu" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["nisan-ve-soz-organizasyonu", "nisan-icin-neler-alinir", "nisan-susleme-fikirleri", "evde-nisan-nasil-yapilir"],
   },
@@ -399,7 +399,7 @@ Aylarca süren hazırlığın ardından yorgunluk ve hatta bir boşluk hissi ya�
       { q: "Evlendikten sonra hangi resmî işlemler yapılır?", a: "Nüfus kaydı evlilikle güncellenir; kimlik, pasaport, banka ve işyeri kayıtlarının güncellenmesi gerekebilir. Soyadı tercihiniz varsa ilgili işlemleri de araştırın." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Kuyumcu", href: "/kategori/kuyumcu" },
     ],
     related: ["dugun-sonrasi-tesekkur-mesajlari", "evlilik-sonrasi-resmi-islemler", "dugun-takilarini-saklama", "dugun-sonrasi-bosluk-hissi"],

@@ -133,8 +133,8 @@ Nikâhtan önce fotoğrafçıyla kısa bir görüşme yapmak, tören günü kar�
       { q: "Nikâhta en önemli fotoğraf anları nelerdir?", a: "Evet anı, imza, şahitlerin imzası, evlilik cüzdanının verilmesi ve aile fotoğrafları en sık önemsenen anlardır." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotograf-pozlari", "nikah-toreni-nasil-olur", "dugun-aile-fotografi-listesi", "nikah-sahidi"],
   },

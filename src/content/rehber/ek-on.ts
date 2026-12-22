@@ -368,7 +368,7 @@ Video çekimi ve düğün klibi hakkında bilgi için [Düğün klibi ve video](
       { q: "Fotokitap mı klasik albüm mü?", a: "Fotokitap tasarım esnekliği ve modern görünüm sunar, klasik albüm nostaljik bir his verir. Lay-flat albümler sayfaları düz açıldığı için geniş fotoğraflarda öne çıkar." },
       { q: "Düğün fotoğraflarını nasıl saklamalıyım?", a: "Yüksek çözünürlüklü dosyaları en az iki farklı yerde, örneğin harici bir disk ve bulut depolamada saklayın." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-fotograf-pozlari", "dugun-klibi-ve-video"],
   },
   {

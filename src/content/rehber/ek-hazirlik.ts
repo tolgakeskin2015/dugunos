@@ -334,7 +334,7 @@ Hangi yöntemi seçerseniz seçin, ailelerinizle önceden konuşun. Hediye fikir
       { q: "Takı töreni ne kadar sürer?", a: "Misafir sayısına ve düzenine göre değişir. Masaları sırayla çağırmak, takıları toplayacak bir yardımcı belirlemek ve misafirlere önceden hatırlatma yapmak süreyi kısaltır." },
       { q: "Takı listesi tutmak gerekli mi?", a: "Zorunlu değildir, ancak teşekkür ziyaretleri ve ileride doğabilecek sorular için faydalıdır. Güvendiğiniz birini kayıt tutmakla görevlendirin ve törenin videoya alınmasını isteyin." },
     ],
-    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-takilari-kime-aittir", "dugun-gunu-akisi", "dugun-hediyesi-fikirleri"],
   },
   {
@@ -403,7 +403,7 @@ Pasta seçimi için [düğün pastası seçimi](/rehber/dugun-pastasi-secimi) re
       { q: "Düğün pastası nasıl kesilir?", a: "Gelin bıçağı tutar, damat elini onun elinin üzerine koyar ve pastanın en alt katından küçük bir dilim kesilir. Kalan pasta catering ekibi tarafından dilimlenip servis edilir." },
       { q: "Pasta kesme müziği nasıl seçilir?", a: "Romantik bir parça, neşeli ve tanınan bir şarkı veya çiftin ortak anısı olan bir şarkı seçilebilir. Müziği ve başlama işaretini DJ veya orkestrayla önceden belirleyin." },
     ],
-    services: [{ label: "Düğün pastası", href: "/kategori/dugun-pastasi" }, { label: "DJ", href: "/kategori/dj" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Düğün pastası", href: "/kategori/dugun-pastasi" }, { label: "DJ", href: "/kategori/dj" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-pastasi-secimi", "dugun-gunu-akisi", "ilk-dans-hazirligi"],
   },
   {
@@ -478,7 +478,7 @@ Düğün sonrası yorgunluk ve hatta hafif bir hüzün hissetmek normaldir. İlk
       { q: "Düğünden sonra aile ziyareti ne zaman yapılır?", a: "Yöreden yöreye değişir. Bazı yörelerde gelinin ailesi düğünden sonraki günlerde çifti ziyaret eder; yeni evliler de aile büyüklerini ziyaret eder. Ailelerinizle konuşarak planlayın." },
       { q: "Düğün sonrası resmî işlemler ne zaman yapılmalı?", a: "Soyadı değiştiyse kimlik yenileme randevusunu erken almak iyi olur. Diğer işlemler balayı dönüşüne bırakılabilir; ayrıntılar için evlilik sonrası resmî işlemler rehberine bakın." },
     ],
-    services: [{ label: "Kiralama hizmetleri", href: "/kategori/kiralama-hizmetleri" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Kiralama hizmetleri", href: "/kategori/kiralama-hizmetleri" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-sonrasi-tesekkur-mesajlari", "evlilik-sonrasi-resmi-islemler", "dugun-takilari-kime-aittir"],
   },
 ];

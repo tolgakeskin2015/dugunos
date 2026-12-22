@@ -251,7 +251,7 @@ Sözleşmede dikkat edilecekler için [Düğün firmasıyla sözleşme](/rehber/
       { q: "Dış çekim fiyata dahil mi?", a: "Pakete göre değişir; ayrı bir gün ve mekân gerektirdiği için genellikle ek ücretlendirilir." },
       { q: "Fotoğrafçı paketlerini nasıl karşılaştırmalıyım?", a: "Çekim süresi, teslim edilecek fotoğraf sayısı, albüm detayları, video ve dış çekim, yedek fotoğrafçı güvencesi ve teslim süresini yan yana karşılaştırın." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-albumu-secimi", "dugun-dis-cekim-fikirleri"],
   },
   {

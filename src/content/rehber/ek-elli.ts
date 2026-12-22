@@ -62,7 +62,7 @@ Düğün bittiğinde ayakkabının altına bakılır ve hangi isimlerin silindi�
     ],
     services: [
       { label: "Gelinlik", href: "/kategori/gelinlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["gelin-ayakkabisi-secimi", "dugun-inanislari", "gelin-sabahi-hazirlik-cekimi", "nedime-nasil-secilir"],
   },

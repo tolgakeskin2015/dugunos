@@ -34,7 +34,7 @@ export async function loadPlaceGuide(input: {
     load("dugun-salonlari", "davet-salonu"),
     load("gelinlik"),
     load("kuafor", "makyaj"),
-    load("fotografci"),
+    load("fotograf-ve-video"),
   ]);
   const firms: Record<string, number> = {};
   for (const p of tree) firms[p.slug] = counts.get(p.id) ?? 0;

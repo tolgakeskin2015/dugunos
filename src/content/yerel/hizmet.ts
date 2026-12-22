@@ -26,7 +26,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
       { s: "Gelinlik kiralamak mı satın almak mı mantıklı?", c: "Kiralama genellikle daha düşük bütçeyle daha geniş model seçeneği sunar; satın alma ve özel dikim ise modelin size göre şekillenmesini ve saklanmasını sağlar. Karar verirken toplam maliyeti, prova-tadilat kapsamını ve iade koşullarını birlikte değerlendirin." },
       { s: "Gelinlik provası kaç kez yapılır?", c: "Prova sayısı modele, kumaşa ve tadilat ihtiyacına göre değişir. Sözleşmede prova sayısını ve son prova tarihini yazılı olarak belirtmek en güvenli yoldur." },
     ],
-    ilgili: ["gelinlik", "damatlik", "nisanlik", "abiye", "kuafor", "makyaj", "fotografci"],
+    ilgili: ["gelinlik", "damatlik", "nisanlik", "abiye", "kuafor", "makyaj", "fotograf-ve-video"],
   },
 
   gelinlik: {
@@ -54,7 +54,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
       { s: "Gelinlik fiyatını ne belirler?", c: "Satış ya da kiralama tercihi, kumaş ve işleme yoğunluğu, modelin koleksiyonu, tadilat kapsamı ve aksesuarlar fiyatı belirler. Aynı model için bile farklı mağazalar farklı paketler sunabilir; teklifleri kapsamıyla birlikte karşılaştırın." },
       { s: "Tesettür gelinlik nereden bulunur?", c: "Pek çok gelinlik mağazası tesettür modeller ya da mevcut modellere kol, yaka ve astar ekleme hizmeti sunar. Arama yaparken mağazalara tesettür seçeneklerini ve uyumlu başörtüsü/duvak alternatiflerini sorun." },
     ],
-    ilgili: ["damatlik", "nisanlik", "abiye", "kuafor", "makyaj", "fotografci", "gelin-arabasi"],
+    ilgili: ["damatlik", "nisanlik", "abiye", "kuafor", "makyaj", "fotograf-ve-video", "gelin-arabasi"],
   },
 
   damatlik: {
@@ -73,7 +73,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
     sss: [
       { s: "Damatlık mı smokin mi?", c: "Akşam düğünlerinde ve daha resmî mekânlarda smokin tercih edilebilir; gündüz ve kır düğünlerinde daha hafif kumaşlı takımlar rahat eder. Gelinliğin tarzıyla uyum en önemli ölçüttür." },
     ],
-    ilgili: ["gelinlik", "nisanlik", "kuafor", "alyans", "fotografci"],
+    ilgili: ["gelinlik", "nisanlik", "kuafor", "alyans", "fotograf-ve-video"],
   },
 
   nisanlik: {
@@ -105,66 +105,35 @@ export const HIZMET: Record<string, KategoriYerel> = {
   },
 
   "fotograf-ve-video": {
-    baslik: "Düğün Fotoğrafçıları ve Video Ekipleri",
+    baslik: "Düğün Fotoğrafçıları & Video Çekimi",
     ozet:
-      "Düğün fotoğrafları ve videosu, düğünden geriye kalan en kalıcı hatıralardır. {yer} bölgesinde hizmet veren doğrulanmış fotoğraf ve video ekiplerini listeliyor, seçerken bakmanız gerekenleri aşağıda özetliyoruz.",
+      "{yer} bölgesinde düğün, nişan, kına ve dış çekim için hizmet veren doğrulanmış fotoğraf ve video ekiplerini listeliyoruz. İyi bir ekip; yalnızca güzel kareler değil, günün akışını aksatmadan çalışan, fotoğrafı ve videoyu birlikte planlayan, teslim süresi ve sözleşmesi net bir profesyoneldir.",
     dikkat: [
-      "Yalnızca seçilmiş kareleri değil, teslim edilmiş tam bir düğün albümünü ve videosunu isteyin.",
-      "Çekim süresi, ekip sayısı, dış çekim, ham dosya teslimi ve teslim süresini yazılı alın.",
-      "Albüm, klip, drone ve ikinci kamera gibi ek kalemlerin fiyata dahil olup olmadığını sorun.",
-      "Fotoğrafçının tarzını (belgesel, poz verdirmeli, sinematik) sizin beklentinizle karşılaştırın.",
+      "Yalnızca seçilmiş kareleri değil, teslim edilmiş tam bir düğün albümünü ve düğün videosunu isteyin.",
+      "Çekim saatlerini, dış çekim süresini ve ekipteki kişi sayısını yazılı alın.",
+      "Teslim edilecek fotoğraf sayısını, klip ve film süresini, düzenleme düzeyini ve teslim tarihini sözleşmeye ekletin.",
+      "Albüm, baskı, ham dosya, drone ve ikinci kamera gibi kalemlerin fiyata dahil olup olmadığını sorun.",
+      "Fotoğraf ve videoyu aynı ekibin mi, ayrı ekiplerin mi çekeceğini baştan netleştirin.",
+      "Drone çekimi için mekânın ve bölgenin izin durumunu, klipte kullanılacak müziğin lisansını öğrenin.",
     ],
-    fiyat: ["Çekim süresi ve ekip sayısı.", "Dış çekim, hikâye çekimi, drone gibi ekler.", "Albüm ve baskı.", "Video kurgusu ve klip süresi.", "Ulaşım ve konaklama (şehir dışı)."],
-    zaman: "Deneyimli fotoğrafçılar sezon hafta sonlarında erken dolar. Mekân ve tarih belli olduktan sonra fotoğrafçıyı ayırmak, dış çekim planını da mekâna göre yapmanızı sağlar.",
+    fiyat: ["Çekim süresi, ekip ve kamera sayısı.", "Dış çekim ve hikâye çekimi.", "Klip ve tam video kurgusu.", "Albüm, baskı ve dijital teslim.", "Drone ve özel ekipman.", "Ulaşım ve konaklama (şehir dışı)."],
+    zaman: "Deneyimli ekipler sezon hafta sonlarında erken dolar. Mekân ve tarih belli olunca fotoğraf ve videoyu aynı anda ayırmak koordinasyonu kolaylaştırır; dış çekim için mevsime ve gün ışığına göre ayrı bir plan yapın.",
     sorular: [
-      "Tam bir düğünün teslim edilmiş albümünü ve videosunu görebilir miyiz?",
-      "Çekime kaç kişilik ekiple geliyorsunuz, kaç saat çekim yapıyorsunuz?",
-      "Fotoğraflar ve video ne zaman, hangi formatta teslim ediliyor?",
-      "Dış çekim mekânlarının izin ve giriş ücretleri kime ait?",
+      "Teslim edilmiş tam bir düğün albümünü ve videosunu görebilir miyiz?",
+      "Kaç kişilik ekiple ve kaç kamerayla geliyorsunuz, kaç saat çekim yapıyorsunuz?",
+      "Fotoğraflar, klip ve tam video ne zaman, hangi formatta teslim ediliyor?",
+      "Dış çekim ve drone izinleri ile giriş ücretleri kime ait?",
+      "Yedek ekipman ve hastalık durumunda yedek ekip planınız var mı?",
       "Kapora, iptal ve tarih değişikliği koşullarınız neler?",
     ],
     sss: [
-      { s: "Düğün fotoğrafçısı ne zaman ayarlanmalı?", c: "Mekân ve tarih kesinleştikten hemen sonra. Sezonun hafta sonları erken dolduğundan, tarzını beğendiğiniz fotoğrafçıyı geç kalmadan ayırmak gerekir." },
-      { s: "Düğün fotoğrafçısı fiyatlarını ne belirler?", c: "Çekim süresi, ekip sayısı, dış çekim, albüm ve baskı, video ve drone gibi ek hizmetler fiyatı belirler. Paketleri karşılaştırırken teslim edilen fotoğraf sayısı ve teslim süresine de bakın." },
+      { s: "Düğün fotoğrafçısı ve video ekibi ne zaman ayarlanmalı?", c: "Mekân ve tarih kesinleştikten hemen sonra. Sezonun hafta sonları erken dolduğundan, tarzını beğendiğiniz ekibi geç kalmadan ayırmak gerekir." },
+      { s: "Düğün fotoğraf ve video fiyatlarını ne belirler?", c: "Çekim süresi, ekip sayısı, dış çekim, albüm ve baskı, video kurgusu ve drone gibi ek hizmetler fiyatı belirler. Paketleri karşılaştırırken teslim edilen fotoğraf sayısına, video uzunluğuna ve teslim süresine de bakın." },
+      { s: "Düğün fotoğrafları ve videosu ne kadar sürede teslim edilir?", c: "Teslim süresi ekibin iş yüküne, düzenleme düzeyine, video kurgusuna ve albüm baskısına göre değişir. Sözleşmede teslim tarihini açıkça belirtin." },
+      { s: "Düğün klibi ile düğün videosu arasındaki fark nedir?", c: "Klip, günün öne çıkan anlarından kurgulanmış kısa bir filmdir; düğün videosu ise töreni ve önemli bölümleri daha uzun ve kesintisiz biçimde içerir. Paketlerde hangisinin, hangi uzunlukta teslim edileceğini sorun." },
+      { s: "Dış çekim nerede yapılmalı?", c: "Düğün mekânınıza yakın, ulaşımı kolay ve izin gerektirip gerektirmediği bilinen yerler tercih edilir. Ekibiniz bölgede daha önce çalıştığı noktaları önerebilir; giriş ve izin ücretlerini önceden sorun." },
     ],
-    ilgili: ["fotografci", "video-cekimi", "gelinlik", "kuafor", "dugun-salonlari", "kir-dugunu"],
-  },
-
-  fotografci: {
-    baslik: "Düğün Fotoğrafçıları",
-    ozet:
-      "{yer} bölgesinde düğün, nişan, kına ve dış çekim için hizmet veren doğrulanmış fotoğrafçıları listeliyoruz. İyi bir düğün fotoğrafçısı; yalnızca güzel kareler değil, günün akışını aksatmadan çalışan, teslim süresine uyan ve sözleşmesi net bir profesyoneldir.",
-    dikkat: [
-      "Portföyde yalnızca en iyi kareler olur; mutlaka teslim edilmiş tam bir düğün albümü isteyin.",
-      "Çekim saatlerini, dış çekim süresini ve ekipteki kişi sayısını yazılı alın.",
-      "Teslim edilecek fotoğraf sayısı, düzenleme düzeyi ve teslim süresini sözleşmeye ekletin.",
-      "Ham dosya, albüm, baskı ve dijital galeri gibi kalemlerin dahil olup olmadığını sorun.",
-      "Mekânda fotoğrafçının çalışma kurallarını (flaş, sahne erişimi) önceden mekânla konuşun.",
-    ],
-    fiyat: ["Çekim süresi ve ekip sayısı.", "Dış çekim ve hikâye çekimi.", "Albüm, baskı ve dijital teslim.", "Drone ve ikinci fotoğrafçı.", "Ulaşım (şehir dışı)."],
-    zaman: "Mekân ve tarih belli olunca fotoğrafçıyı hemen ayırın; dış çekim için mevsime ve gün ışığına göre ayrı bir plan yapın.",
-    sorular: [
-      "Teslim edilmiş tam bir düğün albümünü görebilir miyiz?",
-      "Kaç fotoğraf ve hangi sürede teslim ediliyor?",
-      "Dış çekim mekânlarının izin ve giriş ücretleri dahil mi?",
-      "Yedek ekipman ve hastalık durumunda yedek fotoğrafçı planınız var mı?",
-    ],
-    sss: [
-      { s: "Düğün fotoğrafları ne kadar sürede teslim edilir?", c: "Teslim süresi fotoğrafçının iş yüküne, düzenleme düzeyine ve albüm baskısına göre değişir. Sözleşmede teslim tarihini açıkça belirtin." },
-      { s: "Dış çekim nerede yapılmalı?", c: "Düğün mekânınıza yakın, ulaşımı kolay ve izin gerektirip gerektirmediği bilinen yerler tercih edilir. Fotoğrafçınız bölgede daha önce çalıştığı noktaları önerebilir; giriş ve izin ücretlerini önceden sorun." },
-    ],
-    ilgili: ["video-cekimi", "gelinlik", "kuafor", "makyaj", "gelin-arabasi", "dugun-salonlari"],
-  },
-
-  "video-cekimi": {
-    baslik: "Düğün Video Çekimi",
-    ozet: "{yer} bölgesinde düğün videosu, klip ve drone çekimi yapan doğrulanmış ekipleri listeliyoruz. Video ekibinin tarzı, kurgu süresi ve teslim formatı, fotoğraf ekibiyle uyumlu çalışması kadar önemlidir.",
-    dikkat: ["Daha önce teslim edilmiş tam bir düğün videosunu ve klibi izleyin.", "Klip süresi, tam kayıt teslimi ve müzik lisansı konusunu sorun.", "Drone çekimi için mekânın ve bölgenin izin durumunu öğrenin.", "Fotoğrafçıyla aynı ekipten mi farklı ekiplerden mi çalışacağınızı belirleyin."],
-    fiyat: ["Çekim süresi ve kamera sayısı.", "Klip ve tam video kurgusu.", "Drone ve özel ekipman.", "Teslim formatı."],
-    zaman: "Video ekipleri genellikle fotoğrafçıyla birlikte planlanır; tarih kesinleşince ikisini aynı anda ayırmak koordinasyonu kolaylaştırır.",
-    sorular: ["Klip ve tam video ne kadar sürede teslim ediliyor?", "Kaç kamera ile çekim yapıyorsunuz?", "Drone çekimi için izinler kimin sorumluluğunda?"],
-    sss: [{ s: "Düğün klibi ile düğün videosu arasındaki fark nedir?", c: "Klip, günün öne çıkan anlarından kurgulanmış kısa bir filmdir; düğün videosu ise töreni ve önemli bölümleri daha uzun ve kesintisiz biçimde içerir. Paketlerde hangisinin, hangi uzunlukta teslim edileceğini sorun." }],
-    ilgili: ["fotografci", "dugun-salonlari", "kir-dugunu", "muzik-ve-orkestra"],
+    ilgili: ["gelinlik", "kuafor", "makyaj", "gelin-arabasi", "dugun-salonlari", "kir-dugunu", "muzik-ve-orkestra"],
   },
 
   "organizasyon-hizmetleri": {
@@ -237,7 +206,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
     zaman: "Nişan tarihi belli olunca firmayı ayarlayın; hafta sonları hızla dolar.",
     sorular: ["Nişan paketinizde neler var?", "Evde kurulum yapıyor musunuz?", "İkramı siz mi sağlıyorsunuz?"],
     sss: [{ s: "Nişan evde mi salonda mı yapılmalı?", c: "Davetli sayısı ve ailelerin tercihi belirleyicidir. Kalabalık nişanlarda salon pratiklik sağlar; daha küçük ve samimi nişanlar için ev veya bahçe organizasyonu tercih edilebilir." }],
-    ilgili: ["nisan-salonu", "davet-salonu", "nisanlik", "alyans", "soz-organizasyonu", "fotografci"],
+    ilgili: ["nisan-salonu", "davet-salonu", "nisanlik", "alyans", "soz-organizasyonu", "fotograf-ve-video"],
   },
 
   "soz-organizasyonu": {
@@ -281,7 +250,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
     zaman: "Talep gören kuaförler düğün sezonunda erken dolar; tarihiniz belli olunca hem prova hem düğün günü için randevu alın.",
     sorular: ["Prova ücrete dahil mi?", "Düğün günü kaç saat ayırıyorsunuz?", "Eve veya otele geliyor musunuz?", "Kullandığınız ürünleri öğrenebilir miyiz?"],
     sss: [{ s: "Gelin başı provası ne zaman yapılır?", c: "Prova genellikle düğünden birkaç hafta önce, gelinlik ve duvak belli olduktan sonra yapılır. Böylece saç ve makyaj gelinlikle birlikte değerlendirilebilir." }],
-    ilgili: ["kuafor", "makyaj", "guzellik-merkezi", "gelinlik", "fotografci"],
+    ilgili: ["kuafor", "makyaj", "guzellik-merkezi", "gelinlik", "fotograf-ve-video"],
   },
 
   kuafor: {
@@ -302,7 +271,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
       { s: "Gelin başı fiyatını ne belirler?", c: "Modelin zorluğu, saç uzunluğu, provanın dahil olup olmadığı, makyajın pakete eklenmesi ve kuaförün eve/otele gelmesi fiyatı belirler. Paket içeriklerini yan yana karşılaştırın." },
       { s: "Tesettür gelin başı yapan kuaför nasıl bulunur?", c: "Kuaförlere tesettür gelin başı çalışmalarının fotoğraflarını sorun ve mutlaka prova yapın. Başörtüsü, bone ve aksesuarları provaya götürmek sonucu netleştirir." },
     ],
-    ilgili: ["makyaj", "guzellik-merkezi", "gelinlik", "fotografci", "gelin-arabasi"],
+    ilgili: ["makyaj", "guzellik-merkezi", "gelinlik", "fotograf-ve-video", "gelin-arabasi"],
   },
 
   makyaj: {
@@ -313,7 +282,7 @@ export const HIZMET: Record<string, KategoriYerel> = {
     zaman: "Kuaförle aynı gün prova yapmak, saç ve makyajı birlikte değerlendirmenizi sağlar.",
     sorular: ["Prova dahil mi?", "Hangi ürünleri kullanıyorsunuz?", "Düğün günü rötuş için kalıyor musunuz?"],
     sss: [{ s: "Gelin makyajı ne kadar dayanır?", c: "Kalıcılık ürünlere, cilt tipine ve hava koşullarına bağlıdır. Provada makyajı gün boyu deneyip rötuş ihtiyacını görmek en güvenilir yoldur." }],
-    ilgili: ["kuafor", "guzellik-merkezi", "gelinlik", "fotografci"],
+    ilgili: ["kuafor", "guzellik-merkezi", "gelinlik", "fotograf-ve-video"],
   },
 
   "guzellik-merkezi": {

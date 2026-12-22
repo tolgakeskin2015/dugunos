@@ -21,13 +21,13 @@ describe("firma davet sistemi", () => {
 
   it("yönetici tek firma davet eder; davet e-postası gönderilir, görsel üretilir", async () => {
     await loginAs(adminId);
-    const [cat] = await db.select().from(s.categories).where(eq(s.categories.slug, "fotografci"));
+    const [cat] = await db.select().from(s.categories).where(eq(s.categories.slug, "fotograf-ve-video"));
     const email = `${uniq("foto")}@ornek.com`;
     const r = await adminCreateInvite(undefined, form({ businessName: "Işık Fotoğraf", email, phone: `0532 ${String(Date.now()).slice(-7)}`, categoryId: cat.id, cityId: "35", design: "foto", sendEmail: "on" }));
     expect(r?.ok).toBe(true);
     const code = r!.data!.code as string;
     const loaded = await loadInvite(code);
-    expect(loaded?.view).toMatchObject({ businessName: "Işık Fotoğraf", categoryName: "Fotoğrafçı", cityName: "İzmir", design: "foto" });
+    expect(loaded?.view).toMatchObject({ businessName: "Işık Fotoğraf", categoryName: "Fotoğraf & Video", cityName: "İzmir", design: "foto" });
     expect(loaded?.photoPath).toBe("/og/kategori/fotograf.jpg");
     expect(loaded?.invite.emailSentAt).toBeTruthy();
 

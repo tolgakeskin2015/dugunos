@@ -9,7 +9,6 @@ const dict = {
     { slug: "dugun-mekanlari", name: "Düğün Salonu" },
     { slug: "dugun-salonlari", name: "Düğün salonu" },
     { slug: "kir-dugunu", name: "Kır düğünü" },
-    { slug: "fotografci", name: "Fotoğrafçı" },
     { slug: "fotograf-ve-video", name: "Fotoğraf & Video" },
     { slug: "nisan-salonu", name: "Nişan salonu" },
     { slug: "gelinlik", name: "Gelinlik" },

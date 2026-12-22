@@ -319,7 +319,7 @@ Tebrik mesajı örnekleri için [evlilik tebrik mesajları](/rehber/evlilik-tebr
       { q: "Düğün teşekkür mesajında ne yazılır?", a: "Katılım ve iyi dilekler için teşekkür, varsa hediyenin adıyla anılması ve kısa, içten bir dilek. Kısa ve kişisel mesajlar en etkilidir." },
       { q: "Ailelere nasıl teşekkür edilir?", a: "Mesajın yanında bir akşam yemeği, el yazısı bir mektup veya düğün fotoğraflarından hazırlanmış küçük bir albüm anlamlı bir teşekkür olur." },
     ],
-    services: [{ label: "Davetiye", href: "/kategori/davetiye" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Davetiye", href: "/kategori/davetiye" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["evlilik-tebrik-mesajlari", "davetiye-sozleri", "nedime-gorevleri"],
   },
 ];

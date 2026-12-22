@@ -301,7 +301,7 @@ Gelinin soyadı tercihi ve evlilikten sonra imzanın değişip değişmeyeceği 
       { q: "Evlendikten sonra imza değiştirmek gerekir mi?", a: "Zorunlu bir imza değişikliği beklenmez; değiştirmek isterseniz kimlik, banka gibi kurumlarda ayrıca güncelleme gerekebilir. Soyadı konusunu evlendirme dairesine danışın." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" },
     ],
     related: ["nikah-toreni-nasil-olur", "nikah-sahidi", "evlenince-soyadi", "nikah-icin-gerekli-belgeler"],

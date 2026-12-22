@@ -139,7 +139,7 @@ Kıyafet için [Nişan elbisesi seçimi](/rehber/nisan-elbisesi-secimi) ve [Niş
     ],
     services: [
       { label: "Nişan organizasyonu", href: "/kategori/nisan-organizasyonu" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["nisan-hazirlik-listesi", "nisan-kurdelesi-kim-keser", "nisan-tepsisi-susleme", "nisan-konusmasi-ornekleri"],
   },

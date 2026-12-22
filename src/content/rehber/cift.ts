@@ -88,7 +88,7 @@ Düğün hazırlığınızın tamamı için [düğün hazırlık listesi](/rehbe
     services: [
       { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
       { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-hazirlik-listesi", "dugun-gunu-akisi", "davetiye-rehberi"],
     sources: [
@@ -183,7 +183,7 @@ Bu listeyi kâğıtta takip etmek mümkün ama zor. DüğünOS'ta ücretsiz çif
     services: [
       { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
       { label: "Organizasyon", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Davetiye", href: "/kategori/davetiye" },
     ],
     related: ["dugun-butcesi-nasil-hazirlanir", "nikah-icin-gerekli-belgeler", "dugun-oncesi-gelin-hazirlik-takvimi", "damadin-yapilacaklar-listesi"],
@@ -433,15 +433,14 @@ Sosyal medyada gördüğünüz kareler, fotoğrafçının yüzlerce düğün ara
 - Mekân ve dış çekim adresleri
 - Ailedeki hassas durumlar (ayrı oturan ebeveynler gibi)
 
-DüğünOS'ta [fotoğrafçıları](/kategori/fotografci) ve [video ekiplerini](/kategori/video-cekimi) il ve ilçeye göre listeleyip karşılaştırabilirsiniz.`,
+DüğünOS'ta [fotoğrafçıları ve video ekiplerini](/kategori/fotograf-ve-video) il ve ilçeye göre listeleyip karşılaştırabilirsiniz.`,
     faq: [
       { q: "Düğün fotoğrafçısı ne kadar önceden ayarlanmalı?", a: "İyi fotoğrafçıların takvimi, özellikle yaz sezonunda erken dolar. Mekân ve tarih netleşir netleşmez, genellikle 8–10 ay önceden görüşmeye başlamak önerilir." },
       { q: "Düğün fotoğrafçısı seçerken nelere bakılmalı?", a: "Tarzının size uyması, baştan sona teslim edilmiş tam bir düğün albümünün kalitesi, paket içeriği, teslim süresi ve sözleşme koşulları en önemli kriterlerdir." },
       { q: "Ham fotoğraflar teslim edilir mi?", a: "Fotoğrafçıya göre değişir; bazıları yalnızca düzenlenmiş fotoğrafları teslim eder. Bunu görüşmede sorup sözleşmeye yazdırın." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-gunu-akisi", "dugun-salonu-secimi", "dugun-hazirlik-listesi"],
   },

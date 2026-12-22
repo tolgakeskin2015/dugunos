@@ -313,7 +313,7 @@ Bu kuralları bir kez konuşup yazmanız gerekmez; ama ara ara gözden geçirmek
     ],
     services: [
       { label: "Evlilik öncesi danışmanlık", href: "/kategori/evlilik-oncesi-danismanlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["evlilikte-iletisim", "evlilikte-kiskanclik", "evlilikte-kisisel-alan"],
   },

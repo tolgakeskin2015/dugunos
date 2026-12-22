@@ -7,6 +7,7 @@ import * as s from "@/db/schema";
 import { type ActionState, zodFieldErrors } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
+import { MERGED_CATEGORIES } from "@/lib/categories";
 import { isInviteDesign, matchKey, newInviteCode, normalizeEmail, normalizePhone, parseInviteRows, type InviteDesign } from "@/lib/vendor-invite";
 import { AuthzError, assertAdmin, assertCouple, getViewer } from "@/server/authz";
 import { DAILY_INVITE_EMAIL_LIMIT, invitesEmailedToday, isOptedOut, sendInviteEmail } from "@/server/vendor-invites";
@@ -110,6 +111,10 @@ export async function adminImportInvites(_: ActionState, fd: FormData): Promise<
     // Önce alt kategoriler (firmanın asıl hizmeti), ardından ana gruplar
     for (const c of [...cats].sort((a, b) => Number(Boolean(b.parentId)) - Number(Boolean(a.parentId)))) {
       for (const k of [matchKey(c.name), matchKey(c.slug)]) if (!catBy.has(k)) catBy.set(k, c.id);
+    }
+    for (const [slug, m] of Object.entries(MERGED_CATEGORIES)) {
+      const id = catBy.get(matchKey(m.to));
+      if (id) for (const k of [slug, ...m.names].map(matchKey)) if (!catBy.has(k)) catBy.set(k, id);
     }
     const cityBy = new Map(cities.map((c) => [matchKey(c.name), c.id]));
     const cityIds = Array.from(new Set(rows.map((r) => (r.city ? cityBy.get(matchKey(r.city)) : undefined)).filter((v): v is number => Boolean(v))));

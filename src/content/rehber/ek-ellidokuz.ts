@@ -258,7 +258,7 @@ Anı defteri yalnızca düğüne özel değildir. Nişan ya da kına gecesinde b
     ],
     services: [
       { label: "Organizasyon firmaları", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotograf-kosesi", "misafir-fotograflarini-toplama", "dugun-karsilama-panosu", "dugun-masa-susleme"],
   },

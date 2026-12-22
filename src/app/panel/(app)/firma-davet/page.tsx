@@ -12,6 +12,7 @@ import { env } from "@/lib/env";
 import { INVITE_BENEFITS, inviteMessage, inviteUrl, isInviteDesign } from "@/lib/vendor-invite";
 import { coupleCreateInvite, coupleDeleteInvite, coupleSendInviteEmail } from "@/server/actions/vendor-invites";
 import { requireCouple } from "@/server/authz";
+import { leafCategories } from "@/lib/categories";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 
 export const metadata = { title: "Firmamı Davet Et" };
@@ -60,7 +61,7 @@ export default async function CoupleVendorInvites() {
                   <option value="">Seçin</option>
                   {tree.map((g) => (
                     <optgroup key={g.id} label={g.name}>
-                      {g.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      {leafCategories(g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </optgroup>
                   ))}
                 </Select>

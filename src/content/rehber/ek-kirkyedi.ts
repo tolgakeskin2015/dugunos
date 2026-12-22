@@ -77,7 +77,7 @@ Seçim tamamen çiftin tercihine bağlıdır. Kalabalık bir nikâh töreni isti
     ],
     services: [
       { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dini-nikah-ve-resmi-nikah", "nikah-icin-gerekli-belgeler", "evlilik-basvurusu-nasil-yapilir", "nikah-toreni-nasil-olur"],
   },

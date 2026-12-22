@@ -122,7 +122,7 @@ Davetiyeniz, nikâh şekerinizden bir örnek ya da kurutulmuş gelin buketi gibi
       { q: "Kiralık evde duvar delmeden dekorasyon yapılır mı?", a: "Evet; iz bırakmayan yapışkan askılar, tablo rayları ve rafa yaslanan çerçeveler kullanılabilir. Delmeden önce ev sahibiyle konuşun." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Ev tekstili", href: "/kategori/ev-tekstili" },
     ],
     related: ["yeni-ev-dekorasyon-fikirleri", "dugun-fotograflarini-saklama", "kucuk-salon-duzenleme", "yeni-eve-bitki"],

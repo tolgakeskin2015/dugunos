@@ -82,7 +82,7 @@ Poz önerileri için [Düğün fotoğraf pozları](/rehber/dugun-fotograf-pozlar
       { q: "Hazırlık çekimi için hangi detaylar hazırlanmalı?", a: "Davetiye, alyanslar, gelin ayakkabısı, takılar, duvak, parfüm, buket ve kırmızı kuşak bir kutuda toplanıp fotoğrafçıya verilebilir." },
       { q: "İlk bakış çekimi nedir?", a: "Çiftin nikâh veya düğünden önce, sakin bir ortamda birbirini ilk kez gördüğü ve fotoğraflandığı özel bir andır." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotograf-pozlari", "dugun-gunu-akisi", "gelin-dugun-gunu-cantasi"],
   },
   {
@@ -250,7 +250,7 @@ Düğün klibi için [Düğün klibi ve video](/rehber/dugun-klibi-ve-video), a�
       { q: "Drone çekimi her mekânda yapılabilir mi?", a: "Hayır. Havalimanı çevresi ve askeri bölgeler gibi kısıtlı alanlarda uçuş yapılamayabilir; mekânın da izin vermesi gerekir." },
       { q: "Drone operatöründe nelere dikkat edilmeli?", a: "Kayıt ve pilot belgesi, sigorta, düğün çekimi deneyimi ve hava koşulları için B planı sorulmalıdır." },
     ],
-    services: [{ label: "Video çekimi", href: "/kategori/video-cekimi" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-klibi-ve-video", "kir-dugunu-rehberi", "tekne-dugunu-rehberi"],
     sources: [{ label: "Sivil Havacılık Genel Müdürlüğü (SHGM)", href: "https://web.shgm.gov.tr" }],
   },

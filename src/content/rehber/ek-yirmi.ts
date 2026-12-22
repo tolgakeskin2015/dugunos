@@ -195,7 +195,7 @@ Telefonsuz bir tören yaparken uzaktaki misafirleriniz için resmî bir canlı y
       { q: "Telefonsuz düğün misafirlere nasıl duyurulur?", a: "Davetiyeye kısa bir not, girişe şık bir tabela ve tören öncesi kısa bir anonsla nazikçe duyurulabilir." },
       { q: "Misafirler fotoğrafları nasıl görecek?", a: "Düğünden sonra paylaşılacak ortak bir dijital albüm bağlantısı ve fotoğraf köşesi ile misafirlerin fotoğraflara ulaşması sağlanabilir." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotograf-kosesi", "dugun-canli-yayin", "dugun-fotografcisi-nasil-secilir"],
   },
   {
@@ -402,7 +402,7 @@ Teklif kabul edildikten sonra aileleri bilgilendirmek ve kız isteme sürecini p
       { q: "Evde teklif sırasında ne söylenir?", a: "Önceden düşünülmüş ama ezberlenmemiş, samimi birkaç cümle yeterlidir. Ona olan duygularınızı ve neden onunla evlenmek istediğinizi anlatabilirsiniz." },
       { q: "Evde teklif anı nasıl kaydedilir?", a: "Telefonu gizli bir yere sabitleyerek video çekebilir, bir arkadaşınızdan gizlice fotoğraf çekmesini rica edebilir ya da profesyonel bir fotoğrafçıyla çalışabilirsiniz." },
     ],
-    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Çiçekçi", href: "/kategori/cicekci" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Çiçekçi", href: "/kategori/cicekci" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["evlilik-teklifi-nasil-yapilir", "tek-tas-yuzuk-secimi", "yuzuk-olcusu-nasil-ogrenilir"],
   },
 ];

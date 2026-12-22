@@ -119,7 +119,7 @@ Küçük bir nikâh yemeği planlıyorsanız rezervasyon saatini nikâh saatinde
       { q: "Nikâh salonunda fotoğraf çekilebilir mi?", a: "Genellikle tören ve tebrik sırasında çekilebilir; ancak süre kısıtlı olabileceği için detaylı çekimleri salon dışında planlamak daha rahattır." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" },
     ],
     related: ["nikah-toreni-nasil-olur", "nikahta-ne-sorulur", "nikah-saati-nasil-secilir", "nikah-ve-dugun-ayni-gun"],

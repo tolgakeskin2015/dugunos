@@ -101,7 +101,7 @@ export const DIGER: Record<string, KategoriYerel> = {
     zaman: "Klasik ve özel araçlar sınırlı sayıda olduğu için tarih belli olunca ayırın.",
     sorular: ["Şoför dahil mi?", "Kaç saatlik kullanım var?", "Süsleme fiyata dahil mi?"],
     sss: [{ s: "Gelin arabası kiralamada nelere dikkat edilmeli?", c: "Şoförlü kullanım, süre, güzergâh, süsleme ve bekleme koşullarını yazılı alın. Aracı düğünden önce görmek ve sigorta bilgisini kontrol etmek sürprizleri önler." }],
-    ilgili: ["gelin-arabasi", "vip-transfer", "cicekci", "fotografci"],
+    ilgili: ["gelin-arabasi", "vip-transfer", "cicekci", "fotograf-ve-video"],
   },
 
   "gelin-arabasi": {
@@ -112,7 +112,7 @@ export const DIGER: Record<string, KategoriYerel> = {
     zaman: "Özel modeller sezonda erken dolar; tarih kesinleşince ayırın.",
     sorular: ["Şoför ve yakıt dahil mi?", "Kaç saat kullanım var, aşımda ne oluyor?", "Süslemeyi siz mi yapıyorsunuz?"],
     sss: [{ s: "Gelin arabası kaç saatliğine kiralanır?", c: "Genellikle gelin alma, dış çekim ve mekâna varışı kapsayan bir süre için kiralanır. Süre aşımı ve bekleme ücretini sözleşmede netleştirin." }],
-    ilgili: ["vip-transfer", "cicekci", "fotografci", "kuafor"],
+    ilgili: ["vip-transfer", "cicekci", "fotograf-ve-video", "kuafor"],
   },
 
   "vip-transfer": {

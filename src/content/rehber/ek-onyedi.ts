@@ -159,7 +159,7 @@ Nişan dış çekiminden çıkan kareleri save the date kartlarında, dijital da
       { q: "Nişan fotoğraflarında ne giyilmeli?", a: "Birbiriyle uyumlu tonlar seçilmeli, büyük logolardan ve yoğun desenlerden kaçınılmalıdır. Dış çekimde iki farklı kombin çeşitlilik sağlar." },
       { q: "Nişan çekimi için en iyi saat hangisi?", a: "Gün doğumundan sonraki ve gün batımından önceki saatler yumuşak ve sıcak bir ışık sunar." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-dis-cekim-fikirleri", "save-the-date-fikirleri", "nisan-ve-soz-organizasyonu"],
   },
   {
@@ -374,7 +374,7 @@ Diğer hediye fikirleri için [Düğün hediyesi fikirleri](/rehber/dugun-hediye
       { q: "Anne ve babaya teşekkür hediyesi ne zaman verilir?", a: "Düğün sabahı hazırlık sırasında, düğünde kısa bir konuşma eşliğinde ya da balayı dönüşü bir aile buluşmasında verilebilir." },
       { q: "Eşimin ailesine de hediye vermeli miyim?", a: "Evet, eşinizin anne ve babasına da benzer özende bir hediye vermek yeni ailenize sevginizi göstermenin güzel bir yoludur." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Takı", href: "/kategori/taki" }, { label: "Villa ve otel", href: "/kategori/villa-ve-otel" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Takı", href: "/kategori/taki" }, { label: "Villa ve otel", href: "/kategori/villa-ve-otel" }],
     related: ["dugun-sonrasi-tesekkur-mesajlari", "dugun-hediyesi-fikirleri", "kayinvalide-ile-iliski"],
   },
   {

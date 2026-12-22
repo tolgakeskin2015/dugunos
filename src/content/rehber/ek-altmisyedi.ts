@@ -138,7 +138,7 @@ Gün yoğun ve duygusal geçecek. Annenize ve babanıza kısa bir teşekkür etm
     services: [
       { label: "Kuaförler", href: "/kategori/kuafor" },
       { label: "Damatlık firmaları", href: "/kategori/damatlik" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["damadin-yapilacaklar-listesi", "sagdic-nedir-gorevleri", "damat-bakimi", "gelin-sabahi-hazirlik-cekimi"],
   },

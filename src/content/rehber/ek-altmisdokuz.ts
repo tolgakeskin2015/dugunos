@@ -276,8 +276,8 @@ Beğendiğiniz ve beğenmediğiniz örnek kareleri götürün. "Doğal" ya da "�
       { q: "Hangi fotoğraf stili bana uygun?", a: "Poz vermekten hoşlanmıyorsanız belgesel, düzenli aile kareleri istiyorsanız klasik, farklı bir albüm istiyorsanız sanatsal stil uygun olabilir." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotografcisi-nasil-secilir", "fotografciya-sorulacak-sorular", "dugun-fotograf-pozlari", "dugun-albumu-secimi"],
   },
@@ -340,7 +340,7 @@ Yılda bir, örneğin evlilik yıldönümünüzde, yedeklerinizin açıldığın
       { q: "Fotoğrafçı dosyaları ne kadar saklar?", a: "Fotoğrafçıya göre değişir. Saklama süresini sorun ve mümkünse sözleşmeye yazdırın; dosyaları teslim aldığınız gün kendiniz yedekleyin." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotograflari-teslim-suresi", "dugun-albumu-secimi", "misafir-fotograflarini-toplama", "dugun-klibi-ve-video"],
   },
@@ -413,7 +413,7 @@ Diğer sorular için [Fotoğrafçıya sorulacak sorular](/rehber/fotografciya-so
       { q: "Dış çekim için en iyi saat ne zaman?", a: "Güneşin sert olmadığı sabah saatleri ve gün batımına yakın saatler genellikle en yumuşak ışığı sunar." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-dis-cekim-fikirleri", "ilk-bakis-cekimi", "dugun-fotografcisi-nasil-secilir", "dugunde-yagmur-b-plani"],
   },

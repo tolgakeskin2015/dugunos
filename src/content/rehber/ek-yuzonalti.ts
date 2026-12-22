@@ -120,7 +120,7 @@ Kışın evleniyorsanız: [Kış düğününde damat kıyafeti](/rehber/kis-dugu
     ],
     services: [
       { label: "Damatlık", href: "/kategori/damatlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["damatlik-kumaslari", "kis-dugununde-damat-kiyafeti", "damat-aksesuarlari"],
   },
@@ -254,7 +254,7 @@ Mekânın kurallarını, hasar sorumluluğunu ve iptal koşullarını sözleşme
     services: [
       { label: "Düğün mekânları", href: "/kategori/dugun-mekanlari" },
       { label: "Organizasyon", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-salonuna-sorulacak-sorular", "dugun-sozlesmesi-nelere-dikkat", "dugunde-yasli-ve-engelli-misafirler"],
   },

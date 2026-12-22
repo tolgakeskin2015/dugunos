@@ -5,6 +5,7 @@ import { ActionForm, Field, FormAlert, Input, Label, Select, SubmitButton, input
 import { registerBusiness } from "@/server/actions/auth";
 import { FileInput } from "@/components/ui/file-input";
 import { directUploadsEnabled } from "@/server/storage";
+import { leafCategories } from "@/lib/categories";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 import { isInviteCode } from "@/lib/vendor-invite";
 import { loadInvite } from "@/server/vendor-invites";
@@ -90,7 +91,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
               </option>
               {tree.map((g) => (
                 <optgroup key={g.id} label={g.name}>
-                  {g.children.map((c) => (
+                  {leafCategories(g).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>

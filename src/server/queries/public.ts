@@ -65,7 +65,7 @@ export async function getPublicStats() {
   const [[biz], [cpl], [cats], [cityCount]] = await Promise.all([
     db.select({ n: count() }).from(businesses).where(and(eq(businesses.status, "approved"), demoFilter)),
     db.select({ n: count() }).from(couples).where(isDemoEnv ? undefined : eq(couples.isDemo, false)),
-    db.select({ n: count() }).from(categories).where(and(eq(categories.isActive, true), sql`${categories.parentId} is not null`)),
+    db.select({ n: count() }).from(categories).where(and(eq(categories.isActive, true), sql`not exists (select 1 from categories ch where ch.parent_id = ${categories.id} and ch.is_active)`)),
     db.select({ n: count() }).from(cities).where(eq(cities.isActive, true)),
   ]);
   return {

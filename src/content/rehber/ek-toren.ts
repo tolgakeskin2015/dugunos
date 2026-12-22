@@ -147,7 +147,7 @@ Küçük bir kutlama planlıyorsanız [küçük düğün ve nikâh yemeği](/reh
       { q: "Evlilik cüzdanı kime verilir?", a: "Evlilik cüzdanı genellikle nikâh töreninin sonunda geline teslim edilir." },
       { q: "Nikâh mekânda kıyılabilir mi?", a: "Evet. Belediyenin evlendirme memurunun düğün mekânına gelmesiyle nikâh kıyılabilir. Koşulları ve ücreti ilgili belediyeye sorun." },
     ],
-    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Nikâh şekeri", href: "/kategori/nikah-sekeri" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["nikah-icin-gerekli-belgeler", "nikah-sahidi", "evlilik-sonrasi-resmi-islemler"],
   },
   {

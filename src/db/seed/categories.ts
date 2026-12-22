@@ -58,10 +58,8 @@ export const CATEGORY_TREE: Group[] = [
   },
   {
     slug: "fotograf-ve-video", name: "Fotoğraf & Video", icon: "Camera", moduleKey: "fotograf", image: "/images/kategori/fotograf.webp", showOnHome: true,
-    children: [
-      { slug: "fotografci", name: "Fotoğrafçı" },
-      { slug: "video-cekimi", name: "Video çekimi" },
-    ],
+    // Fotoğraf ve video ayrı hizmet değildir: firmalar doğrudan bu kategoriye kaydolur
+    children: [],
   },
   {
     slug: "balayi-ve-seyahat", name: "Balayı", icon: "Plane", moduleKey: "balayi", image: "/images/kategori/balayi.webp", showOnHome: true, requiresLicense: true,

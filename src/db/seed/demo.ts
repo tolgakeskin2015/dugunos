@@ -70,7 +70,7 @@ async function main() {
   const BIZ = [
     { key: "salon", name: "Demo Kristal Davet Salonu", cat: "dugun-salonlari", city: 34, dist: "Kadıköy", owner: ["Murat", "Demir"], price: 850, unit: "kisi" },
     { key: "gelinlik", name: "Demo Beyaz Rüya Gelinlik", cat: "gelinlik", city: 34, dist: "Şişli", owner: ["Selin", "Arslan"], price: 25000, unit: "adet" },
-    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotografci", city: 35, dist: "Konak", owner: ["Can", "Yıldız"], price: 30000, unit: "paket" },
+    { key: "foto", name: "Demo Işık Fotoğraf Stüdyosu", cat: "fotograf-ve-video", city: 35, dist: "Konak", owner: ["Can", "Yıldız"], price: 30000, unit: "paket" },
     { key: "org", name: "Demo Fethiye Kır Düğünü Organizasyon", cat: "kir-dugunu", city: 48, dist: "Fethiye", owner: ["Deniz", "Kaya"], price: 1200, unit: "kisi", capacity: 400 },
     { key: "kuyumcu", name: "Demo Altın Halka Kuyumculuk", cat: "alyans", city: 6, dist: "Çankaya", owner: ["Ayşe", "Çelik"] },
   ] as { key: string; name: string; cat: string; city: number; dist: string; owner: string[]; price?: number; unit?: string; capacity?: number }[];

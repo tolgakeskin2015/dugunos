@@ -84,7 +84,7 @@ describe("işletme: otomatik karşılama, takip, tarz", () => {
     expect(biz.styleTags).toEqual(["bohem"]);
     expect(biz.attributes).toEqual({ yaka: ["v"] }); // test firması gelinlik kategorisinde
     // Gelinlik dışı firma: nitelik alanı yok sayılır
-    const [other] = await db.select().from(s.categories).where(eq(s.categories.slug, "fotografci"));
+    const [other] = await db.select().from(s.categories).where(eq(s.categories.slug, "fotograf-ve-video"));
     expect(other).toBeTruthy();
     {
       await db.update(s.businesses).set({ primaryCategoryId: other.id }).where(eq(s.businesses.id, b.id));

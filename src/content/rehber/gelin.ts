@@ -451,7 +451,7 @@ Kınalık (bindallı) genellikle kırmızı, bordo veya mor tonlarında, işleme
     services: [
       { label: "Kına organizasyonu", href: "/kategori/kina-organizasyonu" },
       { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["nisan-ve-soz-organizasyonu", "dugun-oncesi-gelin-hazirlik-takvimi", "kiz-isteme-rehberi"],
   },

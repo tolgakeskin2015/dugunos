@@ -203,7 +203,7 @@ Mektubu düğün sonrasında hatıra kutusunda saklayın: [Düğün hatıra kutu
     ],
     services: [
       { label: "Çiçekçiler", href: "/kategori/cicekci" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["anneden-kiza-dugun-mektubu", "gelin-ve-damat-birbirine-hediye", "ilk-bakis-cekimi", "dugun-hatira-kutusu"],
   },

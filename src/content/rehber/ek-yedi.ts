@@ -196,7 +196,7 @@ Fotoğrafçı seçimi için [düğün fotoğrafçısı nasıl seçilir](/rehber/
       { q: "Aile fotoğrafları nasıl hızlı çekilir?", a: "Grup listesini önceden yazın ve fotoğrafçıyla paylaşın. Aileleri tanıyan bir yakınınızı grupları toplamakla görevlendirin." },
       { q: "Çekim listesi fotoğrafçıya ne zaman verilmeli?", a: "Düğünden en az iki hafta önce göndermek, fotoğrafçının planlama yapması için yeterli zaman tanır." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-dis-cekim-fikirleri", "dugun-gunu-akisi"],
   },
   {

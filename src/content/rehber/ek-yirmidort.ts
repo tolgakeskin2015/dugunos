@@ -312,7 +312,7 @@ Tören akışının tamamı için [Nikâh töreni nasıl olur](/rehber/nikah-tor
       { q: "Nikâhta şaka olarak hayır denirse ne olur?", a: "Resmî işlem aksayabilir; memur soruyu yeniden sorabilir ya da işlemi durdurabilir. Cevabın açık bir \"evet\" olması gerekir." },
       { q: "Aile cüzdanı kime verilir?", a: "Yerleşik uygulamada nikâh memuru aile cüzdanını tören sonunda geline teslim eder." },
     ],
-    services: [{ label: "Nikah şekeri", href: "/kategori/nikah-sekeri" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Nikah şekeri", href: "/kategori/nikah-sekeri" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["nikah-toreni-nasil-olur", "nikah-sahidi", "evlilik-basvurusu-nasil-yapilir"],
     sources: [{ label: "4721 sayılı Türk Medeni Kanunu", href: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4721&MevzuatTur=1&MevzuatTertip=5" }],
   },
@@ -367,7 +367,7 @@ Teklifin planlaması için [Evlilik teklifi nasıl yapılır](/rehber/evlilik-te
       { q: "Evlilik teklif ederken ne söylenir?", a: "Ortak bir anıyla başlayıp neden onu seçtiğinizi kısaca anlattıktan sonra \"Benimle evlenir misin?\" sorusunu açıkça sormak en etkili yoldur." },
       { q: "Evlilik teklifi konuşması ne kadar uzun olmalı?", a: "Bir iki dakika idealdir; heyecan anında uzun konuşmalar unutulabilir. Ezberlemek yerine ana fikirleri hatırlamak yeterlidir." },
     ],
-    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Kuyumcu", href: "/kategori/kuyumcu" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["evlilik-teklifi-nasil-yapilir", "evde-evlilik-teklifi", "tek-tas-yuzuk-secimi"],
   },
 ];

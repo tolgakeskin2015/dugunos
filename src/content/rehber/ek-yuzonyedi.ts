@@ -226,8 +226,8 @@ Fotoğrafçı için benzer liste: [Fotoğrafçıya sorulacak sorular](/rehber/fo
       { q: "Ham görüntüler teslim edilir mi?", a: "Bu ekibe göre değişir. Ham görüntülerin verilip verilmediğini ve arşivleme süresini sözleşmeden önce sorun." },
     ],
     services: [
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-klibi-ve-video", "dugun-videosu-fiyatlari", "fotografciya-sorulacak-sorular"],
   },
@@ -355,7 +355,7 @@ Düğününüzden sonra çalıştığınız firmalar hakkında dürüst ve ayrı
       { q: "Eski yorumlar güvenilir mi?", a: "Eski yorumlar firmanın bugünkü durumunu yansıtmayabilir; ekip ya da hizmet değişmiş olabilir. Son dönem yorumlarına daha fazla ağırlık verin." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
     ],
     related: ["guvenilir-dugun-firmasi-nasil-secilir", "dugun-salonuna-sorulacak-sorular", "fotografciya-sorulacak-sorular"],
@@ -419,7 +419,7 @@ Firma seçerken baştan dikkat etmek için: [Güvenilir düğün firması nasıl
     ],
     services: [
       { label: "Organizasyon", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-sozlesmesi-nelere-dikkat", "guvenilir-dugun-firmasi-nasil-secilir", "dugun-gunu-aksilikler"],
   },

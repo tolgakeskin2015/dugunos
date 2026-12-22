@@ -230,7 +230,7 @@ Yemek yiyin, görevleri devredin, zaman payı bırakın ve birbirinize an ayır�
     ],
     services: [
       { label: "Düğün organizasyonu", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-gunu-akisi", "dugun-gunu-aksilikler", "dugun-gunu-gelin-damat-ne-yemeli", "ilk-bakis-cekimi"],
   },

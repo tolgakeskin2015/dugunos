@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MERGED_CATEGORIES } from "./src/lib/categories";
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -27,6 +28,17 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Birleştirilen kategorilerin eski adresleri: Google'daki ve paylaşılmış bağlantılar kaybolmasın
+  async redirects() {
+    return Object.entries(MERGED_CATEGORIES).flatMap(([old, { to }]) => [
+      { source: `/kategori/${old}/modeller/:model*`, destination: `/stil/${to}/:model*`, permanent: true },
+      { source: `/stil/${old}/:model`, destination: `/stil/${to}/:model`, permanent: true },
+      // /kategori/x, /stil/x, /{il}/x ve /{il}/{ilce}/x
+      { source: `/:ust((?!firma|rehber|akademi|yasal|sayfa)[a-z0-9-]+)/${old}`, destination: `/:ust/${to}`, permanent: true },
+      { source: `/:il/:ilce/${old}`, destination: `/:il/:ilce/${to}`, permanent: true },
+      { source: "/:sayfa(ara|kampanyalar)", has: [{ type: "query" as const, key: "kategori", value: old }], destination: `/:sayfa?kategori=${to}`, permanent: true },
+    ]);
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

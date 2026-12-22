@@ -58,7 +58,7 @@ Misafirler boy farkını değil, sizin mutluluğunuzu hatırlar. Kendinizi rahat
       { q: "Damat daha uzun görünmek için ne yapabilir?", a: "Doğru kalıp ve paça boyunda bir damatlık, tek renk kombinler ve rahat, hafif topuklu klasik ayakkabılar yardımcı olabilir." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Damatlık", href: "/kategori/damatlik" },
     ],
     related: ["gelin-ayakkabisi-secimi", "damat-ayakkabisi-secimi", "dugun-fotograf-pozlari", "gelin-damat-kiyafet-uyumu"],

@@ -100,13 +100,13 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
     sss: [{ s: "Gelin buketini kim alır?", c: "Geleneğe göre buketi çoğunlukla damat alır; ancak bugün pek çok çift bu kararı birlikte verir ve süslemeyle aynı çiçekçiden sipariş eder." }],
   },
   {
-    kategori: "fotografci",
-    baslik: "Düğün Fotoğrafı Çekim Türleri",
+    kategori: "fotograf-ve-video",
+    baslik: "Düğün Fotoğraf ve Video Türleri",
     kisa: "çekim türleri",
-    ozet: "Düğün fotoğrafçılığı tek bir günden ibaret değildir; nişan çekiminden düğün sonrası çekime kadar farklı türler vardır. Bu rehber çekim türlerini ve her biri için fotoğrafçıya ne sormanız gerektiğini anlatır.",
+    ozet: "Düğün çekimi tek bir günden ve yalnızca fotoğraftan ibaret değildir; nişan çekiminden kısa klibe, tüm günü anlatan filme kadar farklı türler vardır. Bu rehber fotoğraf ve video türlerini ve her biri için ekibe ne sormanız gerektiğini anlatır.",
     gruplar: [
       {
-        baslik: "Çekim türleri",
+        baslik: "Fotoğraf çekimi türleri",
         modeller: [
           { slug: "hikaye", ad: "Hikâye Düğün Fotoğrafçılığı", ozet: "Hazırlıktan gecenin sonuna kadar günün doğal anlarını belgesel bir dille anlatan çekimdir. Fotoğrafçı araya az girdiği için misafirler doğal davranır ve albüm günün gerçek hikâyesini anlatır.", uygun: ["Doğal ve samimi kareler isteyen çiftler", "Poz vermekten hoşlanmayanlar"], ipucu: ["Tam bir düğünün teslim edilmiş albümünü görmek isteyin."], rehber: "studyo-mu-dis-cekim-mi" },
           { slug: "dis-cekim", ad: "Dış Çekim", ozet: "Düğün günü ya da ayrı bir günde, doğa, şehir veya tarihi mekânlarda yapılan pozlu çekimdir. Kalabalıktan uzak, rahat bir ortamda çiftin birbirine odaklandığı kareler ortaya çıkar.", uygun: ["Özel bir mekânda fotoğraf isteyen çiftler"], ipucu: ["Mekân izinleri ve ulaşım masraflarını fotoğrafçıyla netleştirin."], rehber: "dugun-dis-cekim-fikirleri" },
@@ -116,15 +116,6 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
           { slug: "ilk-bakis", ad: "İlk Bakış (First Look) Çekimi", ozet: "Gelin ve damadın törenden önce baş başa ilk karşılaştığı anın çekildiği özel bölümdür. Törenden önce baş başa yaşanan bu an hem heyecanı paylaşmanızı hem de günün geri kalanında daha rahat olmanızı sağlar.", uygun: ["Duygusal anları kayıt altına almak isteyen çiftler"], ipucu: ["Sessiz ve kalabalıktan uzak bir köşe seçin."], rehber: "ilk-bakis-cekimi" },
         ],
       },
-    ],
-    sss: [{ s: "Fotoğraflar ne zaman teslim edilir?", c: "Teslim süresi fotoğrafçıya ve albüm türüne göre değişir; sözleşmeye ham dosya ve albüm teslim tarihini yazdırın." }],
-  },
-  {
-    kategori: "video-cekimi",
-    baslik: "Düğün Videosu Türleri",
-    kisa: "video türleri",
-    ozet: "Düğün videosu kısa bir klipten tüm günü anlatan bir filme kadar farklı biçimlerde hazırlanabilir. Bu rehber video türlerini ve ekipten ne isteyeceğinizi anlatır.",
-    gruplar: [
       {
         baslik: "Video türleri",
         modeller: [
@@ -135,7 +126,7 @@ export const HIZMET_MODELLERI: KategoriModelleri[] = [
         ],
       },
     ],
-    sss: [{ s: "Fotoğrafçı ve video ekibi aynı firma mı olmalı?", c: "Zorunlu değil, ancak aynı ekip çalıştığında çekimlerde koordinasyon kolaylaşır. Ayrı ekiplerle çalışacaksanız tanışmalarını sağlayın." }],
+    sss: [{ s: "Fotoğraflar ne zaman teslim edilir?", c: "Teslim süresi fotoğrafçıya ve albüm türüne göre değişir; sözleşmeye ham dosya ve albüm teslim tarihini yazdırın." }, { s: "Fotoğrafçı ve video ekibi aynı firma mı olmalı?", c: "Zorunlu değil, ancak aynı ekip çalıştığında çekimlerde koordinasyon kolaylaşır. Ayrı ekiplerle çalışacaksanız tanışmalarını sağlayın." }],
   },
   {
     kategori: "muzik-ve-orkestra",

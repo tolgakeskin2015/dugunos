@@ -287,7 +287,7 @@ Düğün fotoğrafçısıyla planlama için [Düğün fotoğraf pozları](/rehbe
       { q: "Fotoğraf köşesi için en iyi fon hangisi?", a: "Düğün temasına göre değişir: çiçek duvarı, yeşillik paneli, ışık zinciri ve tül ya da isim yazılı neon tabela yaygın seçeneklerdir." },
       { q: "Misafirlerin çektiği fotoğraflar nasıl toplanır?", a: "Ortak bir dijital albüm bağlantısı veya karekod hazırlayıp masalara yerleştirebilir, yalnızca davetlilerle paylaşabilirsiniz." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Organizasyon", href: "/kategori/organizasyon" }, { label: "Kiralama hizmetleri", href: "/kategori/kiralama-hizmetleri" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Organizasyon", href: "/kategori/organizasyon" }, { label: "Kiralama hizmetleri", href: "/kategori/kiralama-hizmetleri" }],
     related: ["dugun-fotograf-pozlari", "dugun-eglence-fikirleri", "dugun-albumu-secimi"],
   },
   {
@@ -420,7 +420,7 @@ Her yıl tekrarlanan küçük bir ritüel, yıldönümünü daha anlamlı kılar
       { q: "Yemin yenileme töreni nedir?", a: "Çiftlerin özellikle önemli yıldönümlerinde birbirlerine yeniden söz verdikleri sembolik bir törendir; resmî bir işlem değildir." },
       { q: "Bütçe dostu yıldönümü kutlaması nasıl yapılır?", a: "Gün batımında piknik, evde film gecesi, birlikte fidan dikmek veya kendi yaptığınız bir fotoğraf albümü anlamlı ve ekonomik seçeneklerdir." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Villa ve otel", href: "/kategori/villa-ve-otel" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Villa ve otel", href: "/kategori/villa-ve-otel" }],
     related: ["evlilik-yildonumu-hediyeleri", "evlilik-yildonumu-mesajlari", "evlilik-yemini-ornekleri"],
   },
 ];

@@ -257,7 +257,7 @@ Sözleşme için [Düğün firmasıyla sözleşme](/rehber/dugun-sozlesmesi-nele
       { q: "Fotoğrafçı fotoğrafları geç teslim ederse ne yapılır?", a: "Önce yazılı olarak sözleşmedeki tarihi hatırlatıp yeni bir tarih istenmeli; çözüm bulunamazsa tüketici hakem heyetinden ya da bir hukukçudan bilgi alınabilir." },
       { q: "Düğün videosu fotoğraflardan önce mi gelir?", a: "Genellikle hayır; kurgu süreci nedeniyle video ve klip çoğu zaman fotoğraflardan daha uzun sürer." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-albumu-secimi", "dugun-sozlesmesi-nelere-dikkat"],
   },
   {

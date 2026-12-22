@@ -123,7 +123,7 @@ Günün geri kalanı için bkz. [Düğün günü akışı](/rehber/dugun-gunu-ak
     services: [
       { label: "Kuaför", href: "/kategori/kuafor" },
       { label: "Makyaj", href: "/kategori/makyaj" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["gelin-sac-ve-makyaj-rehberi", "gelin-makyaj-denemesi", "gelin-sabahi-hazirlik-cekimi", "dugun-gunu-akisi", "dugun-oncesi-gelin-hazirlik-takvimi"],
   },
@@ -185,7 +185,7 @@ Damat tarafının diğer hazırlıkları için bkz. [Damadın yapılacaklar list
     services: [
       { label: "Kuaför ve berber", href: "/kategori/kuafor" },
       { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["sagdic-nedir-gorevleri", "damat-sakal-modelleri", "gelin-alma-gelenekleri", "damadin-yapilacaklar-listesi"],
   },

@@ -214,7 +214,7 @@ Tek bir firmayla görüşüp hemen imza atmayın. En az iki ya da üç firmanın
       { q: "Düğün salonu sözleşmesinde en önemli madde hangisi?", a: "Hizmet kapsamı ile iptal ve erteleme maddeleri en çok anlaşmazlık çıkan başlıklardır. Bunların tarih aralıklarıyla açıkça yazılmasını isteyin." },
       { q: "Sözlü anlaşma geçerli mi?", a: "Sözlü anlaşmalar da hukuken bağlayıcı olabilir ancak ispatı zordur. Tüm detayları yazılı sözleşmeye geçirmeniz sizi korur." },
     ],
-    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Organizasyon", href: "/kategori/organizasyon" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Catering", href: "/kategori/catering" }],
+    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Organizasyon", href: "/kategori/organizasyon" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Catering", href: "/kategori/catering" }],
     related: ["dugun-organizasyon-firmasi-secimi", "dugun-salonu-secimi", "dugun-fotografcisi-nasil-secilir"],
     sources: [{ label: "6502 sayılı Tüketicinin Korunması Hakkında Kanun (mevzuat.gov.tr)", href: "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6502.pdf" }, { label: "Ticaret Bakanlığı Tüketici Hakem Heyeti başvurusu (e-Devlet)", href: "https://www.turkiye.gov.tr" }],
   },
