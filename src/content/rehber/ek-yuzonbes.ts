@@ -245,7 +245,7 @@ Gece içinde ikinizin birkaç dakika baş başa kalabileceği küçük molalar p
       { q: "Fotoğraf çekiminde rahat olmak için ne yapılabilir?", a: "Fotoğrafçıya çekindiğinizi söyleyin, doğal anlara odaklanan birini seçin ve çekimi misafirlerden uzak, kısa bir zaman diliminde yapın." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Organizasyon", href: "/kategori/organizasyon" },
     ],
     related: ["ilk-bakis-cekimi", "telefonsuz-dugun", "dugun-stresiyle-basa-cikma"],
@@ -365,7 +365,7 @@ Kış havası cildi kurutabilir; nemlendirmeye ağırlık verin: [Kış düğün
     ],
     services: [
       { label: "Gelinlik", href: "/kategori/gelinlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["uzun-kollu-gelinlik", "gelinlik-bolero-ve-pelerin", "kis-dugunu-rehberi"],
   },

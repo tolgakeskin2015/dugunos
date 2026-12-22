@@ -308,7 +308,7 @@ Hafta içi bir nikâhta mesai saatleri, şehir dışından gelen misafirlerde yo
       { q: "Akşam nikâhında dış çekim yapılabilir mi?", a: "Kış aylarında hava erken karardığı için dış çekimi nikâhtan önce planlamak gerekir; yazın akşamüstü ışığı çekim için çok uygundur." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Organizasyon", href: "/kategori/organizasyon" },
     ],
     related: ["nikah-salonu-rezervasyonu", "nikah-ve-dugun-ayni-gun", "dugun-hangi-gun-yapilir", "dugun-gunu-akisi"],

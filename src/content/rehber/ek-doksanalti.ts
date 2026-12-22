@@ -285,8 +285,8 @@ Kendinizi rahatsız hissettiğiniz pozları önceden söyleyin. Nişan ya da dı
       { q: "Kamera karşısında rahat olmak için ne yapılmalı?", a: "Kameraya değil başka bir noktaya bakmak, hareket halinde çekim yapmak ve nişan çekimini prova olarak kullanmak rahatlamaya yardımcı olur." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotograf-pozlari", "damat-sabahi-hazirlik", "nikah-fotograf-pozlari", "fotografciya-sorulacak-sorular"],
   },

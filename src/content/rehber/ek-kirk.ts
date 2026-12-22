@@ -231,7 +231,7 @@ Fotoğrafçınıza hayvanınızın ne zaman ve ne kadar süreyle orada olacağı
       { q: "Kedi düğüne getirilir mi?", a: "Kediler kalabalık ve yeni ortamlarda genellikle daha fazla strese girer. Onları ev ortamında yapılan bir fotoğraf çekimiyle dahil etmek daha uygundur." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Kır düğünü", href: "/kategori/kir-dugunu" },
     ],
     related: ["cicek-cocugu", "dugun-dis-cekim-fikirleri", "dugun-salonuna-sorulacak-sorular", "dugunde-cocuklar"],

@@ -154,7 +154,7 @@ Evet cevabını aldıktan sonra ailelere haber vermenin zamanı gelir. Türkiye'
     services: [
       { label: "Kuyumcular", href: "/kategori/kuyumcu" },
       { label: "Alyans", href: "/kategori/alyans" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Organizasyon", href: "/kategori/organizasyon" },
     ],
     related: ["kiz-isteme-rehberi", "nisan-ve-soz-organizasyonu", "damadin-yapilacaklar-listesi"],

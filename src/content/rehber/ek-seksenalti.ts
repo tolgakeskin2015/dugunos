@@ -195,7 +195,7 @@ Doğa çekimlerinde yürüyüş için rahat bir ayakkabı yanınızda olsun; fot
       { q: "Dış çekimde kaç kıyafet değiştirilir?", a: "Uzun bir çekimde biri şık, biri gündelik iki kombin çeşitlilik sağlar; mekânda değişim alanı olup olmadığını önceden sorun." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Abiye", href: "/kategori/abiye" },
     ],
     related: ["dugun-dis-cekim-fikirleri", "studyo-mu-dis-cekim-mi", "nisan-fotograf-cekimi", "gelin-damat-kiyafet-uyumu"],

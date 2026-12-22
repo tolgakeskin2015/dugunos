@@ -55,7 +55,7 @@ Damat bakımına dair diğer konular için: [Damat bakımı](/rehber/damat-bakim
     ],
     services: [
       { label: "Damatlık", href: "/kategori/damatlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["gozluklu-gelin", "damat-bakimi", "damat-fotograf-pozlari", "damatlik-secimi-rehberi"],
   },

@@ -233,7 +233,7 @@ Kapalı, iyi ısıtılan ve vestiyeri olan mekânlar tercih edin. Otel düğünl
       { q: "Kış düğünü daha mı uygun maliyetli?", a: "Birçok tedarikçi sezon dışı tarihler için farklı fiyatlar uygulayabilir; ancak bu her tedarikçide geçerli değildir. Fiyat farkını mutlaka sorun." },
       { q: "Kış düğününde dış çekim ne zaman yapılır?", a: "Hava erken karardığı için öğle saatlerinde veya düğünden önceki bir günde yapılması önerilir." },
     ],
-    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Otel düğünü", href: "/kategori/otel-dugunu" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Otel düğünü", href: "/kategori/otel-dugunu" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["otel-dugunu-rehberi", "dugun-butcesi-nasil-hazirlanir", "dugun-salonu-secimi"],
   },
   {
@@ -287,7 +287,7 @@ Küçük bir düğün, kişi başı harcamayı artırma özgürlüğü verebilir
       { q: "Küçük düğün nasıl yapılır?", a: "Davetli listesini net bir kuralla daraltın, restoran, butik otel veya bahçe gibi samimi bir mekân seçin, nikâh sonrası kokteyl ve akşam yemeğinden oluşan sade bir program planlayın." },
       { q: "Nikâh sonrası yemek nerede yapılır?", a: "Restoranların özel salonları, butik oteller, tarihi konaklar veya catering desteğiyle ev ve bahçeler sık tercih edilen seçeneklerdir." },
     ],
-    services: [{ label: "Düğün salonları ve mekânlar", href: "/kategori/dugun-mekanlari" }, { label: "Catering", href: "/kategori/catering" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Düğün salonları ve mekânlar", href: "/kategori/dugun-mekanlari" }, { label: "Catering", href: "/kategori/catering" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["nikah-elbisesi-secimi", "davetli-listesi-nasil-hazirlanir", "catering-secimi"],
   },
   {

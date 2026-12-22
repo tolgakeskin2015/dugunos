@@ -163,7 +163,7 @@ Konvoy ve araç için [gelin arabası süsleme](/rehber/gelin-arabasi-susleme), 
       { q: "Kapı tutma nedir?", a: "Gelin almada gelinin kardeşleri veya genç akrabalarının kapıyı tutup damat tarafından eğlenceli bir pazarlıkla bahşiş istemesi geleneğidir." },
       { q: "Gelin alma ne kadar sürer?", a: "Aileye ve geleneklere göre değişir. Kapı tutma ve vedalaşma için en az yarım saat ayırmak, konvoyun yol süresine de trafik payı eklemek önerilir." },
     ],
-    services: [{ label: "Gelin arabası", href: "/kategori/gelin-arabasi" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }],
+    services: [{ label: "Gelin arabası", href: "/kategori/gelin-arabasi" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }],
     related: ["dugun-gunu-akisi", "gelin-arabasi-susleme", "yoresel-dugun-gelenekleri"],
   },
   {

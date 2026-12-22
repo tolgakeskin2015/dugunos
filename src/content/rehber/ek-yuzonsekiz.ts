@@ -316,7 +316,7 @@ Düğün sonrası çekim yapacaksanız düğün günü dış çekimi kısa tutab
       { q: "Düğün sonrası çekim fotoğrafçı paketine dahil midir?", a: "Bu fotoğrafçıya göre değişir. Paketin içeriğini ve ek çekimin koşullarını anlaşma öncesinde sorun." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Makyaj", href: "/kategori/makyaj" },
     ],
     related: ["dugun-dis-cekim-fikirleri", "dis-cekim-kiyafeti", "fotografciya-sorulacak-sorular"],

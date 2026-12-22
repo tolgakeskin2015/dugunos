@@ -254,7 +254,7 @@ Aile ilişkileri için [Kayınvalide ile ilişki](/rehber/kayinvalide-ile-iliski
       { q: "07.07.2027 hangi güne denk geliyor?", a: "07.07.2027 Çarşamba gününe denk gelir." },
       { q: "Özel tarihlerde nikâh salonu bulmak zor mu?", a: "Bu tarihler çok talep gördüğü için nikâh salonları erken dolar; rezervasyonun açıldığı tarihi belediyenizden öğrenip erken davranmanız önerilir." },
     ],
-    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Düğün salonları", href: "/kategori/dugun-salonlari" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-tarihi-secimi", "nikah-salonu-rezervasyonu", "iki-bayram-arasi-dugun"],
   },
   {

@@ -66,7 +66,7 @@ async function validatePath(path: string): Promise<string | null> {
   const [city] = await db.select({ id: s.cities.id }).from(s.cities).where(eq(s.cities.slug, parts[0])).limit(1);
   if (!city) return "İl bulunamadı.";
   const district = async (slug: string) => (await db.select({ id: s.districts.id }).from(s.districts).where(and(eq(s.districts.cityId, city.id), eq(s.districts.slug, slug))).limit(1))[0];
-  const category = async (slug: string) => (await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.slug, slug)).limit(1))[0];
+  const category = async (slug: string) => (await db.select({ id: s.categories.id }).from(s.categories).where(and(eq(s.categories.slug, slug), eq(s.categories.isActive, true))).limit(1))[0];
   if (parts.length === 2 && !(await category(parts[1])) && !(await district(parts[1]))) return "İkinci parça bir ilçe ya da kategori olmalı.";
   if (parts.length === 3) {
     if (!(await district(parts[1]))) return "İlçe bulunamadı.";

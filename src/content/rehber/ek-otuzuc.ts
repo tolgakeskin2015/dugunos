@@ -277,7 +277,7 @@ Fotoğrafçıyla birlikte vakit geçirirken kendinizi rahat hissetmeniz de önem
       { q: "Fotoğrafçıya teslim süresi sorulmalı mı?", a: "Evet; dijital fotoğrafların ve albümün teslim süresi, teslim edilecek fotoğraf sayısı ve ham dosyaların verilip verilmeyeceği sözleşmeye yazılmalıdır." },
       { q: "Fotoğrafçının yedek ekipmanı neden önemli?", a: "Düğün günü tekrarlanamaz; ekipman arızası veya acil bir durumda yedek kamera ve yedek fotoğrafçı güvencesi fotoğrafların kaybolmasını önler." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-fotografcisi-fiyatlari", "dugun-fotograflari-teslim-suresi"],
   },
   {

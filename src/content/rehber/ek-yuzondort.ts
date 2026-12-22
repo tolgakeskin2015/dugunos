@@ -185,7 +185,7 @@ Hayatta olmayan büyükler için sessiz bir anma köşesi, bir fotoğraf ya da b
     ],
     services: [
       { label: "Düğün salonları", href: "/kategori/dugun-salonlari" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "VIP transfer", href: "/kategori/vip-transfer" },
     ],
     related: ["dugunde-yasli-ve-engelli-misafirler", "dugunde-anne-baba-gorevleri", "dugun-konusmasi-ornekleri"],

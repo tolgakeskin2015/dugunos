@@ -87,7 +87,7 @@ export const POPULER_KATEGORILER = [
   "davet-salonu",
   "otel-dugunu",
   "gelinlik",
-  "fotografci",
+  "fotograf-ve-video",
   "organizasyon",
   "kina-organizasyonu",
   "kuafor",

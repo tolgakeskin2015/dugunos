@@ -382,7 +382,7 @@ Gelinlik ve damatlık hatıra kutusuna sığmaz; ama doğru saklandığında en 
       { q: "Hatıra kutusu nasıl saklanmalı?", a: "Nemden, doğrudan güneşten ve ısı kaynaklarından uzak, serin ve kuru bir yerde saklanması önerilir." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Davetiye firmaları", href: "/kategori/davetiye" },
     ],
     related: ["dugun-ani-defteri", "gelin-buketi-saklama", "dugun-fotograflarini-saklama", "evlilik-yildonumu-kutlama-fikirleri"],

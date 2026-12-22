@@ -86,7 +86,7 @@ Fotoğrafçı seçimi için [düğün fotoğrafçısı nasıl seçilir](/rehber/
       { q: "Dış çekim düğün günü mü yapılmalı, ayrı günde mi?", a: "Düğün günü yapılan çekim pratiktir ama zaman baskısı yaratır. Ayrı bir günde yapılan çekim daha rahat ve uzak mekânlara gitme imkânı verir, ancak saç makyaj ve gelinlik hazırlığı tekrar gerekir." },
       { q: "Her yerde dış çekim yapılabilir mi?", a: "Hayır. Bazı tarihi alanlar, müzeler, parklar ve özel mülklerde profesyonel çekim izne tabi olabilir veya ücretli olabilir. Çekimden önce alan yönetimine sorun." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }, { label: "Gelinlik", href: "/kategori/gelinlik" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Gelinlik", href: "/kategori/gelinlik" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-klibi-ve-video", "save-the-date-fikirleri"],
   },
   {
@@ -160,7 +160,7 @@ Fotoğrafçı seçimi için [düğün fotoğrafçısı nasıl seçilir](/rehber/
       { q: "Düğünde drone çekimi yapılabilir mi?", a: "Yapılabilir, ancak drone uçuşları kayıt ve izin kurallarına tabidir ve bazı bölgelerde kısıtlıdır. Video ekibinize drone'un kayıtlı olup olmadığını ve gerekli izinleri sorun." },
       { q: "Düğün videosu ne zaman teslim edilir?", a: "Süre ekibe ve sezona göre değişir; video kurgusu genellikle fotoğraf düzenlemesinden uzun sürer. Teslim tarihini sözleşmede yazılı olarak belirleyin." },
     ],
-    services: [{ label: "Video çekimi", href: "/kategori/video-cekimi" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Ses ve ışık sistemleri", href: "/kategori/ses-ve-isik-sistemleri" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Ses ve ışık sistemleri", href: "/kategori/ses-ve-isik-sistemleri" }],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-dis-cekim-fikirleri", "ilk-dans-hazirligi"],
   },
   {
@@ -235,7 +235,7 @@ Davetiye hazırlığı için [davetiye rehberi](/rehber/davetiye-rehberi) ve [da
       { q: "Save the date ne zaman gönderilir?", a: "Genellikle davetiyeden birkaç ay önce gönderilir. Şehir dışı veya yurt dışı düğünlerde misafirlerin izin ve bilet planı için daha erken göndermek faydalıdır." },
       { q: "Save the date gönderilen herkese davetiye gönderilmeli mi?", a: "Evet. Save the date alan herkes davetli sayılır. Bu yüzden davetli listenizi kesinleştirmeden göndermeyin." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Davetiye", href: "/kategori/davetiye" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Davetiye", href: "/kategori/davetiye" }],
     related: ["davetiye-rehberi", "davetiye-sozleri", "dugun-dis-cekim-fikirleri"],
   },
 ];

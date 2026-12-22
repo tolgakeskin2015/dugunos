@@ -243,7 +243,7 @@ Poz fikirleri için [Düğün fotoğraf pozları](/rehber/dugun-fotograf-pozlari
       { q: "Düğünde aile fotoğrafları ne zaman çekilir?", a: "En pratik zaman nikâh töreninin hemen sonrasıdır; aile bir aradayken çekim hızlı geçer. Salonda ayrı bir fotoğraf alanı varsa girişten önce de çekilebilir." },
       { q: "Aile fotoğraflarını hızlandırmak için ne yapılmalı?", a: "Önceden bir grup listesi hazırlayıp fotoğrafçıya vermek, aileleri tanıyan bir koordinatör belirlemek ve kalabalık gruptan küçük gruba doğru çekmek süreyi kısaltır." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotograf-pozlari", "dugun-fotografcisi-nasil-secilir", "dugun-gunu-akisi"],
   },
   {

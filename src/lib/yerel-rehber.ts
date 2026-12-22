@@ -478,7 +478,7 @@ export function yerelRehber(g: RehberGirdi): YerelRehber {
     id: "fotograf",
     baslik: `${yer} düğün fotoğrafçısı seçimi`,
     paragraflar: p6,
-    baglantilar: [{ label: `${yer} düğün fotoğrafçıları`, href: `${base}/fotografci` }],
+    baglantilar: [{ label: `${yer} fotoğraf ve video ekipleri`, href: `${base}/fotograf-ve-video` }],
   });
 
   /* 7. Gelenekler */

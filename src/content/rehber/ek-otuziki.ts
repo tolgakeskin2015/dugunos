@@ -392,7 +392,7 @@ Anne ve babaya hediyeyle birlikte verilebilir. Bkz. [Anne babaya teşekkür hedi
       { q: "Anne kızına düğün günü ne yazmalı?", a: "Somut anılar, kızıyla duyduğu gurur, yeni hayatı için iyi dilekler ve her zaman yanında olacağı mesajı içeren, bir sayfayı geçmeyen içten bir mektup yazılabilir." },
       { q: "Düğün mektubu ne zaman verilir?", a: "En yaygın olarak düğün sabahı gelin hazırlanırken verilir; kına gecesinde veya gelin alma öncesinde de verilebilir. Makyajdan önce okumak önerilir." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["anne-babaya-tesekkur-hediyesi", "gelin-sabahi-hazirlik-cekimi", "gelin-ve-damat-birbirine-hediye"],
   },
 ];

@@ -6,8 +6,8 @@ const D = "2026-12-19";
 const NOT_SOZ = "> **Not:** Bu sayfadaki cümleler DüğünOS ekibi tarafından örnek olarak yazılmıştır. Dilediğiniz gibi uyarlayabilirsiniz; şarkı sözü ve başkasına ait şiir paylaşırken eserin sahibini belirtmeyi unutmayın.";
 
 const FOTO = [
-  { label: "Fotoğrafçı", href: "/kategori/fotografci" },
-  { label: "Video çekimi", href: "/kategori/video-cekimi" },
+  { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+  { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
 ];
 
 export const EK_YUZOTUZDOKUZ: Guide[] = [
@@ -146,7 +146,7 @@ ${NOT_SOZ}`,
     ],
     services: [
       { label: "Balayı", href: "/kategori/balayi" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["balayi-planlama-rehberi", "dugun-sosyal-medya-paylasimi", "dugun-fotografi-paylasim-sozleri", "balayi-valizi-listesi"],
   },
@@ -473,7 +473,7 @@ ${NOT_SOZ}`,
     ],
     services: [
       { label: "Organizasyon", href: "/kategori/organizasyon" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["bekarliga-veda-partisi-fikirleri", "erkek-bekarliga-veda", "bekarliga-veda-oyunlari", "kina-gecesi-mesajlari"],
   },
@@ -542,7 +542,7 @@ ${NOT_SOZ}`,
     ],
     services: [
       { label: "Alyans", href: "/kategori/alyans" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["evlilik-teklifi-sozleri", "evlilik-teklifinden-sonra", "soz-tebrik-mesajlari", "dugun-sosyal-medya-paylasimi"],
   },

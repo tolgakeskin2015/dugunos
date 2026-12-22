@@ -30,7 +30,7 @@ export function QuoteRequestForm({
             <option value="" disabled>Hizmet seçin</option>
             {tree.map((p) => (
               <optgroup key={p.id} label={p.name}>
-                <option value={p.id}>{p.name} (tümü)</option>
+                <option value={p.id}>{p.children.length ? `${p.name} (tümü)` : p.name}</option>
                 {p.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </optgroup>
             ))}

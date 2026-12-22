@@ -70,7 +70,7 @@ export const MEKAN: Record<string, KategoriYerel> = {
       { s: "Düğün salonuna nikâh memuru çağrılabilir mi?", c: "Evet. Belediyelerin evlendirme memurlukları, başvurusu tamamlanmış çiftler için salon dışında nikâh kıyabilir. Randevu ve ücret belediyeye göre değişir; salonu ayırdıktan sonra belediyeyle tarih ve saati birlikte teyit etmek gerekir." },
       { s: "Salon kaporası iade edilir mi?", c: "İade koşulları tamamen sözleşmeye bağlıdır. Kapora, iptal, tarih değişikliği ve mücbir sebep hâllerinde ne olacağını imzadan önce yazılı olarak görün." },
     ],
-    ilgili: ["kina-salonu", "nisan-salonu", "davet-salonu", "kir-dugunu", "otel-dugunu", "muzik-ve-orkestra", "dugun-pastasi", "fotografci"],
+    ilgili: ["kina-salonu", "nisan-salonu", "davet-salonu", "kir-dugunu", "otel-dugunu", "muzik-ve-orkestra", "dugun-pastasi", "fotograf-ve-video"],
   },
 
   "kir-dugunu": {
@@ -107,7 +107,7 @@ export const MEKAN: Record<string, KategoriYerel> = {
       { s: "Kır düğünü için en uygun saat hangisi?", c: "Fotoğraflar ve misafir konforu açısından gün batımına yakın saatler tercih edilir. Yaz aylarında öğle sıcağından kaçınmak, akşam için de aydınlatmayı önceden planlamak gerekir." },
       { s: "Kır düğününe ne giyilir?", c: "Zemin çoğu zaman çim veya çakıl olduğu için ince topuklu ayakkabı yerine kalın topuk ya da düz ayakkabı tercih edilir. Akşam serinliği için yanınızda hafif bir şal veya ceket bulundurmak iyi olur." },
     ],
-    ilgili: ["dugun-salonlari", "organizasyon", "cicekci", "ses-ve-isik-sistemleri", "catering", "fotografci", "kiralama-hizmetleri"],
+    ilgili: ["dugun-salonlari", "organizasyon", "cicekci", "ses-ve-isik-sistemleri", "catering", "fotograf-ve-video", "kiralama-hizmetleri"],
   },
 
   "otel-dugunu": {
@@ -139,7 +139,7 @@ export const MEKAN: Record<string, KategoriYerel> = {
       { s: "Otel düğününün avantajı nedir?", c: "Mutfak, servis, konaklama ve otopark gibi ihtiyaçlar tek yerden karşılanır; şehir dışından gelen misafirler için ulaşım ve konaklama kolaylaşır. Buna karşılık otelin tedarikçi ve süre kurallarına uymak gerekebilir." },
       { s: "Otel düğününde fiyat nasıl hesaplanır?", c: "Çoğu otel kişi başı menü üzerinden fiyat verir; içecek, dekorasyon, ses-ışık ve konaklama ayrıca eklenebilir. Teklifleri aynı davetli sayısı ve aynı menü seviyesiyle karşılaştırın." },
     ],
-    ilgili: ["dugun-salonlari", "davet-salonu", "organizasyon", "muzik-ve-orkestra", "fotografci", "vip-transfer"],
+    ilgili: ["dugun-salonlari", "davet-salonu", "organizasyon", "muzik-ve-orkestra", "fotograf-ve-video", "vip-transfer"],
   },
 
   "tekne-dugunu": {
@@ -165,7 +165,7 @@ export const MEKAN: Record<string, KategoriYerel> = {
       { s: "Tekne düğünü kaç kişilik olur?", c: "Davetli sayısını teknenin ruhsatlı yolcu kapasitesi belirler; bu kapasite tekneden tekneye çok değişir. Firmadan kapasiteyi ve buna personelin dahil olup olmadığını yazılı olarak isteyin." },
       { s: "Hava kötü olursa tekne düğünü ne olur?", c: "Bu durum sözleşmedeki erteleme ve iptal koşullarına bağlıdır. Rezervasyon öncesinde hava muhalefeti hâlinde ne yapılacağını mutlaka yazılı olarak netleştirin." },
     ],
-    ilgili: ["kir-dugunu", "otel-dugunu", "organizasyon", "fotografci", "muzik-ve-orkestra"],
+    ilgili: ["kir-dugunu", "otel-dugunu", "organizasyon", "fotograf-ve-video", "muzik-ve-orkestra"],
   },
 
   "davet-salonu": {

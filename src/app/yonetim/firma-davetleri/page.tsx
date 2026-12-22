@@ -13,6 +13,7 @@ import { env } from "@/lib/env";
 import { INVITE_DESIGNS, formatPhone, inviteMessage, inviteUrl, isInviteDesign } from "@/lib/vendor-invite";
 import { adminCreateInvite, adminDeleteInvite, adminImportInvites, adminSendInvite, adminSendPending } from "@/server/actions/vendor-invites";
 import { requireAdmin } from "@/server/authz";
+import { leafCategories } from "@/lib/categories";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 import { DAILY_INVITE_EMAIL_LIMIT, inviteStats, invitesEmailedToday } from "@/server/vendor-invites";
 
@@ -114,7 +115,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                 <option value="">Kategori seçin</option>
                 {tree.map((g) => (
                   <optgroup key={g.id} label={g.name}>
-                    {g.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {leafCategories(g).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </optgroup>
                 ))}
               </Select>

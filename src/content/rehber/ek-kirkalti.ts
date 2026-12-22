@@ -75,7 +75,7 @@ En güzel fotoğraflar bile yaşanan anın yerini tutmaz. Günün belli bir böl
     ],
     services: [
       { label: "Balayı", href: "/kategori/balayi" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["balayi-planlama-rehberi", "dugun-fotograf-pozlari", "balayi-valizi-listesi", "dugun-albumu-secimi"],
   },
@@ -315,7 +315,7 @@ Kına gecesinde her şey hızlı ilerler. Kısa bir liste, en önemli karelerin 
       { q: "Kına gecesi için fotoğrafçı gerekli mi?", a: "Zorunlu değildir, ancak loş ışıkta ve hızlı akan anlarda profesyonel bir fotoğrafçı en önemli kareleri yakalamayı kolaylaştırır." },
     ],
     services: [
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Kına organizasyonu", href: "/kategori/kina-organizasyonu" },
     ],
     related: ["kina-yakma-nasil-yapilir", "kinalik-ve-bindalli-secimi", "karma-kina-gecesi", "dugun-fotograf-pozlari"],

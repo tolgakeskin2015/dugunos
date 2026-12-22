@@ -64,8 +64,8 @@ Aynı ilkeler nişan ve kına gecesi için de geçerlidir. Özellikle kına gece
       { q: "Takı fotoğrafları paylaşılmalı mı?", a: "Güvenlik açısından takılan altın ve paranın detaylı fotoğraflarını herkese açık paylaşmamak daha doğrudur." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["misafir-fotograflarini-toplama", "telefonsuz-dugun", "dugun-fotograf-kosesi", "dugunde-taki-ve-para-guvenligi"],
   },

@@ -217,7 +217,7 @@ Videoyu kendiniz hazırlayabilir, bu işi yetenekli bir arkadaşınıza bırakab
       { q: "Slayt gösterisine hangi fotoğraflar konur?", a: "Çocukluk ve gençlik fotoğrafları, tanışma, birlikte geçen yıllar, teklif ve nişan anları ile düğün hazırlıklarından kareler bir hikâye akışı içinde sıralanır." },
     ],
     services: [
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
       { label: "Ses ve ışık sistemleri", href: "/kategori/ses-ve-isik-sistemleri" },
     ],
     related: ["dugun-klibi-ve-video", "dugun-giris-fikirleri", "dugun-ses-ve-isik-sistemi", "dugun-gunu-akisi"],

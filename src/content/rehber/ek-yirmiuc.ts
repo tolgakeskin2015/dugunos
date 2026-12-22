@@ -225,7 +225,7 @@ Baba kız dansı yapamayan gelinler için bu an; dede, amca, ağabey ya da hayat
       { q: "Baba kız dansı için hangi şarkı seçilmeli?", a: "İkinizin ortak anısı olan, babanızın sevdiği ya da baba-kız ilişkisini anlatan bir şarkı seçilebilir; tür tamamen size kalmıştır." },
       { q: "Babası olmayan gelin ne yapabilir?", a: "Bu an dede, amca, ağabey ya da hayatında baba rolü üstlenen biriyle paylaşılabilir veya annesiyle dans ederek değerlendirilebilir." },
     ],
-    services: [{ label: "DJ", href: "/kategori/dj" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "DJ", href: "/kategori/dj" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["ilk-dans-hazirligi", "dj-sarki-listesi-hazirlama", "dugun-gunu-akisi"],
   },
   {

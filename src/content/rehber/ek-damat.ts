@@ -63,7 +63,7 @@ Damadın düğün öncesi bakımı için [damat bakımı rehberine](/rehber/dama
       { q: "Damat tıraşında berbere bahşişi kim verir?", a: "Gelenekte genellikle sağdıç veya damadın ailesi verir; uygulama yöreye göre değişir." },
       { q: "Damat tıraşına kimler katılır?", a: "Damadın arkadaşları, erkek akrabaları ve sağdıcı katılır. Bazı yörelerde tüm köy veya mahalle davet edilir." },
     ],
-    services: [{ label: "Kuaför", href: "/kategori/kuafor" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Kuaför", href: "/kategori/kuafor" }, { label: "Müzik ve orkestra", href: "/kategori/muzik-ve-orkestra" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["sagdic-nedir-gorevleri", "damat-bakimi", "damadin-yapilacaklar-listesi"],
   },
   {

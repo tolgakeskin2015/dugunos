@@ -227,8 +227,8 @@ Dosyaları yalnızca bir telefonda ya da bilgisayarda tutmak kayıp riskini art�
       { q: "Aile fotoğrafları ne zaman çekilmeli?", a: "Genellikle nikâhtan hemen sonra ya da salona girişten önce, akrabalar dağılmadan çekilmesi önerilir." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-fotografcisi-nasil-secilir", "dugun-aile-fotografi-listesi", "fotografciya-sorulacak-sorular", "dugun-fotograf-stilleri"],
   },

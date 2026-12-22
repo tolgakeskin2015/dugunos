@@ -261,7 +261,7 @@ Damadın çerçevesinin de yansıma önleyici camlarla kullanılması ve çiftin
     ],
     services: [
       { label: "Makyaj uzmanları", href: "/kategori/makyaj" },
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["gelin-makyaj-denemesi", "dogal-gelin-makyaji", "dugun-fotograf-pozlari", "gelin-takilari-secimi"],
   },

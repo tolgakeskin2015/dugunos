@@ -475,7 +475,7 @@ Nişan bozulması durumundaki kurallar için [nişan bozulursa takılar](/rehber
       { q: "Düğün takıları boşanmada paylaşılır mı?", a: "Ziynet eşyaları genellikle kişisel mal niteliğinde değerlendirilir ve mal rejimi tasfiyesinden ayrı ele alınır. Kimin olduğu anlaşma, örf-adet ve kime takıldığı gibi ölçütlerle belirlenir." },
       { q: "Takıların kime takıldığını nasıl ispatlarım?", a: "Takı törenine ait fotoğraf ve video kayıtları, takı listesi ve tanık beyanları ispat için kullanılabilir." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Kuyumcu", href: "/kategori/kuyumcu" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Kuyumcu", href: "/kategori/kuyumcu" }],
     related: ["nisan-bozulursa-takilar", "evlilikte-mal-rejimi", "dugun-gunu-akisi"],
     sources: [{ label: "Yargıtay Karar Arama", href: "https://karararama.yargitay.gov.tr" }],
   },

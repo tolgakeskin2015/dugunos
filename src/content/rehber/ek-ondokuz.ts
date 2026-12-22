@@ -298,7 +298,7 @@ Yayını izleyen misafirlerin size mesaj veya video ile tebriklerini göndermesi
       { q: "Düğün yayını herkese açık mı yapılmalı?", a: "Mahremiyet için yalnızca davetlilerle paylaşılan bir bağlantı kullanmak daha uygundur." },
       { q: "Düğünün hangi bölümleri yayınlanmalı?", a: "Nikâh töreni, giriş, ilk dans, pasta kesimi ve aile konuşmaları gibi en önemli anlar yayınlanabilir; saatleri misafirlere önceden bildirin." },
     ],
-    services: [{ label: "Video çekimi", href: "/kategori/video-cekimi" }, { label: "Ses ve ışık sistemleri", href: "/kategori/ses-ve-isik-sistemleri" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }, { label: "Ses ve ışık sistemleri", href: "/kategori/ses-ve-isik-sistemleri" }],
     related: ["dugun-klibi-ve-video", "dijital-davetiye", "sehir-disi-misafir-konaklama"],
   },
   {

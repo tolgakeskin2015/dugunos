@@ -146,8 +146,8 @@ Fotoğraf ve video ekibini aynı firmadan almak koordinasyonu kolaylaştırabili
       { q: "Ham görüntüleri istemeli miyim?", a: "İsterseniz önceden sorun; bazı ekipler ham görüntüleri teslim eder, bazıları yalnızca kurgulanmış videoyu verir." },
     ],
     services: [
-      { label: "Video çekimi", href: "/kategori/video-cekimi" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["dugun-klibi-ve-video", "dugun-drone-cekimi", "dugun-fotografcisi-fiyatlari", "fotografciya-sorulacak-sorular"],
   },

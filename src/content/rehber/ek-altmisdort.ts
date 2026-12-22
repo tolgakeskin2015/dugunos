@@ -345,7 +345,7 @@ Ayağa basmanın yanında nikâhta yaşatılan başka gelenekler de vardır: nik
       { q: "Ayağa basmak zorunlu mu?", a: "Hayır, tamamen çiftin tercihine bağlı eğlenceli bir gelenektir." },
     ],
     services: [
-      { label: "Fotoğrafçılar", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["nikah-toreni-nasil-olur", "nikah-gelenekleri", "nikahta-ne-sorulur", "dugun-inanislari"],
   },

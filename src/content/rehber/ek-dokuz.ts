@@ -423,7 +423,7 @@ Bazı gelinler kuşağı düğün boyunca takar; bazıları ise salona girmeden 
       { q: "Kırmızı kuşak ne anlama gelir?", a: "Yöreye göre değişen anlamları vardır: ailenin onayı ve hayır duası, bereket, koruma ve geleneksel iffet anlatımı. Bugün çoğu aile onu sevgi ve hayır duası sembolü olarak yorumluyor." },
       { q: "Kırmızı kuşak ne zaman bağlanır?", a: "Gelin alma sırasında, gelin baba evinden ya da hazırlık mekânından çıkmadan hemen önce bağlanır." },
     ],
-    services: [{ label: "Gelinlik", href: "/kategori/gelinlik" }, { label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Gelinlik", href: "/kategori/gelinlik" }, { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["gelin-alma-gelenekleri", "yoresel-dugun-gelenekleri", "gelinlik-secimi-rehberi"],
   },
 ];

@@ -179,7 +179,7 @@ Hazırlık çekimleri için [Gelin sabahı hazırlık çekimi](/rehber/gelin-sab
       { q: "İlk bakış çekimi gelin alma geleneğiyle birleştirilebilir mi?", a: "Evet. İlk bakış gelin alma öncesinde evin bahçesinde ya da gelin alma sonrası dış çekim mekânında yapılabilir." },
       { q: "Babayla ilk bakış çekimi nasıl yapılır?", a: "Baba sırtı dönük bekler, gelin yaklaşıp omzuna dokunur; fotoğrafçı babanın yüz ifadesini yakalayacak şekilde konumlanır." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }, { label: "Video çekimi", href: "/kategori/video-cekimi" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["gelin-sabahi-hazirlik-cekimi", "gelin-alma-gelenekleri", "dugun-dis-cekim-fikirleri"],
   },
   {
@@ -382,7 +382,7 @@ Fotoğraf köşesinde çekilen kareler de aynı ortak albüme yönlendirilebilir
       { q: "Düğün etiketi (hashtag) nasıl seçilir?", a: "İsimlerinizden oluşan kısa ve benzersiz bir etiket seçin ve daha önce kullanılmadığını kontrol edin." },
       { q: "Ortak albümde gizlilik nasıl sağlanır?", a: "Albümü yalnızca bağlantıya sahip olanların erişebileceği şekilde açın, mümkünse silme iznini kapatın ve çocuk fotoğraflarında ailelerin hassasiyetine dikkat edin." },
     ],
-    services: [{ label: "Fotoğrafçı", href: "/kategori/fotografci" }],
+    services: [{ label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" }],
     related: ["dugun-fotograf-kosesi", "telefonsuz-dugun", "dijital-davetiye"],
   },
 ];

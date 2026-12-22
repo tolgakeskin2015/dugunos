@@ -141,6 +141,13 @@
       "when": 1797940906517,
       "tag": "0019_mail_center",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797955131453,
+      "tag": "0020_photo_video_merge",
+      "breakpoints": true
     }
   ]
 }

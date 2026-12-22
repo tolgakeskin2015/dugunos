@@ -113,7 +113,9 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
   const [district] = await db.select().from(s.districts).where(and(eq(s.districts.id, d.districtId), eq(s.districts.cityId, d.cityId))).limit(1);
   if (!district) return { fieldErrors: { districtId: "İlçe seçilen ile ait değil." } };
   const [category] = await db.select().from(s.categories).where(and(eq(s.categories.id, d.categoryId), eq(s.categories.isActive, true))).limit(1);
-  if (!category || !category.parentId) return { fieldErrors: { categoryId: "Geçerli bir sektör seçin." } };
+  // Alt kategorisi olan ana kategoriye doğrudan kayıt olunmaz; firma asıl hizmetini seçer
+  const [child] = category && !category.parentId ? await db.select({ id: s.categories.id }).from(s.categories).where(and(eq(s.categories.parentId, category.id), eq(s.categories.isActive, true))).limit(1) : [];
+  if (!category || child) return { fieldErrors: { categoryId: "Geçerli bir sektör seçin." } };
   const exists = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, d.email)).limit(1);
   if (exists.length) return { fieldErrors: { email: "Bu e-posta ile kayıtlı bir hesap var." } };
 

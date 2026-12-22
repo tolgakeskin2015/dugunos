@@ -84,7 +84,7 @@ export default async function SearchPage({ searchParams }: SP) {
                 <option value="">Tüm hizmetler</option>
                 {tree.map((p) => (
                   <optgroup key={p.id} label={p.name}>
-                    <option value={p.slug}>{p.name} (tümü)</option>
+                    <option value={p.slug}>{p.children.length ? `${p.name} (tümü)` : p.name}</option>
                     {p.children.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
                   </optgroup>
                 ))}

@@ -136,7 +136,7 @@ Kuyruk ve duvak boyunun birbiriyle uyumlu olması bütünlük sağlar. Katedral 
     ],
     services: [
       { label: "Gelinlik", href: "/kategori/gelinlik" },
-      { label: "Fotoğrafçı", href: "/kategori/fotografci" },
+      { label: "Fotoğraf & Video", href: "/kategori/fotograf-ve-video" },
     ],
     related: ["gelinlik-secimi-rehberi", "gelinlik-provasi", "gelinlikle-pratik-ipuclari", "duvak-ve-gelin-taci"],
   },
