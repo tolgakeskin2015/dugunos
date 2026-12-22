@@ -25,6 +25,7 @@ const BYPASS_PREFIXES = [
   "/akis/",
   "/secim/",
   "/sarki/",
+  "/ozet/",
   "/randevu/",
   "/plan",
   "/giris",

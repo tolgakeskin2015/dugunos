@@ -13,6 +13,7 @@ import { formatTRY } from "@/lib/money";
 import { STATUS_LABELS, STATUS_TONES, allowedTransitions, canReschedule, type ReservationStatus } from "@/lib/reservation-flow";
 import { changeReservationDate, changeReservationStatus } from "@/server/actions/business";
 import { saveOptionUntil } from "@/server/actions/job-sheets";
+import { DealSummary } from "@/components/business/deal-summary";
 import { JobSteps } from "@/components/business/job-steps";
 import { getJobSheet, stepStates } from "@/lib/job-sheets";
 import { getSheet } from "@/server/queries/job-sheets";
@@ -99,10 +100,12 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
               {profession === "fotograf" && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/secim`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Heart" className="size-3.5" />Fotoğraf seçimi ve albüm onayı</Link>}
               {sheet.materials && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/malzeme`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Boxes" className="size-3.5" />Malzeme listesi</Link>}
               {profession === "muzik" && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/sarki`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Music" className="size-3.5" />Çiftin şarkı listesi</Link>}
+              {sheet.share && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/paylas`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Share2" className="size-3.5" />{sheet.share.title}</Link>}
               {sheet.design && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/secim`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Heart" className="size-3.5" />{sheet.design.title}</Link>}
             </div>
           </Card>
         )}
+        {status !== "cancelled" && <DealSummary profession={profession} data={saved?.data ?? {}} settings={ctx.business.settings} endDay={isoDay(r.endsAt)} />}
         <Card>
           <CardHeader title="İşlem geçmişi" icon="Activity" />
           <div className="px-5 pb-5"><ReservationHistory events={events} /></div>

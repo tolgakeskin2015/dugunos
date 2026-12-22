@@ -399,3 +399,20 @@ export const songLists = pgTable(
   },
   (t) => [uniqueIndex("song_lists_token_uq").on(t.token), index("song_lists_business_idx").on(t.businessId)],
 );
+
+/** Çifte gönderilen özet sayfası (gezi özeti, sipariş durumu). İçerik iş föyünden okunur. */
+export const sheetLinks = pgTable(
+  "sheet_links",
+  {
+    reservationId: uuid("reservation_id")
+      .primaryKey()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    token: varchar("token", { length: 64 }).notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("sheet_links_token_uq").on(t.token), index("sheet_links_business_idx").on(t.businessId)],
+);

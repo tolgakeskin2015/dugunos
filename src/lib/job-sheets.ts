@@ -1,4 +1,5 @@
 import { parseTRYToKurus } from "@/lib/money";
+import { CURRENCIES, KARATS, PIECE_STATUS } from "@/lib/order-options";
 
 /**
  * Mesleğe özel iş föyü tanımları: hangi adımlar izlenir, hangi bilgiler yazılır, çıktı hangi adla alınır.
@@ -12,10 +13,10 @@ export type JobStep = {
   days: number;
 };
 /** staff: firmanın personel listesinden seçilir. internal sütun ekibe verilen çıktıda görünmez. */
-export type JobColumn = { key: string; label: string; type?: "text" | "time" | "money" | "staff"; placeholder?: string; wide?: boolean; internal?: boolean };
-export type JobField = { key: string; label: string; type: "text" | "textarea" | "number" | "money" | "date" | "select" | "rows"; options?: string[]; columns?: JobColumn[]; placeholder?: string; hint?: string; internal?: boolean };
+export type JobColumn = { key: string; label: string; type?: "text" | "time" | "money" | "staff" | "date" | "decimal" | "select"; options?: string[]; placeholder?: string; wide?: boolean; internal?: boolean };
+export type JobField = { key: string; label: string; type: "text" | "textarea" | "number" | "money" | "decimal" | "date" | "select" | "rows"; options?: string[]; columns?: JobColumn[]; placeholder?: string; hint?: string; internal?: boolean; /** Çifte gönderilen özet sayfasında görünür (internal sütunlar hariç) */ share?: boolean };
 export type JobSection = { title: string; icon: string; fields: JobField[] };
-export type JobSheet = { title: string; text: string; steps: JobStep[]; sections: JobSection[]; perGuest?: boolean; measurements?: boolean; /** Etkinliğe malzeme ayırma ve yükleme listesi */ materials?: { /** Yükleme ve dönüş yapılınca işaretlenen adımlar */ load?: string; back?: string }; /** Çiftin bağlantıdan onayladığı tasarım */ design?: { title: string; after: string } };
+export type JobSheet = { title: string; text: string; steps: JobStep[]; sections: JobSection[]; perGuest?: boolean; measurements?: boolean; /** Etkinliğe malzeme ayırma ve yükleme listesi */ materials?: { /** Yükleme ve dönüş yapılınca işaretlenen adımlar */ load?: string; back?: string }; /** Çiftin bağlantıdan onayladığı tasarım */ design?: { title: string; after: string }; /** Çifte bağlantıyla gönderilen özet sayfası */ share?: { title: string; heading: string; message: string } };
 
 export const MAX_ROWS = 60;
 
@@ -239,6 +240,87 @@ export const JOB_SHEETS: Record<string, JobSheet> = {
       ] },
     ],
   },
+  kuyumcu: {
+    title: "Sipariş föyü",
+    text: "Takıları ayar ve gramıyla yazın, tutar gram fiyatınızdan hesaplansın. Atölyeye çıktısını verebilirsiniz; fiyatlar çıktıda görünmez.",
+    steps: [
+      step("olcu", "Ölçü ve model alındı", -30),
+      step("kapora", "Kapora alındı, fiyat konuşuldu", -30),
+      step("atolye", "Atölyeye verildi", -21),
+      step("geldi", "Atölyeden geldi, gramı tartıldı", -5),
+      step("haber", "Müşteriye haber verildi", -3),
+      step("teslim", "Teslim edildi", 0),
+      step("emanet", "Emanetler iade edildi", 0),
+    ],
+    sections: [
+      { title: "Takılar", icon: "Gem", fields: [
+        { key: "takilar", label: "Sipariş edilenler", type: "rows", columns: [{ key: "ne", label: "Ürün", wide: true, placeholder: "Alyans, damat" }, { key: "ayar", label: "Ayar", type: "select", options: ["", ...KARATS] }, { key: "gram", label: "Gram (toplam)", type: "decimal", placeholder: "4,5" }, { key: "olcu", label: "Ölçü", placeholder: "19 numara" }, { key: "yazi", label: "İç yazı ve taş", wide: true, placeholder: "Elif 12.06.2027" }, { key: "gramFiyat", label: "Sabit gram fiyatı (₺)", type: "money", placeholder: "Boşsa güncel fiyat", internal: true }, { key: "iscilik", label: "İşçilik ve taş (₺)", type: "money", placeholder: "1.500", internal: true }] },
+        { key: "not", label: "Atölyeye not", type: "textarea", placeholder: "Mat yüzey, kenar parlak" },
+      ] },
+      { title: "Emanet", icon: "HandCoins", fields: [
+        { key: "emanetler", label: "Müşteriden teslim alınanlar", type: "rows", internal: true, hint: "bozdurulacak, tamir edilecek veya saklanacak takılar", columns: [{ key: "ne", label: "Takı", wide: true, placeholder: "3 burma bilezik" }, { key: "ayar", label: "Ayar", type: "select", options: ["", ...KARATS] }, { key: "gram", label: "Gram", type: "decimal", placeholder: "45,2" }, { key: "tarih", label: "Teslim alındığı gün", type: "date" }, { key: "durum", label: "Durum", type: "select", options: ["", "Emanette", "İade edildi", "Bozduruldu"] }] },
+      ] },
+    ],
+  },
+  balayi: {
+    title: "Seyahat föyü",
+    text: "Yolcu, otel, ulaşım ve ödeme bilgileri. Çifte gezi özetini bağlantıyla gönderebilirsiniz; satış ve ödeme tutarları orada görünmez.",
+    share: { title: "Gezi özeti", heading: "Gezi planınız", message: "gezi planınızı hazırladık. Otel, uçuş ve diğer bilgilere buradan bakabilirsiniz" },
+    steps: [
+      step("bilgi", "Yolcu bilgileri alındı", -60),
+      step("otel", "Otel onayı geldi", -50),
+      step("ulasim", "Uçak veya transfer kesinleşti", -45),
+      step("vize", "Vize ve pasaport kontrol edildi", -30),
+      step("odeme", "Otel ve tedarikçi ödemeleri yapıldı", -14),
+      step("ozet", "Gezi özeti müşteriye gönderildi", -5),
+      step("donus", "Dönüşte müşteri arandı", 2, "end"),
+    ],
+    sections: [
+      { title: "Yolcular", icon: "UsersRound", fields: [
+        { key: "yolcular", label: "Yolcular", type: "rows", share: true, hint: "kimlik ve pasaport numarası yazmayın", columns: [{ key: "ad", label: "Ad soyad", wide: true, placeholder: "Elif Demir" }, { key: "dogum", label: "Doğum tarihi", type: "date", internal: true }, { key: "pasaport", label: "Pasaport bitişi", type: "date", internal: true }] },
+        { key: "vize", label: "Vize ve evrak", type: "textarea", share: true, placeholder: "Vize gerekmiyor, pasaport en az 6 ay geçerli olmalı" },
+      ] },
+      { title: "Konaklama ve ulaşım", icon: "Plane", fields: [
+        { key: "oteller", label: "Oteller", type: "rows", share: true, columns: [{ key: "otel", label: "Otel", wide: true, placeholder: "Su üstü villa, Maldivler" }, { key: "giris", label: "Giriş", type: "date" }, { key: "cikis", label: "Çıkış", type: "date" }, { key: "oda", label: "Oda ve pansiyon", placeholder: "Deluxe, yarım pansiyon" }, { key: "onay", label: "Onay no", placeholder: "HTL-4821" }] },
+        { key: "ulasim", label: "Uçuş ve transferler", type: "rows", share: true, columns: [{ key: "tarih", label: "Tarih", type: "date" }, { key: "saat", label: "Saat", type: "time" }, { key: "yol", label: "Nereden nereye", wide: true, placeholder: "İstanbul - Male" }, { key: "sefer", label: "Sefer / firma", placeholder: "TK 730" }] },
+        { key: "dahil", label: "Dahil olanlar", type: "textarea", share: true, placeholder: "Uçak, transfer, kahvaltı ve akşam yemeği" },
+        { key: "haric", label: "Dahil olmayanlar", type: "textarea", share: true, placeholder: "Yurt dışı çıkış harcı, içecekler" },
+        { key: "acil", label: "Yolda aranacak kişi", type: "text", share: true, placeholder: "Acente nöbetçi hattı 0532 000 00 00" },
+      ] },
+      { title: "Satış ve ödemeler", icon: "Wallet", fields: [
+        { key: "satis", label: "Satış tutarı", type: "money", internal: true, placeholder: "2.400" },
+        { key: "doviz", label: "Para birimi", type: "select", options: CURRENCIES, internal: true },
+        { key: "kur", label: "Anlaşılan kur (₺)", type: "decimal", internal: true, placeholder: "45,20" },
+        { key: "odemeler", label: "Otele ve tedarikçilere yapılacak ödemeler", type: "rows", internal: true, columns: [{ key: "kime", label: "Kime", wide: true, placeholder: "Otel" }, { key: "tutar", label: "Tutar", type: "money", placeholder: "1.800" }, { key: "doviz", label: "Para birimi", type: "select", options: ["", ...CURRENCIES] }, { key: "vade", label: "Son ödeme günü", type: "date" }, { key: "durum", label: "Durum", type: "select", options: ["", "Ödenecek", "Ödendi"] }] },
+      ] },
+    ],
+  },
+  ev: {
+    title: "Teslimat föyü",
+    text: "Siparişi parça parça izleyin: hangisi üreticide, hangisi depoda, hangisi teslim edildi. Teslimat ekibine çıktısını verebilirsiniz.",
+    share: { title: "Sipariş durumu", heading: "Siparişinizin durumu", message: "siparişinizin durumunu buradan görebilirsiniz" },
+    steps: [
+      step("olcu", "Ölçü alındı, ürünler kesinleşti", -45),
+      step("siparis", "Üreticiye sipariş verildi", -40),
+      step("depo", "Bütün parçalar depoya geldi", -5),
+      step("gun", "Teslim günü müşteriyle konuşuldu", -3),
+      step("teslim", "Teslim edildi", 0),
+      step("montaj", "Montaj yapıldı", 0, "end"),
+      step("kontrol", "Eksik ve hasar kontrol edildi", 2, "end"),
+    ],
+    sections: [
+      { title: "Ürünler", icon: "Package", fields: [
+        { key: "urunler", label: "Ürünler", type: "rows", share: true, columns: [{ key: "ne", label: "Ürün", wide: true, placeholder: "Yatak odası takımı, ceviz" }, { key: "adet", label: "Adet", placeholder: "1" }, { key: "uretici", label: "Üretici", placeholder: "Fabrika veya marka", internal: true }, { key: "termin", label: "Beklenen gün", type: "date" }, { key: "durum", label: "Durum", type: "select", options: ["", ...PIECE_STATUS] }] },
+        { key: "bilgi", label: "Müşteriye not", type: "textarea", share: true, hint: "özet sayfasında görünür", placeholder: "Yemek odası takımı ayrı teslim edilecek" },
+      ] },
+      { title: "Teslimat ve montaj", icon: "Truck", fields: [
+        { key: "adres", label: "Teslim adresi", type: "textarea", placeholder: "Çiçek Mah. 5. Sok. No 12, kat 3" },
+        { key: "bina", label: "Asansör, merdiven, park", type: "text", placeholder: "Asansör küçük, dolap merdivenden çıkacak" },
+        { key: "ekip", label: "Teslimat ve montaj ekibi", type: "text", placeholder: "Hasan, Murat" },
+        { key: "not", label: "Ekibe not", type: "textarea", placeholder: "Site girişine saat 10.00'dan önce araç alınmıyor" },
+      ] },
+    ],
+  },
 };
 
 export const getJobSheet = (profession: string): JobSheet | null => JOB_SHEETS[profession] ?? null;
@@ -262,6 +344,8 @@ export type SheetRow = Record<string, string>;
 export type SheetData = Record<string, string | SheetRow[]>;
 
 /** Formdan gelen değerleri tanıma göre temizler; tanımda olmayan alanlar kayıttaki hâliyle korunur. */
+const DECIMAL = /^\d{1,6}([.,]\d{1,4})?$/;
+
 export function cleanSheet(sheet: JobSheet, get: (key: string) => string, before: Record<string, unknown> = {}): { data: SheetData } | { field: string; message: string } {
   const out = { ...before } as SheetData;
   for (const f of sheet.sections.flatMap((x) => x.fields)) {
@@ -280,11 +364,18 @@ export function cleanSheet(sheet: JobSheet, get: (key: string) => string, before
         .filter((r) => Object.values(r).some(Boolean));
       const bad = (out[f.key] as SheetRow[]).find((r) => f.columns!.some((c) => c.type === "money" && r[c.key] && parseTRYToKurus(r[c.key]) === null));
       if (bad) return { field: f.key, message: "Ücret sütununa yalnızca tutar yazın (ör. 3.500)." };
-      if (f.columns!.some((c) => c.type === "time")) (out[f.key] as SheetRow[]).sort((a, b) => (a.saat || "99").localeCompare(b.saat || "99"));
+      for (const r of out[f.key] as SheetRow[])
+        for (const c of f.columns!) {
+          if (c.type === "decimal" && r[c.key] && !DECIMAL.test(r[c.key])) return { field: f.key, message: `"${c.label}" sütununa yalnızca sayı yazın (ör. 4,5).` };
+          if ((c.type === "select" && !c.options!.includes(r[c.key])) || (c.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(r[c.key]))) r[c.key] = "";
+        }
+      out[f.key] = (out[f.key] as SheetRow[]).filter((r) => Object.values(r).some(Boolean));
+      if (f.columns!.some((c) => c.type === "time")) (out[f.key] as SheetRow[]).sort((a, b) => `${a.tarih || "9"}${a.saat || "99"}`.localeCompare(`${b.tarih || "9"}${b.saat || "99"}`));
       continue;
     }
     if (raw && f.type === "select" && !f.options!.includes(raw)) return { field: f.key, message: "Listeden seçin." };
     if (raw && f.type === "number" && !/^\d{1,6}$/.test(raw)) return { field: f.key, message: "Sayı girin." };
+    if (raw && f.type === "decimal" && !DECIMAL.test(raw)) return { field: f.key, message: "Sayı girin (ör. 45,20)." };
     if (raw && f.type === "money" && !/^\d[\d.]{0,12}(,\d{1,2})?$/.test(raw)) return { field: f.key, message: "Geçerli bir tutar girin." };
     out[f.key] = raw.slice(0, f.type === "textarea" ? 2000 : 300);
   }

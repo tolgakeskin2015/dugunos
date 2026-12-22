@@ -12,11 +12,14 @@ import { formatDate, relativeDue, todayISO } from "@/lib/dates";
 import { vehicleAlerts, VEHICLE_DATES } from "@/lib/vehicle";
 import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { formatTRY } from "@/lib/money";
+import { FOLLOW, goldFromSettings } from "@/lib/order-calc";
+import { KARATS } from "@/lib/order-options";
+import { saveGoldPrices } from "@/server/actions/orders";
 import { PLAN, vehicleUse } from "@/lib/week-plan";
 import { saveVehicleDates } from "@/server/actions/vehicles";
 import { getJobSheet } from "@/lib/job-sheets";
 import { requireBusiness } from "@/server/authz";
-import { jobsBetween, openJobs, resourceStatus, vehiclesOf } from "@/server/queries/job-sheets";
+import { followItems, jobsBetween, openJobs, resourceStatus, vehiclesOf } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 
 export const metadata = { title: "İş takibi" };
@@ -39,10 +42,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const isFleet = prof.key === "ulasim";
   const month = `${today.slice(0, 7)}-01`;
   const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
-  const [plan, vehicles, monthJobs] = await Promise.all([
+  const follow = FOLLOW[prof.key];
+  const gold = prof.key === "kuyumcu" ? goldFromSettings(ctx.business.settings) : null;
+  const [plan, vehicles, monthJobs, open] = await Promise.all([
     planView ? jobsBetween(ctx.businessId, today, week) : [],
     isFleet ? vehiclesOf(ctx.businessId) : [],
     isFleet ? jobsBetween(ctx.businessId, month, tomorrow) : [],
+    follow ? followItems(ctx.businessId, prof.key) : [],
   ]);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const step = sheet.steps.find((x) => x.key === adim);
@@ -76,6 +82,41 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         </Card>
+      )}
+
+      {(gold || follow) && (
+        <div className={cn("grid grid-cols-1 gap-5", gold && "xl:grid-cols-[minmax(0,1fr)_380px]")}>
+          {follow && (
+            <Card id="takip" className="self-start">
+              <CardHeader title={`${follow.title} (${open.length})`} icon={follow.icon} />
+              {open.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">{follow.empty}</p> : (
+                <ul className="divide-y divide-line px-5 pb-3 text-sm">
+                  {open.slice(0, 100).map((x, i) => {
+                    const rd = follow.dueLabel && x.day ? relativeDue(x.day) : null;
+                    return (
+                      <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                        <span className="min-w-0 flex-1"><Link href={`/isletme/rezervasyonlar/${x.id}${canEdit ? "/foy" : ""}`} className="block font-semibold text-ink hover:text-brand">{x.what}</Link><span className="block text-xs text-muted">{[x.title, x.note].filter(Boolean).join(" · ")}</span></span>
+                        <span className="text-xs text-muted">{x.day ? `${follow.dueLabel ? `${follow.dueLabel}: ` : ""}${formatDate(x.day, { ...dm, year: "numeric" })}` : follow.dueLabel ? "Tarih yazılmadı" : ""}</span>
+                        {rd && <Badge tone={rd.tone}>{rd.label}</Badge>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Card>
+          )}
+          {gold && (
+            <Card id="fiyat" className="self-start">
+              <CardHeader title="Gram fiyatlarım" icon="Coins" />
+              <ActionForm action={saveGoldPrices} keepValues className="space-y-3 px-5 pb-5">
+                <p className="text-sm text-muted">{gold.updatedOn === today ? "Bugün güncellendi." : gold.updatedOn ? `En son ${formatDate(gold.updatedOn)} günü güncellendi.` : "Satış fiyatınızı gram başına yazın."} Siparişlerin tutarı bu fiyatlardan hesaplanır.</p>
+                <div className="grid grid-cols-2 gap-3">{KARATS.map((k, i) => <Field key={k} label={`${k} (₺)`} name={`p${i}`}><Input name={`p${i}`} inputMode="decimal" disabled={!canManage} defaultValue={gold.prices[k] ? (gold.prices[k] / 100).toLocaleString("tr-TR", { minimumFractionDigits: gold.prices[k] % 100 ? 2 : 0 }) : ""} /></Field>)}</div>
+                <FormAlert />
+                {canManage && <SubmitButton size="sm">Fiyatları kaydet</SubmitButton>}
+              </ActionForm>
+            </Card>
+          )}
+        </div>
       )}
 
       {isFleet && (

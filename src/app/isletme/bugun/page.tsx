@@ -13,7 +13,8 @@ import { toggleBusinessTask } from "@/server/actions/business";
 import { markSchedulePaid } from "@/server/actions/venue";
 import { StepButton } from "@/components/business/job-steps";
 import { vehicleAlerts } from "@/lib/vehicle";
-import { jobsForToday, vehiclesOf } from "@/server/queries/job-sheets";
+import { FOLLOW } from "@/lib/order-calc";
+import { followItems, jobsForToday, vehiclesOf } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { todayBoard } from "@/server/queries/today";
@@ -47,7 +48,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const day = gun && /^\d{4}-\d{2}-\d{2}$/.test(gun) && !Number.isNaN(Date.parse(gun)) ? gun : today;
   const finance = ctx.role !== "staff";
   const prof = await professionOf(ctx.business);
-  const [b, vehicles, prep] = await Promise.all([todayBoard(ctx.businessId, day, { finance }), prof.key === "ulasim" ? vehiclesOf(ctx.businessId) : [], jobsForToday(ctx.businessId, prof.key, day)]);
+  const follow = FOLLOW[prof.key];
+  const [b, vehicles, open, prep] = await Promise.all([todayBoard(ctx.businessId, day, { finance }), prof.key === "ulasim" ? vehiclesOf(ctx.businessId) : [], follow?.dueLabel ? followItems(ctx.businessId, prof.key) : [], jobsForToday(ctx.businessId, prof.key, day)]);
+  const due = open.filter((x) => x.day && x.day <= shift(day, 3));
   const papers = vehicles.flatMap((v) => vehicleAlerts(v.details, today).map((a) => ({ ...a, vehicle: v.name })));
   const expiring = new Set(prep.options.map((o) => o.id));
   const waiting = b.options.filter((o) => !expiring.has(o.id));
@@ -97,6 +100,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </Card>
+          {due.length > 0 && (
+            <Card>
+              <CardHeader title={`${follow.title} (${due.length})`} icon={follow.icon} action={{ label: "Hepsi", href: "/isletme/isler#takip" }} />
+              <ul className="divide-y divide-line px-5 pb-3 text-sm">
+                {due.slice(0, 10).map((x, i) => {
+                  const rd = relativeDue(x.day);
+                  return <li key={i} className="flex items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><Link href={`/isletme/rezervasyonlar/${x.id}`} className="block font-medium text-ink hover:text-brand">{x.what}</Link><span className="block text-xs text-muted">{[x.title, x.note].filter(Boolean).join(" · ")}</span></span>{rd && <Badge tone={rd.tone}>{rd.label}</Badge>}</li>;
+                })}
+              </ul>
+            </Card>
+          )}
           {papers.length > 0 && (
             <Card>
               <CardHeader title={`Araç belgeleri (${papers.length})`} icon="Car" action={{ label: "Araçlar", href: "/isletme/isler#araclar" }} />
