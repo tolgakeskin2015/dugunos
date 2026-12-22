@@ -349,3 +349,53 @@ export const appointmentRequests = pgTable(
   },
   (t) => [index("appointment_requests_business_idx").on(t.businessId, t.status, t.preferredDate)],
 );
+
+/**
+ * Etkinliğe ayrılan malzeme: planla → araca yükle (stoktan düşer) → dön (sağlamlar stoğa girer, fark kırık/eksik sayılır).
+ * Sarf malzemesi yüklenince kapanır, geri dönmez.
+ */
+export const reservationItems = pgTable(
+  "reservation_items",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => stockItems.id, { onDelete: "cascade" }),
+    planned: integer("planned").notNull(),
+    loaded: integer("loaded").notNull().default(0),
+    returned: integer("returned"),
+    /** Yükleme anındaki birim maliyet; dönüşte aynı maliyetle geri yazılır */
+    unitCost: money("unit_cost"),
+    note: varchar("note", { length: 200 }),
+    loadedAt: ts("loaded_at"),
+    closedAt: ts("closed_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reservation_items_reservation_idx").on(t.reservationId), index("reservation_items_business_idx").on(t.businessId, t.closedAt)],
+);
+
+/** Çiftin linkten doldurduğu şarkı listesi (müzik ve DJ). */
+export const songLists = pgTable(
+  "song_lists",
+  {
+    reservationId: uuid("reservation_id")
+      .primaryKey()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    token: varchar("token", { length: 64 }).notNull(),
+    data: jsonb("data").$type<Record<string, string>>().notNull().default({}),
+    /** Kapatılınca çift listeyi görür ama değiştiremez */
+    isLocked: boolean("is_locked").notNull().default(false),
+    submittedAt: ts("submitted_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("song_lists_token_uq").on(t.token), index("song_lists_business_idx").on(t.businessId)],
+);

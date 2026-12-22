@@ -110,3 +110,11 @@ export async function jobsBetween(businessId: string, from: string, to: string) 
     .orderBy(asc(s.reservations.startsAt));
   return rows.map((r) => ({ ...r, day: isoDay(r.startsAt), time: new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(r.startsAt) }));
 }
+
+/** Araçlar ve belge bitiş günleri. */
+export const vehiclesOf = (businessId: string) =>
+  db
+    .select({ id: s.bookableResources.id, name: s.bookableResources.name, details: s.bookableResources.details })
+    .from(s.bookableResources)
+    .where(and(eq(s.bookableResources.businessId, businessId), eq(s.bookableResources.isActive, true), eq(s.bookableResources.kind, "vehicle")))
+    .orderBy(asc(s.bookableResources.name));

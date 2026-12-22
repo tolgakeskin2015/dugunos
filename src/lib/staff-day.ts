@@ -35,3 +35,10 @@ export function commissionOf(rows: WorkRow[], name: string, rate: number) {
   const revenue = mine.reduce((a, r) => a + r.amount, 0);
   return { count: mine.length, revenue, commission: Math.round((revenue * rate) / 100) };
 }
+
+/** İş başı ücretler: müzisyen ve şoför föylerindeki "kadro" satırlarından. */
+export type FeeRow = { reservationId: string; title: string; day: string; staff: string; role: string; amount: number };
+export const feeRows = (jobs: Job[]): FeeRow[] =>
+  jobs.flatMap((j) => sheetRows(j.data ?? {}, "kadro").filter((r) => r.personel?.trim()).map((r) => ({ reservationId: j.id, title: j.title, day: j.day, staff: r.personel, role: r.gorev ?? "", amount: parseTRYToKurus(r.ucret) ?? 0 })));
+
+export const feesOf = (rows: FeeRow[], name: string) => rows.filter((r) => nameKey(r.staff) === nameKey(name));

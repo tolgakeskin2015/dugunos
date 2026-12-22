@@ -3,16 +3,20 @@ import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { buttonClass } from "@/components/ui/button";
 import { StepButton } from "@/components/business/job-steps";
 import { ModuleHeader, Stat } from "@/components/panel/module-tabs";
 import { cn } from "@/lib/cn";
 import { formatDate, relativeDue, todayISO } from "@/lib/dates";
-import { getJobSheet, sheetText } from "@/lib/job-sheets";
+import { vehicleAlerts, VEHICLE_DATES } from "@/lib/vehicle";
+import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
+import { formatTRY } from "@/lib/money";
+import { PLAN, vehicleUse } from "@/lib/week-plan";
+import { saveVehicleDates } from "@/server/actions/vehicles";
+import { getJobSheet } from "@/lib/job-sheets";
 import { requireBusiness } from "@/server/authz";
-import { jobsBetween, openJobs, resourceStatus } from "@/server/queries/job-sheets";
+import { jobsBetween, openJobs, resourceStatus, vehiclesOf } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 
 export const metadata = { title: "İş takibi" };
@@ -31,8 +35,16 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const [jobs, resources] = await Promise.all([openJobs(ctx.businessId, sheet), showResources ? resourceStatus(ctx.businessId, prof.resourceKind, from ? { from, to } : undefined) : []]);
   const today = todayISO();
   const week = new Date(Date.parse(`${today}T12:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);
-  // Fotoğrafçıda önümüzdeki 7 gün: hangi ekip, nerede
-  const plan = prof.key === "fotograf" ? await jobsBetween(ctx.businessId, today, week) : [];
+  const planView = PLAN[prof.key];
+  const isFleet = prof.key === "ulasim";
+  const month = `${today.slice(0, 7)}-01`;
+  const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  const [plan, vehicles, monthJobs] = await Promise.all([
+    planView ? jobsBetween(ctx.businessId, today, week) : [],
+    isFleet ? vehiclesOf(ctx.businessId) : [],
+    isFleet ? jobsBetween(ctx.businessId, month, tomorrow) : [],
+  ]);
+  const canManage = ctx.role === "owner" || ctx.role === "manager";
   const step = sheet.steps.find((x) => x.key === adim);
   const list = step ? jobs.filter((j) => j.next!.key === step.key) : jobs;
   const canEdit = ctx.role !== "accountant";
@@ -46,19 +58,61 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <Stat label="7 gün içinde yapılacak" value={jobs.filter((j) => j.next!.due >= today && j.next!.due <= week).length} icon="CalendarClock" tone="neutral" />
       </div>
 
+      {prof.key === "ikram" && (
+        <Link href="/isletme/isler/uretim" className={buttonClass("primary", "md")}><Icon name="ClipboardList" className="size-4" />Üretim listesini aç</Link>
+      )}
+
       {plan.length > 0 && (
         <Card>
-          <CardHeader title="Bu hafta hangi ekip nerede?" icon="MapPin" />
+          <CardHeader title={planView.title} icon="MapPin" />
           <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
             {plan.map((x) => (
               <li key={x.id} className="rounded-2xl p-4 text-sm ring-1 ring-line">
                 <p className="text-xs font-semibold text-brand">{formatDate(x.day, { weekday: "long", ...dm })} · {x.time}</p>
                 <Link href={`/isletme/rezervasyonlar/${x.id}`} className="mt-1 block font-semibold text-ink hover:text-brand">{x.title}</Link>
-                <p className="mt-1 text-xs text-muted">{[x.resource, sheetText(x.data ?? {}, "ekip")].filter(Boolean).join(" · ") || "Ekip seçilmedi"}</p>
-                <p className="mt-0.5 text-xs whitespace-pre-line text-muted">{sheetText(x.data ?? {}, "yer") || <Link href={`/isletme/rezervasyonlar/${x.id}/foy`} className="font-semibold text-brand">Çekim yerini yaz</Link>}</p>
+                <p className="mt-1 text-xs text-muted">{[x.resource, planView.who(x.data ?? {})].filter(Boolean).join(" · ") || planView.noWho}</p>
+                <p className="mt-0.5 text-xs whitespace-pre-line text-muted">{planView.where(x.data ?? {}) || <Link href={`/isletme/rezervasyonlar/${x.id}/foy`} className="font-semibold text-brand">{planView.fill}</Link>}</p>
               </li>
             ))}
           </ul>
+        </Card>
+      )}
+
+      {isFleet && (
+        <Card id="araclar">
+          <CardHeader title="Araçlar" icon="Car" />
+          {vehicles.length === 0 ? (
+            <p className="px-5 pb-5 text-sm text-muted">Araçlarınızı <Link href="/isletme/takvim" className="font-semibold text-brand">{prof.nav["/isletme/takvim"] ?? "Takvim"}</Link> sayfasındaki &quot;Kaynaklar&quot; bölümünden ekleyin. Muayene ve sigorta tarihlerini sonra buraya yazarsınız.</p>
+          ) : (
+            <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
+              {vehicles.map((v) => {
+                const alerts = vehicleAlerts(v.details, today);
+                const use = vehicleUse(monthJobs, v.name);
+                return (
+                  <li key={v.id} className="space-y-3 rounded-2xl p-4 text-sm ring-1 ring-line">
+                    <p className="font-semibold text-ink">{v.name}</p>
+                    <dl className="grid grid-cols-3 gap-2 text-xs">
+                      <div><dt className="text-muted">Bu ay iş</dt><dd className="font-semibold">{use.count}</dd></div>
+                      <div><dt className="text-muted">Kilometre</dt><dd className="font-semibold">{use.km.toLocaleString("tr-TR")} km</dd></div>
+                      <div><dt className="text-muted">Yakıt</dt><dd className="font-semibold">{formatTRY(use.fuel)}</dd></div>
+                    </dl>
+                    {alerts.map((a) => <p key={a.key} className="flex items-center justify-between gap-2"><span>{a.label}: {formatDate(a.day)}</span><Badge tone={a.expired ? "danger" : "warning"}>{a.expired ? "Süresi geçti" : "Yaklaşıyor"}</Badge></p>)}
+                    {canManage && (
+                      <details>
+                        <summary className="cursor-pointer text-xs font-semibold text-brand">Muayene, sigorta ve bakım tarihleri</summary>
+                        <ActionForm action={saveVehicleDates} keepValues className="mt-3 space-y-3">
+                          <input type="hidden" name="id" value={v.id} />
+                          <div className="grid grid-cols-2 gap-3">{VEHICLE_DATES.map((d) => <Field key={d.key} label={d.label} name={d.key}><Input name={d.key} type="date" defaultValue={v.details[d.key] ?? ""} /></Field>)}</div>
+                          <FormAlert />
+                          <SubmitButton size="sm" variant="outline">Kaydet</SubmitButton>
+                        </ActionForm>
+                      </details>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Card>
       )}
 

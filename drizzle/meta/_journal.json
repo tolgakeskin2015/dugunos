@@ -169,6 +169,13 @@
       "when": 1797959755420,
       "tag": "0023_photo_proofs_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797961300821,
+      "tag": "0024_event_materials_songs",
+      "breakpoints": true
     }
   ]
 }

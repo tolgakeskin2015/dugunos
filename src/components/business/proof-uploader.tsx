@@ -8,7 +8,7 @@ import { resizeTo } from "@/lib/client-image";
 const LANES = 3;
 
 /** Fotoğrafları telefonda/bilgisayarda küçültüp birkaç koldan yükler. Asıl dosyalar sunucuya gitmez. */
-export function ProofUploader({ proofId, kind, room }: { proofId: string; kind: "photo" | "album"; room: number }) {
+export function ProofUploader({ proofId, kind, room, label = kind === "album" ? "Albüm sayfalarını yükle" : "Fotoğrafları yükle" }: { proofId: string; kind: "photo" | "album"; room: number; label?: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [job, setJob] = useState<{ total: number; done: number; busy: boolean; failed: { file: File; why: string }[] } | null>(null);
@@ -66,8 +66,8 @@ export function ProofUploader({ proofId, kind, room }: { proofId: string; kind: 
 
   return (
     <div className="space-y-3">
-      <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={kind === "album" ? "Albüm sayfalarını seç" : "Fotoğrafları seç"} tabIndex={-1} onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; if (f.length) void run(f); }} />
-      <button type="button" disabled={job?.busy || room <= 0} onClick={() => input.current?.click()} className={buttonClass("primary", "sm")}><Icon name="Upload" className="size-4" />{kind === "album" ? "Albüm sayfalarını yükle" : "Fotoğrafları yükle"}</button>
+      <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={label} tabIndex={-1} onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; if (f.length) void run(f); }} />
+      <button type="button" disabled={job?.busy || room <= 0} onClick={() => input.current?.click()} className={buttonClass("primary", "sm")}><Icon name="Upload" className="size-4" />{label}</button>
       {job && (
         <div role="status" className="rounded-xl bg-powder-50 p-3 text-sm">
           <p className="font-medium">{job.busy ? `Yükleniyor: ${job.done} / ${job.total}. Bitene kadar sayfayı kapatmayın.` : `${job.total - job.failed.length} dosya yüklendi.`}</p>

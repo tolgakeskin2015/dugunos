@@ -97,6 +97,9 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
               {ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/foy`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="PencilLine" className="size-3.5" />{sheet.title}nü doldur</Link>}
               <Link href={`/isletme/rezervasyonlar/${r.id}/foy/yazdir`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="FileText" className="size-3.5" />Çıktı al</Link>
               {profession === "fotograf" && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/secim`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Heart" className="size-3.5" />Fotoğraf seçimi ve albüm onayı</Link>}
+              {sheet.materials && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/malzeme`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Boxes" className="size-3.5" />Malzeme listesi</Link>}
+              {profession === "muzik" && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/sarki`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Music" className="size-3.5" />Çiftin şarkı listesi</Link>}
+              {sheet.design && ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/secim`} className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1.5 text-xs font-semibold text-white"><Icon name="Heart" className="size-3.5" />{sheet.design.title}</Link>}
             </div>
           </Card>
         )}

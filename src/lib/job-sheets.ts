@@ -15,7 +15,7 @@ export type JobStep = {
 export type JobColumn = { key: string; label: string; type?: "text" | "time" | "money" | "staff"; placeholder?: string; wide?: boolean; internal?: boolean };
 export type JobField = { key: string; label: string; type: "text" | "textarea" | "number" | "money" | "date" | "select" | "rows"; options?: string[]; columns?: JobColumn[]; placeholder?: string; hint?: string; internal?: boolean };
 export type JobSection = { title: string; icon: string; fields: JobField[] };
-export type JobSheet = { title: string; text: string; steps: JobStep[]; sections: JobSection[]; perGuest?: boolean; measurements?: boolean };
+export type JobSheet = { title: string; text: string; steps: JobStep[]; sections: JobSection[]; perGuest?: boolean; measurements?: boolean; /** Etkinliğe malzeme ayırma ve yükleme listesi */ materials?: { /** Yükleme ve dönüş yapılınca işaretlenen adımlar */ load?: string; back?: string }; /** Çiftin bağlantıdan onayladığı tasarım */ design?: { title: string; after: string } };
 
 export const MAX_ROWS = 60;
 
@@ -81,6 +81,7 @@ export const JOB_SHEETS: Record<string, JobSheet> = {
     title: "Etkinlik föyü",
     text: "Mutfak, servis ve organizasyon ekibi için tek sayfa etkinlik planı.",
     perGuest: true,
+    materials: {},
     steps: [
       step("menu", "Menü kesinleşti", -14),
       step("kisi", "Kesin kişi sayısı alındı", -7),
@@ -126,6 +127,115 @@ export const JOB_SHEETS: Record<string, JobSheet> = {
         { key: "model", label: "Saç ve makyaj modeli", type: "textarea", placeholder: "Dağınık topuz, doğal makyaj" },
         { key: "alerji", label: "Alerji ve hassasiyet", type: "text" },
         { key: "aksesuar", label: "Getirilecek aksesuar", type: "textarea", placeholder: "Taç ve duvak gelinden gelecek" },
+      ] },
+    ],
+  },
+  organizasyon: {
+    title: "Kurulum föyü",
+    text: "Kurulum planı, konsept ve ekip bilgileri. Kurulum ekibine çıktısını verebilirsiniz.",
+    materials: { load: "yukleme", back: "donus" },
+    design: { title: "Konsept tasarımı", after: "Onayladıktan sonra malzeme ve çiçek siparişi verilir." },
+    steps: [
+      step("kesif", "Mekân görüldü, ölçü alındı", -21),
+      step("onay", "Konsept müşteriyle onaylandı", -14),
+      step("malzeme", "Malzeme listesi hazırlandı", -7),
+      step("cicek", "Çiçek ve dış siparişler verildi", -5),
+      step("yukleme", "Malzeme araca yüklendi", 0),
+      step("kurulum", "Kurulum tamamlandı", 0),
+      step("sokum", "Söküm yapıldı", 0, "end"),
+      step("donus", "Malzeme sayılıp depoya alındı", 1, "end"),
+    ],
+    sections: [
+      { title: "Konsept", icon: "Flower2", fields: [
+        { key: "konsept", label: "Konsept ve renkler", type: "textarea", placeholder: "Pudra ve altın, canlı çiçekli yol, asma tavan" },
+        { key: "cicek", label: "Çiçek listesi", type: "textarea", placeholder: "80 dal gül, 40 dal ortanca, okaliptüs" },
+        { key: "disFirma", label: "Dışarıdan gelecekler", type: "textarea", placeholder: "Çiçekçi 10.00, ışık firması 12.00" },
+      ] },
+      { title: "Kurulum planı", icon: "MapPin", fields: [
+        { key: "yer", label: "Kurulum yeri", type: "textarea", placeholder: "Sahil düğün alanı, arka kapıdan giriş" },
+        { key: "yetkili", label: "Mekândaki yetkili", type: "text", placeholder: "Ahmet Bey" },
+        { key: "akis", label: "Saat saat plan", type: "rows", columns: [{ key: "saat", label: "Saat", type: "time" }, { key: "is", label: "Yapılacak", wide: true, placeholder: "Taht ve fon kurulumu" }, { key: "kim", label: "Sorumlu", type: "staff" }] },
+        { key: "not", label: "Ekibe not", type: "textarea", placeholder: "Duvara çivi çakılmayacak" },
+      ] },
+    ],
+  },
+  muzik: {
+    title: "Sahne föyü",
+    text: "Sahne akışı, kadro ve teknik ihtiyaç. Müzisyenlere ve teknik ekibe çıktısını verebilirsiniz.",
+    materials: { load: "ekipman", back: "donus" },
+    steps: [
+      step("sarki", "Şarkı listesi çiftten alındı", -14),
+      step("kadro", "Kadro kesinleşti", -10),
+      step("teknik", "Sahne, ses ve elektrik mekânla konuşuldu", -7),
+      step("ekipman", "Ekipman araca yüklendi", 0),
+      step("ses", "Ses kontrolü yapıldı", 0),
+      step("sahne", "Sahne tamamlandı", 0, "end"),
+      step("donus", "Ekipman depoya döndü", 1, "end"),
+      step("odeme", "Müzisyen ücretleri ödendi", 3, "end"),
+    ],
+    sections: [
+      { title: "Kadro", icon: "UsersRound", fields: [
+        { key: "kadro", label: "Sahneye çıkacaklar", type: "rows", columns: [{ key: "personel", label: "Kim", type: "staff", placeholder: "Mert" }, { key: "gorev", label: "Görev", wide: true, placeholder: "Solist" }, { key: "ucret", label: "İş başı ücret (₺)", type: "money", placeholder: "4.000", internal: true }] },
+      ] },
+      { title: "Sahne", icon: "Music", fields: [
+        { key: "kurulum", label: "Kurulum ve ses kontrolü saati", type: "text", placeholder: "Kurulum 15.00, ses kontrolü 17.00" },
+        { key: "akis", label: "Sahne akışı", type: "rows", columns: [{ key: "saat", label: "Saat", type: "time" }, { key: "is", label: "Bölüm", wide: true, placeholder: "Yemek müziği, akustik" }, { key: "not", label: "Not", placeholder: "Kısık ses" }] },
+        { key: "teknik", label: "Teknik ihtiyaç", type: "textarea", placeholder: "4 monitör, 6 mikrofon, 3 faz elektrik" },
+        { key: "kiyafet", label: "Kıyafet", type: "text", placeholder: "Siyah takım" },
+        { key: "not", label: "Ekibe not", type: "textarea", placeholder: "Müzik saat 23.00'te bitecek" },
+      ] },
+    ],
+  },
+  ulasim: {
+    title: "İş emri föyü",
+    text: "Şoföre verilecek tek sayfa: araç, saat, adres ve süsleme.",
+    steps: [
+      step("sofor", "Şoför belirlendi", -7),
+      step("susleme", "Süsleme müşteriyle konuşuldu", -7),
+      step("emir", "İş emri şoföre verildi", -1),
+      step("hazir", "Araç yıkandı ve süslendi", 0),
+      step("tamam", "İş tamamlandı", 0, "end"),
+      step("kontrol", "Araç kontrol edildi, kilometre yazıldı", 1, "end"),
+    ],
+    sections: [
+      { title: "Şoför", icon: "UserRound", fields: [
+        { key: "kadro", label: "Görevli", type: "rows", columns: [{ key: "personel", label: "Şoför", type: "staff", placeholder: "Hasan" }, { key: "gorev", label: "Görev", wide: true, placeholder: "Gelin arabası" }, { key: "ucret", label: "İş başı ücret (₺)", type: "money", placeholder: "1.500", internal: true }] },
+      ] },
+      { title: "Yol planı", icon: "Route", fields: [
+        { key: "akis", label: "Duraklar", type: "rows", columns: [{ key: "saat", label: "Saat", type: "time" }, { key: "yer", label: "Adres", wide: true, placeholder: "Gelin evi, Karaköy Cad. 12" }, { key: "is", label: "Ne yapılacak", placeholder: "Gelin alınacak" }] },
+        { key: "susleme", label: "Süsleme", type: "textarea", placeholder: "Beyaz tül, kaput üstü canlı çiçek, plaka yazısı" },
+        { key: "yolcu", label: "Yolcu sayısı", type: "number" },
+        { key: "not", label: "Şoföre not", type: "textarea", placeholder: "Çekim için sahilde 1 saat beklenecek" },
+      ] },
+      { title: "Dönüşte yazılacaklar", icon: "Car", fields: [
+        { key: "kmCikis", label: "Çıkış kilometresi", type: "number", internal: true },
+        { key: "kmDonus", label: "Dönüş kilometresi", type: "number", internal: true },
+        { key: "yakit", label: "Yakıt (₺)", type: "money", internal: true, hint: "kasaya yazılmaz" },
+      ] },
+    ],
+  },
+  ikram: {
+    title: "Sipariş föyü",
+    text: "Üretim ve teslim bilgileri. Atölyeye veya mutfağa çıktısını verebilirsiniz.",
+    design: { title: "Tasarım onayı", after: "Onayladıktan sonra üretime başlanır." },
+    steps: [
+      step("bilgi", "Yazılar ve sipariş bilgisi alındı", -30),
+      step("tasarim", "Tasarım hazırlandı", -25),
+      step("onay", "Tasarım müşteri tarafından onaylandı", -20),
+      step("malzeme", "Malzeme tamamlandı", -7),
+      step("uretim", "Üretim bitti", -1),
+      step("teslim", "Teslim edildi", 0),
+    ],
+    sections: [
+      { title: "Sipariş", icon: "Package", fields: [
+        { key: "urunler", label: "Ürünler", type: "rows", columns: [{ key: "ne", label: "Ürün", placeholder: "3 katlı pasta" }, { key: "adet", label: "Adet", placeholder: "1" }, { key: "detay", label: "Ayrıntı", wide: true, placeholder: "Çilekli, beyaz şeker hamuru" }] },
+        { key: "yazi", label: "Üzerindeki yazı", type: "textarea", placeholder: "Ayşe & Mehmet, 12 Haziran 2027 saat 19.00" },
+        { key: "alerji", label: "Alerji ve özel istek", type: "text", placeholder: "Fıstıksız" },
+      ] },
+      { title: "Teslim", icon: "Truck", fields: [
+        { key: "adres", label: "Teslim yeri", type: "textarea", placeholder: "Kristal Salon, mutfak girişi" },
+        { key: "alacak", label: "Teslim alacak kişi", type: "text" },
+        { key: "not", label: "Üretime not", type: "textarea", placeholder: "Taşırken katlar ayrı kutuda" },
       ] },
     ],
   },

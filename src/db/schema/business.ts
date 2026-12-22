@@ -199,6 +199,8 @@ export const bookableResources = pgTable(
     /** Kiralama sonrası temizlik/bakım için tampon süre (saat) */
     bufferHours: integer("buffer_hours").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
+    /** Araçta muayene, sigorta, kasko bitiş günleri (YYYY-MM-DD) */
+    details: jsonb("details").$type<Record<string, string>>().notNull().default({}),
     createdAt: createdAt(),
   },
   (t) => [index("bookable_resources_business_idx").on(t.businessId)],

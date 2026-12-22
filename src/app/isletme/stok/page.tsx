@@ -13,6 +13,10 @@ import { formatDate, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { STOCK_DIRECTION, STOCK_KIND } from "@/lib/venue";
 import { addStockItem, addStockMovement, addSupplier } from "@/server/actions/venue";
+import { getJobSheet } from "@/lib/job-sheets";
+import { freeOn } from "@/lib/materials";
+import { buttonClass } from "@/components/ui/button";
+import { activeStock, lostItems, openHolds } from "@/server/queries/materials";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions } from "@/server/queries/venue";
 
@@ -24,11 +28,19 @@ const TABS = [
   { href: "/isletme/stok?sekme=tedarikciler", label: "Tedarikçiler", icon: "Truck" },
 ];
 
-export default async function StockPage({ searchParams }: { searchParams: Promise<{ sekme?: string; kalem?: string }> }) {
+const PLAN_TAB = { href: "/isletme/stok?sekme=plan", label: "Tarihe göre malzeme", icon: "CalendarClock" };
+const isDay = (v?: string) => !!v && /^20\d{2}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+const dm = { day: "numeric", month: "short" } as const;
+
+export default async function StockPage({ searchParams }: { searchParams: Promise<{ sekme?: string; kalem?: string; bas?: string; bit?: string }> }) {
   const ctx = await requireBusiness(["owner", "manager", "staff", "accountant"]);
   const prof = await professionOf(ctx.business);
-  const { sekme, kalem } = await searchParams;
-  const tab = sekme === "hareketler" || sekme === "tedarikciler" ? sekme : "stok";
+  const { sekme, kalem, bas, bit } = await searchParams;
+  const hasPlan = !!getJobSheet(prof.key)?.materials;
+  const tab = sekme === "hareketler" || sekme === "tedarikciler" || (sekme === "plan" && hasPlan) ? sekme : "stok";
+  const today = todayISO();
+  const from = isDay(bas) ? bas! : today;
+  const to = isDay(bit) && bit! >= from ? bit! : from;
   const canEdit = ctx.role !== "accountant";
   const [items, suppliers, moves, reservations] = await Promise.all([
     db.select({ i: s.stockItems, supplier: s.businessSuppliers.name }).from(s.stockItems).leftJoin(s.businessSuppliers, eq(s.businessSuppliers.id, s.stockItems.supplierId)).where(eq(s.stockItems.businessId, ctx.businessId)).orderBy(asc(s.stockItems.name)),
@@ -44,6 +56,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       .limit(150),
     reservationOptions(ctx.businessId),
   ]);
+  const [free, holds, lost] = tab === "plan" ? await Promise.all([activeStock(ctx.businessId), openHolds(ctx.businessId), lostItems(ctx.businessId)]) : [[], [], []];
+  const away = holds.filter((h) => h.loaded > 0);
   const low = items.filter(({ i }) => i.isActive && i.reorderLevel > 0 && i.quantity <= i.reorderLevel);
   const value = items.reduce((a, { i }) => a + i.quantity * (i.unitCost ?? 0), 0);
   const month = todayISO().slice(0, 7);
@@ -77,7 +91,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="Boxes" title={prof.nav["/isletme/stok"] ?? "Stok & Satın Alma"} text="Ekipman ve sarf malzemesi, satın almalar, etkinliğe çıkışlar ve tedarikçiler." />
-      <ModuleTabs tabs={TABS.map((t, i) => (i === 0 ? { ...t, count: low.length, alert: true } : t))} active={tab === "stok" ? "/isletme/stok" : `/isletme/stok?sekme=${tab}`} />
+      <ModuleTabs tabs={[TABS[0], ...(hasPlan ? [PLAN_TAB] : []), ...TABS.slice(1)].map((t, i) => (i === 0 ? { ...t, count: low.length, alert: true } : t))} active={tab === "stok" ? "/isletme/stok" : `/isletme/stok?sekme=${tab}`} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Stok kalemi" value={items.filter(({ i }) => i.isActive).length} icon="Boxes" />
         <Stat label="Kritik seviyede" value={low.length} hint={low.slice(0, 2).map(({ i }) => i.name).join(", ") || undefined} icon="TriangleAlert" tone={low.length ? "danger" : "neutral"} />
@@ -131,6 +145,62 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               </ActionForm>
             </Card>
           )}
+        </div>
+      )}
+
+      {tab === "plan" && (
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <Card>
+            <CardHeader title="Hangi malzeme boş?" icon="CalendarClock" />
+            <div className="space-y-4 px-5 pb-5">
+              <form className="flex flex-wrap items-end gap-3 rounded-2xl bg-ivory p-4">
+                <input type="hidden" name="sekme" value="plan" />
+                <label className="text-sm font-medium">Şu tarihten<Input name="bas" type="date" defaultValue={from} required className="mt-1" /></label>
+                <label className="text-sm font-medium">şu tarihe kadar<Input name="bit" type="date" defaultValue={to} className="mt-1" /></label>
+                <button className={buttonClass("primary", "md")}>Göster</button>
+              </form>
+              {free.length === 0 ? (
+                <EmptyState compact icon="Boxes" title="Henüz malzeme yok" text={prof.stockText} />
+              ) : (
+                <ul className="divide-y divide-line">
+                  {free.map((x) => {
+                    const f = freeOn(x, holds, from, to, today);
+                    return (
+                      <li key={x.id} className="flex items-start gap-3 py-3 text-sm">
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold text-ink">{x.name}</span>
+                          <span className="block text-xs text-muted">Toplam {f.owned} {x.unit}</span>
+                          {f.busy.map((b, i) => <Link key={i} href={`/isletme/rezervasyonlar/${b.reservationId}`} className="block text-xs text-muted hover:text-brand">{Math.max(b.planned, b.loaded)} {x.unit} · {holds.find((h) => h.reservationId === b.reservationId)?.title} · {formatDate(b.start, dm)}</Link>)}
+                        </span>
+                        <Badge tone={f.free > 0 ? "success" : "danger"}>{f.free > 0 ? `${f.free} ${x.unit} boş` : f.free < 0 ? `${-f.free} ${x.unit} eksik` : "Boş yok"}</Badge>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </Card>
+          <div className="space-y-5">
+            <Card>
+              <CardHeader title={`Şu an dışarıda (${away.length})`} icon="Truck" />
+              {away.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Dönüşü beklenen malzeme yok.</p> : (
+                <ul className="divide-y divide-line px-5 pb-3 text-sm">
+                  {away.map((h, i) => <li key={i} className="flex items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className="block font-medium text-ink">{h.loaded} {h.unit} {h.item}</span><Link href={`/isletme/rezervasyonlar/${h.reservationId}/malzeme#donus`} className="block text-xs text-muted hover:text-brand">{h.title}</Link></span>{h.end < today && <Badge tone="danger">Dönmedi</Badge>}</li>)}
+                </ul>
+              )}
+            </Card>
+            <Card>
+              <CardHeader title="Kırık ve eksikler" icon="TriangleAlert" />
+              {lost.length === 0 ? <p className="px-5 pb-5 text-sm text-muted">Kayıtlı kırık veya eksik yok.</p> : (
+                <ul className="divide-y divide-line px-5 pb-3 text-sm">
+                  {lost.map((x) => {
+                    const n = x.loaded - x.returned!;
+                    return <li key={x.id} className="flex items-start gap-3 py-2.5"><span className="min-w-0 flex-1"><span className="block font-medium text-ink">{n} {x.unit} {x.item}</span><span className="block text-xs text-muted">{formatDate(x.closedAt, dm)} · {x.title}</span>{x.note && <span className="block text-xs text-muted">{x.note}</span>}</span>{x.unitCost ? <span className="font-semibold">{formatTRY(n * x.unitCost)}</span> : null}</li>;
+                  })}
+                </ul>
+              )}
+            </Card>
+          </div>
         </div>
       )}
 
