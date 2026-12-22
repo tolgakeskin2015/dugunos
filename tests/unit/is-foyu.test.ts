@@ -25,6 +25,10 @@ describe("iş föyü tanımları", () => {
     expect(by.prova1).toMatchObject({ done: null, skipped: true, late: false });
     expect(by.iade.late).toBe(true);
     expect(by.temizlik.late).toBe(false);
+    // İş son anda alındıysa adımlar daha ilk günden "gecikti" görünmez
+    const due = (created: string) => stepStates(JOB_SHEETS.gelinlik, {}, "2027-06-10", "2027-06-14", created, created).map((x) => x.due);
+    expect(due("2027-05-20").slice(0, 4)).toEqual(["2027-05-22", "2027-05-22", "2027-05-27", "2027-06-03"]);
+    expect(due("2027-06-09")[0]).toBe("2027-06-10");
   });
   it("form temizliği: boş satır atılır, saate göre sıralanır, bilinmeyen kayıt korunur, hatalı değer reddedilir", () => {
     const f: Record<string, string> = { masaSayisi: "30", akis: JSON.stringify([{ saat: "21:00", is: "Pasta" }, { saat: "", is: "" }, { saat: "19:30", is: "Giriş", kotu: "x" }]) };

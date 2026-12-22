@@ -91,7 +91,7 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
         {sheet && status !== "cancelled" && (
           <Card>
             <CardHeader title="İş adımları" icon="ListChecks" />
-            {status === "pending" ? <p className="px-5 pb-4 text-sm text-muted">Rezervasyon kesinleşince adımlar burada izlenir.</p> : <JobSteps id={r.id} canEdit={ctx.role !== "accountant"} states={stepStates(sheet, saved?.steps ?? {}, isoDay(r.startsAt), isoDay(r.endsAt), todayISO())} />}
+            {status === "pending" ? <p className="px-5 pb-4 text-sm text-muted">Rezervasyon kesinleşince adımlar burada izlenir.</p> : <JobSteps id={r.id} canEdit={ctx.role !== "accountant"} states={stepStates(sheet, saved?.steps ?? {}, isoDay(r.startsAt), isoDay(r.endsAt), todayISO(), isoDay(r.createdAt))} />}
             <div className="flex flex-wrap gap-2 px-5 pb-5">
               {ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/foy`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="PencilLine" className="size-3.5" />{sheet.title}nü doldur</Link>}
               <Link href={`/isletme/rezervasyonlar/${r.id}/foy/yazdir`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="FileText" className="size-3.5" />Çıktı al</Link>

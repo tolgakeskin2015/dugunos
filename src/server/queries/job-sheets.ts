@@ -20,7 +20,7 @@ export async function getSheet(businessId: string, reservationId: string) {
 export async function openJobs(businessId: string, sheet: JobSheet) {
   const today = todayISO();
   const rows = await db
-    .select({ id: s.reservations.id, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, status: s.reservations.status, customer: s.customers.fullName, phone: s.customers.phone, resource: s.bookableResources.name, steps: s.jobSheets.steps })
+    .select({ id: s.reservations.id, title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, createdAt: s.reservations.createdAt, status: s.reservations.status, customer: s.customers.fullName, phone: s.customers.phone, resource: s.bookableResources.name, steps: s.jobSheets.steps })
     .from(s.reservations)
     .leftJoin(s.jobSheets, eq(s.jobSheets.reservationId, s.reservations.id))
     .leftJoin(s.customers, eq(s.customers.id, s.reservations.customerId))
@@ -30,7 +30,7 @@ export async function openJobs(businessId: string, sheet: JobSheet) {
     .limit(1000);
   return rows
     .map((r) => {
-      const states = stepStates(sheet, r.steps ?? {}, isoDay(r.startsAt), isoDay(r.endsAt), today);
+      const states = stepStates(sheet, r.steps ?? {}, isoDay(r.startsAt), isoDay(r.endsAt), today, isoDay(r.createdAt));
       return { ...r, states, next: states.find((x) => !x.done && !x.skipped) ?? null, late: states.filter((x) => x.late).length, doneCount: states.filter((x) => x.done || x.skipped).length };
     })
     .filter((r) => r.next)

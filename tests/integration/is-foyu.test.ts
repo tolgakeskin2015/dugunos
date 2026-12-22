@@ -55,7 +55,7 @@ describe("iş föyü ve adımlar", () => {
   });
 
   it("açık işler: sıradaki adım, eski kayıtlar gürültü yapmaz, bütün adımlar bitince listeden çıkar", async () => {
-    const r = await job(a, 5, 8);
+    const r = await job(a, 5, 8, { createdAt: later(-30) });
     await job(a, -400, -399, { status: "completed" });
     await job(a, 5, 6, { status: "pending" });
     let jobs = await openJobs(a.id, JOB_SHEETS.gelinlik);

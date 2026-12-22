@@ -182,11 +182,16 @@ export const sheetRows = (data: Record<string, unknown>, key: string): SheetRow[
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 export type StepState = JobStep & { due: string; done: string | null; skipped: boolean; late: boolean };
 
-/** Adımların hedef günü ve durumu. Günler Türkiye takvimine göre YYYY-MM-DD verilir. */
-export function stepStates(sheet: JobSheet, steps: Record<string, string>, startDay: string, endDay: string, today: string): StepState[] {
+/**
+ * Adımların hedef günü ve durumu. Günler Türkiye takvimine göre YYYY-MM-DD verilir.
+ * Geç alınan işte hedefler kayıt gününden önceye düşmesin diye en erken kayıttan 2 gün sonraya (iş daha yakınsa iş gününe) çekilir.
+ */
+export function stepStates(sheet: JobSheet, steps: Record<string, string>, startDay: string, endDay: string, today: string, createdDay?: string): StepState[] {
+  const grace = createdDay && addDays(createdDay, 2) < startDay ? addDays(createdDay, 2) : createdDay && createdDay < startDay ? startDay : "";
   return sheet.steps.map((x) => {
     const v = steps[x.key];
-    const due = addDays(x.from === "start" ? startDay : endDay, x.days);
+    const target = addDays(x.from === "start" ? startDay : endDay, x.days);
+    const due = target < grace ? grace : target;
     const skipped = v === "skip";
     return { ...x, due, done: v && !skipped ? v : null, skipped, late: !v && due < today };
   });

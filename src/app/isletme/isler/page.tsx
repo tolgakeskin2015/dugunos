@@ -100,7 +100,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
               return (
                 <li key={j.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
                   <span className="w-full shrink-0 text-xs text-muted sm:w-24 sm:text-sm">{formatDate(j.startsAt, { ...dm, year: "numeric" })}</span>
-                  <span className="min-w-0 flex-1 sm:basis-56">
+                  <span className="min-w-0 flex-1 basis-full sm:basis-56">
                     <Link href={`/isletme/rezervasyonlar/${j.id}`} className="font-semibold text-ink hover:text-brand">{j.title}</Link>
                     <span className="block text-xs text-muted">{[j.customer, j.resource].filter(Boolean).join(" · ")}</span>
                     <span className="mt-1.5 flex items-center gap-2 text-xs text-muted"><span className="h-1.5 w-28 overflow-hidden rounded-full bg-powder"><span className="block h-full rounded-full bg-brand" style={{ width: `${(j.doneCount / j.states.length) * 100}%` }} /></span>{j.doneCount}/{j.states.length}</span>
