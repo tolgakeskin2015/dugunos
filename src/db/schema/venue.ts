@@ -1,5 +1,5 @@
 import { date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid, varchar, boolean } from "drizzle-orm/pg-core";
-import { createdAt, id, money, updatedAt } from "./_common";
+import { createdAt, id, money, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { businesses, customers } from "./business";
 import { payments, reservations } from "./marketplace";
@@ -24,6 +24,8 @@ export const businessStaff = pgTable(
     /** daily (yevmiye) | monthly (aylık maaş) */
     wageType: varchar("wage_type", { length: 16 }).notNull().default("daily"),
     wageAmount: money("wage_amount"),
+    /** Yaptığı işlerin cirosundan aldığı prim (yüzde, tam sayı) */
+    commissionRate: smallint("commission_rate").notNull().default(0),
     startDate: date("start_date", { mode: "string" }),
     isActive: boolean("is_active").notNull().default(true),
     note: text("note"),
@@ -271,3 +273,79 @@ export const customerMeasurements = pgTable("customer_measurements", {
   updatedBy: uuid("updated_by").references(() => users.id),
   updatedAt: updatedAt(),
 });
+
+/**
+ * Çiftin linkten fotoğraf seçimi ve albüm onayı (fotoğraf işlerinde, iş başına bir kayıt).
+ * Bağlantı anahtarı tahmin edilemez; fotoğraflar özel dosyadır ve yalnızca bu anahtarla ya da firma oturumuyla açılır.
+ */
+export const photoProofs = pgTable(
+  "photo_proofs",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    token: varchar("token", { length: 64 }).notNull(),
+    maxPicks: smallint("max_picks").notNull().default(50),
+    message: varchar("message", { length: 500 }),
+    isActive: boolean("is_active").notNull().default(true),
+    /** Çift seçimini gönderdiyse zamanı; doluyken seçim değişmez */
+    submittedAt: ts("submitted_at"),
+    pickNote: varchar("pick_note", { length: 1000 }),
+    /** none | waiting | approved | changes */
+    albumStatus: varchar("album_status", { length: 12 }).notNull().default("none"),
+    albumNote: varchar("album_note", { length: 1000 }),
+    albumDecidedAt: ts("album_decided_at"),
+    createdBy: uuid("created_by").references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("photo_proofs_reservation_uq").on(t.reservationId), uniqueIndex("photo_proofs_token_uq").on(t.token), index("photo_proofs_business_idx").on(t.businessId)],
+);
+
+export const photoProofItems = pgTable(
+  "photo_proof_items",
+  {
+    id: id(),
+    proofId: uuid("proof_id")
+      .notNull()
+      .references(() => photoProofs.id, { onDelete: "cascade" }),
+    /** photo (seçilecek kare) | album (albüm sayfası) */
+    kind: varchar("kind", { length: 8 }).notNull(),
+    mediaId: uuid("media_id").notNull(),
+    thumbId: uuid("thumb_id").notNull(),
+    /** Fotoğrafçının ham dosyayı bulması için özgün dosya adı */
+    name: varchar("name", { length: 160 }).notNull(),
+    picked: boolean("picked").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("photo_proof_items_proof_idx").on(t.proofId, t.kind)],
+);
+
+/** Randevu linkinden gelen talepler. Firma onaylayınca rezervasyona (kuaför) veya randevuya (gelinlik) dönüşür. */
+export const appointmentRequests = pgTable(
+  "appointment_requests",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    fullName: varchar("full_name", { length: 160 }).notNull(),
+    phone: varchar("phone", { length: 32 }).notNull(),
+    service: varchar("service", { length: 120 }).notNull(),
+    preferredDate: date("preferred_date", { mode: "string" }).notNull(),
+    preferredTime: varchar("preferred_time", { length: 5 }),
+    people: smallint("people").notNull().default(1),
+    note: varchar("note", { length: 500 }),
+    /** new | accepted | declined */
+    status: varchar("status", { length: 12 }).notNull().default("new"),
+    reservationId: uuid("reservation_id").references(() => reservations.id, { onDelete: "set null" }),
+    handledBy: uuid("handled_by").references(() => users.id),
+    handledAt: ts("handled_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("appointment_requests_business_idx").on(t.businessId, t.status, t.preferredDate)],
+);

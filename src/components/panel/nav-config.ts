@@ -44,6 +44,7 @@ export const BUSINESS_NAV: NavItem[] = [
   { href: "/isletme", label: "Genel Bakış", icon: "House", group: "Genel" },
   { href: "/isletme/bugun", label: "Bugün", icon: "CalendarDays", group: "Genel" },
   { href: "/isletme/takvim", label: "Rezervasyon & Takvim", icon: "CalendarCheck", group: "Genel" },
+  { href: "/isletme/randevular", label: "Randevular", icon: "CalendarHeart", badgeKey: "bookings", group: "Genel" },
   { href: "/isletme/asistan", label: "İşletme Asistanı", icon: "Sparkles", group: "Genel" },
   { href: "/isletme/teklifler", label: "Teklif Talepleri", icon: "Gavel", badgeKey: "tenders", group: "Satış & Müşteri" },
   { href: "/isletme/mesajlar", label: "Mesajlar", icon: "MessageSquare", badgeKey: "messages", group: "Satış & Müşteri" },

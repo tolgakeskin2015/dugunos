@@ -16,7 +16,7 @@ const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] 
   { mime: "application/pdf", ext: "pdf", test: (b) => b.subarray(0, 5).toString() === "%PDF-" },
 ];
 
-export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document" | "real_wedding" | "guest_photo" | "package_photo" | "model_photo" | "site_photo" | "card_photo" | "social";
+export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document" | "real_wedding" | "guest_photo" | "package_photo" | "model_photo" | "site_photo" | "card_photo" | "proof_photo" | "social";
 
 /**
  * Dosya yükleme güvenliği: boyut sınırı, içerik imzasına (magic bytes) göre tür doğrulaması,

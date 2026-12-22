@@ -88,3 +88,25 @@ export async function jobsForToday(businessId: string, profession: string, day: 
   ]);
   return { steps: jobs.filter((j) => j.next!.due <= day), options };
 }
+
+export const staffNames = (businessId: string) =>
+  db
+    .select({ name: s.businessStaff.fullName })
+    .from(s.businessStaff)
+    .where(and(eq(s.businessStaff.businessId, businessId), eq(s.businessStaff.isActive, true)))
+    .orderBy(asc(s.businessStaff.fullName))
+    .then((r) => r.map((x) => x.name));
+
+const at = (day: string) => new Date(`${day}T00:00:00+03:00`);
+
+/** Verilen günlerde (bitiş hariç) kesinleşen işler ve föyleri: günlük personel listesi, prim ve ekip planı buradan çıkar. */
+export async function jobsBetween(businessId: string, from: string, to: string) {
+  const rows = await db
+    .select({ id: s.reservations.id, title: s.reservations.title, startsAt: s.reservations.startsAt, resource: s.bookableResources.name, data: s.jobSheets.data })
+    .from(s.reservations)
+    .leftJoin(s.jobSheets, eq(s.jobSheets.reservationId, s.reservations.id))
+    .leftJoin(s.bookableResources, eq(s.bookableResources.id, s.reservations.resourceId))
+    .where(and(eq(s.reservations.businessId, businessId), inArray(s.reservations.status, ["awaiting_deposit", "confirmed", "completed"]), gte(s.reservations.startsAt, at(from)), lt(s.reservations.startsAt, at(to))))
+    .orderBy(asc(s.reservations.startsAt));
+  return rows.map((r) => ({ ...r, day: isoDay(r.startsAt), time: new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(r.startsAt) }));
+}

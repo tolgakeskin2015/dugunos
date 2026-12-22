@@ -3,15 +3,14 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { inputClass } from "@/components/ui/form";
 import { cn } from "@/lib/cn";
-
-export type EditorColumn = { key: string; label: string; type?: "text" | "time" | "select"; options?: string[]; placeholder?: string; wide?: boolean };
+import type { EditorColumn } from "@/lib/editor-columns";
 
 /** Satır eklenip silinebilen küçük tablo. Değer, formla birlikte JSON olarak gider. */
 export function RowsEditor({ name, columns, initial, addLabel = "Satır ekle", max = 60 }: { name: string; columns: EditorColumn[]; initial: Record<string, string>[]; addLabel?: string; max?: number }) {
   const empty = () => Object.fromEntries(columns.map((c) => [c.key, c.type === "select" ? (c.options?.[0] ?? "") : ""]));
   const [rows, setRows] = useState(initial.length ? initial : [empty()]);
   const set = (i: number, k: string, v: string) => setRows((r) => r.map((x, n) => (n === i ? { ...x, [k]: v } : x)));
-  const grid = { gridTemplateColumns: `${columns.map((c) => (c.type === "time" ? "8rem" : c.type === "select" ? "7rem" : `minmax(0,${c.wide ? 2 : 1}fr)`)).join(" ")} 2.25rem` };
+  const grid = { gridTemplateColumns: `${columns.map((c) => (c.type === "time" ? "8rem" : c.type === "select" ? "9rem" : `minmax(0,${c.wide ? 2 : 1}fr)`)).join(" ")} 2.25rem` };
   return (
     <div>
       <input type="hidden" name={name} value={JSON.stringify(rows)} />
@@ -21,7 +20,7 @@ export function RowsEditor({ name, columns, initial, addLabel = "Satır ekle", m
             {columns.map((c) =>
               c.type === "select" ? (
                 <select key={c.key} value={r[c.key] ?? ""} onChange={(e) => set(i, c.key, e.target.value)} aria-label={`${i + 1}. satır ${c.label}`} className={cn(inputClass, "px-2.5 py-2 text-sm")}>
-                  {c.options?.map((o) => <option key={o}>{o}</option>)}
+                  {c.options?.map((o) => <option key={o} value={o}>{o || "Seçin"}</option>)}
                 </select>
               ) : (
                 <input key={c.key} type={c.type ?? "text"} value={r[c.key] ?? ""} maxLength={200} onChange={(e) => set(i, c.key, e.target.value)} placeholder={c.placeholder ?? c.label} aria-label={`${i + 1}. satır ${c.label}`} className={cn(inputClass, "px-2.5 py-2 text-sm")} />

@@ -11,7 +11,10 @@ import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STAFF_STATUS_SHORT, WAGE_TYPE, monthDays, staffEarned, type StaffStatus } from "@/lib/venue";
+import { commissionOf, workRows } from "@/lib/staff-day";
+import { jobsBetween } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
+import { saveCommissionRates } from "@/server/actions/booking";
 import { addLeave, addStaff, addStaffPayment, saveAttendance, setStaffActive } from "@/server/actions/venue";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions } from "@/server/queries/venue";
@@ -42,12 +45,17 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const day = gun && /^\d{4}-\d{2}-\d{2}$/.test(gun) ? gun : t >= from && t < to ? t : from;
   const canEdit = ctx.role === "owner" || ctx.role === "manager";
 
-  const [staff, att, pays, reservations] = await Promise.all([
+  const hasCommission = prof.key === "kuafor";
+  // Prim yalnızca yapılmış (günü gelmiş) işlerden hesaplanır
+  const tomorrow = new Date(Date.parse(`${t}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  const [staff, att, pays, reservations, jobs] = await Promise.all([
     db.select().from(s.businessStaff).where(eq(s.businessStaff.businessId, ctx.businessId)).orderBy(desc(s.businessStaff.isActive), asc(s.businessStaff.fullName)),
     db.select().from(s.staffAttendance).where(and(eq(s.staffAttendance.businessId, ctx.businessId), gte(s.staffAttendance.workDate, from), lt(s.staffAttendance.workDate, to))),
     db.select().from(s.staffPayments).where(and(eq(s.staffPayments.businessId, ctx.businessId), gte(s.staffPayments.paidOn, from), lt(s.staffPayments.paidOn, to))).orderBy(desc(s.staffPayments.paidOn)),
     reservationOptions(ctx.businessId),
+    hasCommission && from < tomorrow ? jobsBetween(ctx.businessId, from, to < tomorrow ? to : tomorrow) : [],
   ]);
+  const work = workRows(jobs);
   const active = staff.filter((x) => x.isActive);
   const A = new Map(att.map((a) => [`${a.staffId}|${a.workDate}`, a]));
   const summary = staff.map((st) => {
@@ -57,9 +65,11 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       counts[a.status as StaffStatus] = (counts[a.status as StaffStatus] ?? 0) + 1;
       ot += a.overtimeHours;
     }
-    const earned = staffEarned(st.wageType, st.wageAmount, counts);
+    const com = commissionOf(work, st.fullName, st.commissionRate);
+    const earned = staffEarned(st.wageType, st.wageAmount, counts) + com.commission;
     const paid = pays.filter((p) => p.staffId === st.id).reduce((a, p) => a + p.amount, 0);
-    return { st, counts, ot, earned, paid, balance: earned - paid };
+    const bonus = pays.filter((p) => p.staffId === st.id && p.kind === "bonus").reduce((a, p) => a + p.amount, 0);
+    return { st, counts, ot, com, bonus, earned, paid, balance: earned - paid };
   });
   const totalEarned = summary.reduce((a, x) => a + x.earned, 0);
   const totalPaid = summary.reduce((a, x) => a + x.paid, 0);
@@ -141,10 +151,32 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                 </tbody>
               </table>
             </div>
-            <p className="px-5 py-3 text-xs text-muted">Yevmiyeli personelde hak ediş = çalışılan gün × yevmiye (yarım gün 0,5). Aylık maaşlı personelde aylık maaş esas alınır. Mesai saatleri bilgi amaçlıdır.</p>
+            <p className="px-5 py-3 text-xs text-muted">Yevmiyeli personelde hak ediş = çalışılan gün × yevmiye (yarım gün 0,5). Aylık maaşlı personelde aylık maaş esas alınır. {hasCommission && "Prim hak edişe eklenir. "}Mesai saatleri bilgi amaçlıdır.</p>
           </>
         )}
       </Card>
+
+      {hasCommission && active.length > 0 && (
+        <Card id="prim">
+          <CardHeader title="Prim hesabı" icon="Coins" />
+          <ActionForm action={saveCommissionRates} keepValues className="space-y-3 px-5 pb-5">
+            <p className="text-sm text-muted">Randevu föyünde &quot;Yapacak kişi&quot; ve &quot;Ücret&quot; yazılan işlerden hesaplanır. Bu ay bugüne kadar yapılan işler sayılır.</p>
+            <div className="divide-y divide-line rounded-2xl ring-1 ring-line">
+              {summary.filter((x) => x.st.isActive).map(({ st, com, bonus }) => (
+                <div key={st.id} className="grid grid-cols-2 items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
+                  <span className="font-semibold max-sm:col-span-2">{st.fullName}</span>
+                  <span><span className="block text-xs text-muted">Yaptığı iş</span>{com.count} · {formatTRY(com.revenue)}</span>
+                  <label className="text-xs text-muted">Prim oranı (%)<Input name={`rate_${st.id}`} type="number" min={0} max={100} defaultValue={st.commissionRate} disabled={!canEdit} className="mt-1 h-9 w-20 px-2.5 py-1 text-sm" /></label>
+                  <span><span className="block text-xs text-muted">Hak ettiği prim</span><span className="font-semibold">{formatTRY(com.commission)}</span></span>
+                  <span><span className="block text-xs text-muted">Ödenen prim</span>{formatTRY(bonus)}</span>
+                </div>
+              ))}
+            </div>
+            <FormAlert />
+            {canEdit && <div className="flex flex-wrap items-center gap-3"><SubmitButton size="sm" variant="outline">Oranları kaydet</SubmitButton><a href="#odeme" className="text-sm font-semibold text-brand">Prim ödemesi gir</a></div>}
+          </ActionForm>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
@@ -267,7 +299,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             </Card>
           )}
           {active.length > 0 && (
-            <Card>
+            <Card id="odeme">
               <CardHeader title="Personel ödemesi" icon="HandCoins" />
               <ActionForm action={addStaffPayment} resetOnSuccess className="grid grid-cols-2 gap-3 px-5 pb-5">
                 <div className="col-span-2"><FormAlert /></div>

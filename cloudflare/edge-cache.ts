@@ -23,6 +23,8 @@ const BYPASS_PREFIXES = [
   "/dugun/",
   "/d/",
   "/akis/",
+  "/secim/",
+  "/randevu/",
   "/plan",
   "/giris",
   "/kayit",

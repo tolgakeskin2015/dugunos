@@ -9,10 +9,11 @@ import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } f
 import { Icon } from "@/components/ui/icon";
 import { buttonClass } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/dates";
+import { editorColumns } from "@/lib/editor-columns";
 import { MAX_ROWS, getJobSheet, perGuestFromSettings, sheetRows, sheetText } from "@/lib/job-sheets";
 import { saveJobSheet, savePerGuest } from "@/server/actions/job-sheets";
 import { requireBusiness } from "@/server/authz";
-import { getSheet } from "@/server/queries/job-sheets";
+import { getSheet, staffNames } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 
 export const metadata = { title: "İş föyü" };
@@ -23,7 +24,8 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const sheet = getJobSheet((await professionOf(ctx.business)).key);
   if (!sheet) notFound();
-  const [[r], row] = await Promise.all([
+  const [staff, [r], row] = await Promise.all([
+    staffNames(ctx.businessId),
     db.select({ title: s.reservations.title, startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt, guestCount: s.reservations.guestCount }).from(s.reservations).where(and(eq(s.reservations.id, id), eq(s.reservations.businessId, ctx.businessId))),
     getSheet(ctx.businessId, id),
   ]);
@@ -51,7 +53,7 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
               {x.fields.map((f) => (
                 <Field key={f.key} label={f.label} name={f.key} hint={f.hint ?? (f.internal ? "çıktıda görünmez" : undefined)} className={f.type === "rows" || f.type === "textarea" ? "sm:col-span-2" : undefined}>
                   {f.type === "rows" ? (
-                    <RowsEditor name={f.key} columns={f.columns!} initial={sheetRows(data, f.key)} max={MAX_ROWS} />
+                    <RowsEditor name={f.key} columns={editorColumns(f.columns!, staff, sheetRows(data, f.key))} initial={sheetRows(data, f.key)} max={MAX_ROWS} />
                   ) : f.type === "textarea" ? (
                     <Textarea name={f.key} rows={2} maxLength={2000} defaultValue={sheetText(data, f.key)} placeholder={f.placeholder} />
                   ) : f.type === "select" ? (

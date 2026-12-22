@@ -10,9 +10,9 @@ import { StepButton } from "@/components/business/job-steps";
 import { ModuleHeader, Stat } from "@/components/panel/module-tabs";
 import { cn } from "@/lib/cn";
 import { formatDate, relativeDue, todayISO } from "@/lib/dates";
-import { getJobSheet } from "@/lib/job-sheets";
+import { getJobSheet, sheetText } from "@/lib/job-sheets";
 import { requireBusiness } from "@/server/authz";
-import { openJobs, resourceStatus } from "@/server/queries/job-sheets";
+import { jobsBetween, openJobs, resourceStatus } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 
 export const metadata = { title: "İş takibi" };
@@ -31,6 +31,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const [jobs, resources] = await Promise.all([openJobs(ctx.businessId, sheet), showResources ? resourceStatus(ctx.businessId, prof.resourceKind, from ? { from, to } : undefined) : []]);
   const today = todayISO();
   const week = new Date(Date.parse(`${today}T12:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);
+  // Fotoğrafçıda önümüzdeki 7 gün: hangi ekip, nerede
+  const plan = prof.key === "fotograf" ? await jobsBetween(ctx.businessId, today, week) : [];
   const step = sheet.steps.find((x) => x.key === adim);
   const list = step ? jobs.filter((j) => j.next!.key === step.key) : jobs;
   const canEdit = ctx.role !== "accountant";
@@ -43,6 +45,22 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         <Stat label="Adımı geciken" value={jobs.filter((j) => j.late).length} icon="TriangleAlert" tone={jobs.some((j) => j.late) ? "danger" : "success"} />
         <Stat label="7 gün içinde yapılacak" value={jobs.filter((j) => j.next!.due >= today && j.next!.due <= week).length} icon="CalendarClock" tone="neutral" />
       </div>
+
+      {plan.length > 0 && (
+        <Card>
+          <CardHeader title="Bu hafta hangi ekip nerede?" icon="MapPin" />
+          <ul className="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
+            {plan.map((x) => (
+              <li key={x.id} className="rounded-2xl p-4 text-sm ring-1 ring-line">
+                <p className="text-xs font-semibold text-brand">{formatDate(x.day, { weekday: "long", ...dm })} · {x.time}</p>
+                <Link href={`/isletme/rezervasyonlar/${x.id}`} className="mt-1 block font-semibold text-ink hover:text-brand">{x.title}</Link>
+                <p className="mt-1 text-xs text-muted">{[x.resource, sheetText(x.data ?? {}, "ekip")].filter(Boolean).join(" · ") || "Ekip seçilmedi"}</p>
+                <p className="mt-0.5 text-xs whitespace-pre-line text-muted">{sheetText(x.data ?? {}, "yer") || <Link href={`/isletme/rezervasyonlar/${x.id}/foy`} className="font-semibold text-brand">Çekim yerini yaz</Link>}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {showResources && (
         <Card id="kiyafet">
