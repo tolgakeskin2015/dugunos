@@ -7,6 +7,7 @@
 // @ts-ignore
 import handler from "../.open-next/worker.js";
 import { signedCronRequest } from "./cron";
+import { receiveEmail, type IncomingEmail } from "./email";
 import { canonicalHostRedirect, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
@@ -34,6 +35,12 @@ const worker = {
     const body = await res.text();
     if (!res.ok) console.error(`[sosyal-cron] ${res.status}`);
     else if (!/^\{"added":0,"planned":0,"published":0,"reminded":0\}$/.test(body)) console.log(`[sosyal-cron] ${body}`);
+  },
+
+  /** Kurumsal adrese gelen e-posta (Cloudflare Email Routing): yönetim panelindeki E-posta Merkezi'ne kaydedilir. */
+  async email(message: IncomingEmail, env: { DATA_ENCRYPTION_KEY?: string; APP_URL?: string }, ctx: Ctx): Promise<void> {
+    if (!env.DATA_ENCRYPTION_KEY) throw new Error("DATA_ENCRYPTION_KEY tanımlı değil");
+    await receiveEmail(message, { origin: env.APP_URL ?? "https://dugunos.com", secret: env.DATA_ENCRYPTION_KEY, fetch: (r) => (handler as NextHandler).fetch(r, env, ctx) });
   },
 };
 

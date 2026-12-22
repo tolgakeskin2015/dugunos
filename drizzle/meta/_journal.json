@@ -134,6 +134,13 @@
       "when": 1797936490196,
       "tag": "0018_social_center",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797940906517,
+      "tag": "0019_mail_center",
+      "breakpoints": true
     }
   ]
 }

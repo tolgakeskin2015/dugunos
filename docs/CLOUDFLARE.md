@@ -39,3 +39,10 @@ Göçler Cloudflare'den bağımsızdır: `DATABASE_URL_DIRECT` (5432) ile `npm r
 ## Zamanlanmış görev
 `wrangler.jsonc` → `triggers.crons` beş dakikada bir `cloudflare/worker.ts` içindeki `scheduled` işlevini çalıştırır; o da
 imzalı bir istekle `/api/v1/sosyal/cron` adresini çağırır. Ek gizli anahtar gerekmez. Ayrıntı: [SOSYAL-MEDYA.md](SOSYAL-MEDYA.md).
+
+## Gelen e-posta (info@dugunos.com)
+Cloudflare **Email Routing** iletiyi `cloudflare/worker.ts` içindeki `email` işlevine verir; panelde **E-posta Merkezi**'ne düşer.
+Kural: Email Service → Email Routing → dugunos.com → Routing rules → `info@dugunos.com` → *Send to a Worker* → `dugunos`.
+Yeni bir adres (ör. `destek@`) için aynı kuralı eklemek yeterlidir. Kayıt başarısız olursa Cloudflare geçici hata döner ve gönderen
+sunucu yeniden dener. Yanıtlar Resend ile `info@dugunos.com` adresinden gider. İsteğe bağlı yedek kopya adresi panelden ayarlanır ve
+Cloudflare'de "Destination addresses" bölümünde doğrulanmış olmalıdır. Kök alan adının SPF kaydında `_spf.mx.cloudflare.net` kalmalıdır.
