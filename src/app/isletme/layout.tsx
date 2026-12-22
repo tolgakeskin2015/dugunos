@@ -3,7 +3,7 @@ import { unreadMessageCount } from "@/server/queries/quotes";
 import { redirect } from "next/navigation";
 import { count, and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { tenders } from "@/db/schema";
+import { appointmentRequests, tenders } from "@/db/schema";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { BUSINESS_NAV, BUSINESS_TOPNAV } from "@/components/panel/nav-config";
 import { navForProfession, secondaryModules } from "@/lib/profession";
@@ -25,7 +25,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
   if (viewer.accountType !== "business") redirect(panelHref(viewer));
   const ctx = await getBusinessContext();
   if (!ctx) redirect("/kayit/isletme");
-  const [prof, unread, [t], msgs] = await Promise.all([professionOf(ctx.business), unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id })]);
+  const [prof, unread, [t], msgs, bookings] = await Promise.all([professionOf(ctx.business), unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id }), db.$count(appointmentRequests, and(eq(appointmentRequests.businessId, ctx.businessId), eq(appointmentRequests.status, "new")))]);
   const b = ctx.business;
   return (
     <PanelShell
@@ -33,7 +33,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       subtitle="İşletme Yönetim Paneli"
       nav={navForProfession(BUSINESS_NAV, prof, secondaryModules(ctx.business.settings, prof))}
       topNav={BUSINESS_TOPNAV}
-      badges={{ tenders: t.n, messages: msgs }}
+      badges={{ tenders: t.n, messages: msgs, bookings }}
       unread={unread}
       user={{ name: `${viewer.firstName} ${viewer.lastName}`, role: `İşletme ${BUSINESS_ROLE_LABELS[ctx.role]}`, initials: initials(`${viewer.firstName} ${viewer.lastName}`) }}
       identity={

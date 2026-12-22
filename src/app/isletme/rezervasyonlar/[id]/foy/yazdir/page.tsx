@@ -66,8 +66,8 @@ export default async function SheetPrint({ params }: { params: Promise<{ id: str
                 <div key={f.key} className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <caption className="mb-1 text-left text-muted">{f.label}</caption>
-                    <thead><tr className="border-b border-ink/40 text-left">{f.columns!.map((c) => <th key={c.key} className="py-1.5 pr-3 font-semibold">{c.label}</th>)}</tr></thead>
-                    <tbody>{sheetRows(data, f.key).map((v, i) => <tr key={i} className="border-b border-line">{f.columns!.map((c) => <td key={c.key} className="py-1.5 pr-3 align-top">{v[c.key]}</td>)}</tr>)}</tbody>
+                    <thead><tr className="border-b border-ink/40 text-left">{f.columns!.filter((c) => !c.internal).map((c) => <th key={c.key} className="py-1.5 pr-3 font-semibold">{c.label}</th>)}</tr></thead>
+                    <tbody>{sheetRows(data, f.key).map((v, i) => <tr key={i} className="border-b border-line">{f.columns!.filter((c) => !c.internal).map((c) => <td key={c.key} className="py-1.5 pr-3 align-top">{v[c.key]}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               ) : (

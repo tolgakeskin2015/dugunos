@@ -1,3 +1,5 @@
+import { parseTRYToKurus } from "@/lib/money";
+
 /**
  * Mesleğe özel iş föyü tanımları: hangi adımlar izlenir, hangi bilgiler yazılır, çıktı hangi adla alınır.
  * Yeni meslek eklemek için JOB_SHEETS'e bir tanım yazmak yeterlidir; tablo değişmez. Saf modül.
@@ -9,7 +11,8 @@ export type JobStep = {
   from: "start" | "end";
   days: number;
 };
-export type JobColumn = { key: string; label: string; type?: "text" | "time"; placeholder?: string; wide?: boolean };
+/** staff: firmanın personel listesinden seçilir. internal sütun ekibe verilen çıktıda görünmez. */
+export type JobColumn = { key: string; label: string; type?: "text" | "time" | "money" | "staff"; placeholder?: string; wide?: boolean; internal?: boolean };
 export type JobField = { key: string; label: string; type: "text" | "textarea" | "number" | "money" | "date" | "select" | "rows"; options?: string[]; columns?: JobColumn[]; placeholder?: string; hint?: string; internal?: boolean };
 export type JobSection = { title: string; icon: string; fields: JobField[] };
 export type JobSheet = { title: string; text: string; steps: JobStep[]; sections: JobSection[]; perGuest?: boolean; measurements?: boolean };
@@ -115,7 +118,7 @@ export const JOB_SHEETS: Record<string, JobSheet> = {
     ],
     sections: [
       { title: "Kişiler", icon: "Users", fields: [
-        { key: "kisiler", label: "Gelin ve yakınları", type: "rows", columns: [{ key: "saat", label: "Saat", type: "time" }, { key: "ad", label: "Kim", placeholder: "Gelin" }, { key: "hizmet", label: "Hizmet", wide: true, placeholder: "Gelin saçı ve makyajı" }, { key: "personel", label: "Yapacak kişi", placeholder: "Zeynep" }] },
+        { key: "kisiler", label: "Gelin ve yakınları", type: "rows", columns: [{ key: "saat", label: "Saat", type: "time" }, { key: "ad", label: "Kim", placeholder: "Gelin" }, { key: "hizmet", label: "Hizmet", wide: true, placeholder: "Gelin saçı ve makyajı" }, { key: "personel", label: "Yapacak kişi", type: "staff" }, { key: "tutar", label: "Ücret (₺)", type: "money", placeholder: "3.500", internal: true }] },
       ] },
       { title: "Hazırlık", icon: "Brush", fields: [
         { key: "yer", label: "Nerede yapılacak", type: "text", placeholder: "Salonda / otelde, oda 204" },
@@ -165,6 +168,8 @@ export function cleanSheet(sheet: JobSheet, get: (key: string) => string, before
       out[f.key] = rows
         .map((r) => Object.fromEntries(f.columns!.map((c) => [c.key, String((r as SheetRow)?.[c.key] ?? "").trim().slice(0, 200)])))
         .filter((r) => Object.values(r).some(Boolean));
+      const bad = (out[f.key] as SheetRow[]).find((r) => f.columns!.some((c) => c.type === "money" && r[c.key] && parseTRYToKurus(r[c.key]) === null));
+      if (bad) return { field: f.key, message: "Ücret sütununa yalnızca tutar yazın (ör. 3.500)." };
       if (f.columns!.some((c) => c.type === "time")) (out[f.key] as SheetRow[]).sort((a, b) => (a.saat || "99").localeCompare(b.saat || "99"));
       continue;
     }

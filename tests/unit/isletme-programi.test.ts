@@ -20,7 +20,9 @@ describe("meslek görünümü", () => {
   it("hiçbir bölüm menüden silinmez, ikinci plandakiler sona iner", () => {
     const p = getProfession("fotograf");
     const nav = navForProfession(BUSINESS_NAV, p, ["/isletme/stok"]);
-    expect(nav).toHaveLength(BUSINESS_NAV.length);
+    // Randevu bağlantısı yalnızca kuaför ve gelinlikte var; onun dışında her bölüm menüdedir
+    expect(nav.map((x) => x.href).sort()).toEqual(BUSINESS_NAV.map((x) => x.href).filter((x) => x !== "/isletme/randevular").sort());
+    expect(navForProfession(BUSINESS_NAV, getProfession("kuafor"), [])).toHaveLength(BUSINESS_NAV.length);
     expect(nav.at(-1)).toMatchObject({ href: "/isletme/stok", group: "Diğer bölümler" });
     expect(secondaryModules({ secondaryModules: ["/isletme/stok", "/isletme", 5] }, p)).toEqual(["/isletme/stok"]);
     expect(secondaryModules({}, p)).toEqual(p.secondary);

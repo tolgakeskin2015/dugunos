@@ -1,3 +1,4 @@
+import { BOOKING } from "@/lib/booking";
 import { JOB_SHEETS } from "@/lib/job-sheets";
 import { PACKAGE_KINDS } from "@/lib/package-kinds";
 import type { Session } from "@/lib/venue";
@@ -393,7 +394,7 @@ export function secondaryModules(settings: Settings, p: Profession): string[] {
 /** Menüyü mesleğe göre adlandırır ve ikinci plandakileri sona, "Diğer bölümler" grubuna alır. */
 export function navForProfession<T extends { href: string; label: string; group?: string }>(items: T[], p: Profession, secondary: string[]): T[] {
   // İş adımları tanımlı olmayan meslekte boş bir takip sayfası gösterilmez
-  const named = items.filter((it) => it.href !== "/isletme/isler" || p.key in JOB_SHEETS).map((it) => ({ ...it, label: p.nav[it.href] ?? it.label }));
+  const named = items.filter((it) => (it.href !== "/isletme/isler" || p.key in JOB_SHEETS) && (it.href !== "/isletme/randevular" || p.key in BOOKING)).map((it) => ({ ...it, label: p.nav[it.href] ?? it.label }));
   return [...named.filter((it) => !secondary.includes(it.href)), ...named.filter((it) => secondary.includes(it.href)).map((it) => ({ ...it, group: "Diğer bölümler" }))];
 }
 

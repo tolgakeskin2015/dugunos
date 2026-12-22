@@ -16,7 +16,7 @@ import { ModuleHeader } from "@/components/panel/module-tabs";
 
 export const metadata = { title: "Müşteri Yönetimi" };
 const STAGES = { lead: "Aday", offer: "Teklif verildi", won: "Kazanıldı", lost: "Kaybedildi", completed: "Tamamlandı" } as const;
-const SOURCE: Record<string, string> = { manual: "Manuel", dugunos: "DüğünOS", referral: "Referans" };
+const SOURCE: Record<string, string> = { manual: "Manuel", dugunos: "DüğünOS", referral: "Referans", link: "Randevu linki" };
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ asama?: string; temsilci?: string }> }) {
   const ctx = await requireBusiness();
