@@ -69,7 +69,7 @@ export default async function SettingsPage() {
       </Card>
       <Card id="gorunum">
         <CardHeader title="Program görünümü" icon="LayoutGrid" />
-        <ActionForm action={saveProgramView} className="space-y-4 px-5 pb-5">
+        <ActionForm action={saveProgramView} keepValues className="space-y-4 px-5 pb-5">
           <p className="text-sm text-muted">Menü adları, örnekler, takvim düzeni ve sözleşme metni mesleğinize göre gelir. Görünümü değiştirmek kayıtlarınızı değiştirmez.</p>
           <Field label="Mesleğiniz" name="profession">
             <Select key={chosenProfession(b.settings) ?? ""} name="profession" defaultValue={chosenProfession(b.settings) ?? ""} disabled={!canEdit}>

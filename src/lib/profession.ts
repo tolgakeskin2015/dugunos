@@ -1,3 +1,4 @@
+import { JOB_SHEETS } from "@/lib/job-sheets";
 import { PACKAGE_KINDS } from "@/lib/package-kinds";
 import type { Session } from "@/lib/venue";
 
@@ -41,7 +42,7 @@ const DAY: Session[] = [{ key: "gun", label: "Gün", start: "08:00", end: "20:00
 const SALON: Profession = {
   key: "salon",
   label: "Düğün salonu ve mekân",
-  nav: {},
+  nav: { "/isletme/isler": "Etkinlik Hazırlığı" },
   secondary: [],
   calendarText: "Salon ve seans bazında doluluğu görün, boş seansa tıklayıp rezervasyon açın.",
   boardTitle: "Seanslı doluluk panosu",
@@ -77,7 +78,7 @@ export const PROFESSIONS: Record<string, Profession> = {
     ...SALON,
     key: "gelinlik",
     label: "Gelinlik ve damatlık",
-    nav: { "/isletme/takvim": "Prova & Teslim Takvimi", "/isletme/urunler": "Modeller & Paketler", "/isletme/stok": "Kumaş, Aksesuar & Stok", "/isletme/operasyon": "Atölye İşleri & Görevler" },
+    nav: { "/isletme/takvim": "Prova & Teslim Takvimi", "/isletme/urunler": "Modeller & Paketler", "/isletme/stok": "Kumaş, Aksesuar & Stok", "/isletme/isler": "Prova, Teslim & İade", "/isletme/operasyon": "Atölye İşleri & Görevler" },
     calendarText: "Hangi kıyafet hangi tarihte kimde görün; prova, teslim ve iade günlerini planlayın.",
     boardTitle: "Kıyafet doluluk panosu",
     sessions: DAY,
@@ -106,7 +107,7 @@ export const PROFESSIONS: Record<string, Profession> = {
     ...SALON,
     key: "fotograf",
     label: "Fotoğraf ve video",
-    nav: { "/isletme/takvim": "Çekim Takvimi", "/isletme/urunler": "Çekim Paketleri", "/isletme/stok": "Ekipman & Malzeme", "/isletme/operasyon": "Çekim & Albüm Görevleri" },
+    nav: { "/isletme/takvim": "Çekim Takvimi", "/isletme/urunler": "Çekim Paketleri", "/isletme/stok": "Ekipman & Malzeme", "/isletme/isler": "Çekimden Teslime", "/isletme/operasyon": "Çekim & Albüm Görevleri" },
     calendarText: "Hangi ekip hangi gün hangi çekimde görün; boş güne tıklayıp çekim ekleyin.",
     boardTitle: "Çekim doluluk panosu",
     sessions: [
@@ -138,7 +139,7 @@ export const PROFESSIONS: Record<string, Profession> = {
     ...SALON,
     key: "kuafor",
     label: "Kuaför, makyaj ve güzellik",
-    nav: { "/isletme/takvim": "Randevu Takvimi", "/isletme/urunler": "Hizmet & Fiyatlar", "/isletme/stok": "Ürün & Malzeme", "/isletme/operasyon": "Görevler", "/isletme/personel": "Personel & Prim" },
+    nav: { "/isletme/takvim": "Randevu Takvimi", "/isletme/urunler": "Hizmet & Fiyatlar", "/isletme/stok": "Ürün & Malzeme", "/isletme/isler": "Gelin Hazırlığı", "/isletme/operasyon": "Görevler", "/isletme/personel": "Personel & Prim" },
     calendarText: "Gelin saçı, makyaj ve prova randevularını koltuk veya personel bazında planlayın.",
     boardTitle: "Randevu doluluk panosu",
     sessions: [
@@ -391,7 +392,8 @@ export function secondaryModules(settings: Settings, p: Profession): string[] {
 
 /** Menüyü mesleğe göre adlandırır ve ikinci plandakileri sona, "Diğer bölümler" grubuna alır. */
 export function navForProfession<T extends { href: string; label: string; group?: string }>(items: T[], p: Profession, secondary: string[]): T[] {
-  const named = items.map((it) => ({ ...it, label: p.nav[it.href] ?? it.label }));
+  // İş adımları tanımlı olmayan meslekte boş bir takip sayfası gösterilmez
+  const named = items.filter((it) => it.href !== "/isletme/isler" || p.key in JOB_SHEETS).map((it) => ({ ...it, label: p.nav[it.href] ?? it.label }));
   return [...named.filter((it) => !secondary.includes(it.href)), ...named.filter((it) => secondary.includes(it.href)).map((it) => ({ ...it, group: "Diğer bölümler" }))];
 }
 

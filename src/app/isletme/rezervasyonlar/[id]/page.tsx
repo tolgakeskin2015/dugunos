@@ -8,10 +8,15 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { ReservationHistory } from "@/components/reservations/history";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { STATUS_LABELS, STATUS_TONES, allowedTransitions, canReschedule, type ReservationStatus } from "@/lib/reservation-flow";
 import { changeReservationDate, changeReservationStatus } from "@/server/actions/business";
+import { saveOptionUntil } from "@/server/actions/job-sheets";
+import { JobSteps } from "@/components/business/job-steps";
+import { getJobSheet, stepStates } from "@/lib/job-sheets";
+import { getSheet } from "@/server/queries/job-sheets";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getReservationEvents } from "@/server/reservations";
 import { getProfitability, getSchedules, isOverdue } from "@/server/queries/venue";
@@ -48,7 +53,9 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
   if (!row) notFound();
   const { r } = row;
   const status = r.status as ReservationStatus;
-  const [events, resources] = await Promise.all([
+  const sheet = getJobSheet((await professionOf(ctx.business)).key);
+  const [saved, events, resources] = await Promise.all([
+    getSheet(ctx.businessId, r.id),
     getReservationEvents(r.id),
     db.select({ id: s.bookableResources.id, name: s.bookableResources.name }).from(s.bookableResources).where(and(eq(s.bookableResources.businessId, ctx.businessId), eq(s.bookableResources.isActive, true))).orderBy(asc(s.bookableResources.name)),
   ]);
@@ -80,11 +87,35 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
       </Card>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-5">
+        {sheet && status !== "cancelled" && (
+          <Card>
+            <CardHeader title="İş adımları" icon="ListChecks" />
+            {status === "pending" ? <p className="px-5 pb-4 text-sm text-muted">Rezervasyon kesinleşince adımlar burada izlenir.</p> : <JobSteps id={r.id} canEdit={ctx.role !== "accountant"} states={stepStates(sheet, saved?.steps ?? {}, isoDay(r.startsAt), isoDay(r.endsAt), todayISO(), isoDay(r.createdAt))} />}
+            <div className="flex flex-wrap gap-2 px-5 pb-5">
+              {ctx.role !== "accountant" && <Link href={`/isletme/rezervasyonlar/${r.id}/foy`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="PencilLine" className="size-3.5" />{sheet.title}nü doldur</Link>}
+              <Link href={`/isletme/rezervasyonlar/${r.id}/foy/yazdir`} className="inline-flex items-center gap-1.5 rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-powder"><Icon name="FileText" className="size-3.5" />Çıktı al</Link>
+            </div>
+          </Card>
+        )}
         <Card>
           <CardHeader title="İşlem geçmişi" icon="Activity" />
           <div className="px-5 pb-5"><ReservationHistory events={events} /></div>
         </Card>
+        </div>
         <div className="space-y-5">
+          {(status === "pending" || status === "awaiting_deposit") && ctx.role !== "accountant" && (
+            <Card>
+              <CardHeader title="Opsiyon süresi" icon="Hourglass" />
+              <ActionForm action={saveOptionUntil} keepValues className="space-y-3 px-5 pb-5">
+                <input type="hidden" name="id" value={r.id} />
+                <Field label="Hangi güne kadar tutulacak?" name="optionUntil"><Input name="optionUntil" type="date" defaultValue={saved?.optionUntil ?? ""} /></Field>
+                <p className="text-xs text-muted">Süre dolmadan bir gün önce Bugün ekranında hatırlatılır. Rezervasyon kendiliğinden iptal edilmez.</p>
+                <FormAlert />
+                <SubmitButton size="sm" variant="outline">Kaydet</SubmitButton>
+              </ActionForm>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Belgeler ve ödeme" icon="Files" />
             <div className="space-y-3 px-5 pb-5 text-sm">

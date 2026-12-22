@@ -11,6 +11,9 @@ import { STATUS_LABELS, STATUS_TONES, type ReservationStatus } from "@/lib/reser
 import { PAY_METHOD, fillTemplate, waLink, waPhone, waTemplatesFromSettings } from "@/lib/venue";
 import { toggleBusinessTask } from "@/server/actions/business";
 import { markSchedulePaid } from "@/server/actions/venue";
+import { StepButton } from "@/components/business/job-steps";
+import { jobsForToday } from "@/server/queries/job-sheets";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { todayBoard } from "@/server/queries/today";
 
@@ -42,7 +45,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const today = todayISO();
   const day = gun && /^\d{4}-\d{2}-\d{2}$/.test(gun) && !Number.isNaN(Date.parse(gun)) ? gun : today;
   const finance = ctx.role !== "staff";
-  const b = await todayBoard(ctx.businessId, day, { finance });
+  const [b, prep] = await Promise.all([todayBoard(ctx.businessId, day, { finance }), professionOf(ctx.business).then((p) => jobsForToday(ctx.businessId, p.key, day))]);
+  const expiring = new Set(prep.options.map((o) => o.id));
+  const waiting = b.options.filter((o) => !expiring.has(o.id));
   const tpl = waTemplatesFromSettings(ctx.business.settings);
   const biz = ctx.business.displayName;
   const hello = (n: string | null) => `Merhaba ${n ?? ""}, ${biz} olarak size ulaşmak istedik.`.replace(" ,", ",");
@@ -50,7 +55,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     ...b.jobs.map((j) => ({ key: j.id, time: `${formatTime(j.startsAt)}–${formatTime(j.endsAt)}`, at: j.startsAt.getTime(), title: j.title, sub: [j.resource, j.guestCount ? `${j.guestCount} kişi` : null, j.customer].filter(Boolean).join(" · "), href: `/isletme/rezervasyonlar/${j.id}`, badge: <Badge tone={STATUS_TONES[j.status as ReservationStatus]}>{STATUS_LABELS[j.status as ReservationStatus]}</Badge>, phone: j.phone, name: j.customer })),
     ...b.appts.map((a) => ({ key: a.id, time: formatTime(a.startsAt), at: a.startsAt.getTime(), title: a.title, sub: a.customer ?? "", href: null, badge: <Badge tone="neutral">{APPT[a.kind] ?? a.kind}</Badge>, phone: a.phone, name: a.customer })),
   ].sort((x, y) => x.at - y.at);
-  const call = b.quotes.length + b.leads.length + b.options.length;
+  const call = b.quotes.length + b.leads.length + waiting.length + prep.options.length;
   const dueTotal = b.due.reduce((a, d) => a + d.amount, 0);
 
   return (
@@ -89,6 +94,23 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </Card>
+          {prep.steps.length > 0 && (
+            <Card>
+              <CardHeader title={`Sırası gelen iş adımları (${prep.steps.length})`} icon="ClipboardList" action={{ label: "İş takibi", href: "/isletme/isler" }} />
+              <ul className="divide-y divide-line px-5 pb-3">
+                {prep.steps.slice(0, 10).map((j) => {
+                  const rd = relativeDue(j.next!.due);
+                  return (
+                    <li key={j.id} className="flex items-center gap-3 py-2.5 text-sm">
+                      {ctx.role !== "accountant" && <StepButton id={j.id} step={j.next!.key} to="done" label={`${j.title}, ${j.next!.label}: tamamlandı`} className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-line hover:border-success hover:text-success"><Icon name="Check" className="size-3.5 opacity-40" /></StepButton>}
+                      <span className="min-w-0 flex-1"><span className="block font-medium text-ink">{j.next!.label}</span><Link href={`/isletme/rezervasyonlar/${j.id}`} className="block truncate text-xs text-muted hover:text-brand">{j.title}</Link></span>
+                      {rd && <Badge tone={rd.tone}>{rd.label}</Badge>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
           <Card>
             <CardHeader title={`Yapılacak görevler (${b.tasks.length})`} icon="ListChecks" action={{ label: "Görev ekle", href: "/isletme/operasyon" }} />
             {b.tasks.length === 0 ? (
@@ -149,7 +171,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               <Empty>Sizden haber bekleyen müşteri görünmüyor.</Empty>
             ) : (
               <ul className="divide-y divide-line px-5 pb-3 text-sm">
-                {b.options.map((o) => (
+                {prep.options.map((o) => {
+                  const rd = relativeDue(o.until);
+                  return (
+                    <li key={o.id} className="flex items-center gap-3 py-2.5">
+                      <span className="min-w-0 flex-1"><Link href={`/isletme/rezervasyonlar/${o.id}`} className="font-semibold text-ink hover:text-brand">{o.name ?? o.title}</Link><span className="flex flex-wrap items-center gap-2 text-xs text-muted">Opsiyon süresi doluyor{rd && <Badge tone={rd.tone}>{rd.label}</Badge>}</span></span>
+                      <Contact phone={o.phone} name={o.name ?? o.title} text={hello(o.name)} />
+                    </li>
+                  );
+                })}
+                {waiting.map((o) => (
                   <li key={o.id} className="flex items-center gap-3 py-2.5">
                     <span className="min-w-0 flex-1"><Link href={`/isletme/rezervasyonlar/${o.id}`} className="font-semibold text-ink hover:text-brand">{o.name ?? o.title}</Link><span className="block text-xs text-muted">{o.status === "pending" ? "Opsiyonda, onay bekliyor" : "Kapora bekleniyor"} · {formatDate(o.startsAt, { day: "numeric", month: "long" })}</span></span>
                     <Contact phone={o.phone} name={o.name ?? o.title} text={hello(o.name)} />

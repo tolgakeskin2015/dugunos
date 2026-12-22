@@ -233,3 +233,41 @@ export const businessInvoices = pgTable(
     uniqueIndex("business_invoices_payment_uq").on(t.paymentId),
   ],
 );
+
+/**
+ * İş föyü: bir rezervasyonun mesleğe özel ayrıntıları (menü, prova, albüm…) ve tamamlanan iş adımları.
+ * Alanlar ve adımlar src/lib/job-sheets.ts içindedir; meslek görünümü değişse de kayıt silinmez.
+ */
+export const jobSheets = pgTable(
+  "job_sheets",
+  {
+    reservationId: uuid("reservation_id")
+      .primaryKey()
+      .references(() => reservations.id, { onDelete: "cascade" }),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    /** adım → tamamlandığı gün (YYYY-MM-DD) ya da "skip" (bu işte gerekmiyor) */
+    steps: jsonb("steps").$type<Record<string, string>>().notNull().default({}),
+    /** Opsiyonun geçerli olduğu son gün */
+    optionUntil: date("option_until", { mode: "string" }),
+    updatedBy: uuid("updated_by").references(() => users.id),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("job_sheets_business_idx").on(t.businessId)],
+);
+
+/** Müşteri ölçü kartı (gelinlik, damatlık, abiye). */
+export const customerMeasurements = pgTable("customer_measurements", {
+  customerId: uuid("customer_id")
+    .primaryKey()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  businessId: uuid("business_id")
+    .notNull()
+    .references(() => businesses.id, { onDelete: "cascade" }),
+  data: jsonb("data").$type<Record<string, string>>().notNull().default({}),
+  takenOn: date("taken_on", { mode: "string" }),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: updatedAt(),
+});
