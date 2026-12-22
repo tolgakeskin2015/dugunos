@@ -81,12 +81,15 @@ export function ActionForm({
   children,
   className,
   resetOnSuccess = false,
+  keepValues = false,
   id,
 }: {
   action: (state: ActionState, fd: FormData) => Promise<ActionState>;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
+  /** Uzun formlarda hata sonrası yazılanlar silinmesin (React, eylem bitince formu sıfırlar) */
+  keepValues?: boolean;
   id?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
@@ -96,7 +99,7 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   return (
     <FormStateContext value={state}>
-      <form ref={ref} id={id} action={formAction} className={className} noValidate>
+      <form ref={ref} id={id} action={formAction} onReset={keepValues ? (e) => e.preventDefault() : undefined} className={className} noValidate>
         {children}
       </form>
     </FormStateContext>

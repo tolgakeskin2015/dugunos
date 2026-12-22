@@ -16,6 +16,8 @@ import { STATUS_LABELS, STATUS_TONES, type ReservationStatus } from "@/lib/reser
 import { QUOTE_STATUS, QUOTE_TONE, fillTemplate, sessionsFromSettings, waLink, waTemplatesFromSettings } from "@/lib/venue";
 import { setCustomerStage } from "@/server/actions/business";
 import { assignCustomer, saveQuote, setQuoteStatus } from "@/server/actions/venue";
+import { saveMeasurements } from "@/server/actions/job-sheets";
+import { MEASURES, getJobSheet } from "@/lib/job-sheets";
 import { convertQuoteToReservation } from "@/server/actions/program";
 import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
@@ -45,6 +47,8 @@ export default async function CustomerDetail({ params, searchParams }: { params:
       .where(and(eq(s.reservations.customerId, c.id), eq(s.reservations.businessId, ctx.businessId), eq(s.reservationEvents.kind, "created"), ne(s.reservations.status, "cancelled"))),
     professionOf(ctx.business),
   ]);
+  const showMeasures = !!getJobSheet(prof.key)?.measurements;
+  const [measure] = showMeasures ? await db.select().from(s.customerMeasurements).where(and(eq(s.customerMeasurements.customerId, c.id), eq(s.customerMeasurements.businessId, ctx.businessId))) : [];
   const converted = new Map(links.filter((l) => l.quoteId).map((l) => [l.quoteId!, l.reservationId]));
   const session = sessionsFromSettings(ctx.business.settings, prof.sessions).at(-1)!;
   const eventDay = c.eventDate ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(c.eventDate) : "";
@@ -139,7 +143,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
                             ) : canQuote && q.status !== "revised" && q.status !== "rejected" ? (
                               <details className="w-full" open={q.status === "accepted"}>
                                 <summary className="ml-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-full bg-powder-50 px-3 py-1 text-xs font-semibold text-brand hover:bg-powder"><Icon name="CalendarPlus" className="size-3.5" />Rezervasyona çevir</summary>
-                                <ActionForm action={convertQuoteToReservation} className="mt-3 grid grid-cols-2 items-end gap-3 rounded-2xl bg-ivory p-4 md:grid-cols-3">
+                                <ActionForm action={convertQuoteToReservation} keepValues className="mt-3 grid grid-cols-2 items-end gap-3 rounded-2xl bg-ivory p-4 md:grid-cols-3">
                                   <input type="hidden" name="id" value={q.id} />
                                   <Field label="Tarih" name="date"><Input name="date" id={`d-${q.id}`} type="date" required defaultValue={q.eventDate ?? eventDay} /></Field>
                                   <Field label="Başlangıç" name="start"><Input name="start" id={`s-${q.id}`} type="time" required defaultValue={session.start} /></Field>
@@ -160,6 +164,18 @@ export default async function CustomerDetail({ params, searchParams }: { params:
               </div>
             )}
           </Card>
+          {showMeasures && ctx.role !== "accountant" && (
+            <Card id="olcu">
+              <CardHeader title="Ölçü kartı" icon="Shirt" />
+              <ActionForm action={saveMeasurements} keepValues className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-4">
+                <input type="hidden" name="customerId" value={c.id} />
+                {MEASURES.map((m) => <Field key={m.key} label={m.label} name={m.key}><Input name={m.key} maxLength={20} defaultValue={measure?.data[m.key] ?? ""} /></Field>)}
+                <Field label="Ölçü tarihi" name="takenOn" className="col-span-2"><Input name="takenOn" type="date" defaultValue={measure?.takenOn ?? ""} /></Field>
+                <Field label="Not" name="not" className="col-span-2"><Input name="not" maxLength={1000} defaultValue={measure?.data.not ?? ""} placeholder="Omuz düşük, sırt dekolteli istiyor" /></Field>
+                <div className="col-span-2 space-y-3 sm:col-span-4"><FormAlert /><SubmitButton size="sm" variant="outline">Ölçüleri kaydet</SubmitButton></div>
+              </ActionForm>
+            </Card>
+          )}
           <Card>
             <CardHeader title={`Rezervasyonlar (${reservations.length})`} icon="CalendarCheck" action={{ label: "Takvime git", href: "/isletme/takvim" }} />
             {reservations.length === 0 ? (
