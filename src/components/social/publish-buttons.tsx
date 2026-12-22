@@ -21,10 +21,11 @@ export function PublishButtons({ scheduled, defaultAt, minAt, nextSlot, disabled
       <div className="flex flex-wrap gap-2">
         <Button type="submit" name="intent" value="taslak" variant="outline" disabled={off}>{scheduled ? "Değişiklikleri kaydet" : "Taslak olarak kaydet"}</Button>
         <Button type="button" variant="soft" onClick={() => setCustom(!custom)} aria-expanded={custom}><Icon name="CalendarClock" className="size-4" /> Tarih seç</Button>
+        {/* key: React iki düğmeyi aynı öğede birleştirmesin; yoksa ilk tıklama onay beklemeden formu gönderir */}
         {confirm ? (
-          <Button type="submit" name="intent" value="hemen" disabled={off}><Icon name="Send" className="size-4" /> {pending ? "Paylaşılıyor…" : "Evet, şimdi paylaş"}</Button>
+          <Button key="gonder" type="submit" name="intent" value="hemen" disabled={off}><Icon name="Send" className="size-4" /> {pending ? "Paylaşılıyor…" : "Evet, şimdi paylaş"}</Button>
         ) : (
-          <Button type="button" variant="soft" onClick={() => setConfirm(true)} disabled={off}><Icon name="Zap" className="size-4" /> Hemen paylaş</Button>
+          <Button key="sor" type="button" variant="soft" onClick={() => setConfirm(true)} disabled={off}><Icon name="Zap" className="size-4" /> Hemen paylaş</Button>
         )}
       </div>
       {custom && (
