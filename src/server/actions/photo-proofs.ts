@@ -11,7 +11,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
 import { AuthzError, assertBusiness } from "@/server/authz";
 import { notify } from "@/server/notify";
-import { proofByToken, proofItems, removeProofItems, setStepFromProof } from "@/server/photo-proofs";
+import { professionOf } from "@/server/queries/profession";
+import { proofByToken, proofItems, removeProofItems, markStep } from "@/server/photo-proofs";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
@@ -40,7 +41,7 @@ export async function saveProof(_: ActionState, fd: FormData): Promise<ActionSta
   try {
     const ctx = await assertBusiness([...EDIT]);
     const id = uuid.safeParse(fd.get("reservationId"));
-    const p = settings.safeParse({ maxPicks: fd.get("maxPicks"), message: fd.get("message") ?? "" });
+    const p = settings.safeParse({ maxPicks: fd.get("maxPicks") ?? 50, message: fd.get("message") ?? "" });
     if (!p.success) return { fieldErrors: zodFieldErrors(p.error) };
     const [r] = id.success ? await db.select({ id: s.reservations.id }).from(s.reservations).where(and(eq(s.reservations.id, id.data), eq(s.reservations.businessId, ctx.businessId))) : [];
     if (!r) return { error: "İş bulunamadı." };
@@ -65,7 +66,7 @@ export async function controlProof(fd: FormData) {
       .update(s.photoProofs)
       .set(op.data === "renew" ? { token: randomToken(24), isActive: true } : op.data === "reopen" ? { submittedAt: null } : { isActive: op.data === "open" })
       .where(eq(s.photoProofs.id, proof.id));
-    if (op.data === "reopen") await setStepFromProof(tx, proof, "secim", false);
+    if (op.data === "reopen") await markStep(tx, proof, "secim", false);
   });
   refresh(proof.reservationId);
 }
@@ -99,7 +100,7 @@ async function visitor(token: unknown) {
   const { ip } = await requestMeta();
   if (!(await rateLimit(`proof-v:${ip}`, 1500, 3600))) return { error: "Çok fazla işlem yapıldı. Biraz sonra yeniden deneyin." } as const;
   const found = await proofByToken(String(token ?? ""));
-  return found ?? ({ error: "Bu bağlantı artık açık değil. Fotoğrafçınızdan yeni bağlantı isteyin." } as const);
+  return found ?? ({ error: "Bu bağlantı artık açık değil. Firmanızdan yeni bağlantı isteyin." } as const);
 }
 
 export async function pickPhoto(token: string, itemId: string, on: boolean): Promise<{ picked: number } | { error: string }> {
@@ -137,7 +138,7 @@ export async function submitPicks(_: ActionState, fd: FormData): Promise<ActionS
     const n = await tx.$count(s.photoProofItems, and(eq(s.photoProofItems.proofId, p.id), eq(s.photoProofItems.kind, "photo"), eq(s.photoProofItems.picked, true)));
     if (!n) return { error: "Önce en az bir fotoğraf seçin." };
     await tx.update(s.photoProofs).set({ submittedAt: new Date(), pickNote: note.data || null }).where(eq(s.photoProofs.id, p.id));
-    await setStepFromProof(tx, p, "secim", true);
+    await markStep(tx, p, "secim", true);
     return { n };
   });
   if ("error" in r) return { error: r.error };
@@ -159,11 +160,12 @@ export async function decideAlbum(_: ActionState, fd: FormData): Promise<ActionS
       .set({ albumStatus: decision, albumNote: note || null, albumDecidedAt: new Date() })
       .where(and(eq(s.photoProofs.id, v.proof.id), eq(s.photoProofs.albumStatus, "waiting")))
       .returning({ id: s.photoProofs.id });
-    if (row && decision === "approved") await setStepFromProof(tx, v.proof, "onay", true);
+    if (row && decision === "approved") await markStep(tx, v.proof, "onay", true);
     return !!row;
   });
-  if (!ok) return { error: "Bu albüm için yanıtınız zaten alındı." };
-  await tellFirm(v.proof.businessId, v.proof.reservationId, decision === "approved" ? `Albüm onaylandı: ${v.title}` : `Albümde değişiklik istendi: ${v.title}`, note || (decision === "approved" ? "Müşteriniz albüm tasarımını onayladı." : ""));
+  if (!ok) return { error: "Yanıtınız zaten alındı. Sayfayı yenileyin." };
+  const what = (await professionOf(v)).key === "fotograf" ? "Albüm" : "Tasarım";
+  await tellFirm(v.proof.businessId, v.proof.reservationId, decision === "approved" ? `${what} onaylandı: ${v.title}` : `${what} için değişiklik istendi: ${v.title}`, note || (decision === "approved" ? "Müşteriniz tasarımı onayladı." : ""));
   revalidatePath(`/secim/${v.proof.token}`);
-  return { ok: true, message: decision === "approved" ? "Albüm onayınız iletildi." : "Değişiklik isteğiniz iletildi." };
+  return { ok: true, message: decision === "approved" ? "Onayınız iletildi." : "Değişiklik isteğiniz iletildi." };
 }

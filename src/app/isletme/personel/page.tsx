@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STAFF_STATUS_SHORT, WAGE_TYPE, monthDays, staffEarned, type StaffStatus } from "@/lib/venue";
-import { commissionOf, workRows } from "@/lib/staff-day";
+import { commissionOf, feeRows, feesOf, nameKey, workRows } from "@/lib/staff-day";
 import { jobsBetween } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 import { saveCommissionRates } from "@/server/actions/booking";
@@ -46,6 +46,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const canEdit = ctx.role === "owner" || ctx.role === "manager";
 
   const hasCommission = prof.key === "kuafor";
+  const hasFees = prof.key === "muzik" || prof.key === "ulasim";
   // Prim yalnızca yapılmış (günü gelmiş) işlerden hesaplanır
   const tomorrow = new Date(Date.parse(`${t}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
   const [staff, att, pays, reservations, jobs] = await Promise.all([
@@ -53,9 +54,12 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
     db.select().from(s.staffAttendance).where(and(eq(s.staffAttendance.businessId, ctx.businessId), gte(s.staffAttendance.workDate, from), lt(s.staffAttendance.workDate, to))),
     db.select().from(s.staffPayments).where(and(eq(s.staffPayments.businessId, ctx.businessId), gte(s.staffPayments.paidOn, from), lt(s.staffPayments.paidOn, to))).orderBy(desc(s.staffPayments.paidOn)),
     reservationOptions(ctx.businessId),
-    hasCommission && from < tomorrow ? jobsBetween(ctx.businessId, from, to < tomorrow ? to : tomorrow) : [],
+    (hasCommission || hasFees) && from < tomorrow ? jobsBetween(ctx.businessId, from, to < tomorrow ? to : tomorrow) : [],
   ]);
-  const work = workRows(jobs);
+  const work = hasCommission ? workRows(jobs) : [];
+  const fees = hasFees ? feeRows(jobs) : [];
+  const cards = new Set(staff.map((x) => nameKey(x.fullName)));
+  const outside = fees.filter((x) => !cards.has(nameKey(x.staff)));
   const active = staff.filter((x) => x.isActive);
   const A = new Map(att.map((a) => [`${a.staffId}|${a.workDate}`, a]));
   const summary = staff.map((st) => {
@@ -66,7 +70,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       ot += a.overtimeHours;
     }
     const com = commissionOf(work, st.fullName, st.commissionRate);
-    const earned = staffEarned(st.wageType, st.wageAmount, counts) + com.commission;
+    const earned = staffEarned(st.wageType, st.wageAmount, counts) + com.commission + feesOf(fees, st.fullName).reduce((a, x) => a + x.amount, 0);
     const paid = pays.filter((p) => p.staffId === st.id).reduce((a, p) => a + p.amount, 0);
     const bonus = pays.filter((p) => p.staffId === st.id && p.kind === "bonus").reduce((a, p) => a + p.amount, 0);
     return { st, counts, ot, com, bonus, earned, paid, balance: earned - paid };
@@ -151,10 +155,34 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                 </tbody>
               </table>
             </div>
-            <p className="px-5 py-3 text-xs text-muted">Yevmiyeli personelde hak ediş = çalışılan gün × yevmiye (yarım gün 0,5). Aylık maaşlı personelde aylık maaş esas alınır. {hasCommission && "Prim hak edişe eklenir. "}Mesai saatleri bilgi amaçlıdır.</p>
+            <p className="px-5 py-3 text-xs text-muted">Yevmiyeli personelde hak ediş = çalışılan gün × yevmiye (yarım gün 0,5). Aylık maaşlı personelde aylık maaş esas alınır. {hasCommission && "Prim hak edişe eklenir. "}{hasFees && "İş başı ücretler hak edişe eklenir. "}Mesai saatleri bilgi amaçlıdır.</p>
           </>
         )}
       </Card>
+
+      {hasFees && (
+        <Card id="is-ucretleri">
+          <CardHeader title="İş başı ücretler" icon="Coins" />
+          {fees.length === 0 ? (
+            <EmptyState compact icon="Coins" title="Bu ay ücret yazılmış iş yok" text={`${prof.key === "muzik" ? "Sahne föyündeki" : "İş emri föyündeki"} kadroya kişiyi ve iş başı ücretini yazın; hak ediş burada kendiliğinden toplanır.`} />
+          ) : (
+            <div className="space-y-4 px-5 pb-5 text-sm">
+              <p className="text-muted">Föylerdeki kadrodan alınır, bugüne kadar yapılan işler sayılır. Aynı iş için hem puantaj hem iş başı ücret yazarsanız ikisi de hak edişe eklenir.</p>
+              <ul className="divide-y divide-line rounded-2xl ring-1 ring-line">
+                {fees.map((x, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
+                    <span className="w-16 shrink-0 text-muted">{formatDate(x.day, { day: "numeric", month: "short" })}</span>
+                    <span className="min-w-0 flex-1"><span className="font-semibold text-ink">{x.staff}</span>{x.role && <span className="text-muted"> · {x.role}</span>}<Link href={`/isletme/rezervasyonlar/${x.reservationId}`} className="block truncate text-xs text-muted hover:text-brand">{x.title}</Link></span>
+                    <span className="font-semibold">{x.amount ? formatTRY(x.amount) : "Ücret yazılmadı"}</span>
+                  </li>
+                ))}
+              </ul>
+              {outside.length > 0 && <p className="rounded-xl bg-amber-50 p-3 text-amber-800">Personel kartı olmayanlar: {[...new Set(outside.map((x) => x.staff))].join(", ")}. Ödemelerini ve kalanlarını izlemek için aynı adla personel kartı açın.</p>}
+              {canEdit && active.length > 0 && <a href="#odeme" className="inline-block font-semibold text-brand">Ödeme gir</a>}
+            </div>
+          )}
+        </Card>
+      )}
 
       {hasCommission && active.length > 0 && (
         <Card id="prim">

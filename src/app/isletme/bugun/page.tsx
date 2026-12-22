@@ -12,7 +12,8 @@ import { PAY_METHOD, fillTemplate, waLink, waPhone, waTemplatesFromSettings } fr
 import { toggleBusinessTask } from "@/server/actions/business";
 import { markSchedulePaid } from "@/server/actions/venue";
 import { StepButton } from "@/components/business/job-steps";
-import { jobsForToday } from "@/server/queries/job-sheets";
+import { vehicleAlerts } from "@/lib/vehicle";
+import { jobsForToday, vehiclesOf } from "@/server/queries/job-sheets";
 import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { todayBoard } from "@/server/queries/today";
@@ -45,7 +46,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const today = todayISO();
   const day = gun && /^\d{4}-\d{2}-\d{2}$/.test(gun) && !Number.isNaN(Date.parse(gun)) ? gun : today;
   const finance = ctx.role !== "staff";
-  const [b, prep] = await Promise.all([todayBoard(ctx.businessId, day, { finance }), professionOf(ctx.business).then((p) => jobsForToday(ctx.businessId, p.key, day))]);
+  const prof = await professionOf(ctx.business);
+  const [b, vehicles, prep] = await Promise.all([todayBoard(ctx.businessId, day, { finance }), prof.key === "ulasim" ? vehiclesOf(ctx.businessId) : [], jobsForToday(ctx.businessId, prof.key, day)]);
+  const papers = vehicles.flatMap((v) => vehicleAlerts(v.details, today).map((a) => ({ ...a, vehicle: v.name })));
   const expiring = new Set(prep.options.map((o) => o.id));
   const waiting = b.options.filter((o) => !expiring.has(o.id));
   const tpl = waTemplatesFromSettings(ctx.business.settings);
@@ -94,6 +97,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
             )}
           </Card>
+          {papers.length > 0 && (
+            <Card>
+              <CardHeader title={`Araç belgeleri (${papers.length})`} icon="Car" action={{ label: "Araçlar", href: "/isletme/isler#araclar" }} />
+              <ul className="divide-y divide-line px-5 pb-3 text-sm">
+                {papers.map((a) => <li key={`${a.vehicle}-${a.key}`} className="flex items-center gap-3 py-2.5"><span className="min-w-0 flex-1"><span className="block font-medium text-ink">{a.vehicle}: {a.label}</span><span className="block text-xs text-muted">{formatDate(a.day)}</span></span><Badge tone={a.expired ? "danger" : "warning"}>{a.expired ? "Süresi geçti" : relativeDue(a.day)?.label}</Badge></li>)}
+              </ul>
+            </Card>
+          )}
           {prep.steps.length > 0 && (
             <Card>
               <CardHeader title={`Sırası gelen iş adımları (${prep.steps.length})`} icon="ClipboardList" action={{ label: "İş takibi", href: "/isletme/isler" }} />

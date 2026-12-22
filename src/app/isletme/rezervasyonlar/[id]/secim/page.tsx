@@ -13,13 +13,14 @@ import { Icon } from "@/components/ui/icon";
 import { CopyButton } from "@/components/wedding/copy-button";
 import { formatDate } from "@/lib/dates";
 import { env } from "@/lib/env";
+import { getJobSheet } from "@/lib/job-sheets";
 import { waLink } from "@/lib/venue";
 import { controlProof, deleteProofItems, saveProof } from "@/server/actions/photo-proofs";
 import { requireBusiness } from "@/server/authz";
 import { PROOF_LIMITS, proofOf } from "@/server/photo-proofs";
 import { professionOf } from "@/server/queries/profession";
 
-export const metadata = { title: "Fotoğraf seçimi ve albüm onayı" };
+export const metadata = { title: "Seçim ve onay" };
 
 const ALBUM = { waiting: ["Yanıt bekleniyor", "warning"], approved: ["Onaylandı", "success"], changes: ["Değişiklik istendi", "danger"] } as const;
 type Item = NonNullable<Awaited<ReturnType<typeof proofOf>>>["items"][number];
@@ -78,7 +79,10 @@ export default async function ProofPage({ params, searchParams }: { params: Prom
   const ctx = await requireBusiness(["owner", "manager", "staff"]);
   const { id } = await params;
   const { goster } = await searchParams;
-  if (!/^[0-9a-f-]{36}$/.test(id) || (await professionOf(ctx.business)).key !== "fotograf") notFound();
+  const prof = (await professionOf(ctx.business)).key;
+  // Fotoğrafçıda seçim + albüm, davetiye/pasta/organizasyonda yalnızca tasarım onayı
+  const design = getJobSheet(prof)?.design;
+  if (!/^[0-9a-f-]{36}$/.test(id) || (prof !== "fotograf" && !design)) notFound();
   const [r] = await db.select({ title: s.reservations.title, startsAt: s.reservations.startsAt, phone: s.customers.phone }).from(s.reservations).leftJoin(s.customers, eq(s.customers.id, s.reservations.customerId)).where(and(eq(s.reservations.id, id), eq(s.reservations.businessId, ctx.businessId)));
   if (!r) notFound();
   const found = await proofOf(ctx.businessId, id);
@@ -92,10 +96,10 @@ export default async function ProofPage({ params, searchParams }: { params: Prom
   const settingsForm = (
     <ActionForm action={saveProof} keepValues className="space-y-4 px-5 pb-5">
       <input type="hidden" name="reservationId" value={id} />
-      <Field label="Müşteri en fazla kaç fotoğraf seçebilir?" name="maxPicks"><Input name="maxPicks" type="number" min={1} max={400} defaultValue={p?.maxPicks ?? 50} required /></Field>
-      <Field label="Müşteriye mesaj" name="message" hint="isteğe bağlı"><Textarea name="message" rows={3} maxLength={500} defaultValue={p?.message ?? ""} placeholder="Albümünüz 20 sayfa. Aile fotoğraflarından da birkaç tane seçmeyi unutmayın." /></Field>
+      {!design && <Field label="Müşteri en fazla kaç fotoğraf seçebilir?" name="maxPicks"><Input name="maxPicks" type="number" min={1} max={400} defaultValue={p?.maxPicks ?? 50} required /></Field>}
+      <Field label="Müşteriye mesaj" name="message" hint="isteğe bağlı"><Textarea name="message" rows={3} maxLength={500} defaultValue={p?.message ?? ""} placeholder={design ? "Renkler baskıda bir ton koyu çıkar. İsimleri ve saati kontrol etmeyi unutmayın." : "Albümünüz 20 sayfa. Aile fotoğraflarından da birkaç tane seçmeyi unutmayın."} /></Field>
       <FormAlert />
-      <SubmitButton size={p ? "sm" : "md"} variant={p ? "outline" : "primary"}>{p ? "Ayarları kaydet" : "Seçim sayfasını aç"}</SubmitButton>
+      <SubmitButton size={p ? "sm" : "md"} variant={p ? "outline" : "primary"}>{p ? "Ayarları kaydet" : design ? "Onay sayfasını aç" : "Seçim sayfasını aç"}</SubmitButton>
     </ActionForm>
   );
 
@@ -103,15 +107,15 @@ export default async function ProofPage({ params, searchParams }: { params: Prom
     <div className="mx-auto max-w-6xl space-y-5">
       <Link href={`/isletme/rezervasyonlar/${id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand"><Icon name="ChevronLeft" className="size-4" />{r.title}</Link>
       <div>
-        <h1 className="font-display text-2xl font-semibold text-plum">Fotoğraf seçimi ve albüm onayı</h1>
-        <p className="text-sm text-muted">Fotoğrafları yükleyin, bağlantıyı müşterinize gönderin. Seçimi ve albüm onayı buraya düşer, iş adımları kendiliğinden işaretlenir.</p>
+        <h1 className="font-display text-2xl font-semibold text-plum">{design?.title ?? "Fotoğraf seçimi ve albüm onayı"}</h1>
+        <p className="text-sm text-muted">{design ? "Tasarımın görselini yükleyin, bağlantıyı müşterinize gönderin. Onayı veya değişiklik isteği buraya düşer, iş adımı kendiliğinden işaretlenir." : "Fotoğrafları yükleyin, bağlantıyı müşterinize gönderin. Seçimi ve albüm onayı buraya düşer, iş adımları kendiliğinden işaretlenir."}</p>
       </div>
       {!p ? (
-        <Card className="max-w-xl"><CardHeader title="Başlangıç" icon="Camera" />{settingsForm}</Card>
+        <Card className="max-w-xl"><CardHeader title="Başlangıç" icon={design ? "Heart" : "Camera"} />{settingsForm}</Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
-            <Card>
+            {!design && <Card>
               <CardHeader title={`Seçilecek fotoğraflar (${photos.length})`} icon="Image" />
               <div className="space-y-4 px-5 pb-5">
                 {p.submittedAt ? (
@@ -143,20 +147,20 @@ export default async function ProofPage({ params, searchParams }: { params: Prom
                   </>
                 )}
               </div>
-            </Card>
+            </Card>}
             <Card>
-              <CardHeader title={<>Albüm tasarımı {status && <Badge tone={status[1]}>{status[0]}</Badge>}</>} icon="FileText" />
+              <CardHeader title={<>{design ? "Tasarım" : "Albüm tasarımı"} {status && <Badge tone={status[1]}>{status[0]}</Badge>}</>} icon="FileText" />
               <div className="space-y-4 px-5 pb-5">
                 {p.albumNote && <p className="rounded-xl bg-powder-50 p-3 text-sm whitespace-pre-line"><span className="font-semibold">Müşterinin notu:</span> {p.albumNote}</p>}
-                {p.albumStatus === "changes" && <p className="text-sm text-muted">Değişen sayfaların eskisini silip yenisini yükleyin; müşteriden yeniden onay istenir.</p>}
-                <ProofUploader proofId={p.id} kind="album" room={PROOF_LIMITS.album - album.length} />
+                {p.albumStatus === "changes" && <p className="text-sm text-muted">Değişen {design ? "görsellerin" : "sayfaların"} eskisini silip yenisini yükleyin; müşteriden yeniden onay istenir.</p>}
+                <ProofUploader proofId={p.id} kind="album" label={design ? "Tasarım görsellerini yükle" : undefined} room={PROOF_LIMITS.album - album.length} />
                 {album.length > 0 ? (
                   <>
                     <Thumbs id={p.id} items={album} canDelete />
-                    <ClearAll id={p.id} kind="album" n={album.length} text="Albüm sayfaları silinir, geri alınamaz." />
+                    <ClearAll id={p.id} kind="album" n={album.length} text={design ? "Tasarım görselleri silinir, geri alınamaz." : "Albüm sayfaları silinir, geri alınamaz."} />
                   </>
                 ) : (
-                  <EmptyState compact icon="Image" title="Albüm sayfası yüklenmedi" text="Tasarım bitince sayfaları JPG olarak yükleyin. Sayfalar dosya adına göre sıralanır (01, 02, 03…)." />
+                  <EmptyState compact icon="Image" title={design ? "Tasarım yüklenmedi" : "Albüm sayfası yüklenmedi"} text={design ? "Tasarımın görüntüsünü JPG veya PNG olarak yükleyin. Birden çok seçenek varsa dosya adlarını 1, 2, 3 diye numaralandırın." : "Tasarım bitince sayfaları JPG olarak yükleyin. Sayfalar dosya adına göre sıralanır (01, 02, 03…)."} />
                 )}
               </div>
             </Card>
@@ -167,14 +171,14 @@ export default async function ProofPage({ params, searchParams }: { params: Prom
               <div className="space-y-3 px-5 pb-5 text-sm">
                 <p className="flex items-center gap-1 rounded-xl bg-ivory py-1 pr-1 pl-3"><span className="min-w-0 flex-1 truncate">{url}</span><CopyButton value={url} /></p>
                 {p.isActive && photos.length + album.length > 0 && (
-                  <a href={waLink(r.phone, `Merhaba, ${ctx.business.displayName} olarak ${album.length ? "albüm tasarımınızı" : "fotoğraflarınızı"} hazırladık. ${album.length ? "İnceleyip onaylamak" : `Albüm için en fazla ${p.maxPicks} fotoğraf seçmek`} için: ${url}`)} target="_blank" rel="noreferrer" className={buttonClass("primary", "sm", "w-full")}><Icon name="Send" className="size-4" />WhatsApp ile gönder</a>
+                  <a href={waLink(r.phone, `Merhaba, ${ctx.business.displayName} olarak ${design ? "tasarımınızı" : album.length ? "albüm tasarımınızı" : "fotoğraflarınızı"} hazırladık. ${album.length ? "İnceleyip onaylamak" : `Albüm için en fazla ${p.maxPicks} fotoğraf seçmek`} için: ${url}`)} target="_blank" rel="noreferrer" className={buttonClass("primary", "sm", "w-full")}><Icon name="Send" className="size-4" />WhatsApp ile gönder</a>
                 )}
                 <a href={url} target="_blank" rel="noreferrer" className={buttonClass("outline", "sm", "w-full")}><Icon name="Eye" className="size-4" />Müşterinin gördüğü sayfa</a>
                 <div className="flex flex-wrap gap-2">
                   <Op id={p.id} op={p.isActive ? "close" : "open"}>{p.isActive ? "Bağlantıyı kapat" : "Bağlantıyı aç"}</Op>
                   <Op id={p.id} op="renew">Yeni bağlantı üret</Op>
                 </div>
-                <p className="text-xs text-muted">Fotoğrafları yalnızca bu bağlantıya sahip olanlar görür, arama motorlarında çıkmaz. Yeni bağlantı üretince eskisi çalışmaz.</p>
+                <p className="text-xs text-muted">{design ? "Tasarımı" : "Fotoğrafları"} yalnızca bu bağlantıya sahip olanlar görür, arama motorlarında çıkmaz. Yeni bağlantı üretince eskisi çalışmaz.</p>
               </div>
             </Card>
             <Card><CardHeader title="Ayarlar" icon="Settings" />{settingsForm}</Card>

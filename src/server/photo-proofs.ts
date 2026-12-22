@@ -32,7 +32,7 @@ export const proofItems = (proofId: string) =>
 export async function proofByToken(token: string) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const [r] = await db
-    .select({ proof: s.photoProofs, title: s.reservations.title, business: s.businesses.displayName, status: s.businesses.status })
+    .select({ proof: s.photoProofs, title: s.reservations.title, business: s.businesses.displayName, status: s.businesses.status, primaryCategoryId: s.businesses.primaryCategoryId, settings: s.businesses.settings })
     .from(s.photoProofs)
     .innerJoin(s.reservations, eq(s.reservations.id, s.photoProofs.reservationId))
     .innerJoin(s.businesses, eq(s.businesses.id, s.photoProofs.businessId))
@@ -40,8 +40,8 @@ export async function proofByToken(token: string) {
   return r && r.proof.isActive && r.status !== "suspended" ? r : null;
 }
 
-/** İş takibindeki adımı çiftin yanıtına göre işaretler ya da geri açar. */
-export async function setStepFromProof(tx: Tx, p: { reservationId: string; businessId: string }, step: "secim" | "onay", done: boolean) {
+/** İş takibindeki adımı yapılan işleme göre (çiftin yanıtı, yükleme, dönüş) işaretler ya da geri açar. */
+export async function markStep(tx: Tx, p: { reservationId: string; businessId: string }, step: string, done: boolean) {
   const patch = done ? JSON.stringify({ [step]: todayISO() }) : "{}";
   await tx
     .insert(s.jobSheets)
@@ -64,7 +64,7 @@ export async function addProofItem(ctx: BusinessContext, fd: FormData): Promise<
   if (!(await rateLimit(`proof:${ctx.businessId}`, 2000, 3600))) return { error: "Kısa sürede çok fazla fotoğraf yüklendi. Bir saat sonra devam edin." };
   if (p.data.kind === "photo" && proof.submittedAt) return { error: "Müşteri seçimini gönderdi. Yeni fotoğraf eklemek için önce seçimi yeniden açın." };
   const [{ n }] = await db.select({ n: count() }).from(s.photoProofItems).where(and(eq(s.photoProofItems.proofId, proof.id), eq(s.photoProofItems.kind, p.data.kind)));
-  if (n >= PROOF_LIMITS[p.data.kind]) return { error: `Bir iş için en fazla ${PROOF_LIMITS[p.data.kind]} ${p.data.kind === "photo" ? "fotoğraf" : "albüm sayfası"} yüklenebilir.` };
+  if (n >= PROOF_LIMITS[p.data.kind]) return { error: `Bir iş için en fazla ${PROOF_LIMITS[p.data.kind]} ${p.data.kind === "photo" ? "fotoğraf" : "tasarım sayfası"} yüklenebilir.` };
   const [{ all }] = await db.select({ all: count() }).from(s.photoProofItems).innerJoin(s.photoProofs, eq(s.photoProofs.id, s.photoProofItems.proofId)).where(eq(s.photoProofs.businessId, ctx.businessId));
   if (all >= MAX_PER_BUSINESS) return { error: "Firmanızın fotoğraf alanı doldu. Teslim ettiğiniz işlerin fotoğraflarını silip yeniden deneyin." };
   const meta = { purpose: "proof_photo" as const, ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "private" as const, allow: ["image" as const] };
@@ -75,7 +75,7 @@ export async function addProofItem(ctx: BusinessContext, fd: FormData): Promise<
   if (p.data.kind === "album" && proof.albumStatus !== "waiting") {
     await db.transaction(async (tx) => {
       await tx.update(s.photoProofs).set({ albumStatus: "waiting", albumNote: null, albumDecidedAt: null }).where(eq(s.photoProofs.id, proof.id));
-      if (proof.albumStatus === "approved") await setStepFromProof(tx, proof, "onay", false);
+      if (proof.albumStatus === "approved") await markStep(tx, proof, "onay", false);
     });
   }
   return { id: row.id };
