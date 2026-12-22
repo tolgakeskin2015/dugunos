@@ -1,12 +1,12 @@
 /** Sosyal Medya Merkezi — sunucu ve istemcinin ortak kuralları. */
 
 export const SOCIAL_PLATFORMS = {
-  instagram: { label: "Instagram", icon: "Camera", auto: true, provider: "meta", captionMax: 2200, kinds: ["image", "carousel", "video"], openUrl: "https://www.instagram.com/" },
-  facebook: { label: "Facebook", icon: "Users", auto: true, provider: "meta", captionMax: 5000, kinds: ["image", "carousel", "video"], openUrl: "https://www.facebook.com/" },
-  youtube: { label: "YouTube", icon: "Video", auto: true, provider: "google", captionMax: 5000, kinds: ["video"], openUrl: "https://studio.youtube.com/" },
-  tiktok: { label: "TikTok", icon: "Music", auto: false, provider: null, captionMax: 2200, kinds: ["image", "carousel", "video"], openUrl: "https://www.tiktok.com/upload" },
-  x: { label: "X", icon: "MessageSquare", auto: false, provider: null, captionMax: 280, kinds: ["image", "carousel", "video"], openUrl: "https://x.com/compose/post" },
-} as const satisfies Record<string, { label: string; icon: string; auto: boolean; provider: "meta" | "google" | null; captionMax: number; kinds: readonly SocialKind[]; openUrl: string }>;
+  instagram: { label: "Instagram", icon: "Camera", captionMax: 2200, kinds: ["image", "carousel", "video"], openUrl: "https://www.instagram.com/" },
+  facebook: { label: "Facebook", icon: "Users", captionMax: 5000, kinds: ["image", "carousel", "video"], openUrl: "https://www.facebook.com/" },
+  youtube: { label: "YouTube", icon: "Video", captionMax: 5000, kinds: ["video"], openUrl: "https://studio.youtube.com/" },
+  tiktok: { label: "TikTok", icon: "Music", captionMax: 2200, kinds: ["image", "carousel", "video"], openUrl: "https://www.tiktok.com/upload" },
+  x: { label: "X", icon: "MessageSquare", captionMax: 280, kinds: ["image", "carousel", "video"], openUrl: "https://x.com/compose/post" },
+} as const satisfies Record<string, { label: string; icon: string; captionMax: number; kinds: readonly SocialKind[]; openUrl: string }>;
 
 export type SocialKind = "image" | "carousel" | "video";
 export type SocialPlatform = "instagram" | "facebook" | "youtube" | "tiktok" | "x";

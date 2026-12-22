@@ -8,6 +8,7 @@ import { env } from "@/lib/env";
 import { SOCIAL_PLATFORMS, SOCIAL_SETTINGS_KEY, captionFor, captionProblems, mediaSrc, nextFreeSlot, parseSocialSettings, type SocialMedia, type SocialPlatform } from "@/lib/social";
 import { notify } from "@/server/notify";
 import { presignRead } from "@/server/storage";
+import { X_MAX_IMAGES, bufferAssetsReady, bufferCheck, bufferMetrics, bufferPrepare, bufferPublish, bufferResult, viaBuffer } from "./buffer";
 import { fbMetrics, fbPrepare, fbPublish, igContainerStatus, igMetrics, igPrepare, igPublish, metaCheck } from "./meta";
 import { type AccountToken, ApiError, type PublishInput, type StepResult } from "./types";
 import { googleAccess, ytMetrics, ytPrepare, ytUpload } from "./youtube";
@@ -44,8 +45,8 @@ export async function getAccounts() {
   return db.select({ platform: s.socialAccounts.platform, displayName: s.socialAccounts.displayName, externalId: s.socialAccounts.externalId, profileUrl: s.socialAccounts.profileUrl, status: s.socialAccounts.status, lastError: s.socialAccounts.lastError, connectedAt: s.socialAccounts.connectedAt }).from(s.socialAccounts);
 }
 
-export async function saveAccount(a: { platform: SocialPlatform; displayName: string; externalId: string; profileUrl: string | null; token: string; refreshToken?: string; userId: string }) {
-  const values = { displayName: a.displayName.slice(0, 200), externalId: a.externalId, profileUrl: a.profileUrl, tokenEnc: encrypt(JSON.stringify({ token: a.token, refreshToken: a.refreshToken })), status: "connected", lastError: null, connectedBy: a.userId };
+export async function saveAccount(a: { platform: SocialPlatform; displayName: string; externalId: string; profileUrl: string | null; token: string; refreshToken?: string; orgId?: string; userId: string }) {
+  const values = { displayName: a.displayName.slice(0, 200), externalId: a.externalId, profileUrl: a.profileUrl, tokenEnc: encrypt(JSON.stringify({ token: a.token, refreshToken: a.refreshToken, orgId: a.orgId })), status: "connected", lastError: null, connectedBy: a.userId };
   await db.insert(s.socialAccounts).values({ platform: a.platform, ...values }).onConflictDoUpdate({ target: s.socialAccounts.platform, set: { ...values, connectedAt: new Date() } });
   // Hesap bağlanmadan önce onaylanmış, saati gelmemiş gönderiler artık otomatik paylaşılır
   const upcoming = db.select({ id: s.socialPosts.id }).from(s.socialPosts).where(and(eq(s.socialPosts.status, "approved"), gt(s.socialPosts.scheduledAt, new Date())));
@@ -55,7 +56,12 @@ export async function saveAccount(a: { platform: SocialPlatform; displayName: st
 async function loadToken(platform: SocialPlatform): Promise<AccountToken | null> {
   const [row] = await db.select().from(s.socialAccounts).where(eq(s.socialAccounts.platform, platform)).limit(1);
   if (!row) return null;
-  const t = JSON.parse(decrypt(row.tokenEnc)) as { token: string; refreshToken?: string };
+  const t = JSON.parse(decrypt(row.tokenEnc)) as { token: string; refreshToken?: string; orgId?: string };
+  if (viaBuffer(row.externalId)) {
+    // Buffer anahtarı tek yerde durur; yenilenince bütün hesaplar yeni anahtarı kullanır
+    const [app] = await db.select().from(s.socialApps).where(eq(s.socialApps.provider, "buffer")).limit(1);
+    return app ? { externalId: row.externalId, token: decrypt(app.secretEnc), orgId: t.orgId } : null;
+  }
   if (platform !== "youtube") return { externalId: row.externalId, ...t };
   const [app] = await db.select().from(s.socialApps).where(eq(s.socialApps.provider, "google")).limit(1);
   if (!app || !t.refreshToken) return null;
@@ -78,8 +84,8 @@ export async function takenSlots(): Promise<Date[]> {
 }
 
 /**
- * Gönderiyi onaylar: her platform için bir paylaşım satırı açılır. Otomatik paylaşılamayan ya da hesabı bağlı
- * olmayan platformlar "elle" olur ve zamanı gelince hatırlatılır. Daha önce paylaşılmış platformlara dokunulmaz.
+ * Gönderiyi onaylar: her platform için bir paylaşım satırı açılır. Hesabı bağlı olmayan
+ * platformlar "elle" olur ve zamanı gelince hatırlatılır. Daha önce paylaşılmış platformlara dokunulmaz.
  */
 export async function approvePost(postId: string, scheduledAt: Date, userId: string | null): Promise<{ ok: true; manual: SocialPlatform[] } | { ok: false; message: string }> {
   const [post] = await db.select().from(s.socialPosts).where(eq(s.socialPosts.id, postId)).limit(1);
@@ -88,7 +94,7 @@ export async function approvePost(postId: string, scheduledAt: Date, userId: str
   const problem = Object.values(captionProblems(post.captions, post.platforms))[0];
   if (problem) return { ok: false, message: problem };
   const connected = new Set((await getAccounts()).filter((a) => a.status === "connected").map((a) => a.platform));
-  const manual = post.platforms.filter((p) => !SOCIAL_PLATFORMS[p].auto || !connected.has(p));
+  const manual = post.platforms.filter((p) => !connected.has(p));
   return db.transaction(async (tx) => {
     // Aynı gönderi için eşzamanlı onay/paylaşım sıraya girer
     await tx.select({ id: s.socialPosts.id }).from(s.socialPosts).where(eq(s.socialPosts.id, postId)).for("update");
@@ -154,6 +160,14 @@ async function responsible(approvedBy: string | null): Promise<string | null> {
   return a?.by ?? null;
 }
 
+/** Yarım kalan Buffer işinin izi: "asset" dosyaları aktarılıyor, "post" gönderi Buffer'a verildi ve sonucu bekleniyor. */
+const BUFFER_WAIT_MS = 2 * 3600_000;
+const trace = (step: "asset" | "post", id: string) => `${step}|${id}|${Date.now()}`;
+function readTrace(v: string | null) {
+  const [step, id, at] = v?.split("|") ?? [];
+  return (step === "asset" || step === "post") && id && at ? { step, id, late: Date.now() - Number(at) > BUFFER_WAIT_MS } : null;
+}
+
 const setPub = (id: string, v: Partial<Pub>) => db.update(s.socialPublications).set(v).where(eq(s.socialPublications.id, id));
 
 /**
@@ -164,6 +178,8 @@ const setPub = (id: string, v: Partial<Pub>) => db.update(s.socialPublications).
 async function runPublication(pub: Pub, post: Post, pollMs: number) {
   const { platform } = pub;
   let sending = false;
+  /** Buffer gönderiyi aldıktan sonra hiçbir hata yeni bir gönderi açmaz; yalnızca sonuç yeniden sorulur. */
+  let handedOver = readTrace(pub.containerId)?.step === "post";
   const beginSend = async () => {
     await setPub(pub.id, { status: "sending" });
     sending = true;
@@ -174,7 +190,47 @@ async function runPublication(pub: Pub, post: Post, pollMs: number) {
     const input = await toInput(post, platform);
     let result: StepResult;
     let note: string | null = null;
-    if (platform === "instagram") {
+    if (viaBuffer(account.externalId)) {
+      const wait = () => setPub(pub.id, { status: "processing", nextTryAt: new Date(Date.now() + 60_000), attempts: pub.attempts });
+      const t = readTrace(pub.containerId);
+      let postId = t?.step === "post" ? t.id : null;
+      if (!postId) {
+        let assets = t?.step === "asset" ? [t.id] : null;
+        if (!assets) {
+          assets = await bufferPrepare(account, platform, input);
+          // Tek dosya (video) uzun sürebilir: kimliği saklanır, sonraki turda yeniden aktarılmaz
+          if (assets.length === 1) await setPub(pub.id, { status: "processing", containerId: trace("asset", assets[0]) });
+        }
+        let ready = await bufferAssetsReady(account, assets);
+        for (let i = 0; i < 4 && !ready; i++) {
+          await sleep(pollMs);
+          ready = await bufferAssetsReady(account, assets);
+        }
+        if (!ready) {
+          if (t?.late) throw new ApiError("Buffer dosyayı zamanında işleyemedi.", { rejected: true });
+          return void (await wait());
+        }
+        await beginSend();
+        postId = await bufferPublish(account, platform, input, assets);
+        handedOver = true;
+        await setPub(pub.id, { status: "processing", containerId: trace("post", postId) });
+      }
+      let r = await bufferResult(account, postId);
+      for (let i = 0; i < 4 && r.state === "bekliyor"; i++) {
+        await sleep(pollMs);
+        r = await bufferResult(account, postId);
+      }
+      if (r.state === "bekliyor") {
+        if (t?.step === "post" && t.late) throw new ApiError(UNKNOWN_RESULT);
+        return void (await wait());
+      }
+      if (r.state === "hata") {
+        handedOver = false;
+        throw new ApiError(r.message, { rejected: true });
+      }
+      result = { externalId: postId, permalink: r.permalink };
+      if (platform === "x" && input.media.length > X_MAX_IMAGES) note = `X en fazla ${X_MAX_IMAGES} görsel kabul eder; ilk ${X_MAX_IMAGES} görsel paylaşıldı.`;
+    } else if (platform === "instagram") {
       let container = pub.containerId;
       if (!container) {
         container = await igPrepare(account, input);
@@ -212,7 +268,11 @@ async function runPublication(pub: Pub, post: Post, pollMs: number) {
     if (!(e instanceof ApiError)) console.error("[sosyal] paylaşım hatası", platform, e instanceof Error ? e.message : e);
     if (err.opts.auth) await markAccountError(platform, err.message);
     // Yayınla çağrısı açıkça reddedilmediyse sonuç belirsizdir
-    const unknown = sending && !err.opts.rejected;
+    const unknown = handedOver || (sending && !err.opts.rejected);
+    if (handedOver && err.opts.transient) {
+      const [now] = await db.select({ c: s.socialPublications.containerId }).from(s.socialPublications).where(eq(s.socialPublications.id, pub.id));
+      if (!readTrace(now?.c ?? null)?.late) return void (await setPub(pub.id, { status: "processing", nextTryAt: new Date(Date.now() + 5 * 60_000), attempts: pub.attempts }));
+    }
     if (!unknown && err.opts.transient && pub.attempts + 1 < MAX_ATTEMPTS) {
       await setPub(pub.id, { status: "planned", error: err.message, nextTryAt: new Date(Date.now() + 5 * 60_000 * 2 ** pub.attempts) });
       return;
@@ -284,7 +344,7 @@ async function refreshMetrics(now: Date) {
   const rows = await db
     .select()
     .from(s.socialPublications)
-    .where(and(eq(s.socialPublications.status, "published"), isNotNull(s.socialPublications.externalId), inArray(s.socialPublications.platform, ["instagram", "facebook", "youtube"]), sql`${s.socialPublications.publishedAt} > now() - interval '30 days'`, or(isNull(s.socialPublications.metricsAt), lt(s.socialPublications.metricsAt, new Date(now.getTime() - 20 * 3600_000)))))
+    .where(and(eq(s.socialPublications.status, "published"), isNotNull(s.socialPublications.externalId), sql`${s.socialPublications.publishedAt} > now() - interval '30 days'`, or(isNull(s.socialPublications.metricsAt), lt(s.socialPublications.metricsAt, new Date(now.getTime() - 20 * 3600_000)))))
     .orderBy(asc(s.socialPublications.metricsAt))
     .limit(6);
   const tokens = new Map<SocialPlatform, AccountToken | null>();
@@ -293,7 +353,7 @@ async function refreshMetrics(now: Date) {
       if (!tokens.has(r.platform)) tokens.set(r.platform, await loadToken(r.platform).catch(() => null));
       const a = tokens.get(r.platform);
       if (!a) continue;
-      const m = r.platform === "instagram" ? await igMetrics(a, r.externalId!) : r.platform === "facebook" ? await fbMetrics(a, r.externalId!) : await ytMetrics(a, r.externalId!);
+      const m = viaBuffer(a.externalId) ? await bufferMetrics(a, r.externalId!) : r.platform === "instagram" ? await igMetrics(a, r.externalId!) : r.platform === "facebook" ? await fbMetrics(a, r.externalId!) : await ytMetrics(a, r.externalId!);
       await setPub(r.id, { metrics: m, metricsAt: now });
     } catch {
       await setPub(r.id, { metricsAt: now });
@@ -306,7 +366,8 @@ export async function checkAccount(platform: SocialPlatform): Promise<{ ok: bool
   try {
     const a = await loadToken(platform);
     if (!a) return { ok: false, message: "Hesap bağlı değil." };
-    if (platform !== "youtube") await metaCheck(a);
+    if (viaBuffer(a.externalId)) await bufferCheck(a);
+    else if (platform !== "youtube") await metaCheck(a);
     await db.update(s.socialAccounts).set({ status: "connected", lastError: null }).where(eq(s.socialAccounts.platform, platform));
     return { ok: true, message: "Bağlantı çalışıyor." };
   } catch (e) {

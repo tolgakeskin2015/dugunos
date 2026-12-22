@@ -10,6 +10,8 @@ import { decrypt, encrypt } from "@/lib/crypto";
 import { PLATFORM_KEYS, SOCIAL_PLATFORMS, SOCIAL_SETTINGS_KEY, captionProblems, isPlatform, nextFreeSlot, trLocalToDate, type SocialCaptions, type SocialMedia, type SocialPlatform } from "@/lib/social";
 import { AuthzError, assertAdmin } from "@/server/authz";
 import { approvePost, checkAccount, getSocialSettings, publishDue, saveAccount, takenSlots } from "@/server/social";
+import { ApiError } from "@/server/social/types";
+import { BUFFER_PREFIX, type BufferChannel, bufferChannels, viaBuffer } from "@/server/social/buffer";
 import type { MetaPage } from "@/server/social/meta";
 import { MAX_SOCIAL_VIDEO_BYTES, UploadError, deleteStored, directUploadsEnabled, presignStagingUpload, readStored, signUploadTicket, storeSocialMedia, verifyUploadTicket } from "@/server/storage";
 
@@ -323,9 +325,66 @@ export async function chooseMetaPage(_: ActionState, fd: FormData): Promise<Acti
   }
 }
 
+// ───────────── Buffer ─────────────
+
+/** Buffer anahtarını denetleyip kaydeder ya da kayıtlı anahtarla hesap listesini yeniler. */
+export async function saveBufferKey(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin(PERM);
+    const typed = z.string().trim().max(2000).catch("").parse(fd.get("secret") ?? "");
+    const [app] = await db.select().from(s.socialApps).where(eq(s.socialApps.provider, "buffer")).limit(1);
+    if (!typed && !app) return { fieldErrors: { secret: "Buffer anahtarını yapıştırın." } };
+    if (typed && !/^[\x21-\x7e]{10,}$/.test(typed)) return { fieldErrors: { secret: "Anahtar eksik ya da hatalı kopyalanmış." } };
+    const key = typed || decrypt(app.secretEnc);
+    let channels: BufferChannel[];
+    try {
+      channels = await bufferChannels(key);
+    } catch (e) {
+      if (e instanceof ApiError) return { error: e.opts.auth ? "Buffer bu anahtarı kabul etmedi. Yeni bir anahtar oluşturup yapıştırın." : `Buffer yanıtı: ${e.message}` };
+      throw e;
+    }
+    const values = { clientId: "api-key", secretEnc: typed ? encrypt(typed) : app.secretEnc, pendingEnc: encrypt(JSON.stringify(channels)), updatedBy: viewer.id };
+    await db.insert(s.socialApps).values({ provider: "buffer", ...values }).onConflictDoUpdate({ target: s.socialApps.provider, set: { ...values, updatedAt: new Date() } });
+    if (typed) await audit({ actorUserId: viewer.id, action: "social.app_saved", entityType: "social_app", entityId: null, sensitive: true, metadata: { provider: "buffer" } });
+    refresh();
+    return channels.length ? { ok: true, message: `${channels.length} hesap bulundu. DüğünOS'a ait olanları seçin.` } : { error: "Anahtar kaydedildi ama Buffer'da bağlı hesap bulunamadı. Önce Buffer'da hesabı bağlayın, sonra listeyi yenileyin." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Buffer'da başka işletmelerin hesapları da olabilir: hangisinin DüğünOS olduğunu her zaman yönetici seçer. */
+export async function chooseBufferChannel(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin(PERM);
+    const [app] = await db.select().from(s.socialApps).where(eq(s.socialApps.provider, "buffer")).limit(1);
+    const list = app?.pendingEnc ? (JSON.parse(decrypt(app.pendingEnc)) as BufferChannel[]) : [];
+    const c = list.find((x) => x.id === fd.get("channelId"));
+    if (!c) return { error: "Hesap bulunamadı. Listeyi yenileyin." };
+    if (c.problem) return { error: c.problem };
+    await saveAccount({ platform: c.platform, displayName: c.name, externalId: `${BUFFER_PREFIX}${c.id}`, profileUrl: c.url, token: "", orgId: c.orgId, userId: viewer.id });
+    await audit({ actorUserId: viewer.id, action: "social.connected", entityType: "social_account", entityId: null, sensitive: true, metadata: { platform: c.platform, name: c.name, via: "buffer" } });
+    refresh();
+    return { ok: true, message: `${SOCIAL_PLATFORMS[c.platform].label} hesabı ${c.name} bağlandı.` };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Kayıtlı Buffer anahtarını ve onunla bağlı bütün hesapları kaldırır. */
+export async function removeBuffer() {
+  const { viewer } = await assertAdmin(PERM);
+  const rows = await db.select({ platform: s.socialAccounts.platform, externalId: s.socialAccounts.externalId }).from(s.socialAccounts);
+  const mine = rows.filter((r) => viaBuffer(r.externalId)).map((r) => r.platform);
+  if (mine.length) await db.delete(s.socialAccounts).where(inArray(s.socialAccounts.platform, mine));
+  await db.delete(s.socialApps).where(eq(s.socialApps.provider, "buffer"));
+  await audit({ actorUserId: viewer.id, action: "social.disconnected", entityType: "social_app", entityId: null, sensitive: true, metadata: { provider: "buffer", platforms: mine } });
+  revalidatePath(ROOT, "layout");
+}
+
 export async function disconnectSocialAccount(fd: FormData) {
   const { viewer } = await assertAdmin(PERM);
-  const platform = z.enum(["instagram", "facebook", "youtube"]).parse(fd.get("platform"));
+  const platform = z.enum(PLATFORM_KEYS).parse(fd.get("platform"));
   await db.delete(s.socialAccounts).where(eq(s.socialAccounts.platform, platform));
   await audit({ actorUserId: viewer.id, action: "social.disconnected", entityType: "social_account", entityId: null, sensitive: true, metadata: { platform } });
   revalidatePath(ROOT, "layout");
@@ -334,7 +393,7 @@ export async function disconnectSocialAccount(fd: FormData) {
 export async function testSocialAccount(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     await assertAdmin(PERM);
-    const r = await checkAccount(z.enum(["instagram", "facebook", "youtube"]).parse(fd.get("platform")));
+    const r = await checkAccount(z.enum(PLATFORM_KEYS).parse(fd.get("platform")));
     refresh();
     return r.ok ? { ok: true, message: r.message } : { error: r.message };
   } catch (e) {
