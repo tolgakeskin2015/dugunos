@@ -23,7 +23,7 @@ const worker = {
     if (!cache) return next.fetch(req, env, ctx);
     const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
     if (media) return media;
-    return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
+    return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx), Date.now(), (env as { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id);
   },
 
   /** Zamanlanmış görev (wrangler.jsonc → triggers.crons): Sosyal Medya Merkezi'nin paylaşım sırası. */

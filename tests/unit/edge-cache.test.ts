@@ -31,6 +31,16 @@ describe("kenar önbelleği", () => {
     expect(isCacheable(new Request("https://dugunos.com/", { method: "POST", body: "x" }))).toBe(false);
   });
 
+  it("yeni yayında eski yayının sayfasını göstermez", async () => {
+    const cache = memCache();
+    const c = ctx();
+    const req = () => new Request("https://dugunos.com/rehber");
+    await withEdgeCache(req(), c, cache, async () => html("eski"), 1000, "v1");
+    await c.flush();
+    expect(await (await withEdgeCache(req(), ctx(), cache, async () => html("yeni"), 2000, "v1")).text()).toBe("eski");
+    expect(await (await withEdgeCache(req(), ctx(), cache, async () => html("yeni"), 2000, "v2")).text()).toBe("yeni");
+  });
+
   it("ilk istekte üretir, sonra önbellekten verir, süre dolunca eskisini verip arka planda yeniler", async () => {
     const cache = memCache();
     let n = 0;

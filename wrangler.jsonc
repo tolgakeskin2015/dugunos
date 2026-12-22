@@ -10,6 +10,8 @@
   },
   // Sosyal Medya Merkezi: zamanı gelen paylaşımlar (cloudflare/worker.ts → scheduled)
   "triggers": { "crons": ["*/5 * * * *"] },
+  // Yayın sürümü: kenar önbelleği eski yayının sayfalarını yeni yayında göstermesin (cloudflare/edge-cache.ts)
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true },
   // Gizli olmayan ayarlar. Gizli olanlar (DATABASE_URL, DATA_ENCRYPTION_KEY, S3_*, RESEND_API_KEY)
   // Cloudflare panelinden "Secret" olarak girilir: Workers → dugunos → Settings → Variables and Secrets.

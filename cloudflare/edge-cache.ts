@@ -57,10 +57,13 @@ async function sha256(s: string): Promise<string> {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Önbellek anahtarı: tam adres + RSC başlıkları (Cache API yalnızca GET Request anahtarı kabul eder). */
-export async function cacheKey(req: Request): Promise<Request> {
+/**
+ * Önbellek anahtarı: yayın sürümü + tam adres + RSC başlıkları (Cache API yalnızca GET Request anahtarı kabul eder).
+ * Sürüm şarttır: eski yayının HTML'i, yeni yayında artık bulunmayan CSS/JS dosyalarını çağırır ve sayfa biçimsiz görünür.
+ */
+export async function cacheKey(req: Request, version = ""): Promise<Request> {
   const url = new URL(req.url);
-  const parts = VARY_HEADERS.map((h) => `${h}=${req.headers.get(h) ?? ""}`).join("&");
+  const parts = VARY_HEADERS.map((h) => `${h}=${req.headers.get(h) ?? ""}`).join("&") + `&v=${version}`;
   url.searchParams.set("__dos_v", (await sha256(parts)).slice(0, 24));
   return new Request(url.toString(), { method: "GET" });
 }
@@ -97,9 +100,9 @@ function forClient(res: Response, state: "HIT" | "STALE" | "MISS"): Response {
 export type EdgeCache = { match(key: Request): Promise<Response | undefined>; put(key: Request, res: Response): Promise<void> };
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
-export async function withEdgeCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, now = Date.now()): Promise<Response> {
+export async function withEdgeCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, now = Date.now(), version = ""): Promise<Response> {
   if (!isCacheable(req)) return origin(req);
-  const key = await cacheKey(req);
+  const key = await cacheKey(req, version);
 
   const refresh = async (): Promise<Response> => {
     const res = await origin(req);
