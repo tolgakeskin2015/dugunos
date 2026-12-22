@@ -81,6 +81,7 @@ export const ADMIN_NAV: (NavItem & { perm: string })[] = [
   { href: "/yonetim/yorumlar", label: "Yorum Denetimi", icon: "Star", perm: "admin.reviews.moderate", badgeKey: "reviews", group: "Denetim & Destek" },
   { href: "/yonetim/gercek-dugunler", label: "Gerçek Düğün Denetimi", icon: "Camera", perm: "admin.content.manage", group: "Denetim & Destek" },
   { href: "/yonetim/moduller", label: "Pazaryeri Denetimi", icon: "Gavel", perm: "admin.dashboard", group: "Denetim & Destek" },
+  { href: "/yonetim/sosyal-medya", label: "Sosyal Medya Merkezi", icon: "Share2", perm: "admin.social.manage", badgeKey: "social", group: "İçerik & SEO" },
   { href: "/yonetim/ana-sayfa", label: "Ana Sayfa Yönetimi", icon: "Layers", perm: "admin.content.manage", group: "İçerik & SEO" },
   { href: "/yonetim/icerik", label: "İçerik ve SEO", icon: "ScrollText", perm: "admin.content.manage", group: "İçerik & SEO" },
   { href: "/yonetim/kategoriler", label: "Kategori Yönetimi", icon: "Tags", perm: "admin.categories.manage", group: "İçerik & SEO" },

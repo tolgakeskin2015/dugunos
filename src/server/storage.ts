@@ -16,7 +16,7 @@ const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] 
   { mime: "application/pdf", ext: "pdf", test: (b) => b.subarray(0, 5).toString() === "%PDF-" },
 ];
 
-export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document" | "real_wedding" | "guest_photo" | "package_photo" | "model_photo" | "site_photo" | "card_photo";
+export type UploadPurpose = "logo" | "gallery" | "license" | "avatar" | "try_on" | "room_photo" | "document" | "real_wedding" | "guest_photo" | "package_photo" | "model_photo" | "site_photo" | "card_photo" | "social";
 
 /**
  * Dosya yükleme güvenliği: boyut sınırı, içerik imzasına (magic bytes) göre tür doğrulaması,
@@ -167,4 +167,35 @@ export async function collectFormFiles(fd: FormData, name: string) {
     files.push(new File([new Uint8Array(buf)], t.name));
   }
   return { files, cleanup: () => Promise.all(staged.map((k) => deleteStored(k).catch(() => {}))) };
+}
+
+// ───────────── Sosyal medya görsel ve videoları ─────────────
+
+/** Supabase'in varsayılan dosya sınırı 50 MB'dir; stüdyonun ürettiği videolar 10–20 MB civarındadır. */
+export const MAX_SOCIAL_VIDEO_BYTES = 45 * 1024 * 1024;
+const isMp4 = (b: Buffer) => b.subarray(4, 8).toString() === "ftyp";
+
+/** Dosyayı kısa süreliğine herkesin indirebileceği imzalı adres (platformlar medyayı bu adresten alır). */
+export async function presignRead(key: string, seconds = 2 * 3600): Promise<string | null> {
+  if (env.STORAGE_DRIVER !== "s3") return null;
+  const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+  const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
+  return getSignedUrl(await s3Client(), new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }), { expiresIn: seconds });
+}
+
+/** Yönetim panelinden sosyal medya için yüklenen JPEG görsel ya da MP4 video. Yetki kontrolü çağırandadır. */
+export async function storeSocialMedia(file: File, ownerUserId: string) {
+  const buf = Buffer.from(await file.arrayBuffer());
+  const image = SIGNATURES[0].test(buf);
+  if (!image && !isMp4(buf)) throw new UploadError("Yalnızca JPEG görsel ya da MP4 video yüklenebilir.");
+  if (buf.length > (image ? 8 * 1024 * 1024 : MAX_SOCIAL_VIDEO_BYTES)) throw new UploadError(image ? "Görsel 8 MB'den büyük olamaz." : "Video 45 MB'den büyük olamaz.");
+  const now = new Date();
+  const mime = image ? "image/jpeg" : "video/mp4";
+  const key = `public/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}.${image ? "jpg" : "mp4"}`;
+  await putObject(key, buf, mime);
+  const [row] = await db
+    .insert(mediaAssets)
+    .values({ ownerUserId, accessLevel: "public", purpose: "social", storageKey: key, mimeType: mime, sizeBytes: buf.length, sha256: sha256(buf), originalName: file.name.slice(0, 255) })
+    .returning();
+  return row;
 }

@@ -27,6 +27,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.93.0",
+    "mediabunny": "^1.66.8",
     "next": "16.5.2",
     "nodemailer": "^10.6.7",
     "postgres": "^4.3.0",

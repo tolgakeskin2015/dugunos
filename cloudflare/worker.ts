@@ -6,6 +6,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import handler from "../.open-next/worker.js";
+import { signedCronRequest } from "./cron";
 import { canonicalHostRedirect, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
@@ -23,6 +24,16 @@ const worker = {
     const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
     if (media) return media;
     return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
+  },
+
+  /** Zamanlanmış görev (wrangler.jsonc → triggers.crons): Sosyal Medya Merkezi'nin paylaşım sırası. */
+  async scheduled(_event: unknown, env: { DATA_ENCRYPTION_KEY?: string; APP_URL?: string }, ctx: Ctx): Promise<void> {
+    if (!env.DATA_ENCRYPTION_KEY) return;
+    const req = await signedCronRequest(env.APP_URL ?? "https://dugunos.com", env.DATA_ENCRYPTION_KEY);
+    const res = await (handler as NextHandler).fetch(req, env, ctx);
+    const body = await res.text();
+    if (!res.ok) console.error(`[sosyal-cron] ${res.status}`);
+    else if (!/^\{"added":0,"planned":0,"published":0,"reminded":0\}$/.test(body)) console.log(`[sosyal-cron] ${body}`);
   },
 };
 
