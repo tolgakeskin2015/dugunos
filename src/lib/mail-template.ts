@@ -22,6 +22,21 @@ export function brandedMailHtml(text: string, subject: string, appUrl: string) {
 </table></td></tr></table></body></html>`;
 }
 
+const linkify = (s: string, color: string) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" style="color:${color}">${u}</a>`).replace(/\n/g, "<br>");
+
+/** Panelden elle yazılan kurumsal yazışma: sade gövde, altında logolu imza ve (yanıtsa) önceki ileti. */
+export function correspondenceHtml(o: { text: string; signature: string; quote?: string; appUrl: string }) {
+  const c = BRAND.colors;
+  const base = o.appUrl.replace(/\/$/, "");
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:16px;background:#fff;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:${c.ink}">
+<div style="max-width:680px">${linkify(o.text, c.pink)}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;border-top:1px solid ${c.line};padding-top:16px"><tr><td style="padding-top:16px;font-size:14px;line-height:1.5;color:${c.ink}">
+${o.signature ? `<div style="margin-bottom:10px">${linkify(o.signature, c.pink)}</div>` : ""}<a href="${base}/"><img src="${base}/brand/logo-primary.png" width="125" height="30" alt="${BRAND.name}" style="display:block;border:0;height:30px;width:auto"></a>
+<div style="margin-top:6px;font-size:12px;color:${c.muted}"><a href="${base}/" style="color:${c.muted};text-decoration:none">${BRAND.domain}</a></div></td></tr></table>
+${o.quote ? `<blockquote style="margin:24px 0 0;padding-left:12px;border-left:3px solid ${c.powder};color:${c.muted};font-size:14px">${linkify(o.quote.replace(/^> ?/gm, ""), c.muted)}</blockquote>` : ""}</div></body></html>`;
+}
+
 /**
  * Firma davet e-postası: üstte görsel davetiye (tıklanınca kişiye özel sayfa), altında metin,
  * buton ve abonelikten çıkış bağlantısı (KVKK / ticari ileti). Görsel yüklenince "açıldı" sayılır.

@@ -11,3 +11,4 @@ export * from "./couple-tools";
 export * from "./venue";
 export * from "./growth";
 export * from "./social";
+export * from "./mail";

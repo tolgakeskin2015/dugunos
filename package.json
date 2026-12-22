@@ -30,6 +30,7 @@
     "mediabunny": "^1.66.8",
     "next": "16.5.2",
     "nodemailer": "^10.6.7",
+    "postal-mime": "^4.3.0",
     "postgres": "^4.3.0",
     "qrcode": "^1.5.4",
     "react": "19.3.1",

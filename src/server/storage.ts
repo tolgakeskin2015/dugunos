@@ -199,3 +199,13 @@ export async function storeSocialMedia(file: File, ownerUserId: string) {
     .returning();
   return row;
 }
+
+// ───────────── E-posta ekleri ─────────────
+
+/** E-posta ekini özel alana yazar; tür kısıtı yoktur, bu yüzden dosya yalnızca indirme olarak sunulur (api/v1/eposta/ek). */
+export async function storeMailFile(buf: Buffer) {
+  const now = new Date();
+  const key = `private/eposta/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}`;
+  await putObject(key, buf, "application/octet-stream");
+  return key;
+}
