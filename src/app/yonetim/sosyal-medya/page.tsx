@@ -4,7 +4,7 @@ import { PlatformDots, PlatformIcon } from "@/components/social/platform";
 import { PostCard, Thumb, whenLabel } from "@/components/social/post-card";
 import { Stat } from "@/components/panel/module-tabs";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PLATFORM_KEYS, SOCIAL_PLATFORMS, VIEW_LABELS } from "@/lib/social";
@@ -76,12 +76,11 @@ export default async function SocialHome() {
             <ul className="divide-y divide-line px-5 pb-3">
               {PLATFORM_KEYS.map((p) => {
                 const a = accounts.find((x) => x.platform === p);
-                const auto = SOCIAL_PLATFORMS[p].auto;
                 return (
                   <li key={p} className="flex items-center gap-3 py-2.5 text-sm">
                     <PlatformIcon platform={p} className="size-5 text-plum" />
                     <span className="min-w-0 flex-1"><span className="font-semibold">{SOCIAL_PLATFORMS[p].label}</span>{a && <span className="block truncate text-xs text-muted">{a.displayName}</span>}</span>
-                    {!auto ? <Badge tone="neutral">Elle</Badge> : a ? <Badge tone={a.status === "connected" ? "success" : "danger"}>{a.status === "connected" ? "Bağlı" : "Yeniden bağla"}</Badge> : <Badge tone="warning">Bağlı değil</Badge>}
+                    {a ? <Badge tone={a.status === "connected" ? "success" : "danger"}>{a.status === "connected" ? "Bağlı" : "Yeniden bağla"}</Badge> : <Link href={`/yonetim/sosyal-medya/hesaplar?bagla=${p}#baglan`} className={buttonClass("soft", "sm")}>Bağlan</Link>}
                   </li>
                 );
               })}

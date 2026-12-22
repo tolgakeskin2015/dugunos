@@ -25,7 +25,6 @@ export function CaptionFields({ kind, title, captions, platforms, locked = [] }:
               <label key={p} className={cn("flex cursor-pointer items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm font-semibold has-[:checked]:border-brand has-[:checked]:bg-powder-50 has-[:checked]:text-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/30", isLocked && "opacity-60")}>
                 <input type="checkbox" name="platforms" value={p} checked={picked.includes(p)} disabled={isLocked} onChange={(e) => setPicked(e.target.checked ? [...picked, p] : picked.filter((x) => x !== p))} className="sr-only" />
                 <PlatformIcon platform={p} /> {SOCIAL_PLATFORMS[p].label}
-                {!SOCIAL_PLATFORMS[p].auto && <span className="text-xs font-normal text-muted">elle</span>}
               </label>
             );
           })}

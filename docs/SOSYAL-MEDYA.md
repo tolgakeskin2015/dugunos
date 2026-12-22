@@ -5,7 +5,7 @@ Panel: `/yonetim/sosyal-medya` (izin: `admin.social.manage`; süper yönetici ve
 ## Akış
 1. İçerik iki yoldan gelir: kodla gelen hazır paketler (`src/content/sosyal`) taslak olarak eklenir ya da panel stüdyosunda oluşturulur.
 2. Yönetici düzenler ve onaylar. Gönderi haftalık planın sıradaki boş saatine ya da seçilen saate yerleşir.
-3. Zamanlayıcı (5 dakikada bir) Instagram, Facebook ve YouTube'da paylaşır. TikTok ve X elle paylaşılır; zamanı gelince bildirim gider.
+3. Zamanlayıcı (5 dakikada bir) hesabı bağlı bütün platformlarda paylaşır. Hesabı bağlı olmayan platform elle paylaşılır; zamanı gelince bildirim gider.
 4. "Tam otomatik" modda hazır paketler onay beklemeden sıraya girer.
 
 ## Çift paylaşım koruması (`src/server/social/index.ts`)
@@ -21,5 +21,11 @@ Kurallar: uydurma sayı, yorum ya da fiyat yazılmaz; metinler doğal Türkçe o
 Müzikler (`public/sosyal/muzik`) kodla bestelenmiştir, telif gerektirmez.
 
 ## Hesap bağlama
+Ana yol Buffer'dır (`src/server/social/buffer.ts`): Instagram, TikTok ve X için Facebook hesabı ya da ücretli API gerekmez. Ücretsiz planda 3 hesap
+ve kanal başına 30 günde 1.000 API çağrısı vardır. Gönderi Buffer kuyruğuna konmaz, saati gelince `shareNow` ile hemen yayınlatılır; sonuç `post`
+sorgusuyla izlenir. `external_id` değeri `buffer:` ile başlayan hesaplar bu yolu kullanır, anahtar `social_apps` içinde `buffer` satırındadır.
+YouTube (Google) ve Facebook + Instagram (Meta) isteğe bağlı olarak doğrudan da bağlanabilir. Meta, yeni uygulamalara Facebook'suz
+"Instagram Login" yolunu kapattı ve geliştirici kaydı için Facebook hesabı istiyor.
+
 Adımlar ve dönüş adresleri panelde "Hesaplar ve Ayarlar" sekmesindedir. Uygulama anahtarları ve erişim anahtarları veritabanında
 AES-256-GCM ile şifreli tutulur (`DATA_ENCRYPTION_KEY`); bu anahtar değişirse hesaplar yeniden bağlanır.

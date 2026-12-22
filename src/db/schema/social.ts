@@ -5,7 +5,7 @@ import { users } from "./identity";
 
 /** Geliştirici uygulaması bilgileri (Meta, Google). Gizli anahtar ve bekleyen hesap seçimi AES-256-GCM ile şifrelidir. */
 export const socialApps = pgTable("social_apps", {
-  /** meta | google */
+  /** meta | google | buffer */
   provider: varchar("provider", { length: 16 }).primaryKey(),
   clientId: varchar("client_id", { length: 200 }).notNull(),
   secretEnc: text("secret_enc").notNull(),

@@ -1,7 +1,8 @@
 import "server-only";
 import type { SocialKind } from "@/lib/social";
 
-export type AccountToken = { externalId: string; token: string; refreshToken?: string };
+/** orgId yalnızca Buffer üzerinden bağlanan hesaplarda bulunur. */
+export type AccountToken = { externalId: string; token: string; refreshToken?: string; orgId?: string };
 export type PublishInput = {
   kind: SocialKind;
   title: string;

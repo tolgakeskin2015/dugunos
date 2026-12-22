@@ -3,7 +3,7 @@ import { signedCronRequest } from "../../cloudflare/cron";
 import { POST as cronRoute } from "@/app/api/v1/sosyal/cron/route";
 import { READY_POSTS } from "@/content/sosyal";
 import { encrypt } from "@/lib/crypto";
-import { chooseMetaPage, createSocialPost, markSocialShared, quickApproveSocialPost, retrySocialPublication, saveSocialApp, saveSocialSettings, setSocialPostStatus, updateSocialPost } from "@/server/actions/social";
+import { chooseBufferChannel, chooseMetaPage, createSocialPost, markSocialShared, quickApproveSocialPost, removeBuffer, retrySocialPublication, saveBufferKey, saveSocialApp, saveSocialSettings, setSocialPostStatus, updateSocialPost } from "@/server/actions/social";
 import { UNKNOWN_RESULT, approvePost, publishDue, runSocialCron, saveAccount, syncReadyPosts } from "@/server/social";
 import type { SocialPlatform } from "@/lib/social";
 import { and, createUser, db, eq, form, loginAs, s } from "../support/factory";
@@ -16,7 +16,7 @@ async function adminWithRole(key: string) {
 }
 
 /** Platform API'lerinin taklidi: çağrılar kaydedilir, yanıtlar sırayla değiştirilebilir. */
-type Call = { url: string; method: string; body: URLSearchParams | null };
+type Call = { url: string; method: string; body: URLSearchParams | null; json?: { query?: string; url?: string; variables?: { input: Record<string, unknown> } } };
 let calls: Call[];
 let override: (c: Call) => Response | Error | undefined;
 const json = (b: unknown, status = 200, headers = {}) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json", ...headers } });
@@ -60,7 +60,7 @@ describe("sosyal medya merkezi", () => {
     calls = [];
     override = () => undefined;
     vi.stubGlobal("fetch", async (url: string | URL, init: RequestInit = {}) => {
-      const c: Call = { url: String(url), method: init.method ?? "GET", body: init.body instanceof URLSearchParams ? init.body : null };
+      const c: Call = { url: String(url), method: init.method ?? "GET", body: init.body instanceof URLSearchParams ? init.body : null, json: typeof init.body === "string" ? JSON.parse(init.body) : undefined };
       calls.push(c);
       const o = override(c);
       if (o instanceof Error) throw o;
@@ -249,6 +249,129 @@ describe("sosyal medya merkezi", () => {
     expect((await pubOf(next, "instagram")).status).toBe("planned");
     expect((await pubOf(next, "tiktok")).status).toBe("manual");
     expect((await pubOf(old, "instagram")).status).toBe("manual");
+  });
+
+  describe("Buffer üzerinden", () => {
+    let postStatus: Record<string, unknown>;
+    let create: () => Response | Error;
+    const CHANNELS = [
+      { id: "k1", name: "dugunos", displayName: "DüğünOS", service: "instagram", type: "business", externalLink: "https://www.instagram.com/dugunos", isDisconnected: false, isLocked: false },
+      { id: "k2", name: "baskaisletme", displayName: null, service: "instagram", type: "business", externalLink: null, isDisconnected: false, isLocked: false },
+      { id: "k3", name: "kisisel", displayName: null, service: "instagram", type: "profile", externalLink: null, isDisconnected: false, isLocked: false },
+      { id: "k4", name: "dugunos", displayName: null, service: "twitter", type: "profile", externalLink: null, isDisconnected: false, isLocked: false },
+      { id: "k5", name: "sayfa", displayName: null, service: "linkedin", type: "page", externalLink: null, isDisconnected: false, isLocked: false },
+    ];
+    const creates = () => calls.filter((c) => c.json?.query?.includes("createPost("));
+    const uploads = () => calls.filter((c) => c.url.includes("uploads.buffer.com"));
+    const rewind = (postId: string) => db.update(s.socialPublications).set({ nextTryAt: past() }).where(eq(s.socialPublications.postId, postId));
+    beforeEach(async () => {
+      await db.delete(s.socialAccounts);
+      postStatus = { status: "sent", externalLink: "https://www.instagram.com/p/buf/", error: null, metrics: [{ type: "likes", value: 7 }, { type: "views", value: 90 }] };
+      create = () => json({ data: { createPost: { post: { id: "bp1" } } } });
+      override = (c) => {
+        const q = c.json?.query ?? "";
+        if (c.url.includes("uploads.buffer.com")) return json({ id: `dosya-${uploads().length}`, status: "ready" });
+        if (!c.url.startsWith("https://api.buffer.com")) return undefined;
+        if (q.includes("account {")) return json({ data: { account: { organizations: [{ id: "org1" }] } } });
+        if (q.includes("channels(")) return json({ data: { channels: CHANNELS } });
+        if (q.includes("assets(")) return json({ data: { assets: { edges: (c.json!.variables!.input.ids as string[]).map((id) => ({ node: { id, status: "ready" } })) } } });
+        if (q.includes("createPost(")) return create();
+        return json({ data: { post: postStatus } });
+      };
+    });
+    async function connect(...ids: string[]) {
+      expect((await saveBufferKey(undefined, form({ secret: "buffer-gizli-anahtar" })))?.ok).toBe(true);
+      for (const channelId of ids) expect((await chooseBufferChannel(undefined, form({ channelId })))?.ok).toBe(true);
+      calls = [];
+    }
+
+    it("anahtar şifreli saklanır; yalnızca seçilen hesap bağlanır; kişisel hesap seçilemez", async () => {
+      await connect();
+      expect(await db.select().from(s.socialAccounts)).toHaveLength(0);
+      const [app] = await db.select().from(s.socialApps);
+      expect(`${app.secretEnc}${app.pendingEnc}`).not.toContain("gizli-anahtar");
+      expect((await chooseBufferChannel(undefined, form({ channelId: "k3" })))?.error).toMatch(/işletme hesabına/);
+      expect((await chooseBufferChannel(undefined, form({ channelId: "k5" })))?.error).toBeTruthy();
+      expect((await chooseBufferChannel(undefined, form({ channelId: "k1" })))?.ok).toBe(true);
+      expect(await db.select().from(s.socialAccounts)).toMatchObject([{ platform: "instagram", displayName: "@dugunos", externalId: "buffer:k1" }]);
+      await loginAs((await createUser("couple")).id);
+      expect((await saveBufferKey(undefined, form({ secret: "baska-bir-anahtar" })))?.error).toBeTruthy();
+    });
+
+    it("geçersiz anahtar kaydedilmez", async () => {
+      override = () => json({ data: null, errors: [{ message: "x", extensions: { code: "UNAUTHORIZED" } }] });
+      expect((await saveBufferKey(undefined, form({ secret: "gecersiz-anahtar" })))?.error).toMatch(/kabul etmedi/);
+      expect(await db.select().from(s.socialApps)).toHaveLength(0);
+    });
+
+    it("Instagram ve X'te hemen yayınlatır; X'e en fazla 4 görsel gider; ikinci çalışmada tekrarlamaz", async () => {
+      await connect("k1", "k4");
+      const id = await makePost(["instagram", "x"], "carousel");
+      await db.update(s.socialPosts).set({ media: Array.from({ length: 6 }, (_, i) => ({ type: "image" as const, url: `/sosyal/hazir/x/${i + 1}.jpg`, alt: "açıklama" })) }).where(eq(s.socialPosts.id, id));
+      expect(await approvePost(id, past(), adminId)).toMatchObject({ ok: true, manual: [] });
+      await Promise.all([publish(), publish()]);
+      await publish();
+      expect(creates()).toHaveLength(2);
+      const inputs = creates().map((c) => c.json!.variables!.input);
+      expect(inputs.find((x) => x.channelId === "k1")).toMatchObject({ mode: "shareNow", schedulingType: "automatic", text: "Merhaba #düğün", metadata: { instagram: { type: "post", shouldShareToFeed: true, isAiGenerated: true } } });
+      expect(inputs.find((x) => x.channelId === "k1")!.assets).toHaveLength(6);
+      expect(inputs.find((x) => x.channelId === "k4")!.assets).toHaveLength(4);
+      expect(await pubOf(id, "instagram")).toMatchObject({ status: "published", externalId: "bp1", permalink: "https://www.instagram.com/p/buf/", error: null });
+      expect((await pubOf(id, "x")).error).toMatch(/ilk 4 görsel/);
+      await runSocialCron();
+      expect((await pubOf(id, "instagram")).metrics).toMatchObject({ likes: 7, views: 90 });
+    });
+
+    it("Buffer gönderiyi aldıktan sonra yalnızca sonuç sorulur; kesinti yeni gönderi açmaz", async () => {
+      await connect("k1");
+      const id = await makePost(["instagram"], "video");
+      await approvePost(id, past(), adminId);
+      postStatus = { ...postStatus, status: "sending" };
+      await publish(id);
+      expect(await pubOf(id, "instagram")).toMatchObject({ status: "processing", attempts: 0 });
+      const before = override;
+      override = (c) => (c.json?.query?.includes("post(input") ? new Error("koptu") : before(c));
+      await rewind(id);
+      await publish(id);
+      expect((await pubOf(id, "instagram")).status).toBe("processing");
+      override = before;
+      postStatus = { ...postStatus, status: "sent" };
+      await rewind(id);
+      await publish(id);
+      expect((await pubOf(id, "instagram")).status).toBe("published");
+      expect(creates()).toHaveLength(1);
+      expect(uploads()).toHaveLength(1);
+      expect(creates()[0].json!.variables!.input).toMatchObject({ metadata: { instagram: { type: "reel" } } });
+    });
+
+    it("ret gerekçesi gösterilir; belirsiz sonuç tekrarlanmaz; sınır aşımı sonra yeniden denenir", async () => {
+      await connect("k1");
+      const run = async () => {
+        const id = await makePost(["instagram"]);
+        await approvePost(id, past(), adminId);
+        await publish(id);
+        return pubOf(id, "instagram");
+      };
+      create = () => json({ data: { createPost: { message: "Metin çok uzun" } } });
+      expect(await run()).toMatchObject({ status: "failed", error: "Metin çok uzun" });
+      create = () => new Error("koptu");
+      expect(await run()).toMatchObject({ status: "failed", error: UNKNOWN_RESULT });
+      create = () => json({ data: null, errors: [{ message: "sunucu", extensions: { code: "UNEXPECTED" } }] });
+      expect(await run()).toMatchObject({ status: "failed", error: UNKNOWN_RESULT });
+      create = () => json({ data: null, errors: [{ message: "sınır", extensions: { code: "RATE_LIMIT_EXCEEDED" } }] });
+      expect(await run()).toMatchObject({ status: "planned" });
+      create = () => json({ data: { createPost: { post: { id: "bp2" } } } });
+      postStatus = { status: "error", externalLink: null, error: { message: "Hesap izin vermedi" } };
+      expect(await run()).toMatchObject({ status: "failed", error: "Hesap izin vermedi" });
+    });
+
+    it("Buffer kaldırılınca yalnızca onunla bağlı hesaplar gider", async () => {
+      await connect("k1");
+      await saveAccount({ platform: "facebook", displayName: "DüğünOS", externalId: "fb1", profileUrl: null, token: "t", userId: adminId });
+      await removeBuffer();
+      expect((await db.select().from(s.socialAccounts)).map((a) => a.platform)).toEqual(["facebook"]);
+      expect(await db.select().from(s.socialApps)).toHaveLength(0);
+    });
   });
 
   it("yeni gönderide başkasının ya da olmayan dosya kabul edilmez", async () => {
