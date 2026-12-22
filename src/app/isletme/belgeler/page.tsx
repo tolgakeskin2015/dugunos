@@ -15,6 +15,8 @@ import { createContract, setContractStatus } from "@/server/actions/contracts";
 import { formatDate } from "@/lib/dates";
 import { uploadBusinessDocument } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
+import { professionOf } from "@/server/queries/profession";
+import { contractFor } from "@/lib/profession";
 import { CONTRACT_PLACEHOLDERS, contractTemplateFromSettings } from "@/lib/venue";
 import { saveContractTemplate } from "@/server/actions/venue";
 
@@ -133,7 +135,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             <ActionForm action={saveContractTemplate} className="space-y-3">
               <FormAlert />
               <Field label="Şablon metni" name="contractTemplate" hint="Süslü parantezli alanlar rezervasyon bilgileriyle otomatik doldurulur. Boş bırakıp kaydederseniz varsayılan şablona dönülür.">
-                <Textarea name="contractTemplate" rows={18} defaultValue={contractTemplateFromSettings(ctx.business.settings)} className="font-mono text-sm" />
+                <Textarea name="contractTemplate" rows={18} defaultValue={contractTemplateFromSettings(ctx.business.settings, contractFor(await professionOf(ctx.business)))} className="font-mono text-sm" />
               </Field>
               <SubmitButton>Şablonu kaydet</SubmitButton>
             </ActionForm>

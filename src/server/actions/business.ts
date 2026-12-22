@@ -6,7 +6,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { RESERVATION_STATUSES } from "@/lib/reservation-flow";
-import { assertBusinessCapacity, logReservationEvent, rescheduleReservation, transitionReservation } from "@/server/reservations";
+import { insertBusinessReservation, rescheduleReservation, transitionReservation } from "@/server/reservations";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
@@ -144,38 +144,12 @@ export async function createReservation(_: ActionState, fd: FormData): Promise<A
       const [c] = await db.select({ id: s.customers.id }).from(s.customers).where(and(eq(s.customers.id, d.customerId), eq(s.customers.businessId, ctx.businessId)));
       if (!c) return { fieldErrors: { customerId: "Müşteri bulunamadı." } };
     }
-    try {
-      const err = await db.transaction(async (tx) => {
-        const values = {
-          businessId: ctx.businessId,
-          resourceId: d.resourceId || null,
-          customerId: d.customerId || null,
-          title: d.title,
-          startsAt,
-          // Temizlik/bakım tamponu kaynak meşguliyetine dahil edilir
-          endsAt: new Date(endsAt.getTime() + buffer * 3600_000),
-          guestCount: d.guestCount || null,
-          totalAmount: d.totalAmount,
-          status: d.status,
-          confirmedByBusinessAt: d.status === "confirmed" ? new Date() : null,
-          createdBy: ctx.viewer.id,
-        };
-        // Kaynak seçilmeden doğrudan kesin rezervasyon açılıyorsa firma bazında çifte rezervasyon kontrolü
-        if (d.status === "confirmed" && !values.resourceId) {
-          const msg = await assertBusinessCapacity(tx, { businessId: ctx.businessId, startsAt: values.startsAt, endsAt: values.endsAt });
-          if (msg) return msg;
-        }
-        const [res] = await tx.insert(s.reservations).values(values).returning();
-        await logReservationEvent(tx, { reservationId: res.id, actorUserId: ctx.viewer.id, side: "business", kind: "created", to: res.status });
-        await audit({ actorUserId: ctx.viewer.id, action: "reservation.create", entityType: "reservation", entityId: res.id, metadata: { businessId: ctx.businessId } }, tx);
-        return null;
-      });
-      if (err) return { error: err };
-    } catch (e) {
-      const code = (e as { code?: string; cause?: { code?: string } }).cause?.code ?? (e as { code?: string }).code;
-      if (code === "23P01") return { error: "Bu kaynak seçilen saatlerde başka bir rezervasyonla çakışıyor. Lütfen farklı bir zaman veya kaynak seçin." };
-      throw e;
-    }
+    // Temizlik/bakım tamponu kaynak meşguliyetine dahil edilir
+    const r = await insertBusinessReservation(
+      { businessId: ctx.businessId, resourceId: d.resourceId || null, customerId: d.customerId || null, title: d.title, startsAt, endsAt: new Date(endsAt.getTime() + buffer * 3600_000), guestCount: d.guestCount || null, totalAmount: d.totalAmount, status: d.status },
+      ctx.viewer.id,
+    );
+    if ("error" in r) return { error: r.error };
     revalidatePath("/isletme", "layout");
     return { ok: true, message: "Rezervasyon oluşturuldu." };
   } catch (e) {

@@ -48,20 +48,22 @@ export function ModuleTabs({ tabs, active }: { tabs: { href: string; label: stri
 export function Stat({ label, value, icon, tone = "brand", hint }: { label: string; value: ReactNode; icon: string; tone?: "brand" | "danger" | "success" | "neutral"; hint?: string }) {
   const toneCls = { brand: "text-brand bg-powder-50", danger: "text-red-700 bg-red-50", success: "text-success bg-green-50", neutral: "text-stone-600 bg-stone-100" }[tone];
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", toneCls)}><Icon name={icon} className="size-5" /></span>
+    <div className="@container flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl @max-[180px]:hidden", toneCls)}><Icon name={icon} className="size-5" /></span>
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-muted">{label}</p>
-        <p className="truncate text-xl font-bold text-ink">{value}</p>
-        {hint && <p className="truncate text-[11px] text-muted">{hint}</p>}
+        <p className="truncate text-xl font-bold @max-[180px]:text-lg text-ink">{value}</p>
+        {hint && <p className="text-[11px] leading-snug text-muted">{hint}</p>}
       </div>
     </div>
   );
 }
 
 export const FINANCE_TABS = [
+  { href: "/isletme/finans/kasa", label: "Kasa", icon: "Coins" },
   { href: "/isletme/finans", label: "Tahsilatlar", icon: "Wallet" },
   { href: "/isletme/finans/odeme-plani", label: "Ödeme planı & vadeler", icon: "CalendarClock" },
   { href: "/isletme/finans/giderler", label: "Giderler", icon: "Receipt" },
+  { href: "/isletme/finans/faturalar", label: "Fatura takibi", icon: "FileText" },
   { href: "/isletme/finans/karlilik", label: "Etkinlik kârlılığı", icon: "TrendingUp" },
 ];

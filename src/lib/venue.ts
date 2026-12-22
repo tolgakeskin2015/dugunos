@@ -10,11 +10,11 @@ export const DEFAULT_SESSIONS: Session[] = [
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function sessionsFromSettings(settings: Record<string, unknown> | null | undefined): Session[] {
+export function sessionsFromSettings(settings: Record<string, unknown> | null | undefined, fallback: Session[] = DEFAULT_SESSIONS): Session[] {
   const raw = settings?.sessions;
-  if (!Array.isArray(raw)) return DEFAULT_SESSIONS;
+  if (!Array.isArray(raw)) return fallback;
   const list = raw.filter((x): x is Session => !!x && typeof x === "object" && HHMM.test((x as Session).start) && HHMM.test((x as Session).end) && typeof (x as Session).label === "string");
-  return list.length ? list : DEFAULT_SESSIONS;
+  return list.length ? list : fallback;
 }
 
 const at = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00+03:00`);
@@ -140,31 +140,10 @@ export const CONTRACT_PLACEHOLDERS = {
   rezervasyon_no: "Rezervasyon numarası",
 } as const;
 
-export const DEFAULT_CONTRACT_TEMPLATE = `ORGANİZASYON HİZMET SÖZLEŞMESİ
-
-1. TARAFLAR
-Hizmet veren: {unvan} ({isletme}), {vergi}
-Müşteri: {musteri}, Telefon: {telefon}
-
-2. KONU
-Bu sözleşme, {tarih} tarihinde {saat} saatleri arasında {salon} alanında yapılacak "{etkinlik}" organizasyonuna ilişkin hizmetlerin koşullarını düzenler. Rezervasyon no: {rezervasyon_no}
-
-3. KİŞİ SAYISI
-Organizasyon {kisi} kişi için planlanmıştır. Kesin kişi sayısı etkinlikten en geç 7 gün önce bildirilir.
-
-4. ÜCRET VE ÖDEME
-Toplam hizmet bedeli {tutar}'dir. Sözleşme imzasında {kapora} kapora alınır. Kalan tutar aşağıdaki plana göre ödenir:
-{odeme_plani}
-
-5. İPTAL VE ERTELEME
-İptal ve erteleme koşulları taraflarca aşağıya yazılır.
-
-6. YÜRÜRLÜK
-İşbu sözleşme {bugun} tarihinde iki nüsha olarak düzenlenmiş ve taraflarca okunarak imzalanmıştır.`;
-
-export function contractTemplateFromSettings(settings: Record<string, unknown> | null | undefined) {
+/** Firmanın kendi şablonu; kaydetmemişse mesleğinin örnek metni (contractFor). */
+export function contractTemplateFromSettings(settings: Record<string, unknown> | null | undefined, fallback: string) {
   const t = settings?.contractTemplate;
-  return typeof t === "string" && t.trim() ? t : DEFAULT_CONTRACT_TEMPLATE;
+  return typeof t === "string" && t.trim() ? t : fallback;
 }
 
 /** Eşit taksitler: toplamı n parçaya böler, kuruş farkını son taksite ekler. Vadeler aylık ilerler. */

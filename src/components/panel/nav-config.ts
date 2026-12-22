@@ -42,6 +42,7 @@ export const COUPLE_TOPNAV = [
 
 export const BUSINESS_NAV: NavItem[] = [
   { href: "/isletme", label: "Genel Bakış", icon: "House", group: "Genel" },
+  { href: "/isletme/bugun", label: "Bugün", icon: "CalendarDays", group: "Genel" },
   { href: "/isletme/takvim", label: "Rezervasyon & Takvim", icon: "CalendarCheck", group: "Genel" },
   { href: "/isletme/asistan", label: "İşletme Asistanı", icon: "Sparkles", group: "Genel" },
   { href: "/isletme/teklifler", label: "Teklif Talepleri", icon: "Gavel", badgeKey: "tenders", group: "Satış & Müşteri" },
@@ -56,6 +57,7 @@ export const BUSINESS_NAV: NavItem[] = [
   { href: "/isletme/stok", label: "Stok & Satın Alma", icon: "Boxes", group: "Operasyon" },
   { href: "/isletme/is-ortaklari", label: "Tedarikçiler & İş Ortakları", icon: "Handshake", group: "Operasyon" },
   { href: "/isletme/belgeler", label: "Sözleşmeler & Belgeler", icon: "Files", group: "Operasyon" },
+  { href: "/isletme/finans/kasa", label: "Kasa", icon: "Coins", group: "Finans & Rapor" },
   { href: "/isletme/finans", label: "Ödeme & Finans", icon: "Wallet", group: "Finans & Rapor" },
   { href: "/isletme/raporlar", label: "Raporlar & Analiz", icon: "BarChart3", group: "Finans & Rapor" },
   { href: "/isletme/ayarlar", label: "Firma Ayarları", icon: "Settings", group: "Hesap" },

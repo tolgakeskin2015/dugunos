@@ -11,6 +11,7 @@ import { formatDate, todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { EXPENSE_CATEGORY, PAY_METHOD } from "@/lib/venue";
 import { addExpense, deleteExpense } from "@/server/actions/venue";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions, supplierOptions } from "@/server/queries/venue";
 
@@ -27,6 +28,7 @@ function monthRange(v?: string) {
 
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ ay?: string }> }) {
   const ctx = await requireBusiness(["owner", "manager", "accountant"]);
+  const prof = await professionOf(ctx.business);
   const { ay } = await searchParams;
   const r = monthRange(ay);
   const [list, reservations, suppliers] = await Promise.all([
@@ -112,7 +114,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <CardHeader title="Gider kaydet" icon="PlusCircle" />
           <ActionForm action={addExpense} resetOnSuccess className="grid grid-cols-2 gap-3 px-5 pb-5">
             <div className="col-span-2"><FormAlert /></div>
-            <Field label="Açıklama" name="title" className="col-span-2"><Input name="title" placeholder="Masa örtüsü yıkama" required /></Field>
+            <Field label="Açıklama" name="title" className="col-span-2"><Input name="title" placeholder={prof.expensePlaceholder} required /></Field>
             <Field label="Tutar (₺)" name="amount"><Input name="amount" inputMode="decimal" required /></Field>
             <Field label="Tarih" name="spentOn"><Input name="spentOn" type="date" defaultValue={todayISO()} required /></Field>
             <Field label="Kategori" name="category"><Select name="category">{Object.entries(EXPENSE_CATEGORY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>

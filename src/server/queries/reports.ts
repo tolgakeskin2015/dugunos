@@ -8,7 +8,7 @@ import { db } from "@/db";
  */
 const TZ = "Europe/Istanbul";
 
-export type MonthRow = { month: string; collected: number; booked: number; bookedValue: number; events: number; tenders: number; bids: number; won: number };
+export type MonthRow = { month: string; collected: number; expenses: number; booked: number; bookedValue: number; events: number; tenders: number; bids: number; won: number };
 
 /** Son N ay (bu ay dahil): tahsilat, yeni rezervasyon, o ay gerçekleşen etkinlik ve teklif hareketleri. */
 export async function monthlyReport(businessId: string, months = 12): Promise<MonthRow[]> {
@@ -20,6 +20,7 @@ export async function monthlyReport(businessId: string, months = 12): Promise<Mo
     select m.month,
       coalesce((select sum(case when p.kind = 'refund' then -p.amount else p.amount end) from payments p
         where p.business_id = ${businessId} and to_char(p.paid_at at time zone ${TZ}, 'YYYY-MM') = m.month), 0)::bigint as collected,
+      coalesce((select sum(e.amount) from business_expenses e where e.business_id = ${businessId} and to_char(e.spent_on, 'YYYY-MM') = m.month), 0)::bigint as expenses,
       (select count(*) from reservations r where r.business_id = ${businessId} and r.status <> 'cancelled'
         and to_char(r.created_at at time zone ${TZ}, 'YYYY-MM') = m.month)::int as booked,
       coalesce((select sum(r.total_amount) from reservations r where r.business_id = ${businessId} and r.status <> 'cancelled'
@@ -33,6 +34,7 @@ export async function monthlyReport(businessId: string, months = 12): Promise<Mo
   return [...rows].map((r) => ({
     month: String(r.month),
     collected: Number(r.collected),
+    expenses: Number(r.expenses),
     booked: Number(r.booked),
     bookedValue: Number(r.booked_value),
     events: Number(r.events),

@@ -1,21 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { QuoteLines } from "@/components/business/quote-lines";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { STATUS_LABELS, STATUS_TONES, type ReservationStatus } from "@/lib/reservation-flow";
-import { QUOTE_STATUS, QUOTE_TONE, fillTemplate, waLink, waTemplatesFromSettings } from "@/lib/venue";
+import { QUOTE_STATUS, QUOTE_TONE, fillTemplate, sessionsFromSettings, waLink, waTemplatesFromSettings } from "@/lib/venue";
 import { setCustomerStage } from "@/server/actions/business";
 import { assignCustomer, saveQuote, setQuoteStatus } from "@/server/actions/venue";
+import { convertQuoteToReservation } from "@/server/actions/program";
+import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { memberOptions } from "@/server/queries/venue";
 
@@ -30,11 +32,22 @@ export default async function CustomerDetail({ params, searchParams }: { params:
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [c] = await db.select().from(s.customers).where(and(eq(s.customers.id, id), eq(s.customers.businessId, ctx.businessId)));
   if (!c) notFound();
-  const [quotes, reservations, members] = await Promise.all([
+  const [quotes, reservations, members, resources, links, prof] = await Promise.all([
     db.select().from(s.customerQuotes).where(and(eq(s.customerQuotes.customerId, c.id), eq(s.customerQuotes.businessId, ctx.businessId))).orderBy(desc(s.customerQuotes.number), asc(s.customerQuotes.variant), desc(s.customerQuotes.revision)),
     db.select().from(s.reservations).where(and(eq(s.reservations.customerId, c.id), eq(s.reservations.businessId, ctx.businessId))).orderBy(desc(s.reservations.startsAt)),
     memberOptions(ctx.businessId),
+    db.select({ id: s.bookableResources.id, name: s.bookableResources.name }).from(s.bookableResources).where(and(eq(s.bookableResources.businessId, ctx.businessId), eq(s.bookableResources.isActive, true))).orderBy(asc(s.bookableResources.name)),
+    // Hangi teklif hangi rezervasyona dönüştü (iptal edilenler hariç)
+    db
+      .select({ quoteId: sql<string | null>`${s.reservationEvents.metadata}->>'quoteId'`, reservationId: s.reservations.id })
+      .from(s.reservationEvents)
+      .innerJoin(s.reservations, eq(s.reservations.id, s.reservationEvents.reservationId))
+      .where(and(eq(s.reservations.customerId, c.id), eq(s.reservations.businessId, ctx.businessId), eq(s.reservationEvents.kind, "created"), ne(s.reservations.status, "cancelled"))),
+    professionOf(ctx.business),
   ]);
+  const converted = new Map(links.filter((l) => l.quoteId).map((l) => [l.quoteId!, l.reservationId]));
+  const session = sessionsFromSettings(ctx.business.settings, prof.sessions).at(-1)!;
+  const eventDay = c.eventDate ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(c.eventDate) : "";
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const canQuote = ctx.role !== "accountant";
   const from = quotes.find((q) => q.id === kaynak);
@@ -99,7 +112,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
                         return (
                           <li key={q.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", q.status === "revised" && "opacity-60")}>
                             <span className="grid size-9 place-items-center rounded-xl bg-powder-50 font-display font-bold text-plum">{q.variant}</span>
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3rem)]">
                               <p className="font-semibold">{q.title} <span className="text-xs font-normal text-muted">Rev. {q.revision}</span></p>
                               <p className="text-xs text-muted">{q.items.length} kalem · {formatDate(q.createdAt, { day: "numeric", month: "short" })}{q.validUntil ? ` · ${formatDate(q.validUntil, { day: "numeric", month: "short" })} tarihine kadar geçerli` : ""}</p>
                             </div>
@@ -121,6 +134,23 @@ export default async function CustomerDetail({ params, searchParams }: { params:
                                 </>
                               )}
                             </div>
+                            {converted.has(q.id) ? (
+                              <Link href={`/isletme/rezervasyonlar/${converted.get(q.id)}`} className="inline-flex w-full items-center justify-end gap-1 text-xs font-semibold text-success"><Icon name="CheckCircle2" className="size-3.5" />Rezervasyona çevrildi, aç</Link>
+                            ) : canQuote && q.status !== "revised" && q.status !== "rejected" ? (
+                              <details className="w-full" open={q.status === "accepted"}>
+                                <summary className="ml-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-full bg-powder-50 px-3 py-1 text-xs font-semibold text-brand hover:bg-powder"><Icon name="CalendarPlus" className="size-3.5" />Rezervasyona çevir</summary>
+                                <ActionForm action={convertQuoteToReservation} className="mt-3 grid grid-cols-2 items-end gap-3 rounded-2xl bg-ivory p-4 md:grid-cols-3">
+                                  <input type="hidden" name="id" value={q.id} />
+                                  <Field label="Tarih" name="date"><Input name="date" id={`d-${q.id}`} type="date" required defaultValue={q.eventDate ?? eventDay} /></Field>
+                                  <Field label="Başlangıç" name="start"><Input name="start" id={`s-${q.id}`} type="time" required defaultValue={session.start} /></Field>
+                                  <Field label="Bitiş" name="end"><Input name="end" id={`e-${q.id}`} type="time" required defaultValue={session.end} /></Field>
+                                  <Field label={prof.resourceLabel} name="resourceId"><Select name="resourceId" id={`r-${q.id}`} defaultValue=""><option value="">Seçilmedi</option>{resources.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
+                                  <Field label="Durum" name="status"><Select name="status" id={`t-${q.id}`} defaultValue="confirmed"><option value="confirmed">Kesinleşti</option><option value="pending">Opsiyon</option></Select></Field>
+                                  <SubmitButton className="col-span-2 md:col-span-1">Rezervasyon oluştur</SubmitButton>
+                                  <div className="col-span-2 md:col-span-3"><FormAlert /></div>
+                                </ActionForm>
+                              </details>
+                            ) : null}
                           </li>
                         );
                       })}
@@ -133,11 +163,11 @@ export default async function CustomerDetail({ params, searchParams }: { params:
           <Card>
             <CardHeader title={`Rezervasyonlar (${reservations.length})`} icon="CalendarCheck" action={{ label: "Takvime git", href: "/isletme/takvim" }} />
             {reservations.length === 0 ? (
-              <EmptyState compact icon="CalendarX" title="Rezervasyon yok" text="Teklif kabul edilince Rezervasyon & Takvim'den bu müşteriyi seçerek rezervasyon oluşturun." />
+              <EmptyState compact icon="CalendarX" title="Rezervasyon yok" text="Teklifin altındaki 'Rezervasyona çevir' ile tarih ve tutar kendiliğinden aktarılır." />
             ) : (
               <ul className="divide-y divide-line px-5 pb-3 text-sm">
                 {reservations.map((r) => (
-                  <li key={r.id} className="flex items-center gap-3 py-2.5">
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                     <span className="w-28 shrink-0 text-muted">{formatDate(r.startsAt, { day: "numeric", month: "short", year: "numeric" })}</span>
                     <Link href={`/isletme/rezervasyonlar/${r.id}`} className="font-medium hover:text-brand">{r.title}</Link>
                     <Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge>
@@ -160,7 +190,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
               {mode !== "new" && <p className="rounded-xl bg-powder-50 px-3 py-2 text-xs">{mode === "rev" ? "Kalemleri değiştirip kaydedin; önceki sürüm 'Revize edildi' olarak saklanır." : "Aynı teklif numarasıyla farklı bir paket seçeneği hazırlanır; müşteri biri kabul edince diğerleri kapanır."} <Link href="?" className="font-semibold text-brand">Vazgeç</Link></p>}
               <Field label="Teklif başlığı" name="title"><Input name="title" defaultValue={mode === "alt" ? "" : (from?.title ?? "")} placeholder={mode === "alt" ? "Örn. Premium paket" : "Örn. Akşam düğünü · Standart paket"} required /></Field>
               <div className="grid grid-cols-3 gap-3">
-                <Field label="Etkinlik tarihi" name="eventDate"><Input name="eventDate" type="date" defaultValue={from?.eventDate ?? (c.eventDate ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(c.eventDate) : "")} /></Field>
+                <Field label="Etkinlik tarihi" name="eventDate"><Input name="eventDate" type="date" defaultValue={from?.eventDate ?? eventDay} /></Field>
                 <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} defaultValue={from?.guestCount ?? ""} /></Field>
                 <Field label="Geçerlilik" name="validUntil"><Input name="validUntil" type="date" defaultValue={from?.validUntil ?? ""} /></Field>
               </div>

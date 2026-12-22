@@ -2,7 +2,7 @@ import { date, index, integer, jsonb, pgTable, smallint, text, uniqueIndex, uuid
 import { createdAt, id, money, updatedAt } from "./_common";
 import { users } from "./identity";
 import { businesses, customers } from "./business";
-import { reservations } from "./marketplace";
+import { payments, reservations } from "./marketplace";
 
 /**
  * İşletme operasyon yönetimi: personel ve puantaj, tedarikçi, stok ve satın alma,
@@ -204,4 +204,32 @@ export const customerQuotes = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("customer_quotes_customer_idx").on(t.customerId), uniqueIndex("customer_quotes_number_uq").on(t.businessId, t.number, t.variant, t.revision)],
+);
+
+/**
+ * Kesilen fatura/fiş kaydı. DüğünOS fatura kesmez; firma GİB portalında veya kendi programında kestiği belgeyi işaretler.
+ * Kayıt ya bir rezervasyona ya da rezervasyonsuz tek bir tahsilata bağlıdır.
+ */
+export const businessInvoices = pgTable(
+  "business_invoices",
+  {
+    id: id(),
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id").references(() => reservations.id, { onDelete: "cascade" }),
+    paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "cascade" }),
+    /** invoice (e-Arşiv / e-Fatura) | receipt (yazar kasa fişi) */
+    kind: varchar("kind", { length: 16 }).notNull().default("invoice"),
+    number: varchar("number", { length: 40 }),
+    issuedOn: date("issued_on", { mode: "string" }).notNull(),
+    amount: money("amount").notNull(),
+    recordedBy: uuid("recorded_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("business_invoices_business_idx").on(t.businessId, t.issuedOn),
+    index("business_invoices_reservation_idx").on(t.reservationId),
+    uniqueIndex("business_invoices_payment_uq").on(t.paymentId),
+  ],
 );

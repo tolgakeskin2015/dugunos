@@ -8,6 +8,8 @@ import { PrintButton } from "@/components/ui/print-button";
 import { formatDate, formatTime } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { contractTemplateFromSettings, fillTemplate } from "@/lib/venue";
+import { professionOf } from "@/server/queries/profession";
+import { contractFor } from "@/lib/profession";
 import { requireBusiness } from "@/server/authz";
 import { getSchedules } from "@/server/queries/venue";
 
@@ -29,7 +31,7 @@ export default async function ContractPrint({ params }: { params: Promise<{ id: 
   const b = ctx.business;
   const plan = (await getSchedules(ctx.businessId, { status: "all", reservationId: r.id })).filter((x) => x.status !== "cancelled");
   const blank = "………………";
-  const text = fillTemplate(contractTemplateFromSettings(b.settings), {
+  const text = fillTemplate(contractTemplateFromSettings(b.settings, contractFor(await professionOf(b))), {
     isletme: b.displayName,
     unvan: b.legalName,
     vergi: `${b.taxOffice} V.D. ${b.taxNumber}`,
