@@ -19,6 +19,7 @@ import { sendMail } from "@/server/mail";
 import { markInviteRegistered } from "@/server/vendor-invites";
 import { sendVerificationEmail } from "@/server/email-verification";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
+import { recordSignup } from "@/server/otomatik/traffic";
 import { panelHref } from "@/lib/nav";
 import { KVKK_VERSION } from "@/lib/legal";
 
@@ -73,6 +74,7 @@ export async function registerCouple(_: ActionState, fd: FormData): Promise<Acti
   await recordConsents(user.id, fd, ip);
   await createSession(user.id, { mfaPassed: true });
   await audit({ actorUserId: user.id, action: "user.register", entityType: "user", entityId: user.id, metadata: { accountType: "couple" } });
+  await recordSignup("couple", fd.get("kaynak"));
   await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });
   redirect(safeNext(fd.get("next"), "/panel/baslangic"));
 }
@@ -168,6 +170,7 @@ export async function registerBusiness(_: ActionState, fd: FormData): Promise<Ac
   // Davet bağlantısıyla gelen firma: davet "kaydoldu" olur (transaction dışında; Workers'ta tek bağlantı var)
   const inviteCode = String(fd.get("inviteCode") ?? "").slice(0, 16) || null;
   await markInviteRegistered(inviteCode, business.id, d.businessEmail).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
+  await recordSignup("business", fd.get("kaynak"), { invited: !!inviteCode });
 
   try {
     for (const f of licenseFiles) {

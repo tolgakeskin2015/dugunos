@@ -14,3 +14,4 @@ export * from "./social";
 export * from "./mail";
 export * from "./system";
 export * from "./accounting";
+export * from "./traffic";

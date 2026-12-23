@@ -16,6 +16,7 @@ export function readCookiePref(): { analytics: boolean; marketing: boolean } | n
 
 export function writeCookiePref(pref: { analytics: boolean; marketing: boolean }) {
   document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify(pref))}; path=/; max-age=${60 * 60 * 24 * 180}; samesite=lax`;
+  window.dispatchEvent(new Event("dos:cerez"));
   fetch("/api/v1/consent/cookies", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(pref) }).catch(() => {});
 }
 

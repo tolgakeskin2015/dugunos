@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -195,6 +195,40 @@ export async function quickApproveSocialPost(_: ActionState, fd: FormData): Prom
     const r = await applyIntent(uuid.parse(fd.get("id")), next, viewer.id);
     refresh();
     return r;
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Bekleyen bütün taslakları, en eskiden başlayarak sıradaki boş saatlere onaylar. */
+export async function approveAllSocialPosts(): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin(PERM);
+    const { slots } = await getSocialSettings();
+    if (!slots.length) return { error: "Haftalık paylaşım saati tanımlı değil. Hesaplar ve Ayarlar sekmesinden ekleyin." };
+    const drafts = await db.select({ id: s.socialPosts.id, title: s.socialPosts.title }).from(s.socialPosts).where(eq(s.socialPosts.status, "draft")).orderBy(asc(s.socialPosts.createdAt)).limit(60);
+    if (!drafts.length) return { error: "Onay bekleyen gönderi yok." };
+    const taken = await takenSlots();
+    const skipped: string[] = [];
+    let last: Date | null = null;
+    let n = 0;
+    for (const d of drafts) {
+      const at = nextFreeSlot(slots, taken, new Date());
+      if (!at) break;
+      const r = await approvePost(d.id, at, viewer.id);
+      if (!r.ok) {
+        skipped.push(`${d.title}: ${r.message}`);
+        continue;
+      }
+      taken.push(at);
+      last = at;
+      n++;
+    }
+    await audit({ actorUserId: viewer.id, action: "social.approve_all", entityType: "social_post", entityId: null, metadata: { count: n } });
+    refresh();
+    const until = last && new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" }).format(last);
+    const note = skipped.length ? ` Sıraya girmeyenler: ${skipped.slice(0, 3).join(" ")}` : "";
+    return n ? { ok: true, message: `${n} gönderi sıraya girdi. Son paylaşım: ${until}.${note}` } : { error: `Hiçbir gönderi sıraya girmedi.${note}` };
   } catch (e) {
     return fail(e);
   }

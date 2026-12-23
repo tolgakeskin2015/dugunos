@@ -5,6 +5,7 @@ import { GET as connectRoute } from "@/app/yonetim/muhasebe/baglan/route";
 import { GET as callbackRoute } from "@/app/yonetim/muhasebe/baglan/donus/route";
 import { addEntry, addRecurring, confirmEntry, issueInvoice, markCancelled, markIssued, recordCollection, saveAccountingSettings, saveInvoice, saveParasutApp, sendMonthToAccountant } from "@/server/actions/accounting";
 import { invoiceRef, postRecurring, runAccountingCron } from "@/server/accounting";
+import { buildReport } from "@/server/otomatik/rapor";
 import { accountingBadge, getInvoice, monthTotals, openWork } from "@/server/queries/accounting";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { todayISO } from "@/lib/dates";
@@ -277,6 +278,12 @@ describe("muhasebe ve fatura", () => {
     expect(await openWork(today)).toMatchObject({ unpaid: 0, unpaidTotal: 0 });
     const t = await monthTotals(`${month}-01`, "2100-01-01");
     expect(t).toMatchObject({ income: 1201_20, invoiceVat: 200_20, invoices: 1 });
+
+    await draft();
+    const tomorrow = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10);
+    const report = await buildReport(tomorrow);
+    expect(report.sections.find((x) => x.key === "muhasebe")?.lines.map((l) => l.text)).toEqual(["Gelen para ₺1.201.", "1 fatura kesildi."]);
+    expect(report.todos).toContainEqual({ text: "1 taslak fatura kesilmeyi bekliyor.", href: "/yonetim/muhasebe/faturalar?liste=taslak" });
   });
 
   it("ay dökümü mali müşavire iki dosyayla gider", async () => {
