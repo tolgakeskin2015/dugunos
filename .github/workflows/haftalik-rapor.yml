@@ -1,0 +1,29 @@
+name: Haftalık rapor
+
+# Haftalık bakım bu iş akışını başlatır (scripts/haftalik-rapor.mjs). Kalıcı şifre yoktur: site, GitHub'ın
+# bu çalışmaya verdiği kısa ömürlü kimliği doğrular. Çıktı, isteyenin anahtarıyla şifrelidir.
+on:
+  workflow_dispatch:
+    inputs:
+      public_key:
+        description: "Tek kullanımlık açık anahtar (SPKI, base64)"
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+
+jobs:
+  rapor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Raporu al
+        env:
+          PUBLIC_KEY: ${{ inputs.public_key }}
+        run: |
+          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=dugunos-haftalik-rapor" | jq -r .value)
+          echo "::add-mask::$token"
+          jq -n --arg k "$PUBLIC_KEY" '{publicKey: $k}' > istek.json
+          curl -sS --fail-with-body --retry 2 --max-time 60 -X POST -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data @istek.json https://dugunos.com/api/v1/sistem/rapor > cevap.json
+          echo "RAPOR:$(base64 -w0 cevap.json)"

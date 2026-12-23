@@ -1,8 +1,20 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
+import { safeMessage, safeRoute } from "@/lib/error-report";
 
 /** Beklenmeyen hata ekranı. Hata ayrıntısı kullanıcıya gösterilmez; destek için yalnızca kısa iz kodu. */
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  useEffect(() => {
+    // Kodu olan hatalar sunucuda zaten kaydedildi (src/instrumentation.ts)
+    if (error.digest) return;
+    void fetch("/api/v1/hata", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: safeRoute(location.pathname), message: safeMessage(`${error.name}: ${error.message}`) }),
+    }).catch(() => undefined);
+  }, [error]);
   return (
     <main className="flex flex-1 items-center justify-center bg-ivory px-4 py-20">
       <div className="max-w-lg text-center">

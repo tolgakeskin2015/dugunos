@@ -1,6 +1,6 @@
 {
-  "id": "dafc7c71-9a00-4099-aaab-ebf53b7d56ee",
-  "prevId": "17f79530-f166-4a95-a056-2ec5eda37e5e",
+  "id": "1e0d0bae-b431-4274-b495-fbfe157d220c",
+  "prevId": "c75bb997-8483-40a2-a6f6-0a6d39574d80",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -15994,40 +15994,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.daily_reports": {
-      "name": "daily_reports",
-      "schema": "",
-      "columns": {
-        "day": {
-          "name": "day",
-          "type": "date",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "data": {
-          "name": "data",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.tracking_links": {
-      "name": "tracking_links",
+    "public.system_errors": {
+      "name": "system_errors",
       "schema": "",
       "columns": {
         "id": {
@@ -16037,171 +16005,85 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "code": {
-          "name": "code",
-          "type": "varchar(32)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "channel": {
-          "name": "channel",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "medium": {
-          "name": "medium",
-          "type": "varchar(12)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "target": {
-          "name": "target",
-          "type": "varchar(160)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'/'"
-        },
-        "spent": {
-          "name": "spent",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "spent_at": {
-          "name": "spent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "tracking_links_created_by_users_id_fk": {
-          "name": "tracking_links_created_by_users_id_fk",
-          "tableFrom": "tracking_links",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "tracking_links_code_unique": {
-          "name": "tracking_links_code_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.traffic_daily": {
-      "name": "traffic_daily",
-      "schema": "",
-      "columns": {
-        "day": {
-          "name": "day",
-          "type": "date",
+        "fingerprint": {
+          "name": "fingerprint",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
         "source": {
           "name": "source",
-          "type": "varchar(40)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "medium": {
-          "name": "medium",
           "type": "varchar(12)",
           "primaryKey": false,
           "notNull": true
         },
-        "campaign": {
-          "name": "campaign",
-          "type": "varchar(80)",
+        "route": {
+          "name": "route",
+          "type": "varchar(200)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "''"
+          "notNull": true
         },
-        "landing": {
-          "name": "landing",
-          "type": "varchar(160)",
+        "message": {
+          "name": "message",
+          "type": "varchar(500)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "''"
+          "notNull": true
         },
-        "visits": {
-          "name": "visits",
+        "digest": {
+          "name": "digest",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "count": {
+          "name": "count",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": 1
         },
-        "couple_signups": {
-          "name": "couple_signups",
-          "type": "integer",
+        "first_seen_at": {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": "now()"
         },
-        "business_signups": {
-          "name": "business_signups",
-          "type": "integer",
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": "now()"
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
-        "traffic_daily_campaign_idx": {
-          "name": "traffic_daily_campaign_idx",
+        "system_errors_fingerprint_uq": {
+          "name": "system_errors_fingerprint_uq",
           "columns": [
             {
-              "expression": "campaign",
+              "expression": "fingerprint",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "system_errors_seen_idx": {
+          "name": "system_errors_seen_idx",
+          "columns": [
+            {
+              "expression": "last_seen_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -16214,18 +16096,7 @@
         }
       },
       "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "traffic_daily_day_source_medium_campaign_landing_pk": {
-          "name": "traffic_daily_day_source_medium_campaign_landing_pk",
-          "columns": [
-            "day",
-            "source",
-            "medium",
-            "campaign",
-            "landing"
-          ]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ReportLine, ReportTodo } from "@/lib/daily-report";
@@ -142,8 +142,19 @@ const tanitim: Section = {
   },
 };
 
+const saglik: Section = {
+  key: "saglik",
+  title: "Site sağlığı",
+  icon: "Activity",
+  href: "/yonetim/otomatik/gelisim",
+  async build({ from }) {
+    const e = await db.$count(s.systemErrors, and(isNull(s.systemErrors.resolvedAt), gte(s.systemErrors.lastSeenAt, from)));
+    return { lines: [e ? { text: `Dünden bu yana ${n(e)} farklı hata görüldü. Haftalık bakımda ele alınır.`, tone: "bad" } : { text: "Hata görülmedi.", tone: "good" }] };
+  },
+};
+
 /**
  * Sabah özetinin bölümleri, görünme sırasıyla. Yeni bir otomatik iş (destek hattı, muhasebe, tanıtım…)
  * kendi bölümünü buraya ekler. Bir bölüm hata verirse yalnızca o bölüm "okunamadı" yazar.
  */
-export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, sosyal, tanitim];
+export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, sosyal, tanitim, saglik];
