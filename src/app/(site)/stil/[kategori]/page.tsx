@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const img = stilGorsel(slug);
   return {
     title: `${k.baslik}: ${parts}`,
-    description: `${names} ve diğerleri: hangisi kime yakışır, provada ve görüşmede neye bakılır? DüğünOS ${k.baslik.toLocaleLowerCase("tr")} ve bu stilleri sunan doğrulanmış işletmeler.`,
+    description: `${names} ve diğerleri: hangisi kime yakışır, neye bakılır? Modeller ve doğrulanmış işletmeler.`,
     ...(img ? { openGraph: { images: [img] } } : {}),
     alternates: { canonical: `/stil/${slug}` },
   };

@@ -187,8 +187,15 @@
     {
       "idx": 26,
       "version": "7",
+      "when": 1798005745930,
+      "tag": "0026_system_errors",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
       "when": 1798005728841,
-      "tag": "0026_auto_invites",
+      "tag": "0027_auto_invites",
       "breakpoints": true
     }
   ]
