@@ -113,15 +113,15 @@ export default async function PromotionPage() {
             <h2 className="font-display text-xl font-semibold text-plum">Gönderim ayarları</h2>
             <ActionForm action={saveAutoInviteSettings} keepValues className="mt-4 space-y-4">
               <label className="flex cursor-pointer gap-3 rounded-2xl border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-powder-50">
-                <input type="checkbox" name="enabled" defaultChecked={settings.enabled} className="mt-1 size-4 accent-brand" />
+                <input type="checkbox" name="enabled" key={String(settings.enabled)} defaultChecked={settings.enabled} className="mt-1 size-4 accent-brand" />
                 <span><span className="block text-sm font-semibold">Davetleri otomatik gönder</span><span className="block text-sm text-muted">Yalnızca İYS denetiminden geçen adreslere gider.</span></span>
               </label>
               <Field label="Şirket unvanı" name="title"><Input name="title" defaultValue={settings.sender.title || DEFAULT_TITLE} /></Field>
               <Field label="MERSİS numarası" name="mersis" hint="(16 rakam)"><Input name="mersis" inputMode="numeric" defaultValue={settings.sender.mersis} /></Field>
               <Field label="Günlük davet" name="daily" hint={`(en fazla ${AUTO_INVITE_MAX_DAILY})`}><Input name="daily" type="number" min={1} max={AUTO_INVITE_MAX_DAILY} defaultValue={settings.daily} required /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Başlangıç" name="from"><Select name="from" defaultValue={settings.from}>{hours(8, 19).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</Select></Field>
-                <Field label="Bitiş" name="to"><Select name="to" defaultValue={settings.to}>{hours(9, 20).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</Select></Field>
+                <Field label="Başlangıç" name="from"><Select key={settings.from} name="from" defaultValue={settings.from}>{hours(8, 19).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</Select></Field>
+                <Field label="Bitiş" name="to"><Select key={settings.to} name="to" defaultValue={settings.to}>{hours(9, 20).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</Select></Field>
               </div>
               <FormAlert />
               <SubmitButton>Ayarları kaydet</SubmitButton>
