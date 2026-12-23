@@ -10,6 +10,7 @@ import { isProd } from "@/lib/env";
 import { TwoFactorSettings } from "@/components/account/security-settings";
 import { Card } from "@/components/ui/card";
 import { unreadCount } from "@/server/queries/couple";
+import { accountingBadge } from "@/server/queries/accounting";
 import { unreadMailCount } from "@/server/queries/mailbox";
 
 export const metadata = { title: "Yönetim Paneli", robots: { index: false } };
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // Yönetim paneli varlığı yönetici olmayanlara ifşa edilmez
   if (viewer.accountType !== "admin") notFound();
   const perms = await getAdminPermissions(viewer.id);
-  const [[pending], unread, myRoles, [rq], [disp], [social], mail] = await Promise.all([
+  const [[pending], unread, myRoles, [rq], [disp], [social], mail, accounting] = await Promise.all([
     db.select({ n: count() }).from(businesses).where(eq(businesses.status, "pending")),
     unreadCount(viewer.id),
     db.select({ key: roles.key }).from(userRoles).innerJoin(roles, eq(roles.id, userRoles.roleId)).where(eq(userRoles.userId, viewer.id)),
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     db.select({ n: count() }).from(reservations).where(eq(reservations.status, "disputed")),
     db.select({ n: count() }).from(socialPosts).where(eq(socialPosts.status, "draft")),
     unreadMailCount(),
+    perms.has("admin.accounting.manage") ? accountingBadge() : 0,
   ]);
   const roleName = myRoles.map((r) => ADMIN_ROLES[r.key]?.name).filter(Boolean).join(", ") || "Yönetici";
   return (
@@ -38,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/yonetim", label: "Kontrol Merkezi", icon: "LayoutDashboard" },
         { href: "/", label: "Siteyi Gör", icon: "Globe" },
       ]}
-      badges={{ pending: pending.n, reviews: Number(rq?.n ?? 0), disputes: disp.n, social: social.n, mail }}
+      badges={{ pending: pending.n, reviews: Number(rq?.n ?? 0), disputes: disp.n, social: social.n, mail, accounting }}
       unread={unread}
       user={{ name: `${viewer.firstName} ${viewer.lastName}`, role: roleName, initials: initials(`${viewer.firstName} ${viewer.lastName}`) }}
       identity={
