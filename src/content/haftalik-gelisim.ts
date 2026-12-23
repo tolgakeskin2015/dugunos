@@ -14,7 +14,7 @@ export const WEEKLY_LOG: WeeklyEntry[] = [
   {
     date: "2026-12-23",
     done: [
-      "Haftalık bakım kuruldu: hatalar kaydediliyor, site her hafta baştan sona taranıyor.",
+      "Haftalık bakım kuruldu: hatalar kaydediliyor, site her hafta taranıyor.",
       "İlk taramada 140 sayfa ve 215 bağlantı denendi, hepsi açıldı.",
       "Google'da kesilen uzun stil sayfası açıklamaları kısaltıldı.",
     ],
