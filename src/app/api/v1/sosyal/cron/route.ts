@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { purgeOldMail } from "@/server/mailbox/purge";
 import { runSocialCron } from "@/server/social";
 import { supportCron } from "@/server/support/chat";
+import { purgeOldErrors } from "@/server/sistem/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -18,5 +19,6 @@ export async function POST(req: Request) {
   if (!/^\d{13}$/.test(at) || Math.abs(Date.now() - Number(at)) > 5 * 60_000 || !safeEqual(sig, expected)) return new Response("Bulunamadı", { status: 404 });
   await purgeOldMail().catch(() => console.error("[eposta] çöp kutusu temizlenemedi"));
   await supportCron().catch(() => console.error("[destek] zamanlanmış görev çalışmadı"));
+  await purgeOldErrors().catch(() => console.error("[hata-kaydi] eski kayıtlar temizlenemedi"));
   return Response.json(await runSocialCron(), { headers: { "Cache-Control": "no-store" } });
 }
