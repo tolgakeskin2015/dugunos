@@ -17,6 +17,8 @@ const HER_YER: ReadyPost["platforms"] = ["instagram", "facebook", "tiktok", "x"]
 const VIDEO: ReadyPost["platforms"] = ["instagram", "facebook", "youtube", "tiktok", "x"];
 
 const REKLAM: ReadyPost["platforms"] = ["instagram", "youtube", "tiktok"];
+/** Kurumsal resim gönderileri: yalnızca bağlı ve resim alan hesaplar */
+const RESIM: ReadyPost["platforms"] = ["instagram", "tiktok"];
 
 export const DESIGNS: ReadyDesign[] = [
   {
@@ -235,6 +237,113 @@ export const DESIGNS: ReadyDesign[] = [
       youtubeTitle: "Evet dediniz! Hepsine kim yetişecek? 💍 #shorts",
       ortak:
         "Salon, gelinlik, davetiye, bütçe… Düğün planınızı yapın, firmalardan teklif isteyin, davetiyenizi seçip gönderin. Çiftler için tamamen ücretsiz.\n\ndugunos.com\n\n#evleniyoruz #düğünhazırlığı #gelin #damat #düğünos",
+    },
+  },
+  {
+    key: "2026-12-kurumsal-biz-kimiz",
+    title: "Kurumsal: Evliliğin akıllı hali",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "DüğünOS, evlenecek çiftleri ve düğün firmalarını aynı yerde buluşturan bir platform.\n\nÇiftler planını, bütçesini, davetlilerini ve tekliflerini tek hesaptan yönetiyor. Firmalar vitrinini açıyor, gelen talepleri ve takvimini aynı panelden takip ediyor.\n\nÇiftler için de firmalar için de ücretsiz.\n\nBizi yakından tanımak için: dugunos.com\n\n#düğünos #düğünhazırlığı #düğünplanlama #evleniyoruz #düğünsektörü #düğünfirmaları",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "hero-cift", eyebrow: "Biz kimiz?", title: "Evliliğin akıllı hali", text: "Evlenecek çiftlerle düğün firmalarını aynı yerde buluşturuyoruz." },
+        { layout: "kart", photo: "yemekli-salon", eyebrow: "Ne yapıyoruz?", title: "Düğün hazırlığını tek yerde topluyoruz", text: "Plan, bütçe, davetliler, davetiye ve teklifler aynı hesapta." },
+        { layout: "liste", title: "Kimler için?", items: ["Düğününü planlayan çiftler", "Düğün salonları ve kır düğünü mekânları", "Fotoğraf ve video çekimi yapanlar", "Gelinlik, damatlık, kuaför ve makyaj", "Organizasyon, müzik, çiçek ve pasta"] },
+        { layout: "kapanis", title: "Bizi yakından tanıyın", text: "Çiftler ve firmalar için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-kurumsal-ilkeler",
+    title: "Kurumsal: Çalışma ilkelerimiz",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Düğün için firma seçerken içiniz rahat olsun istiyoruz. Bu yüzden baştan üç ilke koyduk.\n\n1. Firmalar parayla öne geçemez.\n2. Firmalar, belgeleri kontrol edildikten sonra yayına alınır.\n3. Yorumu, o firmadan DüğünOS üzerinden hizmet alan çift yazar.\n\nSizce bir düğün platformunda en önemlisi hangisi?\n\ndugunos.com\n\n#düğünos #güven #düğünhazırlığı #düğünfirmaları #evleniyoruz #düğünplanı",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "alyans", eyebrow: "İlkelerimiz", title: "Güven için üç kuralımız var", text: "DüğünOS'taki her firma için geçerli." },
+        { layout: "soz", eyebrow: "1. ilke", title: "Parayla öne geçmek yok", text: "Hiçbir firma ücret ödeyerek listede yukarı çıkamaz." },
+        { layout: "soz", eyebrow: "2. ilke", title: "Önce belge, sonra yayın", text: "Firmalar, belgeleri kontrol edildikten sonra yayına alınır." },
+        { layout: "soz", eyebrow: "3. ilke", title: "Yorumu hizmeti alan yazar", text: "Yorum için DüğünOS üzerinden yapılmış bir rezervasyon gerekir." },
+        { layout: "kapanis", title: "Gönül rahatlığıyla planlayın", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-kurumsal-teklif",
+    title: "Kurumsal: Teklif almak nasıl işliyor?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Tek tek firma aramak yerine ihtiyacınızı bir kez yazın.\n\nTarihinizi, davetli sayınızı ve ilçenizi belirtin, firmaların teklifleri hesabınıza gelsin. Fiyatları ve fiyata dahil olanları yan yana görün, sorularınızı mesajla sorun, kararı eşinizle birlikte verin.\n\nTeklif istemek ücretsiz: dugunos.com\n\nBu gönderiyi kaydedin, salon ararken elinizin altında olsun.\n\n#düğünsalonu #düğünteklifi #düğünbütçesi #düğünhazırlığı #evleniyoruz #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "balo-salonu", eyebrow: "Nasıl çalışır?", title: "Teklif almanın kolay yolu", text: "Üç adımda firmalardan teklif isteyin." },
+        { layout: "kart", photo: "bahce", eyebrow: "1. adım", title: "İhtiyacınızı yazın", text: "Hizmeti, tarihi, ilçeyi ve davetli sayısını belirtin." },
+        { layout: "kart", photo: "fotograf", eyebrow: "2. adım", title: "Teklifleri karşılaştırın", text: "Fiyatı ve fiyata dahil olanları yan yana görün." },
+        { layout: "kart", photo: "mutlu-cift", eyebrow: "3. adım", title: "Kararı birlikte verin", text: "Eşiniz de aynı teklifleri kendi hesabından görür." },
+        { layout: "kapanis", title: "İlk teklifinizi isteyin", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-kurumsal-firma-adimlari",
+    title: "Kurumsal: Firmanız DüğünOS'ta nasıl yer alır?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Düğün sektöründe çalışıyorsanız DüğünOS'ta yerinizi almak birkaç adım.\n\nKaydolun, belgelerinizi yükleyin, vitrininizi hazırlayın. Belge kontrolünden sonra çiftler sizi bulunduğunuz bölgede görmeye başlar.\n\nVitrin ve yönetim paneli ücretsiz. Kayıt: dugunos.com/kayit/isletme\n\nBu gönderiyi sektörden bir arkadaşınıza gönderin.\n\n#düğünsektörü #düğünsalonu #düğünfotoğrafçısı #gelinlikçi #düğünorganizasyonu #kuaför #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "deniz-dugunu", eyebrow: "Firmalar için", title: "Firmanız DüğünOS'ta nasıl yer alır?", text: "Kayıttan yayına kadar bütün adımlar." },
+        { layout: "liste", title: "Kayıttan yayına", items: ["Firma bilgilerinizle kaydolun", "Faaliyet belgelerinizi yükleyin", "Fotoğraflarınızı ve paketlerinizi ekleyin", "Belge kontrolü tamamlansın", "Gelen taleplere teklif verin"] },
+        { layout: "kart", photo: "nikah-masasi", eyebrow: "Tek panel", title: "İşinizi aynı yerden yönetin", text: "Takvim, teklif, ödeme, personel ve stok kayıtları bir arada." },
+        { layout: "kapanis", title: "Firmanızı ücretsiz kaydedin", text: "Vitrin ve yönetim paneli ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-sesli-ilk-adimlar",
+    title: "Video: Evlenmeye karar verdiniz, nereden başlamalı?",
+    platforms: REKLAM,
+    video: true,
+    captions: {
+      youtubeTitle: "Evlenmeye karar verdiniz! Peki nereden başlayacaksınız? 💍 #shorts",
+      ortak:
+        "Evlenmeye karar verdiniz! 🤍 Peki nereden başlayacaksınız?\n\n1. Önce bütçenizi konuşun.\n2. Davetli sayınızı netleştirin.\n3. Salona ondan sonra bakın.\n\nPlanınızı DüğünOS'ta adım adım yapın, çiftler için ücretsiz: dugunos.com\n\nSiz ilk neye karar verdiniz? Yorumlara yazın 👇\n\n#evleniyoruz #düğünhazırlığı #düğünplanı #nişanlıyız #gelin #damat #düğünos",
+    },
+  },
+  {
+    key: "2026-12-sesli-salon-sozlesmesi",
+    title: "Video: Salon sözleşmesinden önce üç soru",
+    platforms: REKLAM,
+    video: true,
+    captions: {
+      youtubeTitle: "Salon sözleşmesini imzalamadan önce bu üç soruyu sorun ✋ #shorts",
+      ortak:
+        "Salonu çok beğendiniz, sözleşme önünüzde. Bir dakika ✋\n\nFiyata neler dahil?\nDavetli sayısı değişirse ne olur?\nİptal ederseniz kaporanız ne olacak?\n\nÖnce sorun, cevapları sözleşmeye yazdırın. Tekliflerinizi DüğünOS'ta isteyin, yan yana karşılaştırın: dugunos.com\n\nSalon gezmeye gitmeden önce kaydedin.\n\n#düğünsalonu #kırdüğünü #düğünmekanı #düğünhazırlığı #evleniyoruz #düğünos",
+    },
+  },
+  {
+    key: "2026-12-sesli-davetiye",
+    title: "Video: Davetiyenizi WhatsApp'tan gönderin",
+    platforms: REKLAM,
+    video: true,
+    captions: {
+      youtubeTitle: "Düğün davetiyenizi WhatsApp'tan gönderin, yanıtları takip edin 💌 #shorts",
+      ortak:
+        "Kim gelecek, kim gelmeyecek? Tek tek aramayın 💌\n\n31 tasarımdan birini seçin, davetiyenizi WhatsApp'tan gönderin. Misafirleriniz yanıtlasın, siz listeden takip edin.\n\nÇiftler için ücretsiz: dugunos.com\n\n#düğündavetiyesi #dijitaldavetiye #davetiye #evleniyoruz #düğünhazırlığı #düğünos",
     },
   },
 ];
