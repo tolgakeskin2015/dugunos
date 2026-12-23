@@ -95,8 +95,8 @@ const businessSchema = z.object({
     .regex(/^\d{10,11}$/, "Vergi numarası 10, T.C. kimlik numarası 11 haneli olmalıdır."),
   phone: phone.refine((v) => v !== "", "Telefon numarası gerekli."),
   businessEmail: email,
-  cityId: z.coerce.number().int().min(1, "İl seçin.").max(81),
-  districtId: z.coerce.number().int().positive("İlçe seçin."),
+  cityId: z.coerce.number({ message: "İl seçin." }).int().min(1, "İl seçin.").max(81),
+  districtId: z.coerce.number({ message: "İlçe seçin." }).int().positive("İlçe seçin."),
   address: z.string().trim().min(10, "Açık adresi girin.").max(500),
   categoryId: z.string().uuid("Sektör seçin."),
   serviceCityIds: z.array(z.coerce.number().int().min(1).max(81)).default([]),
@@ -104,7 +104,21 @@ const businessSchema = z.object({
   terms: z.literal("on", { message: "İşletme kullanım koşullarını kabul etmelisiniz." }),
 });
 
-export async function registerBusiness(_: ActionState, fd: FormData): Promise<ActionState> {
+/** Tamamlanamayan başvuru denetim kaydına düşer: yalnızca hangi alanların takıldığı yazılır, girilen bilgiler yazılmaz. */
+export async function registerBusiness(state: ActionState, fd: FormData): Promise<ActionState> {
+  const result = await submitBusiness(state, fd);
+  if (result?.error || result?.fieldErrors) {
+    await audit({
+      actorUserId: null,
+      action: "business.register_incomplete",
+      entityType: "business",
+      metadata: result.fieldErrors ? { eksik: Object.keys(result.fieldErrors) } : { hata: result.error },
+    }).catch((e) => console.error("[kayıt]", e instanceof Error ? e.message : e));
+  }
+  return result;
+}
+
+async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState> {
   const { ip } = await requestMeta();
   if (!(await rateLimit(`register:${ip}`, 10, 3600))) return { error: "Çok fazla deneme yaptınız. Lütfen daha sonra tekrar deneyin." };
   const raw = { ...Object.fromEntries(fd), serviceCityIds: fd.getAll("serviceCityIds") };

@@ -29,7 +29,7 @@ export function Field({ label, name, error, hint, children, className }: { label
       </Label>
       {children}
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-[13px] text-red-700">
+        <p id={`${name}-error`} data-form-error className="mt-1 text-[13px] text-red-700">
           {error}
         </p>
       )}
@@ -62,7 +62,7 @@ export function FormAlert({ state: explicit }: { state?: ActionState }) {
   if (!state) return null;
   if (state.error)
     return (
-      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div role="alert" data-form-error className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
         {state.error}
       </div>
     );
@@ -97,6 +97,14 @@ export function ActionForm({
   useEffect(() => {
     if (resetOnSuccess && state?.ok) ref.current?.reset();
   }, [state, resetOnSuccess]);
+  useEffect(() => {
+    if (!state?.error && !state?.fieldErrors) return;
+    // Uzun formda hata ekranın dışında kalırsa kişi gönderildiğini sanıyor: ilk hataya götür
+    const first = ref.current?.querySelector<HTMLElement>("[data-form-error]");
+    if (!first) return;
+    const { top, bottom } = first.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) first.scrollIntoView({ block: "center" });
+  }, [state]);
   return (
     <FormStateContext value={state}>
       <form ref={ref} id={id} action={formAction} onReset={keepValues ? (e) => e.preventDefault() : undefined} className={className} noValidate>
@@ -126,5 +134,16 @@ export function CopyableResult({ field, label }: { field: string; label: string 
 /** Etiketi kendi içinde olan alanların (onay kutusu) hata satırı. */
 export function FieldError({ name }: { name: string }) {
   const error = use(FormStateContext)?.fieldErrors?.[name];
-  return error ? <p role="alert" className="text-[13px] text-red-700">{error}</p> : null;
+  return error ? <p role="alert" data-form-error className="text-[13px] text-red-700">{error}</p> : null;
+}
+
+/** Uzun formlarda gönder düğmesinin yanında: başvurunun gitmediğini ve kaç alanın düzeltileceğini söyler. */
+export function FormIncomplete({ children }: { children: ReactNode }) {
+  const n = Object.keys(use(FormStateContext)?.fieldErrors ?? {}).length;
+  if (!n) return null;
+  return (
+    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      {children} Kırmızı uyarı olan {n} alanı düzeltip yeniden gönderin. Yazdıklarınız silinmedi.
+    </p>
+  );
 }

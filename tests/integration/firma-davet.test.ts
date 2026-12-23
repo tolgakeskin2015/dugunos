@@ -3,6 +3,7 @@ import { adminCreateInvite, adminImportInvites, coupleCreateInvite, optOutInvite
 import { registerBusiness } from "@/server/actions/auth";
 import { loadInvite, markInviteOpened, sendInviteEmail } from "@/server/vendor-invites";
 import { renderInviteImage } from "@/server/vendor-invite-image";
+import { desc } from "drizzle-orm";
 import { createBusiness, createCouple, createUser, db, eq, form, loginAs, s, uniq } from "../support/factory";
 
 async function admin() {
@@ -94,5 +95,15 @@ describe("firma davet sistemi", () => {
     expect(after?.invite.businessId).toBeTruthy();
     const notes = await db.select().from(s.notifications).where(eq(s.notifications.userId, u.id));
     expect(notes.some((n) => n.type === "vendor_invite_joined")).toBe(true);
+  });
+
+  it("eksik başvuru firma oluşturmaz; takılan alanlar girilen bilgiler olmadan denetim kaydına düşer", async () => {
+    const email = `${uniq("eksik")}@ornek.com`;
+    const r = await registerBusiness(undefined, form({ firstName: "Eksik", lastName: "Firma", email, password: "kisa", kvkk: "on", terms: "on" }));
+    expect(r?.fieldErrors).toMatchObject({ cityId: "İl seçin.", districtId: "İlçe seçin." });
+    expect(r?.fieldErrors?.password).toBeTruthy();
+    const [log] = await db.select().from(s.auditLogs).where(eq(s.auditLogs.action, "business.register_incomplete")).orderBy(desc(s.auditLogs.createdAt)).limit(1);
+    expect(log.metadata.eksik).toEqual(expect.arrayContaining(["password", "districtId", "taxNumber"]));
+    expect(JSON.stringify(log.metadata)).not.toContain(email);
   });
 });

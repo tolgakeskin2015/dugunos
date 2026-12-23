@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SourceField } from "@/components/site/visit-tracker";
 import { ConsentFields } from "@/components/auth/consent-fields";
 import { CityDistrictFields } from "@/components/home/district-select";
-import { ActionForm, Field, FormAlert, Input, Label, Select, SubmitButton, inputClass } from "@/components/ui/form";
+import { ActionForm, Field, FieldError, FormAlert, FormIncomplete, Input, Label, Select, SubmitButton, inputClass } from "@/components/ui/form";
 import { registerBusiness } from "@/server/actions/auth";
 import { FileInput } from "@/components/ui/file-input";
 import { directUploadsEnabled } from "@/server/storage";
@@ -44,7 +44,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           <strong>{inv.businessName}</strong> için gönderilen davetle kayıt oluyorsunuz. Bildiğimiz bilgileri sizin için doldurduk, kontrol edip eksikleri tamamlayın.
         </p>
       )}
-      <ActionForm action={registerBusiness} className="mt-8 space-y-5">
+      <ActionForm action={registerBusiness} keepValues className="mt-8 space-y-5">
         {inv && <input type="hidden" name="inviteCode" value={inv.code} />}
         <FormAlert />
         <SourceField />
@@ -108,6 +108,8 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           <div className="grid gap-4 sm:grid-cols-2">
             <CityDistrictFields cities={cities} defaultCity={inv?.cityId ?? undefined} defaultDistrict={inv?.districtId ?? undefined} required selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
           </div>
+          <FieldError name="cityId" />
+          <FieldError name="districtId" />
           <Field label="Firma adresi" name="address">
             <Input name="address" autoComplete="street-address" required />
           </Field>
@@ -139,6 +141,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
         </Section>
 
         <ConsentFields business />
+        <FormIncomplete>Başvurunuz henüz gönderilmedi.</FormIncomplete>
         <SubmitButton size="lg" className="w-full" pendingText="Başvuru gönderiliyor…">
           Başvuruyu Gönder
         </SubmitButton>
