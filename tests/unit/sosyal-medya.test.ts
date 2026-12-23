@@ -61,7 +61,7 @@ describe("sosyal medya: hazır içerikler", () => {
     // Uzun ve kısa tire ile yapay vurgu kullanılmaz
     expect(Object.values(p.captions).join(" ")).not.toMatch(/[—–]/);
     for (const m of p.media) {
-      for (const u of [m.url!, ...(m.cover?.url ? [m.cover.url] : [])]) {
+      for (const u of [m.url!, ...(m.cover?.url ? [m.cover.url] : []), ...(m.wide ? [m.wide.url] : [])]) {
         const f = path.join(pub, u);
         expect(existsSync(f), u).toBe(true);
         // Instagram görsel sınırı 8 MB, Cloudflare dosya sınırı 25 MB

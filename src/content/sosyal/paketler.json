@@ -305,5 +305,59 @@
       "x"
     ],
     "aiMedia": true
+  },
+  {
+    "key": "2026-12-reklam-cift",
+    "title": "Reklam: Evet dediniz! (gelin ve damat)",
+    "kind": "video",
+    "captions": {
+      "youtubeTitle": "Evet dediniz! Peki düğün hazırlığına kim yetişecek? | DüğünOS",
+      "ortak": "Evet dediniz! 💍 Peki salon, gelinlik, davetiye, bütçe… Hepsine kim yetişecek?\n\nDüğün planınızı yapın, firmalardan teklif isteyin, davetiyenizi seçip gönderin. Hepsi DüğünOS'ta ve çiftler için tamamen ücretsiz.\n\ndugunos.com\n\nDüğün hazırlığında sizi en çok ne yoruyor? Yorumlara yazın 👇\n\n#evleniyoruz #düğünhazırlığı #gelin #damat #nişanlıyız #düğünplanı #düğünos"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "/sosyal/hazir/2026-12-reklam-cift/video.mp4",
+        "cover": {
+          "url": "/sosyal/hazir/2026-12-reklam-cift/kapak.jpg"
+        },
+        "wide": {
+          "url": "/sosyal/hazir/2026-12-reklam-cift/yatay.mp4"
+        }
+      }
+    ],
+    "platforms": [
+      "instagram",
+      "youtube",
+      "tiktok"
+    ],
+    "aiMedia": true
+  },
+  {
+    "key": "2026-12-reklam-firma",
+    "title": "Reklam: Siz işinizin ustasısınız (firmalar)",
+    "kind": "video",
+    "captions": {
+      "youtubeTitle": "Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? | DüğünOS",
+      "ortak": "Fotoğrafçı, çiçekçi, salon, gelinlikçi… Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? 📸\n\nDüğünOS'ta vitrininizi açın, gelen taleplere teklif verin, takviminizi tek panelden yönetin. Firmalar için ücretsiz.\n\nKayıt: dugunos.com/kayit/isletme\n\nDüğün sektöründe çalışan bir arkadaşınızı etiketleyin 🤝\n\n#düğünfotoğrafçısı #düğünsalonu #gelinlikçi #düğünorganizasyonu #çiçekçi #düğünsektörü #düğünos"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "/sosyal/hazir/2026-12-reklam-firma/video.mp4",
+        "cover": {
+          "url": "/sosyal/hazir/2026-12-reklam-firma/kapak.jpg"
+        },
+        "wide": {
+          "url": "/sosyal/hazir/2026-12-reklam-firma/yatay.mp4"
+        }
+      }
+    ],
+    "platforms": [
+      "instagram",
+      "youtube",
+      "tiktok"
+    ],
+    "aiMedia": true
   }
 ]

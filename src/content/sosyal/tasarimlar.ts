@@ -5,10 +5,16 @@ import type { ReadyPost } from "./index";
  * Hazır içeriklerin tasarım tanımları. Uygulama bu dosyayı yüklemez; dosyalar bilgisayarda bir kez üretilir:
  *   node scripts/sosyal-uret.mjs [anahtar…]   → public/sosyal/hazir/<anahtar>/ + src/content/sosyal/paketler.json
  */
-export type ReadyDesign = Omit<ReadyPost, "media" | "kind"> & { video?: boolean; spec: StudioSpec };
+export type ReadyDesign = Omit<ReadyPost, "media" | "kind"> & {
+  video?: boolean;
+  /** Dışarıda hazırlanan videoda boştur: video.mp4, kapak.jpg ve (YouTube için) yatay.mp4 klasöre elle konur */
+  spec?: StudioSpec;
+};
 
 const HER_YER: ReadyPost["platforms"] = ["instagram", "facebook", "tiktok", "x"];
 const VIDEO: ReadyPost["platforms"] = ["instagram", "facebook", "youtube", "tiktok", "x"];
+
+const REKLAM: ReadyPost["platforms"] = ["instagram", "youtube", "tiktok"];
 
 export const DESIGNS: ReadyDesign[] = [
   {
@@ -194,5 +200,27 @@ export const DESIGNS: ReadyDesign[] = [
       x: "Herkes yaz düğünü ister derler. Biz pek emin değiliz ❄️ Mum ışığı, sıcak bir salon, kadife detaylar… Siz hangi mevsimi seçtiniz?",
     },
     spec: { size: "dikey", slides: [{ layout: "foto", photo: "balo-salonu", eyebrow: "Yaz mı, kış mı?", title: "Kış düğünü yapan var mı aramızda?", text: "Mum ışığı, sıcak bir salon ve sevdikleriniz." }] },
+  },
+  {
+    key: "2026-12-reklam-cift",
+    title: "Reklam: Evet dediniz! (gelin ve damat)",
+    platforms: REKLAM,
+    video: true,
+    captions: {
+      youtubeTitle: "Evet dediniz! Peki düğün hazırlığına kim yetişecek? | DüğünOS",
+      ortak:
+        "Evet dediniz! 💍 Peki salon, gelinlik, davetiye, bütçe… Hepsine kim yetişecek?\n\nDüğün planınızı yapın, firmalardan teklif isteyin, davetiyenizi seçip gönderin. Hepsi DüğünOS'ta ve çiftler için tamamen ücretsiz.\n\ndugunos.com\n\nDüğün hazırlığında sizi en çok ne yoruyor? Yorumlara yazın 👇\n\n#evleniyoruz #düğünhazırlığı #gelin #damat #nişanlıyız #düğünplanı #düğünos",
+    },
+  },
+  {
+    key: "2026-12-reklam-firma",
+    title: "Reklam: Siz işinizin ustasısınız (firmalar)",
+    platforms: REKLAM,
+    video: true,
+    captions: {
+      youtubeTitle: "Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? | DüğünOS",
+      ortak:
+        "Fotoğrafçı, çiçekçi, salon, gelinlikçi… Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? 📸\n\nDüğünOS'ta vitrininizi açın, gelen taleplere teklif verin, takviminizi tek panelden yönetin. Firmalar için ücretsiz.\n\nKayıt: dugunos.com/kayit/isletme\n\nDüğün sektöründe çalışan bir arkadaşınızı etiketleyin 🤝\n\n#düğünfotoğrafçısı #düğünsalonu #gelinlikçi #düğünorganizasyonu #çiçekçi #düğünsektörü #düğünos",
+    },
   },
 ];

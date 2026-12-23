@@ -144,7 +144,7 @@ async function publicUrl(m: { url?: string; assetId?: string }): Promise<string>
 }
 
 async function toInput(post: Post, platform: SocialPlatform): Promise<PublishInput> {
-  const media = await Promise.all(post.media.map(async (m: SocialMedia) => ({ url: await publicUrl(m), alt: m.alt, coverUrl: m.cover ? await publicUrl(m.cover) : undefined })));
+  const media = await Promise.all(post.media.map(async (m: SocialMedia) => ({ url: await publicUrl(platform === "youtube" && m.wide ? m.wide : m), wide: platform === "youtube" && Boolean(m.wide), alt: m.alt, coverUrl: m.cover ? await publicUrl(m.cover) : undefined })));
   return { kind: post.kind, title: post.captions.youtubeTitle || post.title, caption: tagCaption(captionFor(post.captions, platform), platform, post.id, SOCIAL_PLATFORMS[platform].captionMax), media, aiMedia: post.aiMedia };
 }
 
