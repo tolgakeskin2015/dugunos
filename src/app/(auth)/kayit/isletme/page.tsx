@@ -44,6 +44,15 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           <strong>{inv.businessName}</strong> için gönderilen davetle kayıt oluyorsunuz. Bildiğimiz bilgileri sizin için doldurduk, kontrol edip eksikleri tamamlayın.
         </p>
       )}
+      <div className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm">
+        <h2 className="font-semibold text-plum">Başlamadan önce</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+          <li>“İsteğe bağlı” yazmayan bütün alanlar zorunludur.</li>
+          <li><strong className="text-ink">Belge zorunlu:</strong> vergi levhası, işyeri ruhsatı gibi 1 ile 5 arası belge. PDF ya da fotoğraf olabilir.</li>
+          <li><strong className="text-ink">Fotoğraf isteğe bağlı:</strong> en fazla 10 tane. Sonra panelinizden de ekleyebilirsiniz.</li>
+          <li>Her dosya en fazla 10 MB olabilir. Word, Excel, video ve HEIC dosyaları kabul edilmez.</li>
+        </ul>
+      </div>
       <ActionForm action={registerBusiness} keepValues className="mt-8 space-y-5">
         {inv && <input type="hidden" name="inviteCode" value={inv.code} />}
         <FormAlert />
@@ -57,7 +66,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
               <Input name="lastName" autoComplete="family-name" defaultValue={rest.join(" ") || undefined} required />
             </Field>
           </div>
-          <Field label="Giriş e-postası" name="email">
+          <Field label="Giriş e-postası" name="email" hint="(daha önce DüğünOS'ta kullanılmamış olmalı)">
             <Input name="email" type="email" autoComplete="email" defaultValue={inv?.email ?? undefined} required />
           </Field>
           <Field label="Şifre" name="password" hint="(en az 10 karakter, harf ve rakam)">
@@ -76,11 +85,11 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
             <Field label="Vergi dairesi" name="taxOffice">
               <Input name="taxOffice" required />
             </Field>
-            <Field label="Vergi / T.C. kimlik no" name="taxNumber">
+            <Field label="Vergi / T.C. kimlik no" name="taxNumber" hint="(10 ya da 11 rakam)">
               <Input name="taxNumber" inputMode="numeric" maxLength={11} required />
             </Field>
-            <Field label="Firma telefonu" name="phone">
-              <Input name="phone" type="tel" placeholder="0 2xx xxx xx xx" defaultValue={inv?.phone ?? undefined} required />
+            <Field label="Firma telefonu" name="phone" hint="(cep ya da sabit)">
+              <Input name="phone" type="tel" placeholder="0532 123 45 67" defaultValue={inv?.phone ?? undefined} required />
             </Field>
             <Field label="Firma e-postası" name="businessEmail">
               <Input name="businessEmail" type="email" defaultValue={inv?.email ?? undefined} required />
@@ -110,7 +119,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           </div>
           <FieldError name="cityId" />
           <FieldError name="districtId" />
-          <Field label="Firma adresi" name="address">
+          <Field label="Firma adresi" name="address" hint="(açık adres, en az 10 karakter)">
             <Input name="address" autoComplete="street-address" required />
           </Field>
           <Field label="Hizmet verilen diğer iller" name="serviceCityIds" hint="(firmanın bulunduğu il otomatik eklenir)">
@@ -128,14 +137,14 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
         </Section>
 
         <Section n={4} title="Belgeler ve görseller">
-          <Field label="Faaliyet belgeleri" name="licenses" hint="(vergi levhası, işyeri ruhsatı vb. — PDF/JPG/PNG, en fazla 5 dosya, dosya başına 10 MB)">
+          <Field label="Faaliyet belgeleri" name="licenses" hint="(zorunlu: en az 1, en fazla 5 dosya. PDF, JPG, PNG ya da WEBP, dosya başına en fazla 10 MB)">
             <FileInput direct={directUploadsEnabled()} name="licenses" max={5} multiple accept="application/pdf,image/jpeg,image/png,image/webp" required />
           </Field>
           <p className="-mt-2 text-xs text-muted">Belgeler yalnızca DüğünOS doğrulama ekibi tarafından görüntülenir ve herkese açık yayımlanmaz.</p>
-          <Field label="Firma logosu" name="logo" hint="(isteğe bağlı)">
+          <Field label="Firma logosu" name="logo" hint="(isteğe bağlı: 1 dosya. JPG, PNG ya da WEBP, en fazla 10 MB)">
             <FileInput direct={directUploadsEnabled()} optimize name="logo" accept="image/jpeg,image/png,image/webp" />
           </Field>
-          <Field label="İşletme fotoğrafları" name="photos" hint="(isteğe bağlı, en fazla 10)">
+          <Field label="İşletme fotoğrafları" name="photos" hint="(isteğe bağlı: en fazla 10 fotoğraf. JPG, PNG ya da WEBP, fotoğraf başına en fazla 10 MB)">
             <FileInput direct={directUploadsEnabled()} optimize name="photos" max={10} multiple accept="image/jpeg,image/png,image/webp" />
           </Field>
         </Section>
