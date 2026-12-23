@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SourceField } from "@/components/site/visit-tracker";
 import { ConsentFields } from "@/components/auth/consent-fields";
 import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { registerCouple } from "@/server/actions/auth";
@@ -14,6 +15,7 @@ export default async function CoupleRegister({ searchParams }: { searchParams: P
       <p className="mt-2 text-muted">Her eş kendi hesabını kullanır; şifre paylaşmanız gerekmez. Kayıttan sonra eşinizi güvenli bağlantıyla davet edebilirsiniz.</p>
       <ActionForm action={registerCouple} className="mt-8 space-y-4">
         <FormAlert />
+        <SourceField />
         <input type="hidden" name="next" value={sp.next ?? ""} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Adınız" name="firstName">

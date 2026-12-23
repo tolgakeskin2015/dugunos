@@ -56,6 +56,19 @@ export function isCacheable(req: Request): boolean {
   return true;
 }
 
+/**
+ * Ziyaret kaynağını taşıyan parametreler (takip kodu, reklam tıklama kimlikleri). Yalnızca tarayıcıda okunur,
+ * sayfayı değiştirmez; her tıklamada farklı oldukları için ayıklanmazsa reklamdan gelen herkes yavaş yoldan geçer.
+ */
+const TRACKING_PARAM = /^(k|utm_[a-z_]+|gclid|gbraid|wbraid|gad_[a-z]+|fbclid|ttclid|igshid|igsh|msclkid|yclid|srsltid)$/;
+export function withoutTracking(req: Request): Request {
+  const url = new URL(req.url);
+  const extra = [...url.searchParams.keys()].filter((k) => TRACKING_PARAM.test(k));
+  if (!extra.length) return req;
+  for (const k of extra) url.searchParams.delete(k);
+  return new Request(url.toString(), req);
+}
+
 async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -104,8 +117,9 @@ function forClient(res: Response, state: "HIT" | "STALE" | "MISS"): Response {
 export type EdgeCache = { match(key: Request): Promise<Response | undefined>; put(key: Request, res: Response): Promise<void> };
 type Ctx = { waitUntil(p: Promise<unknown>): void };
 
-export async function withEdgeCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, now = Date.now(), version = ""): Promise<Response> {
-  if (!isCacheable(req)) return origin(req);
+export async function withEdgeCache(original: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, now = Date.now(), version = ""): Promise<Response> {
+  if (!isCacheable(original)) return origin(original);
+  const req = withoutTracking(original);
   const key = await cacheKey(req, version);
 
   const refresh = async (): Promise<Response> => {
