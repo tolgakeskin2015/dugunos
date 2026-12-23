@@ -6,6 +6,7 @@ import type { ReportLine, ReportTodo } from "@/lib/daily-report";
 import { formatTRY } from "@/lib/money";
 import { sourceLabel } from "@/lib/traffic";
 import { unreadMailCount } from "@/server/queries/mailbox";
+import { autoInviteStats } from "@/server/auto-invite";
 import { addDays, firstTrafficDay, linksWithResults, trafficByCampaign, trafficBySource, trafficTotals } from "./traffic";
 
 /** Özetin anlattığı gün: Türkiye saatiyle [from, to) */
@@ -122,8 +123,27 @@ const sosyal: Section = {
   },
 };
 
+const tanitim: Section = {
+  key: "tanitim",
+  title: "Firma davetleri",
+  icon: "Send",
+  href: "/yonetim/otomatik/tanitim",
+  async build({ from, to }) {
+    const v = s.vendorInvites;
+    const sent = await db.$count(v, and(eq(v.source, "admin"), gte(v.emailSentAt, from), lt(v.emailSentAt, to)));
+    const joined = await db.$count(v, and(gte(v.registeredAt, from), lt(v.registeredAt, to)));
+    const st = await autoInviteStats();
+    const check = st.unchecked + st.stale;
+    const todos: ReportTodo[] = [];
+    if (check) todos.push({ text: `${n(check)} firma adresi İYS denetimi bekliyor.`, href: "/yonetim/otomatik/tanitim" });
+    if (st.unreported) todos.push({ text: `Davet almak istemeyen ${n(st.unreported)} adres İYS'ye bildirilmeli.`, href: "/yonetim/otomatik/tanitim" });
+    if (!sent && !joined && !st.waiting) return { lines: [], todos };
+    return { lines: [{ text: `${n(sent)} davet gönderildi, ${n(st.waiting)} davet sırada.` }, ...(joined ? [{ text: `Davetle gelen yeni firma: ${n(joined)}.`, tone: "good" as const }] : [])], todos };
+  },
+};
+
 /**
  * Sabah özetinin bölümleri, görünme sırasıyla. Yeni bir otomatik iş (destek hattı, muhasebe, tanıtım…)
  * kendi bölümünü buraya ekler. Bir bölüm hata verirse yalnızca o bölüm "okunamadı" yazar.
  */
-export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, sosyal];
+export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, sosyal, tanitim];
