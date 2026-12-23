@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { READY_POSTS } from "@/content/sosyal";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -144,7 +144,7 @@ async function publicUrl(m: { url?: string; assetId?: string }): Promise<string>
 }
 
 async function toInput(post: Post, platform: SocialPlatform): Promise<PublishInput> {
-  const media = await Promise.all(post.media.map(async (m: SocialMedia) => ({ url: await publicUrl(platform === "youtube" && m.wide ? m.wide : m), wide: platform === "youtube" && Boolean(m.wide), alt: m.alt, coverUrl: m.cover ? await publicUrl(m.cover) : undefined })));
+  const media = await Promise.all(post.media.map(async (m: SocialMedia) => ({ url: await publicUrl(m), alt: m.alt, coverUrl: m.cover ? await publicUrl(m.cover) : undefined })));
   return { kind: post.kind, title: post.captions.youtubeTitle || post.title, caption: tagCaption(captionFor(post.captions, platform), platform, post.id, SOCIAL_PLATFORMS[platform].captionMax), media, aiMedia: post.aiMedia };
 }
 
@@ -167,6 +167,14 @@ const trace = (step: "asset" | "post", id: string) => `${step}|${id}|${Date.now(
 function readTrace(v: string | null) {
   const [step, id, at] = v?.split("|") ?? [];
   return (step === "asset" || step === "post") && id && at ? { step, id, late: Date.now() - Number(at) > BUFFER_WAIT_MS } : null;
+}
+
+/** Platformun günlük gönderi sınırı (YouTube'da Buffer üzerinden günde 1): son paylaşımdan bir gün sonra yeniden denenir. */
+const DAILY_LIMIT = /maximum number of posts\b.*\bday\b/i;
+async function afterDailyLimit(platform: SocialPlatform): Promise<Date> {
+  const [last] = await db.select({ at: s.socialPublications.publishedAt }).from(s.socialPublications).where(and(eq(s.socialPublications.platform, platform), isNotNull(s.socialPublications.publishedAt))).orderBy(desc(s.socialPublications.publishedAt)).limit(1);
+  const next = (last?.at?.getTime() ?? 0) + 24 * 3600_000 + 10 * 60_000;
+  return new Date(next > Date.now() ? next : Date.now() + 6 * 3600_000);
 }
 
 const setPub = (id: string, v: Partial<Pub>) => db.update(s.socialPublications).set(v).where(eq(s.socialPublications.id, id));
@@ -273,6 +281,11 @@ async function runPublication(pub: Pub, post: Post, pollMs: number) {
     if (handedOver && err.opts.transient) {
       const [now] = await db.select({ c: s.socialPublications.containerId }).from(s.socialPublications).where(eq(s.socialPublications.id, pub.id));
       if (!readTrace(now?.c ?? null)?.late) return void (await setPub(pub.id, { status: "processing", nextTryAt: new Date(Date.now() + 5 * 60_000), attempts: pub.attempts }));
+    }
+    if (!unknown && DAILY_LIMIT.test(err.message)) {
+      const at = await afterDailyLimit(platform);
+      const when = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(at);
+      return void (await setPub(pub.id, { status: "planned", containerId: null, nextTryAt: at, error: `${SOCIAL_PLATFORMS[platform].label} bugünkü paylaşım sınırına ulaştı. ${when} sonrasında kendiliğinden yeniden denenecek.` }));
     }
     if (!unknown && err.opts.transient && pub.attempts + 1 < MAX_ATTEMPTS) {
       await setPub(pub.id, { status: "planned", error: err.message, nextTryAt: new Date(Date.now() + 5 * 60_000 * 2 ** pub.attempts) });

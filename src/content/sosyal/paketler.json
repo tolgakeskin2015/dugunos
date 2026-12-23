@@ -320,9 +320,6 @@
         "url": "/sosyal/hazir/2026-12-reklam-cift/video.mp4",
         "cover": {
           "url": "/sosyal/hazir/2026-12-reklam-cift/kapak.jpg"
-        },
-        "wide": {
-          "url": "/sosyal/hazir/2026-12-reklam-cift/yatay.mp4"
         }
       }
     ],
@@ -347,9 +344,6 @@
         "url": "/sosyal/hazir/2026-12-reklam-firma/video.mp4",
         "cover": {
           "url": "/sosyal/hazir/2026-12-reklam-firma/kapak.jpg"
-        },
-        "wide": {
-          "url": "/sosyal/hazir/2026-12-reklam-firma/yatay.mp4"
         }
       }
     ],
@@ -357,6 +351,28 @@
       "instagram",
       "youtube",
       "tiktok"
+    ],
+    "aiMedia": true
+  },
+  {
+    "key": "2026-12-reklam-cift-shorts",
+    "title": "Reklam: Evet dediniz! (YouTube Shorts)",
+    "kind": "video",
+    "captions": {
+      "youtubeTitle": "Evet dediniz! Hepsine kim yetişecek? 💍 #shorts",
+      "ortak": "Salon, gelinlik, davetiye, bütçe… Düğün planınızı yapın, firmalardan teklif isteyin, davetiyenizi seçip gönderin. Çiftler için tamamen ücretsiz.\n\ndugunos.com\n\n#evleniyoruz #düğünhazırlığı #gelin #damat #düğünos"
+    },
+    "media": [
+      {
+        "type": "video",
+        "url": "/sosyal/hazir/2026-12-reklam-cift/video.mp4",
+        "cover": {
+          "url": "/sosyal/hazir/2026-12-reklam-cift/kapak.jpg"
+        }
+      }
+    ],
+    "platforms": [
+      "youtube"
     ],
     "aiMedia": true
   }

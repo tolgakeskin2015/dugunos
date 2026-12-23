@@ -7,8 +7,10 @@ import type { ReadyPost } from "./index";
  */
 export type ReadyDesign = Omit<ReadyPost, "media" | "kind"> & {
   video?: boolean;
-  /** Dışarıda hazırlanan videoda boştur: video.mp4, kapak.jpg ve (YouTube için) yatay.mp4 klasöre elle konur */
+  /** Dışarıda hazırlanan videoda boştur: video.mp4 ve kapak.jpg klasöre elle konur */
   spec?: StudioSpec;
+  /** Dosyalar başka bir paketin klasöründen alınır (aynı videonun yeniden paylaşımı) */
+  dosyalar?: string;
 };
 
 const HER_YER: ReadyPost["platforms"] = ["instagram", "facebook", "tiktok", "x"];
@@ -221,6 +223,18 @@ export const DESIGNS: ReadyDesign[] = [
       youtubeTitle: "Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? | DüğünOS",
       ortak:
         "Fotoğrafçı, çiçekçi, salon, gelinlikçi… Siz işinizin ustasısınız. Peki çiftler sizi bulabiliyor mu? 📸\n\nDüğünOS'ta vitrininizi açın, gelen taleplere teklif verin, takviminizi tek panelden yönetin. Firmalar için ücretsiz.\n\nKayıt: dugunos.com/kayit/isletme\n\nDüğün sektöründe çalışan bir arkadaşınızı etiketleyin 🤝\n\n#düğünfotoğrafçısı #düğünsalonu #gelinlikçi #düğünorganizasyonu #çiçekçi #düğünsektörü #düğünos",
+    },
+  },
+  {
+    key: "2026-12-reklam-cift-shorts",
+    title: "Reklam: Evet dediniz! (YouTube Shorts)",
+    platforms: ["youtube"],
+    video: true,
+    dosyalar: "2026-12-reklam-cift",
+    captions: {
+      youtubeTitle: "Evet dediniz! Hepsine kim yetişecek? 💍 #shorts",
+      ortak:
+        "Salon, gelinlik, davetiye, bütçe… Düğün planınızı yapın, firmalardan teklif isteyin, davetiyenizi seçip gönderin. Çiftler için tamamen ücretsiz.\n\ndugunos.com\n\n#evleniyoruz #düğünhazırlığı #gelin #damat #düğünos",
     },
   },
 ];

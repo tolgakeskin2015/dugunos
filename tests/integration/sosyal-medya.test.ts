@@ -324,17 +324,31 @@ describe("sosyal medya merkezi", () => {
       expect((await pubOf(id, "instagram")).metrics).toMatchObject({ likes: 7, views: 90 });
     });
 
-    it("yatay sürümü olan video YouTube'a yatay, TikTok'a dikey gider", async () => {
+    it("YouTube'a dikey (Shorts) gider; günlük sınır dolunca ertesi gün kendiliğinden paylaşılır", async () => {
       await connect("k6", "k7");
-      const id = await makePost(["youtube", "tiktok"], "video");
-      await db.update(s.socialPosts).set({ media: [{ type: "video", url: "/sosyal/hazir/x/video.mp4", cover: { url: "/sosyal/hazir/x/kapak.jpg" }, wide: { url: "/sosyal/hazir/x/yatay.mp4" } }] }).where(eq(s.socialPosts.id, id));
-      await approvePost(id, past(), adminId);
+      const first = await makePost(["youtube", "tiktok"], "video");
+      await approvePost(first, past(), adminId);
       await publish();
-      await publish();
-      expect(uploads().map((c) => c.json!.url as unknown as string).map((u) => u.split("/").pop()).sort()).toEqual(["video.mp4", "yatay.mp4"]);
       const meta = (ch: string) => creates().map((c) => c.json!.variables!.input).find((x) => x.channelId === ch)!.metadata;
-      expect(meta("k6")).toMatchObject({ youtube: { type: "regularVideo", privacy: "public" } });
+      expect(meta("k6")).toMatchObject({ youtube: { type: "short", privacy: "public" } });
       expect(meta("k7")).toMatchObject({ tiktok: { isBrandOrganic: true } });
+
+      create = () => json({ data: { createPost: { message: "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day." } } });
+      const second = await makePost(["youtube"], "video");
+      await approvePost(second, past(), adminId);
+      await publish(second);
+      const waiting = await pubOf(second, "youtube");
+      expect(waiting).toMatchObject({ status: "planned", containerId: null });
+      expect(waiting.error).toMatch(/kendiliğinden yeniden denenecek/);
+      const day = 24 * 3600_000;
+      expect(waiting.nextTryAt.getTime() - (await pubOf(first, "youtube")).publishedAt!.getTime()).toBeGreaterThan(day);
+      const n = creates().length;
+      await publish();
+      expect(creates()).toHaveLength(n);
+
+      create = () => json({ data: { createPost: { post: { id: "bp3" } } } });
+      await publishDue({ now: new Date(Date.now() + day + 3600_000), pollMs: 0 });
+      expect(await pubOf(second, "youtube")).toMatchObject({ status: "published", error: null });
     });
 
     it("Buffer gönderiyi aldıktan sonra yalnızca sonuç sorulur; kesinti yeni gönderi açmaz", async () => {
