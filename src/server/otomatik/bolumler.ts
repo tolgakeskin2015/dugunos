@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import type { ReportLine, ReportTodo } from "@/lib/daily-report";
 import { formatTRY } from "@/lib/money";
 import { sourceLabel } from "@/lib/traffic";
+import { monthTotals, openWork } from "@/server/queries/accounting";
 import { unreadMailCount } from "@/server/queries/mailbox";
 import { autoInviteStats } from "@/server/auto-invite";
 import { supportSummary } from "@/server/support/chat";
@@ -167,8 +168,30 @@ const saglik: Section = {
   },
 };
 
+const muhasebe: Section = {
+  key: "muhasebe",
+  title: "Muhasebe",
+  icon: "Landmark",
+  href: "/yonetim/muhasebe",
+  async build({ day }) {
+    const t = await monthTotals(day, addDays(day, 1));
+    const w = await openWork(addDays(day, 1));
+    const lines: ReportLine[] = [];
+    if (t.income) lines.push({ text: `Gelen para ${formatTRY(t.income)}.`, tone: "good" });
+    if (t.expense) lines.push({ text: `Giden para ${formatTRY(t.expense)}.` });
+    if (t.invoices) lines.push({ text: `${n(t.invoices)} fatura kesildi.` });
+    if (w.unpaidTotal) lines.push({ text: `Tahsil edilecek ${formatTRY(w.unpaidTotal)}.` });
+    const todos: ReportTodo[] = [];
+    if (w.failed) todos.push({ text: `${n(w.failed)} fatura kesilemedi.`, href: "/yonetim/muhasebe/faturalar?liste=taslak" });
+    if (w.overdue) todos.push({ text: `${n(w.overdue)} faturanın ödeme günü geçti.`, href: "/yonetim/muhasebe/faturalar?liste=tahsilat" });
+    if (w.unconfirmed) todos.push({ text: `${n(w.unconfirmed)} düzenli gider onayınızı bekliyor.`, href: "/yonetim/muhasebe/hareketler?durum=bekleyen" });
+    if (w.drafts) todos.push({ text: `${n(w.drafts)} taslak fatura kesilmeyi bekliyor.`, href: "/yonetim/muhasebe/faturalar?liste=taslak" });
+    return { lines, todos };
+  },
+};
+
 /**
  * Sabah özetinin bölümleri, görünme sırasıyla. Yeni bir otomatik iş (destek hattı, muhasebe, tanıtım…)
  * kendi bölümünü buraya ekler. Bir bölüm hata verirse yalnızca o bölüm "okunamadı" yazar.
  */
-export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, destek, sosyal, tanitim, saglik];
+export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, destek, sosyal, tanitim, muhasebe, saglik];

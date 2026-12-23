@@ -80,6 +80,7 @@ export const ADMIN_NAV: (NavItem & { perm: string })[] = [
   { href: "/yonetim/otomatik/ziyaretler", label: "Ziyaret ve Reklam Takibi", icon: "BarChart3", perm: "admin.auto.view", group: "Otomatik Yönetici" },
   { href: "/yonetim/otomatik/tanitim", label: "Tanıtım ve Davet", icon: "Megaphone", perm: "admin.businesses.manage", group: "Otomatik Yönetici" },
   { href: "/yonetim/otomatik/gelisim", label: "Haftalık Gelişim", icon: "TrendingUp", perm: "admin.audit.view", group: "Otomatik Yönetici" },
+  { href: "/yonetim/muhasebe", label: "Muhasebe ve Fatura", icon: "Landmark", perm: "admin.accounting.manage", badgeKey: "accounting", group: "Otomatik Yönetici" },
   { href: "/yonetim/isletme-onaylari", label: "İşletme Onayları", icon: "ShieldCheck", perm: "admin.businesses.review", badgeKey: "pending", group: "Kullanıcılar" },
   { href: "/yonetim/isletmeler", label: "İşletme Yönetimi", icon: "Store", perm: "admin.businesses.manage", group: "Kullanıcılar" },
   { href: "/yonetim/firma-davetleri", label: "Firma Davetleri", icon: "Send", perm: "admin.businesses.manage", group: "Kullanıcılar" },

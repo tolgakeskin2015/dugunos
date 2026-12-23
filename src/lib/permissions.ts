@@ -28,6 +28,7 @@ export const ADMIN_PERMISSIONS = {
   "admin.content.manage": "Ana sayfa, içerik ve SEO yönetimi",
   "admin.social.manage": "Sosyal medya merkezi: içerik onayı, paylaşım ve hesap bağlantıları",
   "admin.mail.manage": "E-posta merkezi: kurumsal adrese gelen e-postaları okuma ve yanıtlama",
+  "admin.accounting.manage": "Muhasebe ve fatura: şirketin gelir, gider ve faturaları",
   "admin.plans.manage": "Abonelik paketleri yönetimi",
   "admin.support.manage": "Şikâyet ve destek talepleri",
   "admin.reviews.moderate": "Yorum denetimi (yayınlama, reddetme, gizleme, itirazlar)",

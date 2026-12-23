@@ -122,3 +122,9 @@ export function CopyableResult({ field, label }: { field: string; label: string 
     </div>
   );
 }
+
+/** Etiketi kendi içinde olan alanların (onay kutusu) hata satırı. */
+export function FieldError({ name }: { name: string }) {
+  const error = use(FormStateContext)?.fieldErrors?.[name];
+  return error ? <p role="alert" className="text-[13px] text-red-700">{error}</p> : null;
+}
