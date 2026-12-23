@@ -16,8 +16,8 @@ export const KIND_LABELS: Record<SocialKind, string> = { image: "Görsel", carou
 
 /** Ortak metin + istenirse platforma özel metin. YouTube başlığı ayrıca tutulur. */
 export type SocialCaptions = { ortak: string; youtubeTitle?: string } & Partial<Record<SocialPlatform, string>>;
-/** url: sitedeki sabit dosya (/sosyal/…) | assetId: panelden yüklenen dosya */
-export type SocialMedia = { type: "image" | "video"; url?: string; assetId?: string; alt?: string; cover?: { url?: string; assetId?: string } };
+/** url: sitedeki sabit dosya (/sosyal/…) | assetId: panelden yüklenen dosya | wide: videonun YouTube'da kullanılacak yatay sürümü */
+export type SocialMedia = { type: "image" | "video"; url?: string; assetId?: string; alt?: string; cover?: { url?: string; assetId?: string }; wide?: { url: string } };
 export type SocialMetrics = { likes?: number; comments?: number; views?: number };
 
 export const mediaSrc = (m: { url?: string; assetId?: string }) => m.url ?? `/api/v1/media/${m.assetId}`;

@@ -7,7 +7,7 @@ export type PublishInput = {
   kind: SocialKind;
   title: string;
   caption: string;
-  media: { url: string; alt?: string; coverUrl?: string }[];
+  media: { url: string; alt?: string; coverUrl?: string; wide?: boolean }[];
   aiMedia: boolean;
 };
 export type StepResult = { externalId: string; permalink: string | null };

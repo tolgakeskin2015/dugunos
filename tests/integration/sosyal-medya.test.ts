@@ -259,6 +259,8 @@ describe("sosyal medya merkezi", () => {
       { id: "k2", name: "baskaisletme", displayName: null, service: "instagram", type: "business", externalLink: null, isDisconnected: false, isLocked: false },
       { id: "k3", name: "kisisel", displayName: null, service: "instagram", type: "profile", externalLink: null, isDisconnected: false, isLocked: false },
       { id: "k4", name: "dugunos", displayName: null, service: "twitter", type: "profile", externalLink: null, isDisconnected: false, isLocked: false },
+      { id: "k6", name: "dugunos", displayName: "DüğünOS", service: "youtube", type: "channel", externalLink: null, isDisconnected: false, isLocked: false },
+      { id: "k7", name: "dugunos", displayName: null, service: "tiktok", type: "business", externalLink: null, isDisconnected: false, isLocked: false },
       { id: "k5", name: "sayfa", displayName: null, service: "linkedin", type: "page", externalLink: null, isDisconnected: false, isLocked: false },
     ];
     const creates = () => calls.filter((c) => c.json?.query?.includes("createPost("));
@@ -320,6 +322,19 @@ describe("sosyal medya merkezi", () => {
       expect((await pubOf(id, "x")).error).toMatch(/ilk 4 görsel/);
       await runSocialCron();
       expect((await pubOf(id, "instagram")).metrics).toMatchObject({ likes: 7, views: 90 });
+    });
+
+    it("yatay sürümü olan video YouTube'a yatay, TikTok'a dikey gider", async () => {
+      await connect("k6", "k7");
+      const id = await makePost(["youtube", "tiktok"], "video");
+      await db.update(s.socialPosts).set({ media: [{ type: "video", url: "/sosyal/hazir/x/video.mp4", cover: { url: "/sosyal/hazir/x/kapak.jpg" }, wide: { url: "/sosyal/hazir/x/yatay.mp4" } }] }).where(eq(s.socialPosts.id, id));
+      await approvePost(id, past(), adminId);
+      await publish();
+      await publish();
+      expect(uploads().map((c) => c.json!.url as unknown as string).map((u) => u.split("/").pop()).sort()).toEqual(["video.mp4", "yatay.mp4"]);
+      const meta = (ch: string) => creates().map((c) => c.json!.variables!.input).find((x) => x.channelId === ch)!.metadata;
+      expect(meta("k6")).toMatchObject({ youtube: { type: "regularVideo", privacy: "public" } });
+      expect(meta("k7")).toMatchObject({ tiktok: { isBrandOrganic: true } });
     });
 
     it("Buffer gönderiyi aldıktan sonra yalnızca sonuç sorulur; kesinti yeni gönderi açmaz", async () => {

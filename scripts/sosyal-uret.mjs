@@ -26,7 +26,7 @@ const { DESIGNS } = await import(`data:text/javascript;base64,${Buffer.from(awai
 const studio = await bundle('export * from "@/lib/social-studio"', "iife", "S");
 
 const wanted = args.filter((a) => !a.startsWith("--"));
-const todo = args.includes("--metin") ? [] : DESIGNS.filter((d) => (wanted.length ? wanted.includes(d.key) : !existsSync(path.join(out, d.key))));
+const todo = args.includes("--metin") ? [] : DESIGNS.filter((d) => d.spec && (wanted.length ? wanted.includes(d.key) : !existsSync(path.join(out, d.key))));
 
 if (todo.length) {
   const { chromium } = require("playwright");
@@ -86,7 +86,7 @@ for (const d of DESIGNS) {
   const base = `/sosyal/hazir/${d.key}`;
   const alt = (s) => [s.title, s.text, ...(s.items ?? [])].filter(Boolean).join(". ").slice(0, 300);
   const files = await readdir(dir);
-  const media = d.video ? [{ type: "video", url: `${base}/video.mp4`, cover: { url: `${base}/kapak.jpg` } }] : d.spec.slides.map((s, i) => ({ type: "image", url: `${base}/${i + 1}.jpg`, alt: alt(s) }));
+  const media = d.video ? [{ type: "video", url: `${base}/video.mp4`, cover: { url: `${base}/kapak.jpg` }, ...(files.includes("yatay.mp4") ? { wide: { url: `${base}/yatay.mp4` } } : {}) }] : d.spec.slides.map((s, i) => ({ type: "image", url: `${base}/${i + 1}.jpg`, alt: alt(s) }));
   if (media.some((m) => !files.includes(path.basename(m.url)))) throw new Error(`${d.key}: dosya eksik, yeniden üretin`);
   packs.push({ key: d.key, title: d.title, kind: d.video ? "video" : media.length > 1 ? "carousel" : "image", captions: d.captions, media, platforms: d.platforms, aiMedia: d.aiMedia ?? true });
 }

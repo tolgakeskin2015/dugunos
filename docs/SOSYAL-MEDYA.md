@@ -17,6 +17,9 @@ hemen önce `sending` yazılır. Sonuç bilinmiyorsa gönderi kendiliğinden tek
 2. `node scripts/sosyal-uret.mjs` yalnızca eksik olanları üretir (Playwright Chromium ve ffmpeg gerekir). Metin düzeltmesi için `--metin`.
 3. Çıkan görsel ve videolara tek tek bakın, sonra testleri çalıştırın: `npx vitest run tests/unit/sosyal-medya.test.ts`.
 
+Dışarıda hazırlanan video: tasarımda `spec` yazılmaz; `public/sosyal/hazir/<anahtar>/` içine `video.mp4` (dikey), `kapak.jpg` ve isteğe bağlı `yatay.mp4`
+(YouTube'da normal video olarak paylaşılır) konur, sonra `--metin` çalıştırılır. Dosyalar 25 MB'tan küçük olmalıdır.
+
 Kurallar: uydurma sayı, yorum ya da fiyat yazılmaz; metinler doğal Türkçe olur; seslendirmeli video, ses örneği onaylanmadan üretilmez.
 Müzikler (`public/sosyal/muzik`) kodla bestelenmiştir, telif gerektirmez.
 
