@@ -22,7 +22,7 @@ konur; aynı dosyalar başka pakette `dosyalar` ile kullanılır, sonra `--metin
 
 YouTube'da videolar dikey (Shorts) paylaşılır. Buffer YouTube'da günde bir paylaşıma izin verir; sınır dolunca paylaşım ertesi gün kendiliğinden yapılır.
 
-Kurallar: uydurma sayı, yorum ya da fiyat yazılmaz; metinler doğal Türkçe olur; seslendirmeli video, ses örneği onaylanmadan üretilmez.
+Kurallar: uydurma sayı, yorum ya da fiyat yazılmaz; metinler doğal Türkçe olur; videolar sessiz olmaz, onaylı "Yunus" sesi ve gerçek görüntülerle hazırlanır; resim gönderileri kalır.
 Müzikler (`public/sosyal/muzik`) kodla bestelenmiştir, telif gerektirmez.
 
 ## Hesap bağlama
