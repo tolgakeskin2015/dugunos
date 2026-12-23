@@ -9,7 +9,7 @@ export type ReadyDesign = Omit<ReadyPost, "media" | "kind"> & {
   video?: boolean;
   /** Dışarıda hazırlanan videoda boştur: video.mp4 ve kapak.jpg klasöre elle konur */
   spec?: StudioSpec;
-  /** Dosyalar başka bir paketin klasöründen alınır (aynı videonun yeniden paylaşımı) */
+  /** Dosyalar başka bir paketin klasöründen alınır (aynı içeriğin yeniden paylaşımı) */
   dosyalar?: string;
 };
 
@@ -344,6 +344,27 @@ export const DESIGNS: ReadyDesign[] = [
       youtubeTitle: "Düğün davetiyenizi WhatsApp'tan gönderin, yanıtları takip edin 💌 #shorts",
       ortak:
         "Kim gelecek, kim gelmeyecek? Tek tek aramayın 💌\n\n31 tasarımdan birini seçin, davetiyenizi WhatsApp'tan gönderin. Misafirleriniz yanıtlasın, siz listeden takip edin.\n\nÇiftler için ücretsiz: dugunos.com\n\n#düğündavetiyesi #dijitaldavetiye #davetiye #evleniyoruz #düğünhazırlığı #düğünos",
+    },
+  },
+  {
+    key: "2026-12-tanisma-yeniden",
+    title: "Tanışma: DüğünOS nedir? (Instagram, yeniden)",
+    platforms: ["instagram"],
+    dosyalar: "2026-12-tanisma",
+    captions: {
+      ortak:
+        "Merhaba, biz DüğünOS 💍\n\nEvlilik telaşını tek yerde toplamak için yola çıktık. Bütçeniz, davetli listeniz, davetiyeniz ve firmalardan gelen teklifler artık farklı defterlerde, farklı telefonlarda dağılmıyor.\n\nSiz ve eşiniz ayrı hesaplarla aynı plana bakıyorsunuz. Çiftler için ücretsiz.\n\nPlanınızı oluşturmak için: dugunos.com\n\n#düğünos #düğünhazırlığı #evleniyoruz #düğünplanı #nişanlıyız #gelin #damat",
+    },
+  },
+  {
+    key: "2026-12-butce-sorusu-yeniden",
+    title: "Soru: Bütçede en çok hangi kalem zorluyor? (Instagram, yeniden)",
+    platforms: ["instagram"],
+    dosyalar: "2026-12-butce-sorusu",
+    aiMedia: false,
+    captions: {
+      ortak:
+        "Dürüst olalım 😅 Düğün bütçesinde sizi en çok hangisi zorluyor?\n\nMekân mı, kıyafetler mi, fotoğraf mı, yoksa sonradan çıkan küçük küçük masraflar mı?\n\nYorumlara yazın, bir sonraki gönderide en çok yazılanı konuşalım.\n\n#düğünbütçesi #düğünhazırlığı #evleniyoruz #gelin #damat #düğünos",
     },
   },
 ];
