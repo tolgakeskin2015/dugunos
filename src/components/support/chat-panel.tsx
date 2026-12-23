@@ -61,7 +61,8 @@ export function ChatPanel({ page, onClose, onState }: { page: string; onClose: (
 
   const count = state.messages.length;
   useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
+    // İlk açılışta karşılama metni üstte görünür kalsın
+    if (count > 0 || pending !== null || human) box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [count, pending, state.offerHuman, human, menu, topic, loaded]);
 
   async function post(body: Record<string, unknown>, shown?: string) {
@@ -118,7 +119,7 @@ export function ChatPanel({ page, onClose, onState }: { page: string; onClose: (
 
       <div ref={box} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
         <Bubble role="bot" body="Merhaba, ben DüğünOS Asistan. Düğün hazırlığı, işletme kaydı ya da hesabınızla ilgili sorunuzu yazın. Çözemezsem sizi ekibimize aktarırım." />
-        {state.messages.map((m) => <Message key={m.id} m={m} onRate={(iyi) => void post({ islem: "oy", id: m.id, iyi })} onNavigate={onClose} />)}
+        {state.messages.map((m) => <Message key={m.id} m={m} rate={!withTeam} onRate={(iyi) => void post({ islem: "oy", id: m.id, iyi })} onNavigate={onClose} />)}
         {pending && <Bubble role="visitor" body={pending} />}
         {pending && !withTeam && (
           <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-3.5 ring-1 ring-line" role="status" aria-label="Asistan yazıyor">
@@ -191,7 +192,7 @@ function Bubble({ role, body }: { role: SupportMessage["role"]; body: string }) 
   return <p className={cn("w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-line", role === "visitor" ? "ml-auto rounded-br-md bg-plum text-white" : role === "human" ? "rounded-bl-md bg-powder text-ink ring-1 ring-brand/20" : "rounded-bl-md bg-white text-ink ring-1 ring-line")}>{body}</p>;
 }
 
-function Message({ m, onRate, onNavigate }: { m: SupportMessage; onRate: (good: boolean) => void; onNavigate: () => void }) {
+function Message({ m, rate, onRate, onNavigate }: { m: SupportMessage; rate: boolean; onRate: (good: boolean) => void; onNavigate: () => void }) {
   return (
     <div>
       {m.role === "human" && <p className="mb-1 text-xs font-semibold text-plum">DüğünOS Ekibi</p>}
@@ -207,7 +208,7 @@ function Message({ m, onRate, onNavigate }: { m: SupportMessage; onRate: (good: 
       )}
       <div className={cn("mt-1 flex items-center gap-1 text-[11px] text-muted", m.role === "visitor" && "justify-end")}>
         <time dateTime={m.at}>{time(m.at)}</time>
-        {m.role === "bot" && (
+        {m.role === "bot" && rate && (
           <>
             <button type="button" onClick={() => onRate(true)} aria-pressed={m.helpful === true} className={cn("ml-1 rounded-full px-2 py-1 font-semibold hover:bg-powder-50", m.helpful === true && "text-success")}>İşe yaradı</button>
             <button type="button" onClick={() => onRate(false)} aria-pressed={m.helpful === false} className={cn("rounded-full px-2 py-1 font-semibold hover:bg-powder-50", m.helpful === false && "text-red-700")}>Yaramadı</button>
