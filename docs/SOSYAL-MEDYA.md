@@ -29,3 +29,9 @@ YouTube (Google) ve Facebook + Instagram (Meta) isteğe bağlı olarak doğrudan
 
 Adımlar ve dönüş adresleri panelde "Hesaplar ve Ayarlar" sekmesindedir. Uygulama anahtarları ve erişim anahtarları veritabanında
 AES-256-GCM ile şifreli tutulur (`DATA_ENCRYPTION_KEY`); bu anahtar değişirse hesaplar yeniden bağlanır.
+
+## Tanıtım ve Davet (`/yonetim/otomatik/tanitim`)
+- Bekleyen taslakların hepsi tek dokunuşla sıraya konabilir. Takvim boşalınca hesabı bağlayan yöneticiye haftada bir haber verilir (`src/server/social/stock.ts`).
+- Firma davetleri aynı 5 dakikalık zamanlayıcıyla, hafta içi ve gün içine yayılarak gider (`src/server/auto-invite.ts`). Varsayılan kapalıdır.
+- Toplu davet yalnızca İYS'de tacir olarak onaylı görünen ve sonucu 3 günden yeni olan adreslere gider. Bu denetim kaldırılmaz: mevzuat, kayıt ve ret
+  kontrolünü gönderimden önce ister. İYS ile bağlantı dosya üzerindendir (liste indir, İYS'ye yükle, sonucu geri yükle).
