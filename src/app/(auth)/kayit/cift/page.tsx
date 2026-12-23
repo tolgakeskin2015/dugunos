@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SourceField } from "@/components/site/visit-tracker";
 import { ConsentFields } from "@/components/auth/consent-fields";
-import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, FormIncomplete, Input, SubmitButton } from "@/components/ui/form";
 import { registerCouple } from "@/server/actions/auth";
 
 export const metadata = { title: "Çift Kaydı" };
@@ -13,7 +13,7 @@ export default async function CoupleRegister({ searchParams }: { searchParams: P
       <p className="text-sm font-semibold text-brand">Evleniyorum</p>
       <h1 className="mt-1 font-display text-4xl font-semibold text-plum">Hesabınızı oluşturun</h1>
       <p className="mt-2 text-muted">Her eş kendi hesabını kullanır; şifre paylaşmanız gerekmez. Kayıttan sonra eşinizi güvenli bağlantıyla davet edebilirsiniz.</p>
-      <ActionForm action={registerCouple} className="mt-8 space-y-4">
+      <ActionForm action={registerCouple} keepValues className="mt-8 space-y-4">
         <FormAlert />
         <SourceField />
         <input type="hidden" name="next" value={sp.next ?? ""} />
@@ -35,6 +35,7 @@ export default async function CoupleRegister({ searchParams }: { searchParams: P
           <Input name="password" type="password" autoComplete="new-password" required />
         </Field>
         <ConsentFields />
+        <FormIncomplete>Hesabınız henüz oluşturulmadı.</FormIncomplete>
         <SubmitButton size="lg" className="w-full" pendingText="Hesap oluşturuluyor…">
           Ücretsiz Kayıt Ol
         </SubmitButton>

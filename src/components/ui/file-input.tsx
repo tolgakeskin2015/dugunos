@@ -12,11 +12,13 @@ type Staged = { ticket: string; name: string };
  * yüklenir ve forma yalnızca imzalı bilet eklenir; böylece sunucunun istek boyutu sınırına takılmaz.
  * Yükleme bitmeden form gönderilmez.
  */
+/** max: fazla dosya seçilirse ilk `max` tanesi alınır ve kişiye hemen söylenir (yalnızca direct=true iken). */
 /** optimize=true: fotoğraflar yüklenmeden önce tarayıcıda web boyutuna küçültülür (belgelerde kullanmayın). */
-export function FileInput({ name, direct, optimize, className, ...props }: Omit<React.ComponentProps<"input">, "type"> & { name: string; direct?: boolean; optimize?: boolean }) {
+export function FileInput({ name, direct, optimize, max, className, ...props }: Omit<React.ComponentProps<"input">, "type" | "max"> & { name: string; direct?: boolean; optimize?: boolean; max?: number }) {
   const ref = useRef<HTMLInputElement>(null);
   const [staged, setStaged] = useState<Staged[]>([]);
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,8 +48,10 @@ export function FileInput({ name, direct, optimize, className, ...props }: Omit<
         required={props.required && staged.length === 0}
         className={cn(inputClass, className)}
         onChange={async (e) => {
-          const files = Array.from(e.currentTarget.files ?? []);
+          const picked = Array.from(e.currentTarget.files ?? []);
+          const files = max ? picked.slice(0, max) : picked;
           setError(null);
+          setNote(picked.length > files.length ? `${picked.length} dosya seçtiniz, en fazla ${max} dosya alınır. İlk ${max} dosya eklendi.` : null);
           setStaged([]);
           if (!files.length) return;
           setBusy(true);
@@ -72,7 +76,7 @@ export function FileInput({ name, direct, optimize, className, ...props }: Omit<
       />
       {staged.map((s) => <input key={s.ticket} type="hidden" name={`${name}__staged`} value={s.ticket} />)}
       <p className="mt-1 text-xs text-muted" aria-live="polite">
-        {busy ? "Yükleniyor…" : error ? <span className="text-red-700">{error}</span> : staged.length ? `${staged.length} dosya yüklendi.` : null}
+        {busy ? "Yükleniyor…" : error ? <span className="text-red-700">{error}</span> : staged.length ? note ?? `${staged.length} dosya yüklendi.` : null}
       </p>
     </div>
   );
