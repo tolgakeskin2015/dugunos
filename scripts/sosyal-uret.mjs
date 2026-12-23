@@ -85,9 +85,10 @@ for (const d of DESIGNS) {
   const dir = path.join(out, folder);
   if (!existsSync(dir)) continue;
   const base = `/sosyal/hazir/${folder}`;
+  const slides = (d.dosyalar ? DESIGNS.find((x) => x.key === d.dosyalar) : d)?.spec?.slides ?? [];
   const alt = (s) => [s.title, s.text, ...(s.items ?? [])].filter(Boolean).join(". ").slice(0, 300);
   const files = await readdir(dir);
-  const media = d.video ? [{ type: "video", url: `${base}/video.mp4`, cover: { url: `${base}/kapak.jpg` } }] : d.spec.slides.map((s, i) => ({ type: "image", url: `${base}/${i + 1}.jpg`, alt: alt(s) }));
+  const media = d.video ? [{ type: "video", url: `${base}/video.mp4`, cover: { url: `${base}/kapak.jpg` } }] : slides.map((s, i) => ({ type: "image", url: `${base}/${i + 1}.jpg`, alt: alt(s) }));
   if (media.some((m) => !files.includes(path.basename(m.url)))) throw new Error(`${d.key}: dosya eksik, yeniden üretin`);
   packs.push({ key: d.key, title: d.title, kind: d.video ? "video" : media.length > 1 ? "carousel" : "image", captions: d.captions, media, platforms: d.platforms, aiMedia: d.aiMedia ?? true });
 }

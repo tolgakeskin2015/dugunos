@@ -597,5 +597,58 @@
       "tiktok"
     ],
     "aiMedia": true
+  },
+  {
+    "key": "2026-12-tanisma-yeniden",
+    "title": "Tanışma: DüğünOS nedir? (Instagram, yeniden)",
+    "kind": "carousel",
+    "captions": {
+      "ortak": "Merhaba, biz DüğünOS 💍\n\nEvlilik telaşını tek yerde toplamak için yola çıktık. Bütçeniz, davetli listeniz, davetiyeniz ve firmalardan gelen teklifler artık farklı defterlerde, farklı telefonlarda dağılmıyor.\n\nSiz ve eşiniz ayrı hesaplarla aynı plana bakıyorsunuz. Çiftler için ücretsiz.\n\nPlanınızı oluşturmak için: dugunos.com\n\n#düğünos #düğünhazırlığı #evleniyoruz #düğünplanı #nişanlıyız #gelin #damat"
+    },
+    "media": [
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2026-12-tanisma/1.jpg",
+        "alt": "Düğün hazırlığı artık tek yerde. Bütçe, davetliler, davetiye ve teklifler. Çiftler için ücretsiz."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2026-12-tanisma/2.jpg",
+        "alt": "DüğünOS ile neler yaparsınız?. Düğün tarihinize göre hazır yapılacaklar listesi. Bütçe ve harcama takibi. Davetli listesi, katılım yanıtı ve masa planı. Dijital davetiye ve düğün sitesi. Firmalardan teklif alma ve karşılaştırma"
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2026-12-tanisma/3.jpg",
+        "alt": "İki kişi, tek plan. Ayrı hesaplarla aynı plana girersiniz. Kim neyi halletti, ikiniz de görürsünüz."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2026-12-tanisma/4.jpg",
+        "alt": "Planınızı bugün oluşturun. Birkaç soruya yanıt verin, listeniz hazır olsun."
+      }
+    ],
+    "platforms": [
+      "instagram"
+    ],
+    "aiMedia": true
+  },
+  {
+    "key": "2026-12-butce-sorusu-yeniden",
+    "title": "Soru: Bütçede en çok hangi kalem zorluyor? (Instagram, yeniden)",
+    "kind": "image",
+    "captions": {
+      "ortak": "Dürüst olalım 😅 Düğün bütçesinde sizi en çok hangisi zorluyor?\n\nMekân mı, kıyafetler mi, fotoğraf mı, yoksa sonradan çıkan küçük küçük masraflar mı?\n\nYorumlara yazın, bir sonraki gönderide en çok yazılanı konuşalım.\n\n#düğünbütçesi #düğünhazırlığı #evleniyoruz #gelin #damat #düğünos"
+    },
+    "media": [
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2026-12-butce-sorusu/1.jpg",
+        "alt": "Düğün bütçesinde sizi en çok ne zorluyor?. Mekân mı, kıyafetler mi, yoksa hesapta olmayan küçük masraflar mı? Yorumlara yazın."
+      }
+    ],
+    "platforms": [
+      "instagram"
+    ],
+    "aiMedia": false
   }
 ]
