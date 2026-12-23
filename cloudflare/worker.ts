@@ -6,12 +6,23 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import handler from "../.open-next/worker.js";
-import { signedCronRequest } from "./cron";
+import { signedCronRequest, signedErrorRequest } from "./cron";
 import { receiveEmail, type IncomingEmail } from "./email";
 import { canonicalHostRedirect, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
 type NextHandler = { fetch(req: Request, env: unknown, ctx: Ctx): Promise<Response> };
+
+/** Süre sınırına takılan sayfayı hata kayıtlarına ekler (src/app/api/v1/hata). */
+async function reportTimeout(h: NextHandler, req: Request, env: unknown, ctx: Ctx): Promise<void> {
+  const { DATA_ENCRYPTION_KEY: secret, APP_URL } = env as { DATA_ENCRYPTION_KEY?: string; APP_URL?: string };
+  if (!secret) return;
+  try {
+    await h.fetch(await signedErrorRequest(APP_URL ?? "https://dugunos.com", secret, new URL(req.url).pathname), env, ctx);
+  } catch {
+    console.error("[hata-kaydi] süre aşımı kaydedilemedi");
+  }
+}
 
 const worker = {
   async fetch(req: Request, env: unknown, ctx: Ctx): Promise<Response> {
@@ -19,7 +30,7 @@ const worker = {
     if (redirect) return redirect;
     const h = handler as NextHandler;
     // Takılan istek beyaz ekran bırakmasın: sayfalar için süre sınırı (ayrıntı: edge-cache.ts withDeadline).
-    const next: NextHandler = { fetch: (r, e, c) => withDeadline(r, (rr) => h.fetch(rr, e, c)) };
+    const next: NextHandler = { fetch: (r, e, c) => withDeadline(r, (rr) => h.fetch(rr, e, c), undefined, () => c.waitUntil(reportTimeout(h, r, e, c))) };
     const cache = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
     if (!cache) return next.fetch(req, env, ctx);
     const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));

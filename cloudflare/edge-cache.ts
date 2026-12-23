@@ -208,12 +208,13 @@ const RETRY_PAGE = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><
  * kendini yeniden deneyen kısa bir sayfa döner (503, önbelleğe alınmaz). RSC isteğinde 503
  * Next yönlendiricisini tam sayfa yüklemeye geçirir.
  */
-export async function withDeadline(req: Request, origin: (r: Request) => Promise<Response>, ms = PAGE_DEADLINE_MS): Promise<Response> {
+export async function withDeadline(req: Request, origin: (r: Request) => Promise<Response>, ms = PAGE_DEADLINE_MS, onTimeout?: () => void): Promise<Response> {
   if (!isPageRequest(req)) return origin(req);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<Response>((resolve) => {
     timer = setTimeout(() => {
       console.error(`[deadline] ${ms} ms içinde cevap yok: ${new URL(req.url).pathname}`);
+      onTimeout?.();
       resolve(new Response(RETRY_PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "2" } }));
     }, ms);
   });
