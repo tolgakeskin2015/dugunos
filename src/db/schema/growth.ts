@@ -31,6 +31,10 @@ export const vendorInvites = pgTable(
     design: varchar("design", { length: 12 }).notNull().default("foto"),
     emailSentAt: ts("email_sent_at"),
     emailError: text("email_error"),
+    /** İYS sonucu: onay | ret. Boşsa adres henüz İYS'de denetlenmemiştir ve toplu gönderime girmez. */
+    iysStatus: varchar("iys_status", { length: 8 }).$type<"onay" | "ret">(),
+    /** İYS sonucunun panele yüklendiği an; sonuç birkaç gün sonra eskir (src/lib/auto-invite.ts) */
+    iysCheckedAt: ts("iys_checked_at"),
     whatsappAt: ts("whatsapp_at"),
     openedAt: ts("opened_at"),
     openCount: integer("open_count").notNull().default(0),
@@ -46,5 +50,7 @@ export const marketingOptouts = pgTable("marketing_optouts", {
   id: id(),
   email: varchar("email", { length: 254 }).unique(),
   phone: varchar("phone", { length: 32 }).unique(),
+  /** E-posta reddinin İYS'ye bildirildiği an (mevzuat: 3 iş günü içinde) */
+  iysReportedAt: ts("iys_reported_at"),
   createdAt: createdAt(),
 });

@@ -124,7 +124,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
               <CityDistrictFields cities={cities} selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
             </div>
             <DesignPicker />
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" defaultChecked className="size-4 accent-brand" /> E-posta adresi varsa davetiyeyi hemen e-postayla gönder</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" className="size-4 accent-brand" /> E-posta adresi varsa davetiyeyi hemen e-postayla gönder (adresi İYS&apos;de denetlediyseniz)</label>
             <SubmitButton pendingText="Oluşturuluyor…">Davetiyeyi oluştur</SubmitButton>
           </ActionForm>
         </Card>
@@ -141,7 +141,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
             </Field>
             <Field label="ya da CSV dosyası" name="file"><input type="file" name="file" accept=".csv,.txt,text/csv,text/plain" className="text-sm" /></Field>
             <DesignPicker />
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" className="size-4 accent-brand" /> E-postası olanlara hemen gönder (günde en fazla {DAILY_INVITE_EMAIL_LIMIT})</label>
+            <p className="text-sm text-muted">Liste e-postaları hemen gitmez: önce adresler İYS&apos;de denetlenir, sonra sırayla gönderilir. <Link href="/yonetim/otomatik/tanitim" className="font-semibold text-brand hover:underline">Tanıtım ve Davet ekranı</Link></p>
             <SubmitButton pendingText="Ekleniyor…">Listeyi ekle</SubmitButton>
           </ActionForm>
         </Card>
@@ -157,7 +157,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
           <ActionForm action={adminSendPending} className="flex items-center gap-3">
             <FormAlert />
             <span className="text-xs text-muted">Bugün gönderilen: {today}/{DAILY_INVITE_EMAIL_LIMIT}</span>
-            <SubmitButton size="sm" pendingText="Gönderiliyor…">Bekleyen e-postaları gönder</SubmitButton>
+            <SubmitButton size="sm" pendingText="Gönderiliyor…">İYS onaylı bekleyenleri gönder</SubmitButton>
           </ActionForm>
         </div>
         {list.length === 0 ? (
@@ -187,6 +187,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                         <div className="flex flex-wrap gap-1">
                           {inv.registeredAt ? <Badge tone="success">Kaydoldu</Badge> : inv.openedAt ? <Badge tone="brand">Açıldı ({inv.openCount})</Badge> : <Badge tone="neutral">Açılmadı</Badge>}
                           {inv.emailSentAt && <Badge tone="neutral">E-posta</Badge>}
+                          {inv.iysStatus && <Badge tone={inv.iysStatus === "ret" ? "danger" : "success"}>{inv.iysStatus === "ret" ? "İYS ret" : "İYS onaylı"}</Badge>}
                           {inv.whatsappAt && <Badge tone="neutral">WhatsApp</Badge>}
                         </div>
                         {inv.emailError && <span className="mt-1 block max-w-64 text-xs text-red-700">{inv.emailError}</span>}

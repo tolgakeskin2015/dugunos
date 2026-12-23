@@ -183,6 +183,13 @@
       "when": 1797962396889,
       "tag": "0025_sheet_links",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798005728841,
+      "tag": "0026_auto_invites",
+      "breakpoints": true
     }
   ]
 }

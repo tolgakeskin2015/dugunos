@@ -6,6 +6,8 @@ import * as s from "@/db/schema";
 import { env } from "@/lib/env";
 import { vendorInviteMailHtml } from "@/lib/mail-template";
 import { INVITE_BENEFITS, inviteCopy, inviteMessage, inviteUrl, isInviteDesign, normalizePhone, type InviteView } from "@/lib/vendor-invite";
+import { getAutoInviteSettings } from "@/server/auto-invite-settings";
+import { senderLine } from "@/lib/auto-invite";
 import { sendMail } from "@/server/mail";
 import { notify } from "@/server/notify";
 import { categoryPhoto } from "@/server/vendor-invite-image";
@@ -65,7 +67,7 @@ export async function invitesEmailedToday() {
   return r?.n ?? 0;
 }
 
-type SendResult = { ok: true } | { ok: false; reason: "no_email" | "opted_out" | "already_registered" | "daily_limit" | "error"; message: string };
+type SendResult = { ok: true } | { ok: false; reason: "no_email" | "opted_out" | "already_registered" | "daily_limit" | "error" | "temporary"; message: string };
 
 /** Davet e-postasını gönderir; sonuç vendor_invites satırına yazılır. */
 export async function sendInviteEmail(code: string, opts: { force?: boolean } = {}): Promise<SendResult> {
@@ -75,6 +77,7 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
   if (!invite.email) return { ok: false, reason: "no_email", message: "Bu firmanın e-posta adresi yok." };
   if (invite.registeredAt) return { ok: false, reason: "already_registered", message: "Firma zaten kaydoldu." };
   if (await isOptedOut(invite.email, null)) return { ok: false, reason: "opted_out", message: "Bu adres davet e-postası almak istemiyor (abonelikten çıktı)." };
+  if (view.source === "admin" && invite.iysStatus === "ret") return { ok: false, reason: "opted_out", message: "Bu adres İYS'de ret bildirmiş. Davet gönderilemez." };
   if (!opts.force && (await invitesEmailedToday()) >= DAILY_INVITE_EMAIL_LIMIT)
     return { ok: false, reason: "daily_limit", message: `Bugünkü davet e-postası sınırına (${DAILY_INVITE_EMAIL_LIMIT}) ulaşıldı. Kalanlar yarın gönderilebilir.` };
 
@@ -83,8 +86,11 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
   const c = inviteCopy(view);
   const subject = view.source === "couple" && view.coupleName ? `Müşteriniz ${view.coupleName} sizi DüğünOS'a davet ediyor` : `${view.businessName}, DüğünOS'ta ücretsiz yerinizi ayırdık`;
   const optoutUrl = `${base}/abonelikten-cik/${code}`;
-  const text = `${inviteMessage(view, url)}\n\nBenzer davetleri almak istemiyorsanız: ${optoutUrl}`;
+  const sender = senderLine((await getAutoInviteSettings()).sender);
+  const senderText = sender ? `\n\n${sender}` : "";
+  const text = `${inviteMessage(view, url)}\n\nBenzer davetleri almak istemiyorsanız: ${optoutUrl}${senderText}`;
   const html = vendorInviteMailHtml({
+    senderLine: sender,
     subject,
     appUrl: base,
     url,
@@ -101,6 +107,8 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
     return { ok: true };
   } catch (e) {
     const message = e instanceof Error ? e.message.slice(0, 300) : "E-posta gönderilemedi.";
+    // Kota, anahtar ya da sunucu sorunu adresin hatası değildir: davet sırada kalır
+    if (/Resend (?!400|422)\d{3}/.test(message)) return { ok: false, reason: "temporary", message };
     await db.update(s.vendorInvites).set({ emailError: message }).where(eq(s.vendorInvites.id, invite.id));
     return { ok: false, reason: "error", message };
   }
