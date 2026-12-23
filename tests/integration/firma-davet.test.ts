@@ -100,7 +100,7 @@ describe("firma davet sistemi", () => {
   it("eksik başvuru firma oluşturmaz; takılan alanlar girilen bilgiler olmadan denetim kaydına düşer", async () => {
     const email = `${uniq("eksik")}@ornek.com`;
     const r = await registerBusiness(undefined, form({ firstName: "Eksik", lastName: "Firma", email, password: "kisa", kvkk: "on", terms: "on" }));
-    expect(r?.fieldErrors).toMatchObject({ cityId: "İl seçin.", districtId: "İlçe seçin." });
+    expect(r?.fieldErrors).toMatchObject({ categoryId: "Sektör seçin.", cityId: "İl seçin.", districtId: "İlçe seçin." });
     expect(r?.fieldErrors?.password).toBeTruthy();
     const [log] = await db.select().from(s.auditLogs).where(eq(s.auditLogs.action, "business.register_incomplete")).orderBy(desc(s.auditLogs.createdAt)).limit(1);
     expect(log.metadata.eksik).toEqual(expect.arrayContaining(["password", "districtId", "taxNumber"]));

@@ -98,7 +98,7 @@ const businessSchema = z.object({
   cityId: z.coerce.number({ message: "İl seçin." }).int().min(1, "İl seçin.").max(81),
   districtId: z.coerce.number({ message: "İlçe seçin." }).int().positive("İlçe seçin."),
   address: z.string().trim().min(10, "Açık adresi girin.").max(500),
-  categoryId: z.string().uuid("Sektör seçin."),
+  categoryId: z.string({ message: "Sektör seçin." }).uuid("Sektör seçin."),
   serviceCityIds: z.array(z.coerce.number().int().min(1).max(81)).default([]),
   kvkk: z.literal("on", { message: "Devam etmek için aydınlatma metnini okuduğunuzu onaylayın." }),
   terms: z.literal("on", { message: "İşletme kullanım koşullarını kabul etmelisiniz." }),
