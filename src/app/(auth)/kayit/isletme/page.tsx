@@ -129,14 +129,14 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
 
         <Section n={4} title="Belgeler ve görseller">
           <Field label="Faaliyet belgeleri" name="licenses" hint="(vergi levhası, işyeri ruhsatı vb. — PDF/JPG/PNG, en fazla 5 dosya, dosya başına 10 MB)">
-            <FileInput direct={directUploadsEnabled()} name="licenses" multiple accept="application/pdf,image/jpeg,image/png,image/webp" required />
+            <FileInput direct={directUploadsEnabled()} name="licenses" max={5} multiple accept="application/pdf,image/jpeg,image/png,image/webp" required />
           </Field>
           <p className="-mt-2 text-xs text-muted">Belgeler yalnızca DüğünOS doğrulama ekibi tarafından görüntülenir ve herkese açık yayımlanmaz.</p>
           <Field label="Firma logosu" name="logo" hint="(isteğe bağlı)">
             <FileInput direct={directUploadsEnabled()} optimize name="logo" accept="image/jpeg,image/png,image/webp" />
           </Field>
           <Field label="İşletme fotoğrafları" name="photos" hint="(isteğe bağlı, en fazla 10)">
-            <FileInput direct={directUploadsEnabled()} optimize name="photos" multiple accept="image/jpeg,image/png,image/webp" />
+            <FileInput direct={directUploadsEnabled()} optimize name="photos" max={10} multiple accept="image/jpeg,image/png,image/webp" />
           </Field>
         </Section>
 
