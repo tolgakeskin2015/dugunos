@@ -18,6 +18,7 @@ export type CoupleScope = keyof typeof COUPLE_SCOPES | `budget:${string}`;
 /** Platform yönetici izinleri */
 export const ADMIN_PERMISSIONS = {
   "admin.dashboard": "Genel kontrol merkezini görüntüleme",
+  "admin.auto.view": "Otomatik Yönetici: sabah özeti, ziyaret ve reklam takibi",
   "admin.businesses.review": "İşletme başvurularını onaylama / reddetme",
   "admin.businesses.manage": "İşletmeleri askıya alma ve düzenleme",
   "admin.couples.view": "Çift hesaplarını listeleme (kişisel veriler maskeli)",

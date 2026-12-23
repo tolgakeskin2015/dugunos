@@ -158,16 +158,17 @@ export async function supportCron(now = new Date()) {
 }
 
 /** Menü rozeti ve sabah özeti için sayılar. */
-export async function supportSummary(days = 1) {
+export async function supportSummary(days = 1, to = new Date()) {
   const [waiting] = await db.select({ n: count() }).from(s.supportChats).where(eq(s.supportChats.status, "waiting"));
-  const from = new Date(Date.now() - days * 864e5).toISOString();
+  const from = new Date(to.getTime() - days * 864e5).toISOString();
+  const until = to.toISOString();
   const [r] = await db.select({
     questions: sql<number>`count(*) filter (where ${s.supportMessages.role} = 'visitor')`.mapWith(Number),
     bot: sql<number>`count(*) filter (where ${s.supportMessages.role} = 'bot' and ${s.supportMessages.source} in ('ai','hazir'))`.mapWith(Number),
     good: sql<number>`count(*) filter (where ${s.supportMessages.helpful})`.mapWith(Number),
     bad: sql<number>`count(*) filter (where not ${s.supportMessages.helpful})`.mapWith(Number),
-  }).from(s.supportMessages).where(sql`${s.supportMessages.createdAt} > ${from}::timestamptz`);
-  const [h] = await db.select({ n: count() }).from(s.supportChats).where(sql`${s.supportChats.handedOffAt} > ${from}::timestamptz`);
+  }).from(s.supportMessages).where(sql`${s.supportMessages.createdAt} >= ${from}::timestamptz and ${s.supportMessages.createdAt} < ${until}::timestamptz`);
+  const [h] = await db.select({ n: count() }).from(s.supportChats).where(sql`${s.supportChats.handedOffAt} >= ${from}::timestamptz and ${s.supportChats.handedOffAt} < ${until}::timestamptz`);
   return { waiting: waiting.n, questions: r.questions, botAnswers: r.bot, good: r.good, bad: r.bad, handedOff: h.n };
 }
 export const waitingChatCount = async () => (await db.select({ n: count() }).from(s.supportChats).where(eq(s.supportChats.status, "waiting")))[0].n;

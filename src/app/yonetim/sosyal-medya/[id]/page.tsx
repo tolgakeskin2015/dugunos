@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { ActionForm, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { SOCIAL_PLATFORMS, VIEW_LABELS, captionFor, dateToTrLocal, mediaSrc, nextFreeSlot } from "@/lib/social";
+import { tagCaption } from "@/lib/traffic";
 import { markSocialShared, retrySocialPublication, setSocialPostStatus, updateSocialPost } from "@/server/actions/social";
 import { requireAdmin } from "@/server/authz";
 import { getSocialSettings, takenSlots } from "@/server/social";
@@ -98,7 +99,7 @@ export default async function SocialPostPage({ params }: { params: Promise<{ id:
                         <div className="space-y-3 rounded-2xl bg-ivory p-3">
                           {p.status === "manual" && !ready && <p className="text-sm text-muted">Paylaşım zamanı gelince bildirim alırsınız.</p>}
                           <div className="flex flex-wrap gap-2">
-                            <CopyButton text={captionFor(post.captions, p.platform)} />
+                            <CopyButton text={tagCaption(captionFor(post.captions, p.platform), p.platform, post.id, SOCIAL_PLATFORMS[p.platform].captionMax)} />
                             <a href={SOCIAL_PLATFORMS[p.platform].openUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "sm")}>{SOCIAL_PLATFORMS[p.platform].label} sayfasını aç <Icon name="ExternalLink" className="size-3.5" /></a>
                             {p.status === "failed" && (
                               <ActionForm action={retrySocialPublication} className="space-y-2"><input type="hidden" name="id" value={p.id} /><SubmitButton size="sm" pendingText="Deneniyor…"><Icon name="RefreshCw" className="size-4" /> Yeniden dene</SubmitButton><FormAlert /></ActionForm>

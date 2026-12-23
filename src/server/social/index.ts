@@ -5,6 +5,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { env } from "@/lib/env";
+import { tagCaption } from "@/lib/traffic";
 import { SOCIAL_PLATFORMS, SOCIAL_SETTINGS_KEY, captionFor, captionProblems, mediaSrc, nextFreeSlot, parseSocialSettings, type SocialMedia, type SocialPlatform } from "@/lib/social";
 import { notify } from "@/server/notify";
 import { presignRead } from "@/server/storage";
@@ -144,7 +145,7 @@ async function publicUrl(m: { url?: string; assetId?: string }): Promise<string>
 
 async function toInput(post: Post, platform: SocialPlatform): Promise<PublishInput> {
   const media = await Promise.all(post.media.map(async (m: SocialMedia) => ({ url: await publicUrl(m), alt: m.alt, coverUrl: m.cover ? await publicUrl(m.cover) : undefined })));
-  return { kind: post.kind, title: post.captions.youtubeTitle || post.title, caption: captionFor(post.captions, platform), media, aiMedia: post.aiMedia };
+  return { kind: post.kind, title: post.captions.youtubeTitle || post.title, caption: tagCaption(captionFor(post.captions, platform), platform, post.id, SOCIAL_PLATFORMS[platform].captionMax), media, aiMedia: post.aiMedia };
 }
 
 const MAX_ATTEMPTS = 5;

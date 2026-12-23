@@ -58,6 +58,9 @@ KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, bilgi tal
 
 Şu anda sitede analitik veya pazarlama amaçlı üçüncü taraf çerezi bulunmamaktadır. Eklenmesi hâlinde bu metin güncellenecek ve izniniz istenecektir.
 
+## Ziyaret sayımı
+Siteye hangi kaynaktan (arama, sosyal medya, reklam bağlantısı gibi) kaç ziyaret geldiğini günlük toplam olarak sayarız. Bu sayım cihazınıza bir şey kaydetmez ve sizinle eşleştirilmez. Analitik çerezlere izin verirseniz geldiğiniz kaynak tarayıcınızda en fazla 30 gün hatırlanır.
+
 ## Tercihlerinizi yönetme
 Tercihlerinizi dilediğiniz zaman [Çerez Tercihleri](/cerez-tercihleri) sayfasından değiştirebilirsiniz.`,
   },
