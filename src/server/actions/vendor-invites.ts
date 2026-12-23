@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -10,6 +10,9 @@ import { rateLimit } from "@/lib/rate-limit";
 import { MERGED_CATEGORIES } from "@/lib/categories";
 import { isInviteDesign, matchKey, newInviteCode, normalizeEmail, normalizePhone, parseInviteRows, type InviteDesign } from "@/lib/vendor-invite";
 import { AuthzError, assertAdmin, assertCouple, getViewer } from "@/server/authz";
+import { companyReady } from "@/lib/auto-invite";
+import { sendQueuedInvites } from "@/server/auto-invite";
+import { getAutoInviteSettings } from "@/server/auto-invite-settings";
 import { DAILY_INVITE_EMAIL_LIMIT, invitesEmailedToday, isOptedOut, sendInviteEmail } from "@/server/vendor-invites";
 
 function fail(e: unknown): ActionState {
@@ -160,23 +163,10 @@ export async function adminImportInvites(_: ActionState, fd: FormData): Promise<
     }
     await audit({ actorUserId: viewer.id, action: "vendor_invite.import", entityType: "vendor_invite", metadata: { created: created.length, skipped } });
 
-    let sent = 0;
-    let stopped = "";
-    if (bool(fd.get("sendEmail"))) {
-      for (const code of created) {
-        const r = await sendInviteEmail(code);
-        if (r.ok) sent++;
-        else if (r.reason === "daily_limit") {
-          stopped = r.message;
-          break;
-        }
-      }
-    }
     revalidatePath("/yonetim/firma-davetleri");
     const parts = [`${created.length} firma eklendi.`];
     if (skipped) parts.push(`${skipped} firma zaten kayıtlı ya da davetli olduğu için atlandı.`);
-    if (sent) parts.push(`${sent} davet e-postası gönderildi.`);
-    if (stopped) parts.push(stopped);
+    if (created.length) parts.push("E-postası olanlar İYS denetiminden sonra Tanıtım ve Davet ekranındaki sıraya girer.");
     if (warnings.length) parts.push(`Uyarılar: ${warnings.slice(0, 8).join(" ")}${warnings.length > 8 ? ` (+${warnings.length - 8} uyarı daha)` : ""}`);
     return { ok: true, message: parts.join(" ") };
   } catch (e) {
@@ -190,29 +180,19 @@ export async function adminSendInvite(fd: FormData) {
   revalidatePath("/yonetim/firma-davetleri");
 }
 
-/** E-postası olup henüz gönderilmemiş davetleri günlük sınıra kadar gönderir. */
+/** İYS denetiminden geçmiş, henüz gönderilmemiş davetleri günlük sınıra kadar hemen gönderir. */
 export async function adminSendPending(): Promise<ActionState> {
   try {
     const { viewer } = await assertAdmin("admin.businesses.manage");
     const room = DAILY_INVITE_EMAIL_LIMIT - (await invitesEmailedToday());
     if (room <= 0) return { error: `Bugünkü davet e-postası sınırına (${DAILY_INVITE_EMAIL_LIMIT}) ulaşıldı. Kalanlar yarın gönderilebilir.` };
-    const pending = await db
-      .select({ code: s.vendorInvites.code })
-      .from(s.vendorInvites)
-      .where(and(isNotNull(s.vendorInvites.email), isNull(s.vendorInvites.emailSentAt), isNull(s.vendorInvites.registeredAt), isNull(s.vendorInvites.emailError)))
-      .orderBy(s.vendorInvites.createdAt)
-      .limit(room);
-    let sent = 0;
-    let failed = 0;
-    for (const p of pending) {
-      const r = await sendInviteEmail(p.code);
-      if (r.ok) sent++;
-      else failed++;
-    }
-    await audit({ actorUserId: viewer.id, action: "vendor_invite.send_pending", entityType: "vendor_invite", metadata: { sent, failed } });
+    if (!companyReady((await getAutoInviteSettings()).sender)) return { error: "Önce Tanıtım ve Davet ekranında şirket unvanını ve MERSİS numarasını kaydedin. Mevzuat bu bilgilerin davette yazmasını istiyor." };
+    const r = await sendQueuedInvites(room);
+    await audit({ actorUserId: viewer.id, action: "vendor_invite.send_pending", entityType: "vendor_invite", metadata: { sent: r.sent, failed: r.failed } });
     revalidatePath("/yonetim/firma-davetleri");
-    if (!pending.length) return { ok: true, message: "Gönderilmeyi bekleyen e-posta yok." };
-    return { ok: true, message: `${sent} davet e-postası gönderildi.${failed ? ` ${failed} gönderilemedi (satırdaki nedene bakın).` : ""}` };
+    if (r.stopped) return { error: `${r.sent} davet gönderildi, sonra durdu: ${r.stopped}` };
+    if (!r.sent && !r.failed) return { error: "Gönderilebilecek davet yok. Toplu davet için adreslerin önce İYS'de denetlenmesi gerekir (Tanıtım ve Davet ekranı)." };
+    return { ok: true, message: `${r.sent} davet e-postası gönderildi.${r.failed ? ` ${r.failed} gönderilemedi (satırdaki nedene bakın).` : ""}` };
   } catch (e) {
     return fail(e);
   }

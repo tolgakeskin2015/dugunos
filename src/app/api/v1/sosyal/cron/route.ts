@@ -2,8 +2,10 @@ import { createHmac } from "node:crypto";
 import { safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { purgeOldMail } from "@/server/mailbox/purge";
+import { runAutoInvites } from "@/server/auto-invite";
 import { runSocialCron } from "@/server/social";
 import { supportCron } from "@/server/support/chat";
+import { remindSocialStock } from "@/server/social/stock";
 import { purgeOldErrors } from "@/server/sistem/errors";
 
 export const dynamic = "force-dynamic";
@@ -20,5 +22,8 @@ export async function POST(req: Request) {
   await purgeOldMail().catch(() => console.error("[eposta] çöp kutusu temizlenemedi"));
   await supportCron().catch(() => console.error("[destek] zamanlanmış görev çalışmadı"));
   await purgeOldErrors().catch(() => console.error("[hata-kaydi] eski kayıtlar temizlenemedi"));
-  return Response.json(await runSocialCron(), { headers: { "Cache-Control": "no-store" } });
+  const social = await runSocialCron();
+  await remindSocialStock().catch(() => console.error("[sosyal] stok uyarısı gönderilemedi"));
+  const invites = await runAutoInvites().catch(() => (console.error("[davet] sıra çalışmadı"), 0));
+  return Response.json(invites ? { ...social, invites } : social, { headers: { "Cache-Control": "no-store" } });
 }

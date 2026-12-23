@@ -41,7 +41,7 @@ ${o.quote ? `<blockquote style="margin:24px 0 0;padding-left:12px;border-left:3p
  * Firma davet e-postası: üstte görsel davetiye (tıklanınca kişiye özel sayfa), altında metin,
  * buton ve abonelikten çıkış bağlantısı (KVKK / ticari ileti). Görsel yüklenince "açıldı" sayılır.
  */
-export function vendorInviteMailHtml(o: { subject: string; appUrl: string; url: string; imageUrl: string; optoutUrl: string; greeting: string; intro: string; benefits: { title: string; text: string }[]; cta: string }) {
+export function vendorInviteMailHtml(o: { subject: string; appUrl: string; url: string; imageUrl: string; optoutUrl: string; greeting: string; intro: string; benefits: { title: string; text: string }[]; cta: string; senderLine?: string }) {
   const c = BRAND.colors;
   const base = o.appUrl.replace(/\/$/, "");
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.subject)}</title></head>
@@ -58,6 +58,6 @@ export function vendorInviteMailHtml(o: { subject: string; appUrl: string; url: 
 <p style="margin:16px 0 0;font-size:13px;color:${c.muted}">Bağlantı açılmazsa: <a href="${o.url}" style="color:${c.pink};word-break:break-all">${o.url}</a></p>
 </td></tr>
 <tr><td style="padding:18px 28px;background:${c.plum};color:${c.powder};font-size:12px;line-height:1.6"><strong style="font-family:Poppins,Inter,Arial,sans-serif;color:${c.white}">${BRAND.slogan}</strong> · <a href="${base}/" style="color:${c.powder};text-decoration:none">${BRAND.domain}</a><br>
-Bu davet, işletmenizi DüğünOS'a eklemeniz için tek seferlik gönderildi. Benzer davetleri almak istemiyorsanız <a href="${o.optoutUrl}" style="color:${c.white};text-decoration:underline">abonelikten çıkın</a>. <a href="${base}/yasal/kvkk-aydinlatma-metni" style="color:${c.powder}">KVKK Aydınlatma Metni</a></td></tr>
+Bu davet, işletmenizi DüğünOS'a eklemeniz için tek seferlik gönderildi. Benzer davetleri almak istemiyorsanız <a href="${o.optoutUrl}" style="color:${c.white};text-decoration:underline">abonelikten çıkın</a>. <a href="${base}/yasal/kvkk-aydinlatma-metni" style="color:${c.powder}">KVKK Aydınlatma Metni</a>${o.senderLine ? `<br>${esc(o.senderLine)}` : ""}</td></tr>
 </table></td></tr></table></body></html>`;
 }
