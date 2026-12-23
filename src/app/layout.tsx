@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import { CookieConsent } from "@/components/site/cookie-consent";
+import { VisitTracker } from "@/components/site/visit-tracker";
 import { NavProgress } from "@/components/ui/nav-progress";
 import { BRAND } from "@/lib/brand";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NavProgress />
         {children}
         <CookieConsent />
+        <VisitTracker />
       </body>
     </html>
   );
