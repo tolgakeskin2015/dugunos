@@ -76,6 +76,7 @@ export const BUSINESS_TOPNAV = [
 export const ADMIN_NAV: (NavItem & { perm: string })[] = [
   { href: "/yonetim", label: "Genel Kontrol Merkezi", icon: "LayoutDashboard", perm: "admin.dashboard", group: "Genel" },
   { href: "/yonetim/otomatik", label: "Sabah Özeti", icon: "Bot", perm: "admin.auto.view", group: "Otomatik Yönetici" },
+  { href: "/yonetim/destek-hatti", label: "Destek Hattı", icon: "MessageSquare", perm: "admin.support.manage", badgeKey: "support", group: "Otomatik Yönetici" },
   { href: "/yonetim/otomatik/ziyaretler", label: "Ziyaret ve Reklam Takibi", icon: "BarChart3", perm: "admin.auto.view", group: "Otomatik Yönetici" },
   { href: "/yonetim/otomatik/tanitim", label: "Tanıtım ve Davet", icon: "Megaphone", perm: "admin.businesses.manage", group: "Otomatik Yönetici" },
   { href: "/yonetim/otomatik/gelisim", label: "Haftalık Gelişim", icon: "TrendingUp", perm: "admin.audit.view", group: "Otomatik Yönetici" },

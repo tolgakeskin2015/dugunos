@@ -50,3 +50,6 @@ next-env.d.ts
 .wrangler
 .dev.vars*
 !.dev.vars.example
+
+# Derlemede üretilir (scripts/rehber-harita.ts)
+/public/destek/rehber.json

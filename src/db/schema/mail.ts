@@ -92,6 +92,8 @@ export const mailDrafts = pgTable("mail_drafts", {
   ccText: text("cc_text").notNull().default(""),
   subject: varchar("subject", { length: 500 }).notNull().default(""),
   body: text("body").notNull().default(""),
+  /** Taslağı destek asistanı hazırladı; yönetici okuyup göndermeden hiçbir yere gitmez */
+  ai: boolean("ai").notNull().default(false),
   createdBy: uuid("created_by").references(() => users.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

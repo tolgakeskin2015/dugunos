@@ -20,7 +20,7 @@ function friendlyError(status: number, body: string) {
 export type OutgoingFile = { name: string; mime: string; data: Buffer };
 
 /** Yeni ileti kaydı açar (yazışma yoksa oluşturur) ve gönderir. Gönderilemezse ileti "gönderilemedi" olarak durur. */
-export async function composeAndSend(o: { threadId: string | null; to: MailAddress[]; cc: MailAddress[]; subject: string; body: string; files: OutgoingFile[]; userId: string }) {
+export async function composeAndSend(o: { threadId: string | null; to: MailAddress[]; cc: MailAddress[]; subject: string; body: string; files: OutgoingFile[]; userId: string | null }) {
   const keys: string[] = [];
   for (const f of o.files) keys.push(await storeMailFile(f.data));
   const now = new Date();

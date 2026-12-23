@@ -6,6 +6,7 @@ import { purgeOldMail } from "@/server/mailbox/purge";
 import { runDailyReport } from "@/server/otomatik/rapor";
 import { runAutoInvites } from "@/server/auto-invite";
 import { runSocialCron } from "@/server/social";
+import { supportCron } from "@/server/support/chat";
 import { remindSocialStock } from "@/server/social/stock";
 import { purgeOldErrors } from "@/server/sistem/errors";
 
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
   await purgeOldMail().catch(() => console.error("[eposta] çöp kutusu temizlenemedi"));
   // Özetten önce: bugün düşen düzenli giderler özette görünsün
   await runAccountingCron().catch(() => console.error("[muhasebe] zamanlanmış işler tamamlanamadı"));
+  await supportCron().catch(() => console.error("[destek] zamanlanmış görev çalışmadı"));
   await runDailyReport().catch((e) => console.error("[ozet] sabah özeti hazırlanamadı", e instanceof Error ? e.message : e));
   await purgeOldErrors().catch(() => console.error("[hata-kaydi] eski kayıtlar temizlenemedi"));
   const social = await runSocialCron();

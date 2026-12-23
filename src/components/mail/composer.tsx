@@ -8,11 +8,12 @@ import { cn } from "@/lib/cn";
 import { MAILBOX, MAX_MAIL_TOTAL_BYTES, formatBytes } from "@/lib/mail-center";
 import type { ActionState } from "@/lib/action";
 import { requestMailUpload, saveMailDraft, sendMailMessage } from "@/server/actions/mailbox";
+import { suggestMailReply } from "@/server/actions/support-desk";
 
 type Item = { id: number; name: string; size: number; state: "yukleniyor" | "hazir" | "hata"; ticket?: string; file?: File; error?: string };
 export type ComposerProps = {
   threadId?: string;
-  draft?: { id: string; to: string; cc: string; subject: string; body: string } | null;
+  draft?: { id: string; to: string; cc: string; subject: string; body: string; ai?: boolean } | null;
   initial?: { to?: string; cc?: string; subject?: string; body?: string };
   /** Yanıtta "Diğer alıcıları ekle" düğmesi için */
   others?: string;
@@ -24,6 +25,7 @@ export type ComposerProps = {
 };
 
 let seq = 0;
+const AI_NOTE = "Bu taslağı yapay zekâ hazırladı. Okuyup düzeltin; siz Gönder'e basmadan gitmez.";
 
 export function Composer({ threadId, draft, initial, others, carried = [], contacts = [], templates, signature }: ComposerProps) {
   const router = useRouter();
@@ -36,6 +38,8 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
   const [kept, setKept] = useState(carried);
   const [draftId, setDraftId] = useState(draft?.id ?? null);
   const [saved, setSaved] = useState<"" | "kaydediliyor" | "kaydedildi" | "hata">("");
+  const [aiNote, setAiNote] = useState(draft?.ai ? AI_NOTE : "");
+  const [drafting, setDrafting] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const draftRef = useRef<string | null>(draft?.id ?? null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -72,6 +76,7 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
     if (r?.ok) {
       const id = String(r.data?.threadId);
       setBody("");
+      setAiNote("");
       setItems([]);
       last.current = JSON.stringify([to, cc, subject, ""]);
       draftRef.current = null;
@@ -137,6 +142,24 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="metin" className="text-sm font-medium text-ink">Metin</label>
+          <span className="flex flex-wrap items-center gap-2">
+          {threadId && !body.trim() && (
+            <button
+              type="button"
+              disabled={drafting}
+              onClick={async () => {
+                setDrafting(true);
+                const r = await suggestMailReply(threadId).catch(() => ({ error: "Taslak hazırlanamadı. Yeniden deneyin." }));
+                // Beklerken yazmaya başlandıysa yazılanın üzerine geçilmez
+                if ("text" in r) setBody((b) => (b.trim() ? b : r.text));
+                setAiNote("text" in r ? AI_NOTE : r.error);
+                setDrafting(false);
+              }}
+              className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-[13px] font-semibold text-brand disabled:opacity-60"
+            >
+              <Icon name="WandSparkles" className="size-4" /> {drafting ? "Hazırlanıyor…" : "Taslak hazırla"}
+            </button>
+          )}
           {templates.length > 0 && (
             <select
               aria-label="Hazır yanıt ekle"
@@ -152,7 +175,9 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
               {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
             </select>
           )}
+          </span>
         </div>
+        {aiNote && <p role="status" className="mb-2 flex items-start gap-2 rounded-xl bg-powder-50 px-3 py-2 text-[13px] text-plum"><Icon name="WandSparkles" className="mt-0.5 size-4 shrink-0" /> {aiNote}</p>}
         <textarea ref={area} id="metin" name="metin" value={body} onChange={(e) => setBody(e.target.value)} rows={threadId ? 7 : 12} className={cn(inputClass, "leading-relaxed")} />
         {err("metin")}
         {signature && <p className="mt-1.5 text-[13px] whitespace-pre-line text-muted">{"İmza otomatik eklenir: "}{signature.split("\n")[0]}</p>}

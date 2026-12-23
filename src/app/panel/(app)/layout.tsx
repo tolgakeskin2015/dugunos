@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { SupportWidget } from "@/components/support/widget";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { COUPLE_NAV, COUPLE_TOPNAV } from "@/components/panel/nav-config";
 import { Icon } from "@/components/ui/icon";
@@ -62,6 +63,7 @@ export default async function CoupleLayout({ children }: { children: React.React
     >
       {!viewer.emailVerified && <EmailVerifyBanner email={viewer.email} />}
       {children}
+      <SupportWidget />
     </PanelShell>
   );
 }
