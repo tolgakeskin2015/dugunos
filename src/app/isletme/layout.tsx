@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { count, and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { appointmentRequests, tenders } from "@/db/schema";
+import { SupportWidget } from "@/components/support/widget";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { BUSINESS_NAV, BUSINESS_TOPNAV } from "@/components/panel/nav-config";
 import { navForProfession, secondaryModules } from "@/lib/profession";
@@ -100,6 +101,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
         </div>
       )}
       {children}
+      <SupportWidget />
     </PanelShell>
   );
 }

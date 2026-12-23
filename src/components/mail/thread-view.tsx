@@ -46,7 +46,7 @@ export function ThreadView({ data, listHref, templates, settings }: { data: Mail
           <h3 className="text-[17px] font-semibold">Yanıtla</h3>
           {latest && <ButtonLink href={`/yonetim/e-posta/yeni?ilet=${latest.id}`} variant="ghost" size="sm"><Icon name="Forward" className="size-4" /> Başkasına ilet</ButtonLink>}
         </div>
-        <Composer key={thread.id} threadId={thread.id} draft={draft && { id: draft.id, to: draft.toText, cc: draft.ccText, subject: draft.subject, body: draft.body }} initial={{ to: reply.to, subject: replySubject(thread.subject) }} others={reply.others} templates={templates} signature={settings.signature} />
+        <Composer key={thread.id} threadId={thread.id} draft={draft && { id: draft.id, to: draft.toText, cc: draft.ccText, subject: draft.subject, body: draft.body, ai: draft.ai }} initial={{ to: reply.to, subject: replySubject(thread.subject) }} others={reply.others} templates={templates} signature={settings.signature} />
       </section>
     </article>
   );

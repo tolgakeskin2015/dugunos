@@ -112,7 +112,7 @@ export async function saveMailDraft(input: { id: string | null; threadId: string
     const values = { toText: to, ccText: cc, subject, body };
     if (id) {
       // Bu arada gönderilmiş ya da silinmiş taslak yeniden oluşturulmaz
-      await db.update(s.mailDrafts).set(values).where(eq(s.mailDrafts.id, id));
+      await db.update(s.mailDrafts).set({ ...values, ai: false }).where(eq(s.mailDrafts.id, id));
       return { id };
     }
     const [d] = await db.insert(s.mailDrafts).values({ ...values, threadId, createdBy: viewer.id }).returning({ id: s.mailDrafts.id });

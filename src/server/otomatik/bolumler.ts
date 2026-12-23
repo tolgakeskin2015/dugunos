@@ -7,6 +7,7 @@ import { formatTRY } from "@/lib/money";
 import { sourceLabel } from "@/lib/traffic";
 import { unreadMailCount } from "@/server/queries/mailbox";
 import { autoInviteStats } from "@/server/auto-invite";
+import { supportSummary } from "@/server/support/chat";
 import { addDays, firstTrafficDay, linksWithResults, trafficByCampaign, trafficBySource, trafficTotals } from "./traffic";
 
 /** Özetin anlattığı gün: Türkiye saatiyle [from, to) */
@@ -102,6 +103,19 @@ const iletisim: Section = {
   },
 };
 
+const destek: Section = {
+  key: "destek-hatti",
+  title: "Destek hattı",
+  icon: "MessageSquare",
+  href: "/yonetim/destek-hatti",
+  async build({ to }) {
+    const d = await supportSummary(1, to);
+    const lines: ReportLine[] = d.questions ? [{ text: `${n(d.questions)} soru geldi, asistan ${n(d.botAnswers)} yanıt verdi, ${n(d.handedOff)} sohbet size aktarıldı.` }] : [];
+    if (d.bad) lines.push({ text: `${n(d.bad)} yanıt "işe yaramadı" olarak işaretlendi.`, tone: "bad" });
+    return { lines, todos: d.waiting ? [{ text: `${n(d.waiting)} sohbet yanıtınızı bekliyor.`, href: "/yonetim/destek-hatti" }] : [] };
+  },
+};
+
 const sosyal: Section = {
   key: "sosyal",
   title: "Sosyal medya",
@@ -157,4 +171,4 @@ const saglik: Section = {
  * Sabah özetinin bölümleri, görünme sırasıyla. Yeni bir otomatik iş (destek hattı, muhasebe, tanıtım…)
  * kendi bölümünü buraya ekler. Bir bölüm hata verirse yalnızca o bölüm "okunamadı" yazar.
  */
-export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, sosyal, tanitim, saglik];
+export const SECTIONS: Section[] = [ziyaret, reklam, pazar, iletisim, destek, sosyal, tanitim, saglik];

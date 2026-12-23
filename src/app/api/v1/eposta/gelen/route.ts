@@ -2,6 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { ingestMail } from "@/server/mailbox/ingest";
+import { autoDraft } from "@/server/support/mail-draft";
 
 export const dynamic = "force-dynamic";
 
@@ -16,5 +17,7 @@ export async function POST(req: Request) {
   const expected = createHmac("sha256", env.DATA_ENCRYPTION_KEY).update(`eposta:${at}:${h("x-mail-from")}:${h("x-mail-to")}:${digest}`).digest("hex");
   if (!safeEqual(h("x-mail-signature"), expected)) return notFound();
   const r = await ingestMail(raw, { from: decodeURIComponent(h("x-mail-from")), to: decodeURIComponent(h("x-mail-to")) });
+  // İleti kaydedildi; taslak hazırlanamazsa da teslim başarılı sayılır
+  if (r.question) await autoDraft(r.threadId).catch(() => console.error("[destek] e-posta taslağı hazırlanamadı"));
   return Response.json(r, { headers: { "Cache-Control": "no-store" } });
 }

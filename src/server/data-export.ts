@@ -25,6 +25,8 @@ export async function buildPersonalDataExport(userId: string) {
     db.select({ businessId: s.businessMembers.businessId, role: s.businessMembers.role, business: s.businesses.displayName }).from(s.businessMembers).innerJoin(s.businesses, eq(s.businesses.id, s.businessMembers.businessId)).where(eq(s.businessMembers.userId, userId)),
   ]);
 
+  const supportChat = await db.select({ role: s.supportMessages.role, body: s.supportMessages.body, createdAt: s.supportMessages.createdAt }).from(s.supportMessages).innerJoin(s.supportChats, eq(s.supportChats.id, s.supportMessages.chatId)).where(eq(s.supportChats.userId, userId));
+
   const partnerOf = coupleMemberships.filter((m) => m.role === "partner").map((m) => m.coupleId);
   let wedding: Record<string, unknown> | null = null;
   if (partnerOf.length) {
@@ -65,6 +67,7 @@ export async function buildPersonalDataExport(userId: string) {
     bildirimler: notifications,
     oturumlar: sessions,
     destekTalepleri: tickets,
+    destekSohbetleri: supportChat,
     gonderilenMesajlar: sentMessages,
     ozelNotlar: notes,
     ciftUyelikleri: coupleMemberships,
