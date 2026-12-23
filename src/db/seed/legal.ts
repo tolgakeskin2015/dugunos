@@ -52,7 +52,7 @@ KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, bilgi tal
 Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır.
 
 ## Kullandığımız çerezler
-- **Zorunlu çerezler:** oturumunuzun açık kalması (dos_session), güvenlik ve çerez tercihlerinizin hatırlanması (dos_cookie_pref). Bu çerezler olmadan site çalışmaz; rıza gerektirmez.
+- **Zorunlu çerezler:** oturumunuzun açık kalması (dos_session), güvenlik ve çerez tercihlerinizin hatırlanması (dos_cookie_pref), başlattığınız destek sohbetinin sürmesi (dos_destek). Bu çerezler olmadan site çalışmaz; rıza gerektirmez.
 - **Analitik çerezler:** siteyi nasıl kullandığınızı anonim olarak ölçmemize yarar. Yalnızca izin verirseniz etkinleşir.
 - **Pazarlama çerezleri:** size uygun kampanyaları göstermek için kullanılır. Yalnızca izin verirseniz etkinleşir.
 

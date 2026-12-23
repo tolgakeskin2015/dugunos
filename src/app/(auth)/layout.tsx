@@ -1,3 +1,4 @@
+import { SupportWidget } from "@/components/support/widget";
 import { Logo } from "@/components/ui/logo";
 import { responsiveImg } from "@/lib/responsive-image";
 
@@ -17,6 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-2 max-w-sm text-white/85">Çiftler ve işletmeler için tek platform: planlama, bütçe, teklif ve operasyon bir arada.</p>
         </div>
       </aside>
+      <SupportWidget />
     </div>
   );
 }

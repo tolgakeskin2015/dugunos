@@ -26,6 +26,12 @@ function dmarcFailed(mail: Email) {
   return /^\s*mx\.cloudflare\.net\b/i.test(top) && /\bdmarc=fail\b/i.test(top);
 }
 
+/** Bülten, otomatik yanıt ve sistem bildirimi: bunlara yanıt taslağı hazırlanmaz. */
+function automated(mail: Email, sender: string) {
+  const h = (k: string) => mail.headers.find((x) => x.key === k)?.value ?? "";
+  return !!(h("list-unsubscribe") || h("list-id")) || /bulk|list|junk|auto_reply/i.test(h("precedence")) || (!!h("auto-submitted") && !/^no$/i.test(h("auto-submitted").trim())) || /^(no-?reply|do-?not-?reply|mailer-daemon|postmaster|bounces?|notifications?|bildirim)\b/i.test(sender);
+}
+
 async function parse(raw: Buffer): Promise<Email> {
   try {
     return await PostalMime.parse(raw);
@@ -72,7 +78,7 @@ export async function ingestMail(raw: Buffer, envelope: { from: string; to: stri
   const messageId = messageIds(mail.messageId)[0] ?? null;
   const dedupeKey = sha256(`${messageId ?? sha256(raw)}|${sender.email}|${mailbox}`);
   const [dup] = await db.select({ threadId: s.mailMessages.threadId }).from(s.mailMessages).where(eq(s.mailMessages.dedupeKey, dedupeKey)).limit(1);
-  if (dup) return { threadId: dup.threadId, duplicate: true, backupTo };
+  if (dup) return { threadId: dup.threadId, duplicate: true, backupTo, question: false };
 
   const subject = clean(mail.subject, 500).replace(/\s+/g, " ").trim() || "(Konu yok)";
   const html = mail.html && mail.html.length <= MAX_HTML ? clean(mail.html, MAX_HTML) : null;
@@ -137,5 +143,5 @@ export async function ingestMail(raw: Buffer, envelope: { from: string; to: stri
 
   const [t] = await db.select({ folder: s.mailThreads.folder }).from(s.mailThreads).where(eq(s.mailThreads.id, threadId));
   if (t?.folder !== "spam") await notifyAdmins(`Yeni e-posta: ${sender.name ?? sender.email}`, subject, threadId).catch(() => console.error("[eposta] bildirim yazılamadı"));
-  return { threadId, duplicate: false, backupTo };
+  return { threadId, duplicate: false, backupTo, question: t?.folder !== "spam" && !dmarcFailed(mail) && !automated(mail, sender.email) };
 }
