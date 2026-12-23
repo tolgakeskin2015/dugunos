@@ -106,7 +106,7 @@ function metadata(platform: SocialPlatform, input: PublishInput) {
     case "facebook":
       return { facebook: { type: video ? "reel" : "post" } };
     case "youtube":
-      return { youtube: { title: input.title.slice(0, 100), categoryId: "26", type: input.media[0]?.wide ? "regularVideo" : "short", privacy: "public", madeForKids: false, isAiGenerated: ai } };
+      return { youtube: { title: input.title.slice(0, 100), categoryId: "26", type: "short", privacy: "public", madeForKids: false, isAiGenerated: ai } };
     case "tiktok":
       // DüğünOS kendi işletmesini tanıtır; TikTok bunun belirtilmesini ister
       return { tiktok: { isAiGenerated: ai, isBrandOrganic: true } };
