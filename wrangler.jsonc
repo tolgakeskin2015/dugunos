@@ -4,6 +4,8 @@
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Paketi yaklaşık 30 MB'tan 23 MB'a indirir; büyük paket Cloudflare'in açılış CPU sınırını aşıp yayını düşürüyor
+  "minify": true,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
