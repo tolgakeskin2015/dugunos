@@ -23,6 +23,9 @@ import { Icon } from "@/components/ui/icon";
 import { MAX_EXTRA_CATEGORIES } from "@/lib/catalog";
 import { saveBusinessCategories } from "@/server/actions/business-edit";
 import { mediaImg } from "@/lib/media-variants";
+import { saveBusinessLinks } from "@/server/actions/business-links";
+import { LinkFields } from "@/components/business/link-fields";
+import { readFirmLinks } from "@/lib/firm-links";
 
 export const metadata = { title: "Firma Ayarları" };
 const STATUS = { pending: ["İnceleniyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "neutral"] } as const;
@@ -61,7 +64,6 @@ export default async function SettingsPage() {
           <Field label="Tanıtım" name="description" className="sm:col-span-2"><Textarea name="description" rows={5} defaultValue={b.description ?? ""} disabled={!canEdit} /></Field>
           <Field label="Telefon" name="phone"><Input name="phone" defaultValue={b.phone ?? ""} disabled={!canEdit} /></Field>
           <Field label="E-posta" name="email"><Input name="email" type="email" defaultValue={b.email ?? ""} disabled={!canEdit} /></Field>
-          <Field label="Web sitesi" name="website" className="sm:col-span-2"><Input name="website" defaultValue={b.website ?? ""} inputMode="url" autoComplete="url" placeholder="ornek.com" disabled={!canEdit} /></Field>
           <Field label="Başlayan fiyat (₺)" name="priceFrom" hint="Aramada fiyat filtresi ve kartlarda gösterilir. Gerçek, güncel fiyat yazın."><Input name="priceFrom" inputMode="numeric" defaultValue={b.priceFrom ? String(b.priceFrom / 100) : ""} disabled={!canEdit} /></Field>
           <Field label="Fiyat birimi" name="priceUnit">
             <Select name="priceUnit" defaultValue={b.priceUnit ?? "paket"} disabled={!canEdit}><option value="kisi">Kişi başı</option><option value="paket">Paket</option><option value="saat">Saatlik</option><option value="gun">Günlük</option><option value="adet">Adet</option></Select>
@@ -72,6 +74,16 @@ export default async function SettingsPage() {
           {canEdit && <SubmitButton className="sm:col-span-2 sm:justify-self-start">Kaydet</SubmitButton>}
         </ActionForm>
         <p className="border-t border-line px-5 py-3 text-xs text-muted">Vergi numarası ve yasal unvan değişiklikleri güvenlik nedeniyle destek talebiyle yapılır.</p>
+      </Card>
+      <Card id="baglantilar" className="scroll-mt-24">
+        <CardHeader title="Sosyal medya ve bağlantılar" icon="Share2" />
+        <ActionForm action={saveBusinessLinks} keepValues scope="baglanti" className="space-y-4 px-5 pb-5">
+          <p className="text-sm text-muted">Çiftler profilinizin İletişim bölümünden hesaplarınıza ve sitenize geçebilir. Kullanıcı adınızı yazmanız yeterli. Kaç kişinin tıkladığını Raporlar sayfasında görürsünüz.</p>
+          <LinkFields saved={Object.fromEntries(readFirmLinks(b).map((l) => [l.kind, l.url]))} disabled={!canEdit} />
+          <FormAlert />
+          {canEdit && <SubmitButton pendingText="Kontrol ediliyor…">Bağlantıları kaydet</SubmitButton>}
+          <p className="text-xs text-muted">WhatsApp, kısaltılmış bağlantı ve başka ilan siteleri kabul edilmez.</p>
+        </ActionForm>
       </Card>
       <Card id="gorunum">
         <CardHeader title="Program görünümü" icon="LayoutGrid" />

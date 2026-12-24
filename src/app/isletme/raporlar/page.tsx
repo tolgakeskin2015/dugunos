@@ -4,7 +4,12 @@ import { AreaChart, BarChart, ProgressBar } from "@/components/ui/charts";
 import { Icon } from "@/components/ui/icon";
 import { buttonClass } from "@/components/ui/button";
 import { formatTRY } from "@/lib/money";
+import { todayISO } from "@/lib/dates";
+import { readFirmLinks } from "@/lib/firm-links";
 import { requireBusiness } from "@/server/authz";
+import { LinkClicksCard } from "@/components/business/link-clicks";
+import { linkClicks } from "@/server/link-clicks";
+import { addDays } from "@/server/otomatik/traffic";
 import { customerBreakdown, monthlyReport, occupancyReport, reportTotals } from "@/server/queries/reports";
 import { salesRepPerformance } from "@/server/queries/venue";
 
@@ -36,7 +41,7 @@ function Kpi({ label, value, hint, icon }: { label: string; value: string; hint?
 export default async function ReportsPage() {
   const ctx = await requireBusiness(["owner", "manager", "accountant"]);
   const id = ctx.businessId;
-  const [months, occ, t, crm, reps] = await Promise.all([monthlyReport(id, 12), occupancyReport(id, 6), reportTotals(id), customerBreakdown(id), salesRepPerformance(id)]);
+  const [months, occ, t, crm, reps, clicks] = await Promise.all([monthlyReport(id, 12), occupancyReport(id, 6), reportTotals(id), customerBreakdown(id), salesRepPerformance(id), linkClicks(addDays(todayISO(), -29), id)]);
   const year = months.reduce((a, m) => ({ collected: a.collected + m.collected, booked: a.booked + m.booked, bookedValue: a.bookedValue + m.bookedValue }), { collected: 0, booked: 0, bookedValue: 0 });
   const thisM = months[months.length - 1];
   const prevM = months[months.length - 2];
@@ -161,6 +166,8 @@ export default async function ReportsPage() {
           </ul>
         </Card>
       </div>
+
+      <LinkClicksCard links={readFirmLinks(ctx.business)} clicks={clicks} />
 
       <Card>
         <CardHeader title="Aylık döküm" icon="Table" />

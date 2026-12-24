@@ -1,6 +1,5 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { withHttps } from "@/lib/url";
 import { cookies } from "next/headers";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -381,7 +380,6 @@ export async function updateBusinessProfile(_: ActionState, fd: FormData): Promi
         description: z.string().trim().max(3000).optional(),
         phone: z.string().trim().min(7, "Telefon girin.").max(32),
         email: z.string().trim().toLowerCase().email("Geçerli e-posta girin."),
-        website: z.preprocess(withHttps, z.string().url("Geçerli bir web adresi girin (ör. ornek.com)").or(z.literal(""))).optional(),
         address: z.string().trim().min(10, "Adres girin.").max(500),
         priceFrom: z.string().trim().max(30).optional(),
         priceUnit: z.enum(["kisi", "paket", "saat", "gun", "adet"]).or(z.literal("")).optional(),
@@ -394,7 +392,7 @@ export async function updateBusinessProfile(_: ActionState, fd: FormData): Promi
     if (priceRaw && priceFrom === null) return { fieldErrors: { priceFrom: "Rakamla yazın (ör. 850)." } };
     await db
       .update(s.businesses)
-      .set({ ...d, description: d.description || null, website: d.website || null, ...(fd.has("priceFrom") ? { priceFrom, priceUnit: priceFrom ? priceUnit || "paket" : null, capacity: capacity ?? null } : {}) })
+      .set({ ...d, description: d.description || null, ...(fd.has("priceFrom") ? { priceFrom, priceUnit: priceFrom ? priceUnit || "paket" : null, capacity: capacity ?? null } : {}) })
       .where(eq(s.businesses.id, ctx.businessId));
     const { files: [logo], cleanup } = await collectFormFiles(fd, "logo");
     if (logo) {

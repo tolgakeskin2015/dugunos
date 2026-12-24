@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { audit } from "@/lib/audit";
@@ -71,7 +71,7 @@ export async function eraseUser(userId: string, adminId: string): Promise<{ ok: 
       await tx.update(s.couples).set({ displayName: "Silinmiş hesap" }).where(inArray(s.couples.id, couples));
       await tx.update(s.reservations).set({ inviteEmail: null }).where(inArray(s.reservations.coupleId, couples));
     }
-    if (solo.length) await tx.update(s.businesses).set({ status: "suspended", contactName: "Silinmiş hesap", phone: "", email: "", address: "", website: null }).where(inArray(s.businesses.id, solo));
+    if (solo.length) await tx.update(s.businesses).set({ status: "suspended", contactName: "Silinmiş hesap", phone: "", email: "", address: "", website: null, settings: sql`${s.businesses.settings} - 'links'` }).where(inArray(s.businesses.id, solo));
     await tx.delete(s.sessions).where(eq(s.sessions.userId, userId));
     await tx.delete(s.authTokens).where(eq(s.authTokens.userId, userId));
     await tx.delete(s.notifications).where(eq(s.notifications.userId, userId));

@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
 import { MEDIUM_LABELS, sourceLabel } from "@/lib/traffic";
+import { FIRM_LINKS, FIRM_LINK_KINDS } from "@/lib/firm-links";
+import { linkClicks, quoteRequestCount } from "@/server/link-clicks";
 import { requireAdmin } from "@/server/authz";
 import { addDays, firstTrafficDay, trafficByCampaign, trafficByDay, trafficByLanding, trafficBySource, trafficTotals, type Totals } from "@/server/otomatik/traffic";
 
@@ -50,7 +52,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   const range = (days in RANGES ? days : 30) as keyof typeof RANGES;
   const to = todayISO();
   const from = addDays(to, 1 - range);
-  const [first, t, byDay, sources, campaigns, landings] = await Promise.all([firstTrafficDay(), trafficTotals(from, to), trafficByDay(from, to), trafficBySource(from, to), trafficByCampaign(from, to), trafficByLanding(from, to)]);
+  const [first, t, byDay, sources, campaigns, landings, clicks, requests] = await Promise.all([firstTrafficDay(), trafficTotals(from, to), trafficByDay(from, to), trafficBySource(from, to), trafficByCampaign(from, to), trafficByLanding(from, to), linkClicks(from), quoteRequestCount(from)]);
   const signups = t.couples + t.businesses;
 
   // Uzun aralıkta çubuklar haftalık toplanır
@@ -109,6 +111,13 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
           </div>
         </>
       )}
+      <Card>
+        <CardHeader title="Firma profillerinden çıkış" icon="Share2" />
+        <div className="space-y-3 px-5 pb-5 text-sm">
+          <p>Çiftler firma profillerindeki bağlantılara <strong>{nf(clicks.total)}</strong> kez tıkladı, aynı sürede <strong>{nf(requests)}</strong> teklif talebi oluştu.</p>
+          {clicks.total > 0 && <ul className="flex flex-wrap gap-2">{FIRM_LINK_KINDS.filter((k) => clicks.byKind[k]).map((k) => <li key={k} className="rounded-full bg-powder-50 px-3 py-1">{FIRM_LINKS[k].label}: <strong>{nf(clicks.byKind[k])}</strong></li>)}</ul>}
+        </div>
+      </Card>
       <p className="max-w-3xl text-xs leading-relaxed text-muted">
         Kişiler değil ziyaretler sayılır: aynı kişi iki ayrı zamanda gelirse iki ziyaret olur. “Bilinmiyor”, kaynağı saptanamayan üyeliktir. Analitik çerez izni vermeyen biri siteye sonradan dönüp üye olursa ilk geldiği yer bilinmez.
       </p>
