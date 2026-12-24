@@ -12,7 +12,7 @@ import { materialsOf } from "@/server/queries/materials";
 import { songListOf } from "@/server/songs";
 import { songText } from "@/lib/songs";
 import { getSheet } from "@/server/queries/job-sheets";
-import { professionOf } from "@/server/queries/profession";
+import { professionOf, quoteFormOf } from "@/server/queries/profession";
 
 export const metadata = { title: "Föy çıktısı" };
 
@@ -22,6 +22,7 @@ export default async function SheetPrint({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const prof = (await professionOf(ctx.business)).key;
+  const qf = await quoteFormOf(ctx.business);
   const sheet = getJobSheet(prof);
   if (!sheet) notFound();
   const [row] = await db
@@ -47,7 +48,7 @@ export default async function SheetPrint({ params }: { params: Promise<{ id: str
     ["Saat", `${formatTime(r.startsAt)}–${formatTime(r.endsAt)}`],
     ["Müşteri", row.customer ? `${row.customer}${row.partner ? ` & ${row.partner}` : ""}` : row.couple],
     ["Yer / ekip", row.resource],
-    ["Kişi sayısı", r.guestCount ? String(r.guestCount) : null],
+    [qf.people?.label ?? "Kişi sayısı", r.guestCount ? String(r.guestCount) : null],
   ].filter((x): x is [string, string] => !!x[1]);
   const sections = sheet.sections
     .map((x) => ({ ...x, fields: x.fields.filter((f) => !f.internal && (f.type === "rows" ? sheetRows(data, f.key).length : sheetText(data, f.key))) }))

@@ -12,7 +12,7 @@ import { formatTRY } from "@/lib/money";
 import { addAppointment, addResource, createReservation, saveParallelBookings } from "@/server/actions/business";
 import { STATUS_LABELS, STATUS_TONES, parallelLimit, type ReservationStatus } from "@/lib/reservation-flow";
 import { inviteCoupleToReservation } from "@/server/actions/reviews";
-import { professionOf } from "@/server/queries/profession";
+import { professionOf, quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getCalendarItems, getWaitingReservations } from "@/server/queries/business";
 import { SessionBoard } from "@/components/business/session-board";
@@ -51,6 +51,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const canWrite = ctx.role !== "accountant";
   const prof = await professionOf(ctx.business);
+  const qf = await quoteFormOf(ctx.business);
   const sessions = sessionsFromSettings(ctx.business.settings, prof.sessions);
   const activeRes = resources.filter((r) => r.isActive);
   // Panoda mesleğin ana kaynağı gösterilir (salonda salonlar, gelinlikçide kıyafetler, fotoğrafçıda ekipler…)
@@ -204,8 +205,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).start} required /></Field>
               <Field label="Bitiş tarihi" name="endDate" hint="isteğe bağlı"><Input name="endDate" type="date" /></Field>
               <Field label="Bitiş saati" name="end"><Input name="end" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).end} required /></Field>
-              <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} /></Field>
-              <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
+              {qf.people && <Field label={qf.people.label} name="guestCount"><Input name="guestCount" type="number" min={0} placeholder={qf.people.placeholder} /></Field>}
+              <Field label="Tutar (₺)" name="totalAmount" className={qf.people ? undefined : "col-span-2"}><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
               <Field label="Durum" name="status" className="col-span-2">
                 <Select name="status" defaultValue="pending"><option value="pending">Opsiyon (onay bekliyor)</option><option value="confirmed">Kesinleşti</option></Select>
               </Field>

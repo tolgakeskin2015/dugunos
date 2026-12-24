@@ -32,13 +32,16 @@ export function dealEndsLabel(validUntil: string, today: string): string | null 
 
 // ───────────── Hazır yanıtlar ─────────────
 
-export const TEMPLATE_FIELDS = { "{cift}": "Çiftin adı", "{tarih}": "Etkinlik tarihi", "{misafir}": "Misafir sayısı", "{firma}": "Firmanızın adı" } as const;
+export const TEMPLATE_FIELDS = { "{cift}": "Çiftin adı", "{tarih}": "Talepteki tarih", "{misafir}": "Kişi sayısı", "{firma}": "Firmanızın adı" } as const;
 
-/** Şablondaki alanları doldurur; bilinmeyen değer boş bırakılmaz, okunur bir karşılık yazılır. */
-export function fillTemplate(body: string, vars: { cift?: string | null; tarih?: string | null; misafir?: number | null; firma?: string | null }): string {
-  return body
+/**
+ * Şablondaki alanları doldurur; bilinmeyen değer boş bırakılmaz, okunur bir karşılık yazılır.
+ * Kişi sayısı yoksa "300 kişilik organizasyon" kalıbı "organizasyon" olur. tarihYok: hizmete göre tarihin adı (ör. "gidiş tarihiniz").
+ */
+export function fillTemplate(body: string, vars: { cift?: string | null; tarih?: string | null; misafir?: number | null; firma?: string | null; tarihYok?: string }): string {
+  return (vars.misafir ? body : body.replace(/\{misafir\} (kişilik|kişi için|davetli için) /g, ""))
     .replaceAll("{cift}", vars.cift || "değerli çiftimiz")
-    .replaceAll("{tarih}", vars.tarih || "düğün tarihiniz")
+    .replaceAll("{tarih}", vars.tarih || vars.tarihYok || "düğün tarihiniz")
     .replaceAll("{misafir}", vars.misafir ? String(vars.misafir) : "misafir sayınız")
     .replaceAll("{firma}", vars.firma || "");
 }

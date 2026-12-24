@@ -149,7 +149,7 @@ export default async function PackagePage({ params }: P) {
                   </tbody>
                 </table>
               </div>
-              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir. Kesin fiyat tarih, kişi sayısı ve kapsama göre teklifte netleşir.</p>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir. Kesin fiyat tarihinize ve isteklerinize göre teklifte netleşir.</p>
             </Card>
           )}
 

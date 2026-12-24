@@ -10,6 +10,8 @@ import { audit } from "@/lib/audit";
 import { parseTRYToKurus } from "@/lib/money";
 import { END_ERROR, EXPENSE_CATEGORY, PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STOCK_DIRECTION, STOCK_KIND, WA_TEMPLATES, endsNextDay, splitInstallments } from "@/lib/venue";
 import { AuthzError, assertBusiness } from "@/server/authz";
+import { bidFields, readQuoteValues } from "@/lib/quote-forms";
+import { quoteFormOf } from "@/server/queries/profession";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
@@ -122,6 +124,11 @@ export async function saveQuote(_: ActionState, fd: FormData): Promise<ActionSta
     const [cust] = await db.select({ id: s.customers.id, stage: s.customers.stage }).from(s.customers).where(and(eq(s.customers.id, d.customerId), eq(s.customers.businessId, ctx.businessId)));
     if (!cust) return { error: "Müşteri bulunamadı." };
 
+    const form = await quoteFormOf(ctx.business);
+    const { values: info, errors } = readQuoteValues(bidFields(form), fd, "b_");
+    if (info.gidis && info.donus && info.donus <= info.gidis) errors.b_donus = "Dönüş, gidişten sonra olmalı.";
+    if (Object.keys(errors).length) return { fieldErrors: errors };
+
     const items: s.QuoteLine[] = [];
     for (let i = 0; i < 20; i++) {
       const description = String(fd.get(`desc_${i}`) ?? "").trim().slice(0, 200);
@@ -179,6 +186,7 @@ export async function saveQuote(_: ActionState, fd: FormData): Promise<ActionSta
         guestCount: d.guestCount || null,
         validUntil: d.validUntil,
         notes: d.notes,
+        details: { form: form.key, values: info },
         createdBy: ctx.viewer.id,
       })
       .returning({ id: s.customerQuotes.id });

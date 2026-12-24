@@ -10,7 +10,9 @@ import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
-import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, MAX_SERVICES_PER_REQUEST, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
+import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, MAX_SERVICES_PER_REQUEST, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines, readBidRows } from "@/lib/quotes";
+import { bidFields, briefText, formOf, peopleCount, quoteFormFor, readQuoteValues, requestSummary, reservationSpan, type QuoteDetails } from "@/lib/quote-forms";
+import { formatTRY } from "@/lib/money";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 import { formatDate, todayISO } from "@/lib/dates";
 import { syncCrm } from "@/server/crm-sync";
@@ -56,7 +58,7 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
         dateFlex: z.enum(["exact", "flexible", "undecided"]).default("exact"),
         guestCount: z.coerce.number().int().min(1).max(10000).optional().or(z.literal("").transform(() => undefined)),
         budget: z.string().max(30).optional(),
-        notes: z.string().trim().min(10, "İhtiyacınızı kısaca anlatın (en az 10 karakter).").max(3000),
+        notes: z.string().trim().max(3000).default(""),
       })
       .safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
@@ -65,7 +67,8 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     const budget = d.budget ? parseTRYToKurus(d.budget) : null;
     if (d.budget && budget === null) return { fieldErrors: { budget: "Bütçeyi rakamla yazın (ör. 150.000)." } };
     // Telefon, e-posta ve bağlantılar mesajlardaki gibi teklif kabulüne kadar gizlenir
-    const notes = maskContactInfo(d.notes).text;
+    const mask = (x: string) => maskContactInfo(x).text;
+    const notes = mask(d.notes);
 
     // Hedef işletmeler: formdan seçilenler (profilden tek firma) ya da bölge+kategori eşleşmesi
     const chosen = fd.getAll("businessIds").map(String).filter((x) => uuid.safeParse(x).success);
@@ -79,6 +82,36 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     const tree = await getCategoryTree();
     const findCat = (id: string) => tree.find((p) => p.id === id) ?? tree.flatMap((p) => p.children).find((c) => c.id === id);
     if (!findCat(d.categoryId)) return { error: "Kategori bulunamadı." };
+    // Her hizmetin kendi soruları, tarihi ve kişi sayısı (ek hizmetlerin alanları x_<kategori>_ ile başlar)
+    const mainForm = quoteFormFor(findCat(d.categoryId)!);
+    const fieldErrors: Record<string, string> = {};
+    const asks = new Map<string, { details: QuoteDetails; eventDate: string | null; people: number | null }>();
+    for (const categoryId of wanted) {
+      const cat = findCat(categoryId);
+      if (!cat) continue;
+      const main = categoryId === d.categoryId;
+      const f = quoteFormFor(cat);
+      const { values, errors } = readQuoteValues(f.fields, fd, main ? "q_" : `x_${categoryId}_q_`, mask);
+      Object.assign(fieldErrors, errors);
+      let eventDate = d.eventDate ?? null;
+      let people = f.people ? (d.guestCount ?? null) : null;
+      if (!main) {
+        if (!(f.date.role === "event" && mainForm.date.role === "event")) {
+          const name = `x_${categoryId}_date`;
+          const own = isoDate.safeParse(fd.get(name));
+          eventDate = own.success ? own.data : null;
+          if (eventDate && eventDate < todayISO()) fieldErrors[name] = "Tarih geçmişte olamaz.";
+        }
+        if (!(f.people?.guests && mainForm.people?.guests)) {
+          const own = z.coerce.number().int().min(1).max(10000).safeParse(fd.get(`x_${categoryId}_people`));
+          people = f.people && own.success ? own.data : null;
+        }
+      }
+      asks.set(categoryId, { details: { form: f.key, values }, eventDate, people });
+    }
+    // Hizmete özel sorular yanıtlandıysa açıklama yazmak zorunlu değildir
+    if (d.notes.length < 10 && (d.notes || !Object.keys(asks.get(d.categoryId)?.details.values ?? {}).length)) fieldErrors.notes = "İhtiyacınızı kısaca anlatın (en az 10 karakter).";
+    if (Object.keys(fieldErrors).length) return { fieldErrors };
     if (d.districtId) {
       const [dist] = await db.select({ id: s.districts.id }).from(s.districts).where(and(eq(s.districts.id, d.districtId), eq(s.districts.cityId, d.cityId)));
       if (!dist) return { error: "İlçe bu ile ait değil." };
@@ -105,6 +138,8 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
         continue;
       }
       // Ek hizmetlerde bütçe ana hizmete yazılır; ek hizmetler bütçesiz gider (firmalar kendi fiyatını önerir)
+      const ask = asks.get(categoryId)!;
+      const form = quoteFormFor(cat);
       const itemBudget = categoryId === d.categoryId ? budget : null;
       const requestId = await db.transaction(async (tx) => {
         const [req] = await tx
@@ -116,23 +151,25 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
             kind: "single",
             cityId: d.cityId,
             districtId: d.districtId ?? null,
-            eventDate: d.eventDate ?? null,
-            dateFlex: d.eventDate ? d.dateFlex : "undecided",
-            guestCount: d.guestCount ?? null,
+            eventDate: ask.eventDate,
+            dateFlex: ask.eventDate ? d.dateFlex : "undecided",
+            guestCount: ask.people,
             totalBudget: itemBudget,
-            notes,
+            notes: notes || null,
             status: "open",
             publishedAt: new Date(),
             closesAt: new Date(Date.now() + REQUEST_OPEN_DAYS * 86400_000),
           })
           .returning({ id: s.requests.id });
-        const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId, budget: itemBudget }).returning({ id: s.requestItems.id });
+        const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId, budget: itemBudget, details: ask.details }).returning({ id: s.requestItems.id });
         await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
-        await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: d.eventDate ?? null, note: "DüğünOS teklif talebi" });
+        await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: ask.eventDate, note: "DüğünOS teklif talebi" });
         return req.id;
       });
-      for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${cat.name}`, link: "/isletme/teklifler" });
-      await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: d.eventDate ?? null, guestCount: d.guestCount ?? null });
+      const summary = requestSummary(form, { eventDate: ask.eventDate, dateFlex: ask.eventDate ? d.dateFlex : null, guestCount: ask.people }, ask.details);
+      const body = `${summary}${itemBudget ? ` · Bütçe ${formatTRY(itemBudget)}` : ""}`;
+      for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${cat.name}`, body, link: "/isletme/teklifler" });
+      await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: ask.eventDate, guestCount: ask.people, tarihYok: templateDate(form) });
       await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length } });
       created.push(requestId);
     }
@@ -144,6 +181,9 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
   if (created.length === 1 && !skipped.length) redirect(`/panel/teklifler/${created[0]}?gonderildi=1`);
   redirect(`/panel/teklifler?gonderildi=${created.length}${skipped.length ? `&eslesmeyen=${encodeURIComponent(skipped.join(", "))}` : ""}`);
 }
+
+/** Hazır yanıtlarda tarih yoksa yazılacak karşılık. */
+const templateDate = (f: { date: { short?: string } }) => (f.date.short ? `${f.date.short.toLocaleLowerCase("tr")} tarihiniz` : "düğün tarihiniz");
 
 export async function cancelQuoteRequest(fd: FormData) {
   const ctx = await assertCouple("offers", { edit: true });
@@ -198,12 +238,14 @@ async function decideBid(fd: FormData): Promise<ActionState> {
   if (row.req.status !== "open") throw new AuthzError("Bu talep kapanmış. Sayfayı yenileyip tekrar deneyin.");
   const [project] = ctx.projectId ? await db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId)) : [];
   const day = row.req.eventDate ?? project?.weddingDate ?? null;
-  const startsAt = day ? new Date(`${day}T18:00:00+03:00`) : new Date(Date.now() + 30 * 86400_000);
   const [couple] = await db.select({ name: s.couples.displayName }).from(s.couples).where(eq(s.couples.id, ctx.coupleId));
   // Teklifin hizmet kategorisi (bütçe kalemini bulmak için): talepte birden çok hizmet varsa firmanın ana kategorisine uyan kalem
-  const reqItems = await db.select({ categoryId: s.requestItems.categoryId }).from(s.requestItems).where(eq(s.requestItems.requestId, row.req.id));
+  const reqItems = await db.select({ categoryId: s.requestItems.categoryId, details: s.requestItems.details, slug: s.categories.slug, moduleKey: s.categories.moduleKey }).from(s.requestItems).innerJoin(s.categories, eq(s.categories.id, s.requestItems.categoryId)).where(eq(s.requestItems.requestId, row.req.id));
   const [bizCat] = await db.select({ id: s.businesses.primaryCategoryId }).from(s.businesses).where(eq(s.businesses.id, row.bid.businessId));
-  const reqItem = reqItems.find((i) => i.categoryId === bizCat?.id) ?? reqItems[0] ?? (bizCat?.id ? { categoryId: bizCat.id } : undefined);
+  const reqItem = reqItems.find((i) => i.categoryId === bizCat?.id) ?? reqItems[0];
+  // Takvim kaydı hizmete göre açılır: balayında gidiş günü ve gece sayısı, düğünde akşam saati
+  const form = reqItem ? formOf(reqItem.details, reqItem) : quoteFormFor({ slug: "" });
+  const { startsAt, endsAt } = reservationSpan(form, day ?? new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10), [row.bid.details, reqItem?.details]);
   const { others, reservationId } = await db.transaction(async (tx) => {
     // Çift dokunuşta ya da iki eş aynı anda kabul ettiğinde yalnızca ilki geçerli olur; tek rezervasyon açılır
     const [closed] = await tx.update(s.requests).set({ status: "closed" }).where(and(eq(s.requests.id, row.req.id), eq(s.requests.status, "open"))).returning({ id: s.requests.id });
@@ -216,8 +258,8 @@ async function decideBid(fd: FormData): Promise<ActionState> {
       bidId: id,
       title: `${couple?.name ?? "Çift"} — DüğünOS teklifi`,
       startsAt,
-      endsAt: new Date(startsAt.getTime() + 6 * 3600_000),
-      guestCount: row.req.guestCount,
+      endsAt,
+      guestCount: peopleCount(form, row.req.guestCount, reqItem?.details),
       totalAmount: row.bid.totalAmount,
       status: "pending",
       confirmedByCoupleAt: new Date(),
@@ -225,7 +267,7 @@ async function decideBid(fd: FormData): Promise<ActionState> {
     }).returning({ id: s.reservations.id });
     await logReservationEvent(tx, { reservationId: created.id, actorUserId: ctx.viewer.id, side: "couple", kind: "created", to: "pending", note: "Çift teklifi kabul etti; firma onayı bekleniyor." });
     // Gerçek teklif bütçeye işlenir: kabul edilen tutar ilgili bütçe kalemine planlanan harcama olur
-    await addReservationExpense(tx, { reservationId: created.id, projectId: ctx.projectId ?? null, businessId: row.bid.businessId, categoryId: reqItem?.categoryId ?? null, amount: row.bid.totalAmount, ownerUserId: ctx.viewer.id, dueDate: day });
+    await addReservationExpense(tx, { reservationId: created.id, projectId: ctx.projectId ?? null, businessId: row.bid.businessId, categoryId: reqItem?.categoryId ?? bizCat?.id ?? null, amount: row.bid.totalAmount, ownerUserId: ctx.viewer.id, dueDate: day });
     await syncCrm(tx, { businessIds: [row.bid.businessId], coupleId: ctx.coupleId, stage: "won", eventDate: day });
     await syncCrm(tx, { businessIds: rest.map((r) => r.businessId), coupleId: ctx.coupleId, stage: "lost" });
     return { others: rest, reservationId: created.id };
@@ -242,9 +284,11 @@ async function decideBid(fd: FormData): Promise<ActionState> {
 
 async function ownTender(businessId: string, tenderId: string) {
   const [t] = await db
-    .select({ t: s.tenders, req: s.requests })
+    .select({ t: s.tenders, req: s.requests, details: s.requestItems.details, slug: s.categories.slug, moduleKey: s.categories.moduleKey })
     .from(s.tenders)
     .innerJoin(s.requests, eq(s.requests.id, s.tenders.requestId))
+    .innerJoin(s.requestItems, eq(s.requestItems.requestId, s.requests.id))
+    .innerJoin(s.categories, eq(s.categories.id, s.requestItems.categoryId))
     .where(and(eq(s.tenders.id, tenderId), eq(s.tenders.businessId, businessId)));
   return t ?? null;
 }
@@ -255,7 +299,7 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
     const parsed = z
       .object({
         tenderId: uuid,
-        lines: z.string().max(10000),
+        lines: z.string().max(10000).default(""),
         total: z.string().max(30).optional(),
         validDays: z.coerce.number().int().min(1, "Geçerlilik en az 1 gün olmalı.").max(90),
         message: z.string().trim().min(10, "Çifte kısa bir açıklama yazın (en az 10 karakter).").max(4000),
@@ -270,8 +314,16 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
     if (t.req.status !== "open") return { error: "Bu talep artık teklife açık değil." };
     // Süre dolduktan sonra yeni teklif alınmaz; önceden verilmiş teklif güncellenebilir
     if (t.req.closesAt && t.req.closesAt < new Date() && t.t.status !== "bid") return { error: "Bu talebin son teklif günü geçti." };
-    const { items, error } = parseBidLines(d.lines);
+    const form = formOf(t.details, t);
+    const clean = (x: string) => maskContactInfo(x).text;
+    const { values: info, errors } = readQuoteValues(bidFields(form), fd, "b_", clean);
+    if (info.gidis && info.donus && info.donus <= info.gidis) errors.b_donus = "Dönüş, gidişten sonra olmalı.";
+    if (Object.keys(errors).length) return { fieldErrors: errors };
+    const rows = readBidRows(fd);
+    if (rows.fieldErrors) return { fieldErrors: rows.fieldErrors };
+    const { items, error } = rows.items.length ? { items: rows.items, error: undefined } : parseBidLines(d.lines);
     if (error) return { error };
+    for (const i of items) i.description = clean(i.description).slice(0, 300);
     const sum = items.reduce((a, i) => a + i.amount, 0);
     const total = d.total ? parseTRYToKurus(d.total) : sum;
     if (total === null || total <= 0) return { error: "Toplam tutarı girin ya da kalem ekleyin." };
@@ -283,6 +335,7 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
       validUntil: new Date(Date.now() + d.validDays * 86400_000),
       message,
       cancellationTerms: d.cancellationTerms ? maskContactInfo(d.cancellationTerms).text : null,
+      details: { form: form.key, values: info } satisfies QuoteDetails,
       submittedAt: new Date(),
       createdBy: ctx.viewer.id,
     };
@@ -299,7 +352,7 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
       await syncCrm(tx, { businessIds: [ctx.businessId], coupleId: t.req.coupleId, stage: "offer", eventDate: t.req.eventDate });
       return b.id;
     });
-    await notifyCouple(t.req.coupleId, { type: "new_bid", title: `${ctx.business.displayName} teklif gönderdi`, link: `/panel/teklifler/${t.req.id}` });
+    await notifyCouple(t.req.coupleId, { type: "new_bid", title: `${ctx.business.displayName} teklif gönderdi`, body: [formatTRY(total), briefText(form.bid.fields, { values: info })].filter(Boolean).join(" · "), link: `/panel/teklifler/${t.req.id}` });
     await audit({ actorUserId: ctx.viewer.id, action: "bid.submit", entityType: "bid", entityId: bidId, metadata: { requestId: t.req.id } });
     revalidatePath("/isletme", "layout");
     revalidatePath("/panel", "layout");
@@ -375,7 +428,7 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
  * Otomatik karşılama: açık olan işletmeler için talebe hemen bir yanıt düşer (çift beklemede kalmaz).
  * Mesaj "otomatik yanıt" olarak işaretlenir ve iletişim bilgileri her zamanki gibi gizlenir.
  */
-async function sendAutoReplies(requestId: string, businessIds: string[], coupleId: string, info: { eventDate: string | null; guestCount: number | null }) {
+async function sendAutoReplies(requestId: string, businessIds: string[], coupleId: string, info: { eventDate: string | null; guestCount: number | null; tarihYok: string }) {
   if (!businessIds.length) return;
   const rows = await db
     .select({ id: s.businesses.id, name: s.businesses.displayName, body: s.businesses.autoReplyBody })
@@ -391,7 +444,7 @@ async function sendAutoReplies(requestId: string, businessIds: string[], coupleI
       .where(and(eq(s.businessMembers.businessId, b.id), eq(s.businessMembers.role, "owner")))
       .limit(1);
     if (!owner) continue;
-    const filled = fillTemplate(b.body, { cift: couple?.name, tarih: info.eventDate ? formatDate(info.eventDate) : null, misafir: info.guestCount, firma: b.name });
+    const filled = fillTemplate(b.body, { cift: couple?.name, tarih: info.eventDate ? formatDate(info.eventDate) : null, misafir: info.guestCount, firma: b.name, tarihYok: info.tarihYok });
     const { text, masked } = maskContactInfo(filled);
     const convId = await getOrCreateConversation(requestId, b.id, coupleId);
     await db.insert(s.messages).values({ conversationId: convId, senderUserId: owner.userId, body: text, masked, automated: true });

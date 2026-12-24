@@ -7,6 +7,7 @@ import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/c
 import { Icon } from "@/components/ui/icon";
 import { TEMPLATE_FIELDS } from "@/lib/deals";
 import { deleteReplyTemplate, saveAutoReply, saveReplyTemplate } from "@/server/actions/deals";
+import { quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { listConversations } from "@/server/queries/quotes";
 
@@ -15,10 +16,10 @@ export const metadata = { title: "Mesajlar" };
 const AUTO_REPLY_DEFAULT =
   "Merhaba {cift}, talebiniz bize ulaştı, teşekkür ederiz! {tarih} tarihi için müsaitliğimizi kontrol edip en kısa sürede size özel teklifimizi göndereceğiz. Bu arada sorularınızı buradan yazabilirsiniz. Sevgiler, {firma}";
 
-const STARTERS = [
-  { title: "İlk yanıt", body: "Merhaba {cift}, talebiniz için teşekkür ederiz! {tarih} için müsaitliğimizi kontrol ettik. {misafir} kişilik organizasyonunuz için size özel teklifimizi hazırlıyoruz; aklınızdaki soruları buradan iletebilirsiniz. Sevgiler, {firma}" },
+const STARTERS = (guests: boolean) => [
+  { title: "İlk yanıt", body: `Merhaba {cift}, talebiniz için teşekkür ederiz! {tarih} için müsaitliğimizi kontrol ettik. ${guests ? "{misafir} kişilik organizasyonunuz için size" : "Size"} özel teklifimizi hazırlıyoruz; aklınızdaki soruları buradan iletebilirsiniz. Sevgiler, {firma}` },
   { title: "Nazik takip", body: "Merhaba {cift}, gönderdiğimiz teklifi inceleme fırsatınız oldu mu? {tarih} tarihi için ayırdığımız seçeneği bir süre daha tutabiliyoruz. Paketi ihtiyacınıza göre uyarlamamızı isterseniz yazmanız yeterli. Sevgiler, {firma}" },
-  { title: "Tanışma randevusu", body: "Merhaba {cift}, mekânımızı/hizmetimizi yakından görmeniz için sizi bir tanışma görüşmesine davet etmek isteriz. Size uygun gün ve saatleri yazabilir misiniz?" },
+  { title: "Tanışma randevusu", body: "Merhaba {cift}, hizmetimizi yakından tanımanız için sizi bir tanışma görüşmesine davet etmek isteriz. Size uygun gün ve saatleri yazabilir misiniz?" },
 ];
 
 export default async function BusinessMessages() {
@@ -28,6 +29,7 @@ export default async function BusinessMessages() {
     listConversations({ businessId: ctx.businessId, userId: ctx.viewer.id }),
     db.select().from(s.businessReplyTemplates).where(eq(s.businessReplyTemplates.businessId, ctx.businessId)).orderBy(desc(s.businessReplyTemplates.createdAt)),
   ]);
+  const starters = STARTERS(!!(await quoteFormOf(ctx.business)).people?.guests);
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
@@ -83,8 +85,8 @@ export default async function BusinessMessages() {
             </ul>
           )}
           <ActionForm action={saveReplyTemplate} resetOnSuccess className="grid gap-3">
-            <Field label="Şablon adı" name="title"><Input name="title" maxLength={80} defaultValue={templates.length ? "" : STARTERS[0].title} placeholder="ör. Fiyat bilgisi" /></Field>
-            <Field label="Metin" name="body"><Textarea name="body" rows={4} maxLength={2000} defaultValue={templates.length ? "" : STARTERS[0].body} /></Field>
+            <Field label="Şablon adı" name="title"><Input name="title" maxLength={80} defaultValue={templates.length ? "" : starters[0].title} placeholder="ör. Fiyat bilgisi" /></Field>
+            <Field label="Metin" name="body"><Textarea name="body" rows={4} maxLength={2000} defaultValue={templates.length ? "" : starters[0].body} /></Field>
             <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Şablonu kaydet</SubmitButton><FormAlert /></div>
           </ActionForm>
         </div>

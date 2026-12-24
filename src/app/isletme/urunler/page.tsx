@@ -17,6 +17,7 @@ import { ModelsTab } from "./models-tab";
 import { formatTRY } from "@/lib/money";
 import { setPackageStatus, setServiceStatus } from "@/server/actions/catalog";
 import { moderationHeldIds } from "@/server/queries/catalog";
+import { quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 
 export const metadata = { title: "Paket & Hizmet Yönetimi" };
@@ -61,6 +62,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const { sekme, yeni, duzenle, model } = await searchParams;
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const canPublish = ctx.business.status === "approved";
+  const people = !!(await quoteFormOf(ctx.business)).people?.guests;
   const extra = await db.select({ id: s.businessCategories.categoryId }).from(s.businessCategories).where(eq(s.businessCategories.businessId, ctx.businessId));
   const catIds = [ctx.business.primaryCategoryId, ...extra.map((e) => e.id)];
   const [categories, services, pkgs] = await Promise.all([
@@ -157,7 +159,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           {canManage && liveServices.length < MAX_SERVICES && (
             <Card>
               <CardHeader title="Yeni hizmet" icon="PlusCircle" />
-              <div className="px-5 pb-5"><ServiceForm d={{}} categories={categories} canPublish={canPublish} /></div>
+              <div className="px-5 pb-5"><ServiceForm people={people} d={{}} categories={categories} canPublish={canPublish} /></div>
             </Card>
           )}
           {liveServices.length === 0 ? (
@@ -194,6 +196,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                         <summary className="cursor-pointer text-sm text-muted">Düzenle</summary>
                         <div className="mt-3">
                           <ServiceForm
+                            people={people}
                             submitLabel="Kaydet"
                             categories={categories}
                             canPublish={canPublish}
