@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { getKind, packageHighlights, packagePrice, readDetails, type Currency, type PackageDetails } from "@/lib/package-kinds";
 import { isDemoEnv } from "@/lib/env";
+import { firmPhotoSql } from "./firm-photo";
 
 export type PublicPackage = {
   id: string;
@@ -24,7 +25,10 @@ export type PublicPackage = {
   details: PackageDetails;
   price: { amount: number | null; currency: Currency; basis: string; from: boolean };
   highlights: { label: string; value: string }[];
+  /** Paketin kendi ilk fotoğrafı */
   cover: string | null;
+  /** Paketi gösteren her yerde kullanılacak görsel: paketin fotoğrafı, yoksa firmanın kapak/galeri fotoğrafı. Null ise hazır görsel. */
+  image: string | null;
   updatedAt: Date;
 };
 
@@ -32,9 +36,9 @@ export type PublicPackage = {
  * Yayındaki paketler: yalnızca onaylı işletmelerin "active" paketleri; demo paketler yalnızca demo ortamında.
  * businessId verilirse o işletmenin paketleri (firma profili).
  */
-export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; kind?: string; id?: string; limit?: number; preview?: boolean } = {}): Promise<PublicPackage[]> {
+export async function listPublicPackages(opts: { businessId?: string; cityId?: number; tier?: string; kind?: string; id?: string; limit?: number; preview?: boolean; activeOnly?: boolean; oldestFirst?: boolean } = {}): Promise<PublicPackage[]> {
   const rows = await db
-    .select({ p: s.packages, businessName: s.businesses.displayName, businessSlug: s.businesses.slug, city: s.cities.name, category: s.categories.name })
+    .select({ p: s.packages, businessName: s.businesses.displayName, businessSlug: s.businesses.slug, city: s.cities.name, category: s.categories.name, firmPhoto: firmPhotoSql(s.businesses.id) })
     .from(s.packages)
     .innerJoin(s.businesses, eq(s.businesses.id, s.packages.ownerBusinessId))
     .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
@@ -42,7 +46,7 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
     .where(
       and(
         // Önizleme: işletme kendi taslak/yayından alınmış paketini görebilsin (çağıran üyeliği doğrular)
-        opts.preview ? undefined : eq(s.packages.status, "active"),
+        opts.preview && !opts.activeOnly ? undefined : eq(s.packages.status, "active"),
         opts.preview ? undefined : eq(s.businesses.status, "approved"),
         isDemoEnv || opts.preview ? undefined : eq(s.packages.isDemo, false),
         opts.businessId ? eq(s.packages.ownerBusinessId, opts.businessId) : undefined,
@@ -52,7 +56,7 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
         opts.id ? eq(s.packages.id, opts.id) : undefined,
       ),
     )
-    .orderBy(desc(s.packages.updatedAt))
+    .orderBy(opts.oldestFirst ? asc(s.packages.createdAt) : desc(s.packages.updatedAt))
     .limit(opts.limit ?? 60);
   if (!rows.length) return [];
   const items = await db
@@ -83,10 +87,17 @@ export async function listPublicPackages(opts: { businessId?: string; cityId?: n
       price,
       highlights: packageHighlights(r.p.kind, details),
       cover: details.photos[0]?.id ?? null,
+      image: details.photos[0]?.id ?? r.firmPhoto,
       updatedAt: r.p.updatedAt,
     };
   });
 }
+
+/** Ana sayfa paketleri: yalnızca işletmelerin yayımladığı gerçek paketler. */
+export const getHomePackages = () => listPublicPackages({ limit: 3, oldestFirst: true });
+
+/** İşletme panelindeki yayında olan paketler (işletme onay bekliyor olsa da kendi panelinde görünür). */
+export const getBusinessPackages = (businessId: string) => listPublicPackages({ businessId, preview: true, activeOnly: true, limit: 3 });
 
 /** Tek paketin herkese açık ayrıntısı (paket sayfası). */
 export async function getPublicPackage(id: string) {

@@ -12,6 +12,7 @@ import { PACKAGE_TIERS } from "@/lib/catalog";
 import { currentPriceRow, fieldText, formatMoney, formatRange, getKind } from "@/lib/package-kinds";
 import { getOwnPackagePreview, getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
 import { getViewer } from "@/server/authz";
+import { shareImage } from "@/lib/share-image";
 
 type P = { params: Promise<{ id: string }> };
 /** Yayındaki paket herkese; taslak/yayından alınmış paket yalnızca işletmenin kendi üyelerine önizleme olarak açılır. */
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${p.name} – ${p.businessName}`,
     description: (p.description ?? `${p.businessName} (${p.city}) ${getKind(p.kind).label.toLocaleLowerCase("tr")} paketi${price}.`).slice(0, 160),
     alternates: { canonical: `/paketler/${p.id}` },
-    openGraph: p.cover ? { images: [`/api/v1/media/${p.cover}`] } : undefined,
+    ...shareImage(p.image),
     robots: p.isDemo || p.preview ? { index: false } : undefined,
   };
 }
@@ -65,7 +66,8 @@ export default async function PackagePage({ params }: P) {
   const legacyItems = !p.kind || kind.itemized ? p.items : [];
   const terms = kind.terms.map((t) => ({ ...t, text: d.terms[t.key] })).filter((t) => t.text);
   const others = (await listPublicPackages({ businessId: undefined, kind: p.kind ?? undefined, limit: 7 })).filter((x) => x.id !== p.id).slice(0, 3);
-  const [cover, ...rest] = d.photos;
+  // Pakete fotoğraf eklenmemişse listede görünen firma fotoğrafı burada da gösterilir
+  const [cover, ...rest] = d.photos.length ? d.photos : p.image ? [{ id: p.image, label: p.businessName }] : [];
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6">
