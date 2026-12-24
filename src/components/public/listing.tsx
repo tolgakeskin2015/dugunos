@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { ButtonLink } from "@/components/ui/button";
 import type { PublicBusinessCard } from "@/server/queries/public";
+import { mediaImg } from "@/lib/media-variants";
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
@@ -46,7 +47,7 @@ export function BusinessGrid({ items, emptyTitle, emptyText }: { items: PublicBu
           <Card className="flex h-full gap-4 p-4 transition-shadow group-hover:shadow-[var(--shadow-card)]">
             {b.thumbId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/v1/media/${b.thumbId}`} alt="" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
+              <img {...mediaImg(b.thumbId, "64px")} alt="" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
             ) : (
               <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-powder font-display text-xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
             )}

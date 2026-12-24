@@ -18,6 +18,7 @@ import { formatTRY } from "@/lib/money";
 import { setPackageStatus, setServiceStatus } from "@/server/actions/catalog";
 import { moderationHeldIds } from "@/server/queries/catalog";
 import { requireBusiness } from "@/server/authz";
+import { mediaImg } from "@/lib/media-variants";
 
 export const metadata = { title: "Paket & Hizmet Yönetimi" };
 
@@ -262,7 +263,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                   <Card key={p.id} className="flex flex-col overflow-hidden">
                     {cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/v1/media/${cover}`} alt="" className="aspect-[16/7] w-full object-cover" />
+                      <img {...mediaImg(cover, "(min-width: 768px) 500px, 100vw")} alt="" className="aspect-[16/7] w-full object-cover" />
                     ) : (
                       <span className="flex aspect-[16/5] w-full items-center justify-center gap-2 bg-powder-50 text-xs text-muted"><Icon name="ImagePlus" className="size-5 text-brand" />Fotoğraf eklenmemiş</span>
                     )}

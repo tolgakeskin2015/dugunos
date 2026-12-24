@@ -13,6 +13,7 @@ import { formatTRY } from "@/lib/money";
 import { getViewer } from "@/server/authz";
 import { favoriteModelIds, getPublicModel, listPublicModels } from "@/server/queries/models";
 import { shareImage } from "@/lib/share-image";
+import { mediaImg } from "@/lib/media-variants";
 
 type P = { params: Promise<{ id: string }> };
 const load = cache((id: string) => getPublicModel(id));
@@ -63,7 +64,7 @@ export default async function ModelPage({ params }: P) {
           {cover ? (
             <a href={`/api/v1/media/${cover.id}`} target="_blank" rel="noopener" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-powder-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/v1/media/${cover.id}`} alt={`${m.name} – ${cover.label}`} className="absolute inset-0 size-full object-cover" />
+              <img {...mediaImg(cover.id, "(min-width: 1024px) 560px, 100vw")} alt={`${m.name} – ${cover.label}`} className="absolute inset-0 size-full object-cover" />
               <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-ink">{cover.label}</span>
             </a>
           ) : (
@@ -74,7 +75,7 @@ export default async function ModelPage({ params }: P) {
               {rest.map((ph) => (
                 <a key={ph.id} href={`/api/v1/media/${ph.id}`} target="_blank" rel="noopener" className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-powder-50" title={ph.label}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/api/v1/media/${ph.id}`} alt={`${m.name} – ${ph.label}`} loading="lazy" className="absolute inset-0 size-full object-cover" />
+                  <img {...mediaImg(ph.id, "(min-width: 1024px) 280px, 50vw")} alt={`${m.name} – ${ph.label}`} loading="lazy" className="absolute inset-0 size-full object-cover" />
                   <span className="absolute inset-x-1 bottom-1 truncate rounded bg-white/90 px-1.5 py-0.5 text-center text-[10px] font-medium text-ink">{ph.label}</span>
                 </a>
               ))}

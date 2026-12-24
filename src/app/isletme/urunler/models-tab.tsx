@@ -13,6 +13,7 @@ import { styleGroups, styleLabel, type StyleGroup } from "@/lib/model-styles";
 import { formatTRY } from "@/lib/money";
 import { setModelStatus } from "@/server/actions/models";
 import { directUploadsEnabled } from "@/server/storage";
+import { mediaImg } from "@/lib/media-variants";
 
 const tl = (k: number | null | undefined) => (k === null || k === undefined ? "" : String(k / 100).replace(".", ","));
 const BACK = "/isletme/urunler?sekme=modeller";
@@ -87,7 +88,7 @@ export async function ModelsTab({ businessId, categories, canManage, canPublish,
               <Card key={r.id} className="flex flex-col overflow-hidden">
                 {cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/v1/media/${cover}`} alt="" className="aspect-[3/4] w-full object-cover" />
+                  <img {...mediaImg(cover, "(min-width: 1024px) 280px, 50vw")} alt="" className="aspect-[3/4] w-full object-cover" />
                 ) : (
                   <span className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 bg-powder-50 text-xs text-muted"><Icon name="ImagePlus" className="size-6 text-brand" />Fotoğraf eklenmemiş</span>
                 )}

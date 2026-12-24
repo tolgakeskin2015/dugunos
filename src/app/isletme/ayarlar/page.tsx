@@ -22,6 +22,7 @@ import { MAX_VIDEOS, readVideos, videoWatchUrl } from "@/lib/video";
 import { Icon } from "@/components/ui/icon";
 import { MAX_EXTRA_CATEGORIES } from "@/lib/catalog";
 import { saveBusinessCategories } from "@/server/actions/business-edit";
+import { mediaImg } from "@/lib/media-variants";
 
 export const metadata = { title: "Firma Ayarları" };
 const STATUS = { pending: ["İnceleniyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "neutral"] } as const;
@@ -106,7 +107,7 @@ export default async function SettingsPage() {
                 return (
                   <li key={g.id} className="overflow-hidden rounded-xl ring-1 ring-line">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/v1/media/${g.id}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <img {...mediaImg(g.id, "(min-width: 640px) 220px, 50vw")} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
                     <div className="flex items-center justify-between gap-1 px-2 py-1.5 text-xs">
                       {isCover ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-brand"><Icon name="Star" className="size-3.5" />Kapak</span>

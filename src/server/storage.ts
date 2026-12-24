@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { mediaAssets } from "@/db/schema";
 import { env } from "@/lib/env";
 import { safeEqual, sha256 } from "@/lib/crypto";
+import { variantKey, variantKeys } from "@/lib/media-variants";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -96,7 +97,29 @@ export async function readStored(key: string): Promise<Buffer> {
   return readFile(localPath(key));
 }
 
+const imageMime = (b: Buffer) => SIGNATURES.find((s) => s.mime.startsWith("image/") && s.test(b))?.mime ?? null;
+
+/** Fotoğrafın hazır küçük kopyası; henüz üretilmemişse null. */
+export async function readVariant(storageKey: string, w: number): Promise<{ body: Buffer; mime: string } | null> {
+  const body = await readStored(variantKey(storageKey, w)).catch(() => null);
+  const mime = body && imageMime(body);
+  return body && mime ? { body, mime } : null;
+}
+
+/** Worker'ın ürettiği küçük kopyayı aslının yanına yazar; görsel değilse false. */
+export async function storeVariant(storageKey: string, w: number, body: Buffer): Promise<boolean> {
+  const mime = imageMime(body);
+  if (!mime) return false;
+  await putObject(variantKey(storageKey, w), body, mime);
+  return true;
+}
+
+/** Dosyayı ve varsa küçük kopyalarını siler. */
 export async function deleteStored(key: string) {
+  await Promise.all([deleteObject(key), ...variantKeys(key).map((k) => deleteObject(k))]);
+}
+
+async function deleteObject(key: string) {
   if (env.STORAGE_DRIVER === "s3") {
     const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
     await (await s3Client()).send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));

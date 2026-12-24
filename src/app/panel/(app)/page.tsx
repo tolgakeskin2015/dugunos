@@ -23,6 +23,7 @@ import { formatMoney } from "@/lib/package-kinds";
 import { REQUEST_STATUS } from "@/lib/quotes";
 import { PACKAGE_TIERS } from "@/lib/catalog";
 import { responsiveImg } from "@/lib/responsive-image";
+import { mediaImg } from "@/lib/media-variants";
 
 type Tile = { label: string; slug: string; image: string; icon: string };
 
@@ -308,7 +309,7 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
                 <li key={p.id}>
                   <Link href={`/paketler/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {p.image && <img src={`/api/v1/media/${p.image}`} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover" />}
+                    {p.image && <img {...mediaImg(p.image, "48px")} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover" />}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
                       <span className="block truncate text-xs text-muted">{p.kind ? p.kindLabel : (PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? "Paket")} · {p.businessName}, {p.city}</span>

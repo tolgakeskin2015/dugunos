@@ -11,6 +11,7 @@ import { env } from "@/lib/env";
 import { STYLE_TAGS, isStyleTag } from "@/lib/styles";
 import { getPublishedRealWedding } from "@/server/queries/real-weddings";
 import { shareImage } from "@/lib/share-image";
+import { mediaImg } from "@/lib/media-variants";
 
 type P = { params: Promise<{ slug: string }> };
 const load = cache(getPublishedRealWedding);
@@ -51,7 +52,7 @@ export default async function RealWeddingPage({ params }: P) {
       </header>
       {photos[0] && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/v1/media/${rw.coverMediaId ?? photos[0].mediaId}`} alt={rw.title} className="max-h-[560px] w-full rounded-3xl object-cover" />
+        <img {...mediaImg(rw.coverMediaId ?? photos[0].mediaId, "(min-width: 1200px) 1100px, 100vw")} alt={rw.title} className="max-h-[560px] w-full rounded-3xl object-cover" />
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
@@ -61,7 +62,7 @@ export default async function RealWeddingPage({ params }: P) {
               {photos.map((p) => (
                 <figure key={p.id} className="mb-3 break-inside-avoid">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/api/v1/media/${p.mediaId}`} alt={p.caption ?? ""} loading="lazy" className="w-full rounded-2xl" />
+                  <img {...mediaImg(p.mediaId, "(min-width: 768px) 380px, 50vw")} alt={p.caption ?? ""} loading="lazy" className="w-full rounded-2xl" />
                   {p.caption && <figcaption className="mt-1 text-sm text-muted">{p.caption}</figcaption>}
                 </figure>
               ))}
