@@ -143,7 +143,7 @@ export default async function SettingsPage() {
       </Card>
       <Card id="hizmetler">
         <CardHeader title="Hizmet dalları" icon="Tags" />
-        <ActionForm key={[...extraIds].sort().join()} action={saveBusinessCategories} className="space-y-3 px-5 pb-5">
+        <ActionForm action={saveBusinessCategories} keepValues className="space-y-3 px-5 pb-5">
           <p className="text-sm text-muted">
             Ana hizmetiniz: <strong className="text-ink">{categoryTree.flatMap((g) => g.children).find((c) => c.id === b.primaryCategoryId)?.name ?? "—"}</strong>. Başka hizmetler de veriyorsanız işaretleyin (en fazla {MAX_EXTRA_CATEGORIES}). O kategorilerin arama ve il sayfalarında da listelenir, onlara özel paket ve model ekleyebilirsiniz. Ana hizmeti değiştirmek için destek hattına yazın.
           </p>

@@ -202,13 +202,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </Field>
               <Field label="Başlangıç tarihi" name="date"><Input name="date" type="date" defaultValue={pickDate} required /></Field>
               <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).start} required /></Field>
-              <Field label="Bitiş tarihi" name="endDate" hint="Gece yarısını geçse de boş bırakın"><Input name="endDate" type="date" /></Field>
+              <Field label="Bitiş tarihi" name="endDate" hint="isteğe bağlı"><Input name="endDate" type="date" /></Field>
               <Field label="Bitiş saati" name="end"><Input name="end" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).end} required /></Field>
               <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} /></Field>
               <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
               <Field label="Durum" name="status" className="col-span-2">
                 <Select name="status" defaultValue="pending"><option value="pending">Opsiyon (onay bekliyor)</option><option value="confirmed">Kesinleşti</option></Select>
               </Field>
+              <p className="col-span-2 text-xs text-muted">Etkinlik gece yarısını geçiyorsa yalnızca bitiş saatini yazın (ör. 01:00). Bitiş tarihi, birden çok gün süren işler içindir.</p>
               <SubmitButton className="col-span-2">Rezervasyon oluştur</SubmitButton>
             </ActionForm>
           </Card>
