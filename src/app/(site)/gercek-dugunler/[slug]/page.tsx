@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { STYLE_TAGS, isStyleTag } from "@/lib/styles";
 import { getPublishedRealWedding } from "@/server/queries/real-weddings";
+import { shareImage } from "@/lib/share-image";
 
 type P = { params: Promise<{ slug: string }> };
 const load = cache(getPublishedRealWedding);
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${r.rw.title} – Gerçek Düğün`,
     description: r.rw.story.slice(0, 160),
     alternates: { canonical: `/gercek-dugunler/${r.rw.slug}` },
-    openGraph: r.rw.coverMediaId ? { images: [`${env.APP_URL}/api/v1/media/${r.rw.coverMediaId}`] } : undefined,
+    ...shareImage(r.rw.coverMediaId),
     robots: r.coupleIsDemo ? { index: false } : undefined,
   };
 }

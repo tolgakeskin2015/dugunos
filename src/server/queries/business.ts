@@ -138,14 +138,4 @@ export async function getPublicPartners(businessId: string) {
     .orderBy(asc(s.businesses.displayName));
 }
 
-export async function getBusinessPackages(businessId: string) {
-  return db
-    .select({ id: s.packages.id, name: s.packages.name, tier: s.packages.tier, status: s.packages.status, total: sql<number>`coalesce(sum(${s.packageItems.amount}),0)`.mapWith(Number) })
-    .from(s.packages)
-    .leftJoin(s.packageItems, eq(s.packageItems.packageId, s.packages.id))
-    .where(and(eq(s.packages.ownerBusinessId, businessId), eq(s.packages.status, "active")))
-    .groupBy(s.packages.id)
-    .limit(3);
-}
-
 export { monthStart };

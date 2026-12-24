@@ -72,6 +72,10 @@ export default async function FavoritesPage({ searchParams }: SP) {
               {rows.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-center gap-3 p-4">
                   <input type="checkbox" form="karsilastir" name="k" value={r.id} defaultChecked={selected.includes(r.id)} className="size-4 accent-brand" aria-label={`${r.name} karşılaştır`} />
+                  <span aria-hidden className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display text-lg font-semibold text-brand">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {r.thumbId ? <img src={`/api/v1/media/${r.thumbId}`} alt="" loading="lazy" className="size-full object-cover" /> : r.name.charAt(0)}
+                  </span>
                   <div className="min-w-0 flex-1">
                     <Link href={`/firma/${r.slug}`} className="font-semibold hover:text-brand">{r.name}</Link> {r.isDemo && <DemoBadge />}
                     <p className="text-sm text-muted">{r.category} · {r.city} · Ekleyen: {addedBy.get(r.id)}</p>
