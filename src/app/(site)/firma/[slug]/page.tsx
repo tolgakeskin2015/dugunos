@@ -261,7 +261,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                   );
                 })}
               </ul>
-              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir; kesin fiyat tarih, kişi sayısı ve kapsama göre teklifte netleşir.</p>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir; kesin fiyat tarihinize ve isteklerinize göre teklifte netleşir.</p>
             </Card>
           )}
           {r.gallery.length > 0 && (
@@ -343,7 +343,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                   tree={[]}
                   cities={cities}
                   businessId={b.id}
-                  fixedCategory={{ id: category.id, name: category.name }}
+                  fixedCategory={category}
                   defaults={{ cityId: project?.cityId ?? city.id, districtId: project?.cityId ? project.districtId : district.id, eventDate: project?.weddingDate, guestCount: project?.guestCount }}
                 />
               </div>

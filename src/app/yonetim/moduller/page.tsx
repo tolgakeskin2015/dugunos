@@ -195,7 +195,7 @@ async function Requests({ filter, unanswered }: { filter: "open" | "unanswered" 
         <div className="overflow-x-auto p-5">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="text-left text-xs text-muted">
-              <tr>{["Yayın", "Tür", "Hizmetler", "İl", "Düğün tarihi", "Misafir", "Davet / teklif", "Durum"].map((h) => <th key={h} className="py-2 pr-4 font-medium whitespace-nowrap">{h}</th>)}</tr>
+              <tr>{["Yayın", "Tür", "Hizmetler", "İl", "Tarih", "Kişi", "Davet / teklif", "Durum"].map((h) => <th key={h} className="py-2 pr-4 font-medium whitespace-nowrap">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
               {list.map((r) => {
@@ -207,7 +207,7 @@ async function Requests({ filter, unanswered }: { filter: "open" | "unanswered" 
                     <td className="max-w-64 py-2.5 pr-4">{r.categories}</td>
                     <td className="py-2.5 pr-4 whitespace-nowrap">{r.city}</td>
                     <td className="py-2.5 pr-4 whitespace-nowrap">{r.eventDate ? formatDate(r.eventDate) : "Esnek"}</td>
-                    <td className="py-2.5 pr-4 tabular-nums">{r.guestCount ?? "—"}</td>
+                    <td className="py-2.5 pr-4 tabular-nums">{r.people ?? "—"}</td>
                     <td className="py-2.5 pr-4 whitespace-nowrap tabular-nums">{r.invited} / <span className={r.bids === 0 ? "font-semibold text-amber-700" : ""}>{r.bids}</span></td>
                     <td className="py-2.5 pr-4"><Badge tone={r.accepted ? "success" : tone}>{r.accepted ? "Teklif kabul edildi" : label}</Badge></td>
                   </tr>

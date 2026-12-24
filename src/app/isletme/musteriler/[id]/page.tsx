@@ -19,7 +19,9 @@ import { assignCustomer, saveQuote, setQuoteStatus } from "@/server/actions/venu
 import { saveMeasurements } from "@/server/actions/job-sheets";
 import { MEASURES, getJobSheet } from "@/lib/job-sheets";
 import { convertQuoteToReservation } from "@/server/actions/program";
-import { professionOf } from "@/server/queries/profession";
+import { bidFields, readDetailsOf } from "@/lib/quote-forms";
+import { QuoteFieldInputs } from "@/components/quotes/quote-fields";
+import { professionOf, quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { memberOptions } from "@/server/queries/venue";
 import { DeleteDialog, EditDialog, EditForm } from "@/components/ui/edit-dialog";
@@ -49,6 +51,8 @@ export default async function CustomerDetail({ params, searchParams }: { params:
       .where(and(eq(s.reservations.customerId, c.id), eq(s.reservations.businessId, ctx.businessId), eq(s.reservationEvents.kind, "created"), ne(s.reservations.status, "cancelled"))),
     professionOf(ctx.business),
   ]);
+  const qf = await quoteFormOf(ctx.business);
+  const dateLabel = qf.date.short ? `${qf.date.short} tarihi` : qf.date.label;
   const showMeasures = !!getJobSheet(prof.key)?.measurements;
   const [measure] = showMeasures ? await db.select().from(s.customerMeasurements).where(and(eq(s.customerMeasurements.customerId, c.id), eq(s.customerMeasurements.businessId, ctx.businessId))) : [];
   const converted = new Map(links.filter((l) => l.quoteId).map((l) => [l.quoteId!, l.reservationId]));
@@ -83,7 +87,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
                     <Field label="Ad soyad" name="fullName" className="col-span-2"><Input name="fullName" defaultValue={c.fullName} required /></Field>
                     <Field label="Eşinin adı" name="partnerName" className="col-span-2"><Input name="partnerName" defaultValue={c.partnerName ?? ""} /></Field>
                     <Field label="Telefon" name="phone"><Input name="phone" type="tel" defaultValue={c.phone ?? ""} /></Field>
-                    <Field label="Etkinlik tarihi" name="eventDate"><Input name="eventDate" type="date" defaultValue={eventDay} /></Field>
+                    <Field label={dateLabel} name="eventDate"><Input name="eventDate" type="date" defaultValue={eventDay} /></Field>
                     <Field label="E-posta" name="email" className="col-span-2"><Input name="email" type="email" defaultValue={c.email ?? ""} /></Field>
                     <Field label="Not" name="notes" className="col-span-2"><Textarea name="notes" rows={3} maxLength={2000} defaultValue={c.notes ?? ""} /></Field>
                   </EditForm>
@@ -221,14 +225,17 @@ export default async function CustomerDetail({ params, searchParams }: { params:
               <input type="hidden" name="mode" value={mode} />
               {from && <input type="hidden" name="fromId" value={from.id} />}
               {mode !== "new" && <p className="rounded-xl bg-powder-50 px-3 py-2 text-xs">{mode === "rev" ? "Kalemleri değiştirip kaydedin; önceki sürüm 'Revize edildi' olarak saklanır." : "Aynı teklif numarasıyla farklı bir paket seçeneği hazırlanır; müşteri biri kabul edince diğerleri kapanır."} <Link href="?" className="font-semibold text-brand">Vazgeç</Link></p>}
-              <Field label="Teklif başlığı" name="title"><Input name="title" defaultValue={mode === "alt" ? "" : (from?.title ?? "")} placeholder={mode === "alt" ? "Örn. Premium paket" : "Örn. Akşam düğünü · Standart paket"} required /></Field>
-              <div className="grid grid-cols-3 gap-3">
-                <Field label="Etkinlik tarihi" name="eventDate"><Input name="eventDate" type="date" defaultValue={from?.eventDate ?? eventDay} /></Field>
-                <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} defaultValue={from?.guestCount ?? ""} /></Field>
-                <Field label="Geçerlilik" name="validUntil"><Input name="validUntil" type="date" defaultValue={from?.validUntil ?? ""} /></Field>
+              <Field label="Teklif başlığı" name="title"><Input name="title" defaultValue={mode === "alt" ? "" : (from?.title ?? "")} placeholder={mode === "alt" ? "Örn. Premium paket" : qf.bid.title} required /></Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={dateLabel} name="eventDate" className="flex min-w-0 flex-col justify-end"><Input name="eventDate" type="date" defaultValue={from?.eventDate ?? eventDay} /></Field>
+                {qf.people && <Field label={qf.people.label} name="guestCount" className="flex min-w-0 flex-col justify-end"><Input name="guestCount" type="number" min={0} placeholder={qf.people.placeholder} defaultValue={from ? (from.guestCount ?? "") : (qf.people.initial ?? "")} /></Field>}
+                <Field label="Teklif geçerliliği" name="validUntil" className="flex min-w-0 flex-col justify-end"><Input name="validUntil" type="date" defaultValue={from?.validUntil ?? ""} /></Field>
+                {/* Gidiş / giriş günü yukarıdaki tarih alanıyla aynı; ikinci kez sorulmaz */}
+                <QuoteFieldInputs fields={qf.bid.fields.filter((f) => f.key !== "gidis")} prefix="b_" values={readDetailsOf(from?.details).values} />
               </div>
-              <QuoteLines initial={from?.items.map((it) => ({ description: it.description, quantity: String(it.quantity).replace(".", ","), price: tl(it.unitPrice) }))} initialDiscount={from?.discount ? tl(from.discount) : ""} />
-              <Field label="Notlar ve koşullar" name="notes"><Textarea name="notes" rows={3} defaultValue={from?.notes ?? ""} placeholder="Fiyatlara KDV dahildir. Kapora ile tarih kesinleşir." /></Field>
+              <QuoteLines initial={from?.items.map((it) => ({ description: it.description, quantity: String(it.quantity).replace(".", ","), price: tl(it.unitPrice) }))} initialDiscount={from?.discount ? tl(from.discount) : ""} examples={qf.bid.lines} quantityLabel={qf.bid.quantityLabel} />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><QuoteFieldInputs fields={bidFields(qf).slice(qf.bid.fields.length)} prefix="b_" values={readDetailsOf(from?.details).values} /></div>
+              <Field label="Notlar ve koşullar" name="notes"><Textarea name="notes" rows={3} defaultValue={from?.notes ?? ""} placeholder={qf.bid.terms} /></Field>
               <SubmitButton>{mode === "rev" ? "Revizyonu kaydet" : mode === "alt" ? "Alternatifi kaydet" : "Teklifi kaydet"}</SubmitButton>
             </ActionForm>
           </Card>
