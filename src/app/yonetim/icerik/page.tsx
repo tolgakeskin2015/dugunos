@@ -1,4 +1,5 @@
-import { asc } from "drizzle-orm";
+import Link from "next/link";
+import { asc, ne } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +9,7 @@ import { saveContentPage } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
 
 export const metadata = { title: "İçerik ve SEO" };
-const SECTIONS = { sayfa: "Sayfa", akademi: "Akademi", rehber: "Rehber", yasal: "Yasal metin" } as const;
+const SECTIONS = { sayfa: "Sayfa", akademi: "Akademi", rehber: "Rehber" } as const;
 type Page = typeof s.contentPages.$inferSelect;
 
 function PageForm({ p }: { p?: Page }) {
@@ -31,11 +32,11 @@ function PageForm({ p }: { p?: Page }) {
 
 export default async function ContentAdmin() {
   await requireAdmin("admin.content.manage");
-  const pages = await db.select().from(s.contentPages).orderBy(asc(s.contentPages.section), asc(s.contentPages.title));
+  const pages = await db.select().from(s.contentPages).where(ne(s.contentPages.section, "yasal")).orderBy(asc(s.contentPages.section), asc(s.contentPages.title));
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
       <h1 className="font-display text-3xl font-semibold text-plum">İçerik ve SEO</h1>
-      <p className="text-sm text-muted">Yasal metinler (KVKK aydınlatma, çerez politikası, kullanım koşulları) taslak olarak yüklenmiştir; yayına almadan önce bir hukukçu tarafından gözden geçirilmelidir.</p>
+      <p className="text-sm text-muted">Yasal metinler buradan düzenlenmez: üyelerin onay kaydı metnin sürümüne bağlı olduğu için sürümlü olarak yazılımın içinde tutulur. Yayındaki hâllerini <Link href="/yasal" className="text-brand underline">Yasal Metinler</Link> sayfasında görebilirsiniz.</p>
       <Card className="p-5"><p className="mb-3 font-semibold">Yeni sayfa</p><PageForm /></Card>
       <Card>
         <CardHeader title={`Sayfalar (${pages.length})`} icon="ScrollText" />
@@ -46,7 +47,7 @@ export default async function ContentAdmin() {
                 <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
                   <span className="font-medium">{p.title}</span>
                   <Badge tone="neutral">{SECTIONS[p.section as keyof typeof SECTIONS] ?? p.section}</Badge>
-                  <code className="text-xs text-muted">/{["yasal", "akademi", "rehber"].includes(p.section) ? p.section : "sayfa"}/{p.slug}</code>
+                  <code className="text-xs text-muted">/{["akademi", "rehber"].includes(p.section) ? p.section : "sayfa"}/{p.slug}</code>
                   <Badge className="ml-auto" tone={p.isPublished ? "success" : "warning"}>{p.isPublished ? "Yayında" : "Taslak"}</Badge>
                 </summary>
                 <div className="mt-3"><PageForm p={p} /></div>

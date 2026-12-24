@@ -52,6 +52,12 @@ export default async function TeamInvitePage({ params }: { params: Promise<{ tok
                 <span><Link href="/yasal/kvkk-aydinlatma-metni" className="text-brand underline" target="_blank">KVKK Aydınlatma Metni</Link>&apos;ni okudum.</span>
               </label>
             </Field>
+            <Field label="" name="terms" className="sm:col-span-2">
+              <label className="flex items-start gap-2 text-sm text-ink">
+                <input type="checkbox" name="terms" className="mt-1 size-4 accent-[var(--color-brand)]" required />
+                <span><Link href="/yasal/kullanim-kosullari" className="text-brand underline" target="_blank">Kullanım Koşulları</Link>&apos;nı kabul ediyorum.</span>
+              </label>
+            </Field>
             <div className="sm:col-span-2"><SubmitButton size="lg">Hesabımı oluştur ve katıl</SubmitButton></div>
           </ActionForm>
           <p className="mt-4 text-sm text-muted">Zaten DüğünOS işletme hesabınız var mı? <Link href={`/giris?next=${encodeURIComponent(next)}`} className="font-medium text-brand hover:underline">Giriş yapın</Link></p>

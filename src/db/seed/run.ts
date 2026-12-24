@@ -1,4 +1,3 @@
-import { LEGAL_PAGES } from "./legal";
 /**
  * Temel (üretim için güvenli) başlangıç verileri: il/ilçe, kategoriler, roller/izinler,
  * abonelik paketleri (ücretlendirme kapalı) ve varsayılan site içerikleri.
@@ -86,11 +85,6 @@ async function main() {
     await db.insert(s.siteContent).values({ key, value }).onConflictDoNothing();
   }
   console.log("✓ site içerikleri");
-
-  for (const page of LEGAL_PAGES) {
-    await db.insert(s.contentPages).values({ ...page, section: "yasal", isPublished: true, publishedAt: new Date() }).onConflictDoNothing();
-  }
-  console.log("✓ yasal metin taslakları");
 
   await db.execute(sql`select 1`);
   await close();

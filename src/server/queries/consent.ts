@@ -13,3 +13,8 @@ export async function marketingConsent(userId: string) {
     .limit(1);
   return c?.granted ?? false;
 }
+
+/** Kişi bu metni (herhangi bir sürümünü) onaylamış mı? */
+export async function hasConsent(userId: string, consentType: string) {
+  return (await db.$count(consentRecords, and(eq(consentRecords.userId, userId), eq(consentRecords.consentType, consentType), eq(consentRecords.granted, true)))) > 0;
+}

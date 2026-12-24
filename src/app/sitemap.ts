@@ -1,9 +1,11 @@
 import { ACADEMY } from "@/content/akademi";
 import type { MetadataRoute } from "next";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
 import { listLiveDeals } from "@/server/queries/deals";
 import { db } from "@/db";
+import { LEGAL_TEXTS } from "@/content/yasal";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { businesses, cities, contentPages, couples, districts, realWeddings } from "@/db/schema";
 import { env } from "@/lib/env";
 import { getGeoSeoSettings, indexableCategoryPaths } from "@/server/queries/geo-seo";
@@ -38,7 +40,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
           )
         ) >= ${MIN_INDEXABLE_FIRMS}`),
       db.select({ slug: businesses.slug, updatedAt: businesses.updatedAt }).from(businesses).where(and(eq(businesses.status, "approved"), eq(businesses.isDemo, false))),
-      db.select({ slug: contentPages.slug, section: contentPages.section, updatedAt: contentPages.updatedAt }).from(contentPages).where(eq(contentPages.isPublished, true)),
+      db.select({ slug: contentPages.slug, section: contentPages.section, updatedAt: contentPages.updatedAt }).from(contentPages).where(and(eq(contentPages.isPublished, true), ne(contentPages.section, "yasal"))),
       db.select({ slug: cities.slug }).from(cities).where(and(eq(cities.isActive, true), eq(cities.seoEnabled, true))).orderBy(asc(cities.id)),
       db
         .select({ city: cities.slug, slug: districts.slug })
@@ -68,6 +70,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       ...KATEGORI_MODELLERI.map((k) => ({ url: `${base}/stil/${k.kategori}` })),
       ...firms.map((f) => ({ url: `${base}/firma/${f.slug}`, lastModified: f.updatedAt ?? undefined })),
       ...pages.map((p) => ({ url: `${base}/${p.section}/${p.slug}`, lastModified: p.updatedAt ?? undefined })),
+      { url: `${base}/yasal` },
+      ...LEGAL_TEXTS.map((t) => ({ url: `${base}/yasal/${t.slug}`, lastModified: new Date(LEGAL_VERSION) })),
       ...stories.map((r) => ({ url: `${base}/gercek-dugunler/${r.slug}`, lastModified: r.updatedAt })),
       ...openCities.map((c) => ({ url: `${base}/${c.slug}` })),
       ...openDistricts.map((d) => ({ url: `${base}/${d.city}/${d.slug}` })),

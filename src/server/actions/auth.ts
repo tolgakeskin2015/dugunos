@@ -24,7 +24,7 @@ import { sendVerificationEmail } from "@/server/email-verification";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { recordSignup } from "@/server/otomatik/traffic";
 import { panelHref } from "@/lib/nav";
-import { KVKK_VERSION } from "@/lib/legal";
+import { CONSENT, LEGAL_VERSION } from "@/lib/legal";
 
 
 const email = z.string().trim().toLowerCase().email("Geçerli bir e-posta adresi girin.").max(320);
@@ -38,10 +38,9 @@ const phone = z
   .transform((v) => v.replace(/[\s()-]/g, ""))
   .refine((v) => v === "" || /^(\+90|0)?5\d{9}$|^(\+90|0)?[2-4]\d{9}$/.test(v), "Geçerli bir telefon numarası girin (ör. 0532 123 45 67).");
 
-async function recordConsents(userId: string, fd: FormData, ip: string) {
-  const rows = [{ userId, consentType: "kvkk_aydinlatma", version: KVKK_VERSION, granted: true, ip }];
-  rows.push({ userId, consentType: "ticari_ileti", version: KVKK_VERSION, granted: fd.get("marketing") === "on", ip });
-  await db.insert(s.consentRecords).values(rows);
+async function recordConsents(userId: string, fd: FormData, ip: string, business = false) {
+  const row = (consentType: string, granted = true) => ({ userId, consentType, version: LEGAL_VERSION, granted, ip });
+  await db.insert(s.consentRecords).values([row(CONSENT.kvkk), row(CONSENT.terms), ...(business ? [row(CONSENT.business)] : []), row(CONSENT.marketing, fd.get("marketing") === "on")]);
 }
 
 // ───────────── Çift kaydı ─────────────
@@ -53,6 +52,7 @@ const coupleSchema = z.object({
   phone,
   password,
   kvkk: z.literal("on", { message: "Devam etmek için aydınlatma metnini okuduğunuzu onaylayın." }),
+  terms: z.literal("on", { message: "Devam etmek için Kullanım Koşulları'nı kabul edin." }),
 });
 
 export async function registerCouple(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -102,7 +102,7 @@ const businessSchema = z.object({
   categoryId: z.string({ message: "Sektör seçin." }).uuid("Sektör seçin."),
   serviceCityIds: z.array(z.coerce.number().int().min(1).max(81)).default([]),
   kvkk: z.literal("on", { message: "Devam etmek için aydınlatma metnini okuduğunuzu onaylayın." }),
-  terms: z.literal("on", { message: "İşletme kullanım koşullarını kabul etmelisiniz." }),
+  terms: z.literal("on", { message: "Kullanım Koşulları'nı ve işletme sözleşmesini kabul etmelisiniz." }),
 });
 
 /** Tamamlanamayan başvuru denetim kaydına düşer: yalnızca hangi alanların takıldığı yazılır, girilen bilgiler yazılmaz. */
@@ -213,7 +213,7 @@ async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState
     await cleanupStaged();
   }
 
-  await recordConsents(user.id, fd, ip);
+  await recordConsents(user.id, fd, ip, true);
   await audit({ actorUserId: user.id, action: "business.register", entityType: "business", entityId: business.id });
   await createSession(user.id, { mfaPassed: true });
   await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });

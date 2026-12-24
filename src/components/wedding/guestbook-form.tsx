@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { submitGuestbook } from "@/server/actions/wedding-extras";
 
@@ -13,6 +14,7 @@ export function GuestbookForm({ slug, token, defaultName }: { slug: string; toke
         <SubmitButton variant="soft" pendingText="Gönderiliyor…">Anı defterine yaz</SubmitButton>
         <FormAlert />
       </div>
+      <p className="text-xs text-muted">Mesajınız çift onaylarsa diğer davetlilere görünür. <Link href="/yasal/misafir-aydinlatma-metni" target="_blank" className="underline">Aydınlatma metni</Link></p>
     </ActionForm>
   );
 }

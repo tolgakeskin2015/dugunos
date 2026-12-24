@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { userProfiles } from "@/db/schema";
@@ -50,7 +51,7 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
           {!isAdmin && <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
             <input type="hidden" name="marketingShown" value="1" />
             <input type="checkbox" name="marketing" defaultChecked={marketing} className="mt-0.5 size-4 accent-brand" />
-            <span>Kampanya ve duyurular için ticari elektronik ileti almak istiyorum <span className="text-muted">(ayrı izin; istediğiniz zaman geri alabilirsiniz)</span></span>
+            <span>Kampanya ve duyurular için e-postayla ticari elektronik ileti almak istiyorum (<Link href="/yasal/ticari-ileti-onay-metni" target="_blank" className="underline">onay metni</Link>) <span className="text-muted">(ayrı izin; istediğiniz zaman geri alabilirsiniz)</span></span>
           </label>}
           <SubmitButton className="mt-4">Kaydet</SubmitButton>
         </ActionForm>

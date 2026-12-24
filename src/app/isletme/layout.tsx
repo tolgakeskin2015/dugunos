@@ -17,6 +17,9 @@ import { unreadCount } from "@/server/queries/couple";
 import { switchBusiness } from "@/server/actions/business";
 import { appealBusinessDecision } from "@/server/actions/trust";
 import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
+import { BusinessTermsBanner } from "@/components/panel/business-terms-banner";
+import { CONSENT } from "@/lib/legal";
+import { hasConsent } from "@/server/queries/consent";
 import { EmailVerifyBanner } from "@/components/panel/email-verify-banner";
 
 export const metadata = { title: "İşletme Yönetim Paneli", robots: { index: false } };
@@ -26,7 +29,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
   if (viewer.accountType !== "business") redirect(panelHref(viewer));
   const ctx = await getBusinessContext();
   if (!ctx) redirect("/kayit/isletme");
-  const [prof, unread, [t], msgs, bookings] = await Promise.all([professionOf(ctx.business), unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id }), db.$count(appointmentRequests, and(eq(appointmentRequests.businessId, ctx.businessId), eq(appointmentRequests.status, "new")))]);
+  const [prof, unread, [t], msgs, bookings, termsOk] = await Promise.all([professionOf(ctx.business), unreadCount(viewer.id), db.select({ n: count() }).from(tenders).where(and(eq(tenders.businessId, ctx.businessId), eq(tenders.status, "invited"), isNull(tenders.viewedAt))), unreadMessageCount({ businessId: ctx.businessId, userId: viewer.id }), db.$count(appointmentRequests, and(eq(appointmentRequests.businessId, ctx.businessId), eq(appointmentRequests.status, "new"))), ctx.role !== "owner" || hasConsent(viewer.id, CONSENT.business)]);
   const b = ctx.business;
   return (
     <PanelShell
@@ -72,6 +75,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
       }
     >
       {!viewer.emailVerified && <EmailVerifyBanner email={viewer.email} />}
+      {!termsOk && <BusinessTermsBanner />}
       {b.status !== "approved" && (
         <div className={`mb-5 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm ${b.status === "pending" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-red-200 bg-red-50 text-red-800"}`}>
           <Icon name={b.status === "pending" ? "Clock" : "TriangleAlert"} className="mt-0.5 size-5 shrink-0" />

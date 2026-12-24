@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {
   ActionForm,
   Field,
@@ -144,7 +145,7 @@ export function RsvpForm({
             }
           />
         </Field>
-        <Field label="Yemek tercihi / alerji (isteğe bağlı)" name="meal">
+        <Field label="Yemek tercihi (isteğe bağlı)" name="meal">
           <Input
             name="meal"
             maxLength={64}
@@ -170,8 +171,15 @@ export function RsvpForm({
         <FormAlert />
       </div>
       <p className="text-xs text-muted">
-        Yanıtınız yalnızca çiftle paylaşılır. Bilgileriniz düğün planlaması
-        dışında kullanılmaz.
+        Yanıtınız çiftle ve çiftin yetki verdiği kişilerle paylaşılır, düğün
+        planlaması dışında kullanılmaz.{" "}
+        <Link
+          href="/yasal/misafir-aydinlatma-metni"
+          target="_blank"
+          className="underline"
+        >
+          Aydınlatma metni
+        </Link>
       </p>
     </ActionForm>
   );

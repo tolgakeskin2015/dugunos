@@ -42,11 +42,12 @@ export function CookieConsent() {
         </Link>
         .
       </p>
+      {/* Kabul ve ret düğmeleri eşit görünür: KVKK çerez rehberi, ret seçeneğinin geri planda kalmamasını ister */}
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => choose(false)} className="h-9 rounded-full border border-brand/40 px-4 text-sm font-semibold text-brand">
           Yalnızca zorunlu
         </button>
-        <button onClick={() => choose(true)} className="brand-gradient h-9 rounded-full px-4 text-sm font-semibold text-white">
+        <button onClick={() => choose(true)} className="h-9 rounded-full border border-brand/40 px-4 text-sm font-semibold text-brand">
           Tümünü kabul et
         </button>
         <Link href="/cerez-tercihleri" className="h-9 px-2 text-sm leading-9 font-medium text-muted underline">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
@@ -29,6 +30,7 @@ export default async function GuestPhotoPage({ params, searchParams }: P) {
         </header>
         <section className="rounded-3xl border border-line bg-white p-6 text-ink shadow-soft">
           <PhotoUploadForm slug={slug} t={t} k={t ? undefined : k} defaultName={guest?.fullName} />
+          <p className="mt-4 text-xs text-muted">Yalnızca paylaşma hakkınız olan fotoğrafları yükleyin. Çift onaylarsa diğer davetlilere görünür. <Link href="/yasal/misafir-aydinlatma-metni" target="_blank" className="underline">Aydınlatma metni</Link></p>
         </section>
         {photos.length > 0 && (
           <section>
