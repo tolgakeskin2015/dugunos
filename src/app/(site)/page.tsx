@@ -5,9 +5,11 @@ import { DemoBadge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { SearchPanel } from "@/components/home/search-panel";
 import { HeroShowcase } from "@/components/home/hero-showcase";
-import { formatTRY } from "@/lib/money";
+import { formatMoney } from "@/lib/package-kinds";
+import { packageBadge, packageStockImage } from "@/lib/package-stock";
 import { responsiveImg } from "@/lib/responsive-image";
-import { getCities, getHomePackages, getPublicStats, getSiteContent } from "@/server/queries/public";
+import { getCities, getPublicStats, getSiteContent } from "@/server/queries/public";
+import { getHomePackages } from "@/server/queries/catalog";
 import { JsonLd } from "@/components/public/guide";
 import { env } from "@/lib/env";
 import { BRAND } from "@/lib/brand";
@@ -20,7 +22,6 @@ type Feature = { icon: string; title: string; text: string; href: string; status
 
 const TIER_STYLE: Record<string, { label: string; icon: string; image: string }> = {
   ekonomik: { label: "Ekonomik Paket", icon: "Heart", image: "/images/paket/ekonomik.webp" },
-  standart: { label: "Standart Paket", icon: "Heart", image: "/images/paket/ekonomik.webp" },
   premium: { label: "Premium Paket", icon: "Crown", image: "/images/paket/premium.webp" },
   luks: { label: "Lüks Paket", icon: "Crown", image: "/images/paket/luks.webp" },
 };
@@ -166,14 +167,15 @@ export default async function HomePage() {
                 );
               })
             : pkgs.map((p) => {
-                const st = TIER_STYLE[p.tier ?? "ekonomik"] ?? TIER_STYLE.ekonomik;
+                const badge = packageBadge(p.kind, p.tier);
                 return (
                   <Link key={p.id} href={`/paketler/${p.id}`} className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-card)]">
                     <div className="relative">
+                      {/* Firmanın kendi fotoğrafı; hazır görsel yalnızca firma hiç fotoğraf yüklemediyse */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img {...responsiveImg(st.image, "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw")} alt="" width={900} height={600} className="aspect-[16/7] w-full object-cover" loading="lazy" decoding="async" />
+                      <img {...(p.image ? { src: `/api/v1/media/${p.image}` } : responsiveImg(packageStockImage(p.kind, p.tier), "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw"))} alt={p.image ? p.name : ""} width={900} height={600} className="aspect-[16/10] w-full object-cover" loading="lazy" decoding="async" />
                       <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                        <Icon name={st.icon} className="size-3" /> {st.label}
+                        <Icon name={badge.icon} className="size-3" /> {badge.label}
                       </span>
                       {p.isDemo && (
                         <span className="absolute top-2 left-2">
@@ -185,12 +187,12 @@ export default async function HomePage() {
                       <p className="font-semibold text-ink">{p.name}</p>
                       <p className="truncate text-sm text-muted">{p.businessName}</p>
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="text-xl font-bold text-plum">{p.total > 0 ? formatTRY(p.total) : "Teklif alın"}</span>
+                        <span className="text-xl font-bold text-plum">{p.price.amount ? formatMoney(p.price.amount, p.price.currency) : "Teklif alın"}</span>
                         <span className="grid size-8 place-items-center rounded-full border border-line text-brand group-hover:bg-powder-50">
                           <Icon name="ArrowRight" className="size-4" />
                         </span>
                       </div>
-                      {p.hasUnpriced && <p className="mt-1 text-[11px] text-muted">Bazı kalemler için fiyat teklif üzerine belirlenir.</p>}
+                      {p.price.amount && <p className="mt-1 text-[11px] text-muted">{[p.price.from ? "başlayan fiyatlarla" : "", p.price.basis.toLocaleLowerCase("tr")].filter(Boolean).join(" · ")}</p>}
                     </div>
                   </Link>
                 );

@@ -11,6 +11,8 @@ import { formatTRY } from "@/lib/money";
 import { BID_STATUS, REQUEST_STATUS, compareBids } from "@/lib/quotes";
 import { REJECT_REASONS } from "@/lib/deals";
 import { cancelQuoteRequest, respondToBid } from "@/server/actions/quotes";
+import { bidFields, dateText, formOf, peopleText, quoteRows } from "@/lib/quote-forms";
+import { QuoteFacts } from "@/components/quotes/quote-fields";
 import { requireCouple } from "@/server/authz";
 import { conversationBlock, getCoupleRequest, getThread, markRead } from "@/server/queries/quotes";
 
@@ -36,6 +38,12 @@ export default async function RequestDetail({ params, searchParams }: P) {
   const block = active ? await conversationBlock(ctx.coupleId, active) : null;
   if (thread) await markRead(thread.conversationId, ctx.viewer.id);
   const activeBiz = active ? byBiz.get(active) : null;
+  const form = formOf(r.details, r);
+  const people = peopleText(form, r.r.guestCount, r.details);
+  const factsBy = new Map(r.bids.map((b) => [b.id, quoteRows(bidFields(form), b.details)]));
+  // Yan yana karşılaştırma: en az iki geçerli teklif ve en az birinde hizmete özel bilgi varsa
+  const live = compared.filter((b) => b.live);
+  const compareRows = live.length > 1 ? bidFields(form).filter((f) => live.some((b) => factsBy.get(b.id)!.some((x) => x.key === f.key))) : [];
   const accepted = r.bids.find((b) => b.status === "accepted");
 
   return (
@@ -43,12 +51,13 @@ export default async function RequestDetail({ params, searchParams }: P) {
       <Link href="/panel/teklifler" className="text-sm text-muted hover:text-brand">← Tekliflerim</Link>
       {gonderildi && <p className="rounded-xl bg-green-50 p-3 text-sm text-success">Talebiniz {r.tenders.length} işletmeye iletildi. Teklif geldikçe bildirim alacaksınız.</p>}
       <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
-        <div className="space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <h1 className="font-display text-3xl font-semibold text-plum">{r.category}</h1>
           <p className="text-sm text-muted">
-            {r.district ? `${r.district}, ` : ""}{r.city} · {r.r.eventDate ? formatDate(r.r.eventDate) : "Tarih belirsiz"}{r.r.dateFlex === "flexible" ? " (esnek)" : ""}
-            {r.r.guestCount ? ` · ${r.r.guestCount} kişi` : ""}{r.r.totalBudget ? ` · Bütçe ${formatTRY(r.r.totalBudget)}` : ""}
+            {r.district ? `${r.district}, ` : ""}{r.city} · {dateText(form, r.r, r.details)}
+            {people ? ` · ${people}` : ""}{r.r.totalBudget ? ` · Bütçe ${formatTRY(r.r.totalBudget)}` : ""}
           </p>
+          <QuoteFacts rows={quoteRows(form.fields, r.details)} className="max-w-3xl pt-2 lg:grid-cols-3" />
           {r.r.notes && <p className="max-w-3xl whitespace-pre-line pt-1 text-sm">{r.r.notes}</p>}
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -89,11 +98,12 @@ export default async function RequestDetail({ params, searchParams }: P) {
                   </div>
                   <p className="font-display text-3xl font-semibold text-plum">{formatTRY(b.totalAmount)}</p>
                   {b.validUntil && <p className="text-xs text-muted">Geçerlilik: {formatDate(b.validUntil)}</p>}
+                  <QuoteFacts rows={factsBy.get(b.id) ?? []} />
                   {items.length > 0 && (
                     <ul className="space-y-1 text-sm">{items.map((i) => <li key={i.id} className="flex justify-between gap-2"><span>{i.description}</span><span className="shrink-0 font-medium">{formatTRY(i.amount)}</span></li>)}</ul>
                   )}
                   {b.message && <p className="whitespace-pre-line rounded-xl bg-ivory p-3 text-sm">{b.message}</p>}
-                  {b.cancellationTerms && <p className="text-xs text-muted"><strong>İptal koşulları:</strong> {b.cancellationTerms}</p>}
+                  {b.cancellationTerms && <p className="text-xs text-muted"><strong>Ödeme ve iptal koşulları:</strong> {b.cancellationTerms}</p>}
                   <div className="mt-auto flex flex-wrap gap-2 pt-1">
                     <Link href={`/panel/teklifler/${r.r.id}?firma=${b.businessId}#mesajlar`} className="rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-line">Soru sor</Link>
                     {b.live && isPartner && !accepted && (
@@ -137,6 +147,34 @@ export default async function RequestDetail({ params, searchParams }: P) {
         )}
         {accepted && <p className="mx-5 mb-5 rounded-xl bg-green-50 p-3 text-sm text-success"><Icon name="CheckCircle2" className="mr-1 inline size-4" />Teklifi kabul ettiniz. İşletme rezervasyonu onayladığında <Link href="/panel/rezervasyonlar" className="underline">Rezervasyonlarım</Link> sayfasında görünecek. Ödeme DüğünOS üzerinden alınmaz; sözleşme ve ödemeyi işletmeyle yaparsınız.</p>}
       </Card>
+
+      {compareRows.length > 0 && (
+        <Card>
+          <CardHeader title="Yan yana karşılaştırın" icon="Scale" />
+          <div className="overflow-x-auto px-5 pb-5">
+            <table className="w-full text-sm" style={{ minWidth: 160 + live.length * 180 }}>
+              <thead>
+                <tr className="border-b border-line text-left align-bottom">
+                  <th className="w-40 py-2 pr-3 font-medium text-muted">Bilgi</th>
+                  {live.map((b) => <th key={b.id} scope="col" className="py-2 pr-3 font-semibold text-ink">{byBiz.get(b.businessId)!.business.name}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                <tr className="align-top"><th scope="row" className="py-2 pr-3 text-left font-normal text-muted">Toplam</th>{live.map((b) => <td key={b.id} className="py-2 pr-3 font-semibold text-plum">{formatTRY(b.totalAmount)}</td>)}</tr>
+                {compareRows.map((f) => (
+                  <tr key={f.key} className="align-top">
+                    <th scope="row" className="py-2 pr-3 text-left font-normal text-muted">{f.label}</th>
+                    {live.map((b) => {
+                      const x = factsBy.get(b.id)!.find((y) => y.key === f.key);
+                      return <td key={b.id} className="py-2 pr-3">{x?.list ? <ul className="list-disc pl-4">{x.list.map((y, i) => <li key={i}>{y}</li>)}</ul> : (x?.text ?? <span className="text-muted">Belirtilmemiş</span>)}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="p-3">

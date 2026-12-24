@@ -156,6 +156,7 @@ export const requestItems = pgTable(
       .references(() => categories.id),
     budget: money("budget"),
     quantity: integer("quantity"),
+    /** İş koluna özel sorular ve yanıtları (lib/quote-forms QuoteDetails) */
     details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
   },
   (t) => [index("request_items_request_idx").on(t.requestId), index("request_items_category_idx").on(t.categoryId)],
@@ -202,6 +203,8 @@ export const bids = pgTable(
     paymentPlan: jsonb("payment_plan").$type<{ dueDate: string; amount: number; label: string }[]>().notNull().default([]),
     cancellationTerms: text("cancellation_terms"),
     message: text("message"),
+    /** İş koluna özel teklif bilgileri: otel, gece, ekip, dahil olanlar… (lib/quote-forms QuoteDetails) */
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
     /** Ortak (iş ortaklarıyla) paket teklifi mi? */
     isJointPackage: boolean("is_joint_package").notNull().default(false),
     submittedAt: ts("submitted_at"),

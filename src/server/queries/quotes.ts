@@ -11,6 +11,11 @@ export async function listCoupleRequests(coupleId: string) {
       eventDate: s.requests.eventDate,
       createdAt: s.requests.createdAt,
       closesAt: s.requests.closesAt,
+      guestCount: s.requests.guestCount,
+      dateFlex: s.requests.dateFlex,
+      details: s.requestItems.details,
+      slug: s.categories.slug,
+      moduleKey: s.categories.moduleKey,
       category: s.categories.name,
       city: s.cities.name,
       invited: sql<number>`(select count(*)::int from tenders t where t.request_id = ${s.requests.id})`,
@@ -27,7 +32,7 @@ export async function listCoupleRequests(coupleId: string) {
 /** Çiftin kendi talebi; başka çiftin talebi için null (URL ile erişim engellenir). */
 export async function getCoupleRequest(coupleId: string, id: string) {
   const [req] = await db
-    .select({ r: s.requests, category: s.categories.name, city: s.cities.name, district: s.districts.name })
+    .select({ r: s.requests, details: s.requestItems.details, slug: s.categories.slug, moduleKey: s.categories.moduleKey, category: s.categories.name, city: s.cities.name, district: s.districts.name })
     .from(s.requests)
     .innerJoin(s.requestItems, eq(s.requestItems.requestId, s.requests.id))
     .innerJoin(s.categories, eq(s.categories.id, s.requestItems.categoryId))
@@ -93,6 +98,10 @@ export async function listBusinessTenders(businessId: string) {
       requestStatus: s.requests.status,
       eventDate: s.requests.eventDate,
       guestCount: s.requests.guestCount,
+      dateFlex: s.requests.dateFlex,
+      details: s.requestItems.details,
+      slug: s.categories.slug,
+      moduleKey: s.categories.moduleKey,
       budget: s.requests.totalBudget,
       closesAt: s.requests.closesAt,
       category: s.categories.name,
@@ -115,7 +124,7 @@ export async function listBusinessTenders(businessId: string) {
 /** İşletme yalnızca kendisine iletilen talebi ve kendi teklifini görür; rakip teklifler görünmez. */
 export async function getBusinessTender(businessId: string, tenderId: string) {
   const [row] = await db
-    .select({ t: s.tenders, r: s.requests, couple: s.couples.displayName, category: s.categories.name, categoryId: s.categories.id, city: s.cities.name, district: s.districts.name })
+    .select({ t: s.tenders, r: s.requests, details: s.requestItems.details, slug: s.categories.slug, moduleKey: s.categories.moduleKey, couple: s.couples.displayName, category: s.categories.name, categoryId: s.categories.id, city: s.cities.name, district: s.districts.name })
     .from(s.tenders)
     .innerJoin(s.requests, eq(s.requests.id, s.tenders.requestId))
     .innerJoin(s.couples, eq(s.couples.id, s.requests.coupleId))

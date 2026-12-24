@@ -14,7 +14,7 @@ import { ActionForm, Field, FormAlert, Select, SubmitButton, Textarea } from "@/
 import { reportBusiness } from "@/server/actions/trust";
 import { BUSINESS_REPORT_REASONS } from "@/lib/trust";
 import { Breadcrumbs } from "@/components/public/listing";
-import { isDemoEnv } from "@/lib/env";
+import { env, isDemoEnv } from "@/lib/env";
 import { ReviewItem, ReviewSummary } from "@/components/reviews/review-ui";
 import { getReviewSummary, listPublishedReviews } from "@/server/queries/reviews";
 import { QuoteRequestForm } from "@/components/quotes/request-form";
@@ -40,12 +40,14 @@ import { GELINLIK_ATTRIBUTES, STYLE_TAGS, isStyleTag } from "@/lib/styles";
 import { businessAvailableOn } from "@/server/queries/search";
 import { readVideos, videoEmbedUrl } from "@/lib/video";
 import { formatDate } from "@/lib/dates";
+import { shareImage } from "@/lib/share-image";
+import { firmImageSql } from "@/server/queries/firm-photo";
 
 type P = { params: Promise<{ slug: string }>; searchParams?: Promise<{ tarih?: string }> };
 
 const load = cache(async (slug: string) => {
   const [row] = await db
-    .select({ b: s.businesses, city: s.cities, district: s.districts, category: s.categories })
+    .select({ b: s.businesses, city: s.cities, district: s.districts, category: s.categories, image: firmImageSql(s.businesses.id) })
     .from(s.businesses)
     .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
     .innerJoin(s.districts, eq(s.districts.id, s.businesses.districtId))
@@ -77,6 +79,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${r.b.displayName} – ${r.category.name}, ${r.district.name}/${r.city.name}`,
     description: r.b.description?.slice(0, 160) ?? `${r.b.displayName}: ${r.city.name} ${r.category.name.toLocaleLowerCase("tr")} hizmeti.`,
     alternates: { canonical: `/firma/${r.b.slug}` },
+    ...shareImage(r.image ?? r.b.logoAssetId),
     robots: r.b.isDemo || r.preview ? { index: false } : undefined,
   };
 }
@@ -108,9 +111,8 @@ export default async function BusinessProfile({ params, searchParams }: P) {
     ? await Promise.all([getCities(), cc!.projectId ? db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, cc!.projectId)).then((x) => x[0]) : Promise.resolve(undefined)])
     : [[], undefined];
   const livePartners = partners.filter((p) => isDemoEnv || !p.isDemo);
-  // Kapak: işletmenin seçtiği galeri fotoğrafı, yoksa ilk galeri fotoğrafı, yoksa bir paket kapağı
-  const coverOk = b.coverAssetId && r.gallery.some((g) => g.id === b.coverAssetId);
-  const heroImg = (coverOk ? b.coverAssetId : null) ?? r.gallery[0]?.id ?? pkgs.find((p) => p.cover)?.cover ?? null;
+  // Kapak: işletmenin seçtiği galeri fotoğrafı, yoksa ilk galeri fotoğrafı, yoksa bir paket ya da model fotoğrafı
+  const heroImg = r.image;
   const hasAbout = Boolean(b.description) || b.styleTags.length > 0 || Object.keys(b.attributes).length > 0;
   const minPkg = pkgs.filter((p) => p.price.amount && p.price.currency === "TRY").sort((a, z) => (a.price.amount ?? 0) - (z.price.amount ?? 0))[0];
   const facts = [
@@ -137,6 +139,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
     name: b.displayName,
     description: b.description ?? undefined,
     telephone: b.phone,
+    image: heroImg ? `${env.APP_URL}/api/v1/media/${heroImg}` : undefined,
     url: b.website ?? undefined,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: district.name, addressRegion: city.name, addressCountry: "TR" },
     // Yalnızca gerçek, doğrulanmış değerlendirmeler varsa puan bildirilir
@@ -261,7 +264,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                   );
                 })}
               </ul>
-              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir; kesin fiyat tarih, kişi sayısı ve kapsama göre teklifte netleşir.</p>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">Fiyatlar işletme tarafından girilir; kesin fiyat tarihinize ve isteklerinize göre teklifte netleşir.</p>
             </Card>
           )}
           {r.gallery.length > 0 && (
@@ -343,7 +346,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                   tree={[]}
                   cities={cities}
                   businessId={b.id}
-                  fixedCategory={{ id: category.id, name: category.name }}
+                  fixedCategory={category}
                   defaults={{ cityId: project?.cityId ?? city.id, districtId: project?.cityId ? project.districtId : district.id, eventDate: project?.weddingDate, guestCount: project?.guestCount }}
                 />
               </div>

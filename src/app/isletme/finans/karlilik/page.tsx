@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { FINANCE_TABS, ModuleHeader, ModuleTabs, Stat } from "@/components/panel/module-tabs";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
+import { quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { expenseTotals, getProfitability } from "@/server/queries/venue";
 
@@ -37,6 +38,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const linkedExp = list.reduce((a, r) => a + r.p.expenses, 0);
   const overhead = Math.max(0, allExpenses - linkedExp);
 
+  const perGuest = !!(await quoteFormOf(ctx.business)).people?.guests;
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="Wallet" title="Ödeme & Finans" text="Her etkinliğin ciro, maliyet ve kârını görün." />
@@ -60,7 +62,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
           <div className="overflow-x-auto px-5 pb-4">
             <table className="w-full min-w-[880px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Etkinlik</th><th className="text-right font-medium">Ciro</th><th className="text-right font-medium">Tahsil edilen</th><th className="text-right font-medium">Gider</th><th className="text-right font-medium">Stok maliyeti</th><th className="text-right font-medium">Kâr</th><th className="text-right font-medium">Kişi başı kâr</th></tr>
+                <tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Etkinlik</th><th className="text-right font-medium">Ciro</th><th className="text-right font-medium">Tahsil edilen</th><th className="text-right font-medium">Gider</th><th className="text-right font-medium">Stok maliyeti</th><th className="text-right font-medium">Kâr</th>{perGuest && <th className="text-right font-medium">Kişi başı kâr</th>}</tr>
               </thead>
               <tbody>
                 {list.map((r) => {
@@ -74,7 +76,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
                       <td className="text-right">{formatTRY(r.p.expenses)}</td>
                       <td className="text-right">{formatTRY(r.p.stockCost)}</td>
                       <td className={`text-right font-semibold ${r.p.profit < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(r.p.profit)}{margin !== null && <span className="block text-[11px] font-normal text-muted">%{margin}</span>}</td>
-                      <td className="text-right">{r.guestCount ? formatTRY(Math.round(r.p.profit / r.guestCount)) : "—"}</td>
+                      {perGuest && <td className="text-right">{r.guestCount ? formatTRY(Math.round(r.p.profit / r.guestCount)) : "—"}</td>}
                     </tr>
                   );
                 })}

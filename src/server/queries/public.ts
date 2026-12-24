@@ -2,9 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businessCategories, businesses, categories, cities, couples, districts, mediaAssets, packageItems, packages, siteContent } from "@/db/schema";
+import { businessCategories, businesses, categories, cities, couples, districts, mediaAssets, siteContent } from "@/db/schema";
 import { DEFAULT_SITE_CONTENT } from "@/db/seed/site-content";
 import { isDemoEnv } from "@/lib/env";
+import { firmImageSql } from "./firm-photo";
 
 export async function getSiteContent<T>(key: string): Promise<T> {
   const [row] = await db.select().from(siteContent).where(eq(siteContent.key, key)).limit(1);
@@ -32,30 +33,6 @@ export const getCategoryTree = cache(async () => {
 export async function getCategoryBySlug(slug: string) {
   const [row] = await db.select().from(categories).where(and(eq(categories.slug, slug), eq(categories.isActive, true))).limit(1);
   return row ?? null;
-}
-
-/** Ana sayfa paketleri: yalnızca işletmelerin yayımladığı gerçek paketler. Demo paketler yalnızca demo ortamında. */
-export async function getHomePackages() {
-  const rows = await db
-    .select({
-      id: packages.id,
-      name: packages.name,
-      tier: packages.tier,
-      description: packages.description,
-      isDemo: packages.isDemo,
-      businessName: businesses.displayName,
-      businessSlug: businesses.slug,
-      total: sql<number>`coalesce(sum(${packageItems.amount}), 0)`.mapWith(Number),
-      hasUnpriced: sql<boolean>`bool_or(${packageItems.amount} is null)`,
-    })
-    .from(packages)
-    .innerJoin(businesses, eq(businesses.id, packages.ownerBusinessId))
-    .leftJoin(packageItems, eq(packageItems.packageId, packages.id))
-    .where(and(eq(packages.status, "active"), eq(businesses.status, "approved"), isDemoEnv ? undefined : eq(packages.isDemo, false)))
-    .groupBy(packages.id, businesses.id)
-    .orderBy(asc(packages.createdAt))
-    .limit(3);
-  return rows;
 }
 
 /** Gerçek platform istatistikleri. Yöneticinin belirlediği eşiğin altındakiler gösterilmez. */
@@ -107,8 +84,8 @@ export async function listPublicBusinesses(opts: { categoryIds?: string[]; cityI
       cityName: cities.name,
       districtName: districts.name,
       categoryName: categories.name,
-      logoKey: mediaAssets.storageKey,
-      logoId: mediaAssets.id,
+      /** Logo, yoksa firmanın kendi fotoğrafı */
+      thumbId: sql<string | null>`coalesce(${mediaAssets.id}::text, ${firmImageSql(businesses.id)})`,
     })
     .from(businesses)
     .innerJoin(cities, eq(cities.id, businesses.cityId))

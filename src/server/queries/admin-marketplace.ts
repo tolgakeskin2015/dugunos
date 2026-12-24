@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
+import { formOf, peopleText } from "@/lib/quote-forms";
 import * as s from "@/db/schema";
 
 /**
@@ -76,6 +77,7 @@ export async function recentRequests(filter: "open" | "unanswered" | "all", limi
   const rows = await db.execute<Record<string, unknown>>(sql`
     select r.id, r.kind, r.status, r.event_date, r.guest_count, r.published_at, r.closes_at, ci.name as city,
       (select string_agg(c.name, ', ' order by c.name) from request_items i join categories c on c.id = i.category_id where i.request_id = r.id) as categories,
+      (select jsonb_build_object('slug', c.slug, 'moduleKey', c.module_key, 'details', i.details) from request_items i join categories c on c.id = i.category_id where i.request_id = r.id limit 1) as item,
       (select count(*) from tenders t where t.request_id = r.id)::int as invited,
       (select count(*) from bids b where b.request_id = r.id and b.submitted_at is not null)::int as bids,
       (select count(*) from bids b where b.request_id = r.id and b.status = 'accepted')::int as accepted
@@ -83,12 +85,16 @@ export async function recentRequests(filter: "open" | "unanswered" | "all", limi
     where ${sql.join(conds, sql` and `)}
     order by coalesce(r.published_at, r.created_at) desc
     limit ${limit}`);
+  const people = (r: Record<string, unknown>) => {
+    const item = r.item as { slug: string; moduleKey: string | null; details: unknown } | null;
+    return item && r.guest_count != null ? peopleText(formOf(item.details, item), Number(r.guest_count), item.details) : null;
+  };
   return [...rows].map((r) => ({
     id: String(r.id),
     kind: String(r.kind),
     status: String(r.status),
     eventDate: r.event_date ? String(r.event_date) : null,
-    guestCount: r.guest_count == null ? null : Number(r.guest_count),
+    people: people(r),
     publishedAt: r.published_at ? new Date(String(r.published_at)) : null,
     city: String(r.city),
     categories: r.categories ? String(r.categories) : "—",

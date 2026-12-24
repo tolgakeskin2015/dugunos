@@ -44,9 +44,9 @@ export function BusinessGrid({ items, emptyTitle, emptyText }: { items: PublicBu
       {items.map((b) => (
         <Link key={b.id} href={`/firma/${b.slug}`} className="group">
           <Card className="flex h-full gap-4 p-4 transition-shadow group-hover:shadow-[var(--shadow-card)]">
-            {b.logoId ? (
+            {b.thumbId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/v1/media/${b.logoId}`} alt="" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
+              <img src={`/api/v1/media/${b.thumbId}`} alt="" className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-line" />
             ) : (
               <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-powder font-display text-xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
             )}

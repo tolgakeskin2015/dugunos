@@ -12,6 +12,7 @@ import { styleLabel } from "@/lib/model-styles";
 import { formatTRY } from "@/lib/money";
 import { getViewer } from "@/server/authz";
 import { favoriteModelIds, getPublicModel, listPublicModels } from "@/server/queries/models";
+import { shareImage } from "@/lib/share-image";
 
 type P = { params: Promise<{ id: string }> };
 const load = cache((id: string) => getPublicModel(id));
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${m.name} – ${m.businessName}`,
     description: (m.description ?? `${m.businessName} (${m.city}) ${cat.toLocaleLowerCase("tr")} modeli: ${offerLabel(m).toLocaleLowerCase("tr")}${sizeRange(m.attrs.sizes) ? `, beden ${sizeRange(m.attrs.sizes)}` : ""}.`).slice(0, 160),
     alternates: { canonical: `/modeller/${m.id}` },
-    openGraph: m.attrs.photos[0] ? { images: [`/api/v1/media/${m.attrs.photos[0].id}`] } : undefined,
+    ...shareImage(m.attrs.photos[0]?.id),
     robots: m.isDemo ? { index: false } : undefined,
   };
 }

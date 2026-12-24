@@ -49,6 +49,7 @@ jobs:
       - name: GECICI goruntuler
         if: always()
         run: |
+          sudo apt-get install -y imagemagick > /dev/null 2>&1
           for f in deneme/*.png; do convert "$f" -resize 360x -quality 60 "${f%.png}.jpg"; echo "IMG $(basename "$f")"; base64 -w 4000 "${f%.png}.jpg"; echo ENDIMG; done
       - name: Android denetimi
         if: always()

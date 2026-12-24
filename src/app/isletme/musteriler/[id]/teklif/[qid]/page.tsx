@@ -7,6 +7,9 @@ import { Icon } from "@/components/ui/icon";
 import { PrintButton } from "@/components/ui/print-button";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
+import { QUOTE_FORMS, bidFields, quoteRows, readDetailsOf } from "@/lib/quote-forms";
+import { QuoteFacts } from "@/components/quotes/quote-fields";
+import { quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 
 export const metadata = { title: "Teklif" };
@@ -23,6 +26,8 @@ export default async function QuotePrint({ params }: { params: Promise<{ id: str
   if (!row) notFound();
   const { q, c } = row;
   const b = ctx.business;
+  const form = QUOTE_FORMS[readDetailsOf(q.details).form ?? ""] ?? (await quoteFormOf(b));
+  const facts = quoteRows(bidFields(form), q.details);
   const subtotal = q.items.reduce((a, it) => a + Math.round(it.quantity * it.unitPrice), 0);
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -51,10 +56,11 @@ export default async function QuotePrint({ params }: { params: Promise<{ id: str
           </div>
           <div className="sm:text-right">
             <p className="font-semibold">{q.title}</p>
-            {q.eventDate && <p className="text-muted">Etkinlik tarihi: {formatDate(q.eventDate)}</p>}
-            {q.guestCount ? <p className="text-muted">Kişi sayısı: {q.guestCount}</p> : null}
+            {q.eventDate && <p className="text-muted">{form.date.short ? `${form.date.short} tarihi` : form.date.label}: {formatDate(q.eventDate)}</p>}
+            {q.guestCount ? <p className="text-muted">{form.people?.label ?? "Kişi sayısı"}: {q.guestCount}</p> : null}
           </div>
         </div>
+        {facts.length > 0 && <QuoteFacts rows={facts} className="mb-5 rounded-2xl bg-powder-50 p-4 print:bg-white print:ring-1 print:ring-line" />}
         <table className="w-full text-sm">
           <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Kalem</th><th className="text-right font-medium">Miktar</th><th className="text-right font-medium">Birim fiyat</th><th className="text-right font-medium">Tutar</th></tr></thead>
           <tbody>
@@ -74,7 +80,7 @@ export default async function QuotePrint({ params }: { params: Promise<{ id: str
           <div className="flex justify-between border-t border-line pt-2"><span className="font-semibold">Genel toplam</span><span className="font-display text-2xl font-semibold text-plum">{formatTRY(q.total, { decimals: true })}</span></div>
         </div>
         {q.notes && <div className="mt-6 rounded-2xl bg-powder-50 p-4 text-sm whitespace-pre-line print:bg-white print:ring-1 print:ring-line">{q.notes}</div>}
-        <p className="mt-6 text-xs text-muted">{q.validUntil ? `Bu teklif ${formatDate(q.validUntil)} tarihine kadar geçerlidir.` : "Teklif geçerlilik süresi için işletmeyle görüşünüz."} Tarih, kapora ödemesiyle kesinleşir.</p>
+        <p className="mt-6 text-xs text-muted">{q.validUntil ? `Bu teklif ${formatDate(q.validUntil)} tarihine kadar geçerlidir.` : "Teklif geçerlilik süresi için işletmeyle görüşünüz."}{form.date.role === "event" ? " Tarih, kapora ödemesiyle kesinleşir." : ""}</p>
       </article>
     </div>
   );

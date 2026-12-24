@@ -29,12 +29,12 @@ function PublishToggle({ canPublish, active }: { canPublish: boolean; active?: b
   );
 }
 
-export function ServiceForm({ d, categories, canPublish, submitLabel = "Hizmeti kaydet" }: { d: ServiceDefaults; categories: { id: string; name: string }[]; canPublish: boolean; submitLabel?: string }) {
+export function ServiceForm({ d, categories, canPublish, people = true, submitLabel = "Hizmeti kaydet" }: { /** Kişi sayısına göre çalışan iş kolu (salon, catering…); değilse kişi aralığı yalnızca kişi başı fiyatta sorulur */ people?: boolean; d: ServiceDefaults; categories: { id: string; name: string }[]; canPublish: boolean; submitLabel?: string }) {
   const [model, setModel] = useState(d.pricingModel ?? "fixed");
   return (
     <ActionForm action={saveService} resetOnSuccess={!d.id} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
       <input type="hidden" name="id" value={d.id ?? ""} />
-      <Field label="Hizmet adı" name="name" className="sm:col-span-2"><Input name="name" maxLength={200} required defaultValue={d.name ?? ""} placeholder="ör. Kır düğünü organizasyonu" /></Field>
+      <Field label="Hizmet adı" name="name" className="sm:col-span-2"><Input name="name" maxLength={200} required defaultValue={d.name ?? ""} placeholder={people ? "ör. Kır düğünü organizasyonu" : "ör. Standart hizmet"} /></Field>
       <Field label="Kategori" name="categoryId" className="sm:col-span-2">
         <Select name="categoryId" defaultValue={d.categoryId ?? categories[0]?.id}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
       </Field>
@@ -49,10 +49,10 @@ export function ServiceForm({ d, categories, canPublish, submitLabel = "Hizmeti 
       ) : (
         <p className="self-end pb-2 text-sm text-muted sm:col-span-2">Çiftler bu hizmet için size teklif talebi gönderir.</p>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:col-span-1">
+      {(people || model === "per_person" || d.minGuests || d.maxGuests) && <div className="grid grid-cols-2 gap-3 sm:col-span-1">
         <Field label="En az kişi" name="minGuests"><Input name="minGuests" type="number" min={1} defaultValue={d.minGuests ?? ""} /></Field>
         <Field label="En çok kişi" name="maxGuests"><Input name="maxGuests" type="number" min={1} defaultValue={d.maxGuests ?? ""} /></Field>
-      </div>
+      </div>}
       <Field label="Açıklama" name="description" className="sm:col-span-4"><Textarea name="description" rows={3} maxLength={2000} defaultValue={d.description ?? ""} placeholder="Neler dahil, neler hariç, süre, ekip sayısı…" /></Field>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
         <SubmitButton>{submitLabel}</SubmitButton>

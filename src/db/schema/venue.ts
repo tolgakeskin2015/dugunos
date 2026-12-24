@@ -199,6 +199,8 @@ export const customerQuotes = pgTable(
     guestCount: integer("guest_count"),
     validUntil: date("valid_until", { mode: "string" }),
     notes: text("notes"),
+    /** İş koluna özel teklif bilgileri (lib/quote-forms QuoteDetails) */
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
     /** draft | sent | accepted | rejected | revised */
     status: varchar("status", { length: 16 }).notNull().default("draft"),
     createdBy: uuid("created_by").references(() => users.id),
