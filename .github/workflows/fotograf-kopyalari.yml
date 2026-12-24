@@ -1,0 +1,30 @@
+name: Fotoğraf kopyaları
+
+# Yeni yüklenen fotoğrafların telefon için küçük kopyalarını üretir (scripts/fotograf-kopyalari.mjs). Asıl dosyalar
+# değişmez. Kalıcı şifre yoktur: site, GitHub'ın bu çalışmaya verdiği kısa ömürlü kimliği doğrular.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: fotograf-kopyalari
+
+jobs:
+  kopyala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Yalnızca görsel kütüphanesi; kurulum betikleri çalıştırılmaz
+      - run: |
+          mkdir "$RUNNER_TEMP/is" && cp scripts/fotograf-kopyalari.mjs "$RUNNER_TEMP/is/"
+          cd "$RUNNER_TEMP/is" && npm init -y > /dev/null && npm install --ignore-scripts --no-audit --no-fund sharp@0.35.6
+          node fotograf-kopyalari.mjs

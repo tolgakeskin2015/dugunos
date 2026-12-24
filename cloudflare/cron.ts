@@ -12,7 +12,7 @@ export async function signedErrorRequest(origin: string, secret: string, path: s
   });
 }
 
-export async function sign(text: string, secret: string): Promise<string> {
+async function sign(text: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
