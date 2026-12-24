@@ -136,7 +136,7 @@ describe("KVKK veri silme", () => {
   const close = async (userId: string) => {
     await db.update(s.users).set({ passwordHash: await hashPassword("Sifre2026!") }).where(eq(s.users.id, userId));
     await loginAs(userId);
-    await expect(requestAccountDeletion(undefined, form({ password: "Sifre2026!" }))).rejects.toThrow("REDIRECT:/?hesap=kapatildi");
+    await expect(requestAccountDeletion(undefined, form({ password: "Sifre2026!" }))).rejects.toThrow("REDIRECT:/giris?hesap=kapatildi");
   };
 
   it("yalnızca kapatılmış hesapta, yetkili yöneticiyle ve onay yazısıyla çalışır; eşin planı korunur", async () => {
