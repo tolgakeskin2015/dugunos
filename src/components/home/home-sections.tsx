@@ -193,7 +193,7 @@ export function PlanBand() {
       <div className="relative overflow-hidden rounded-[32px] bg-plum text-white">
         <span aria-hidden className="absolute -top-24 -left-20 size-80 rounded-full bg-brand/35 blur-3xl" />
         <span aria-hidden className="absolute -right-16 -bottom-28 size-96 rounded-full bg-[#FF5FA3]/25 blur-3xl" />
-        <div className="relative grid gap-10 p-7 sm:p-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:p-14">
+        <div className="relative grid grid-cols-1 gap-10 p-7 sm:p-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:p-14">
           <div>
             <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.3em] text-[#FF5FA3] uppercase">
               <span className="h-px w-8 bg-[#FF5FA3]/60" /> Ücretsiz düğün planlayıcı

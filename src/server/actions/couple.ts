@@ -14,6 +14,7 @@ import { env } from "@/lib/env";
 import { parseGuestLines } from "@/lib/guest-lines";
 import { parseTRYToKurus } from "@/lib/money";
 import { COUPLE_SCOPES } from "@/lib/permissions";
+import { safeNext } from "@/lib/url";
 import { rateLimit } from "@/lib/rate-limit";
 import { BUDGET_TASK, DATE_TASK, buildTasks } from "@/lib/task-templates";
 import { audit } from "@/lib/audit";
@@ -133,7 +134,7 @@ export async function completeOnboarding(_: ActionState, fd: FormData): Promise<
   });
   await audit({ actorUserId: viewer.id, action: "couple.onboarding", entityType: "user", entityId: viewer.id });
   revalidatePath("/panel", "layout");
-  redirect(before ? "/panel/ayarlar" : "/panel?hosgeldin=1");
+  redirect(before ? "/panel/ayarlar" : safeNext(fd.get("next"), "/panel?hosgeldin=1"));
 }
 
 // ───────────── Davetler ─────────────

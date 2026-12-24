@@ -155,21 +155,28 @@ const icsEscape = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\;").re
  * Takvim dosyası (RFC 5545). Saat varsa Türkiye saatiyle (UTC+3, yaz saati yok) 5 saatlik etkinlik,
  * yoksa tüm gün etkinliği üretir.
  */
-export function buildIcs(o: { uid: string; title: string; date: string; time?: string | null; location?: string; now?: Date }) {
-  const stamp = (o.now ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DugunOS//Davetiye//TR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", `UID:${o.uid}`, `DTSTAMP:${stamp}`];
-  if (o.time && /^\d{2}:\d{2}$/.test(o.time)) {
-    const start = new Date(`${o.date}T${o.time}:00+03:00`);
-    const end = new Date(start.getTime() + 5 * 3600_000);
-    const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    lines.push(`DTSTART:${f(start)}`, `DTEND:${f(end)}`);
-  } else {
-    const d = o.date.replace(/-/g, "");
-    const next = new Date(Date.parse(`${o.date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
-    lines.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`);
+type IcsEvent = { uid: string; title: string; date: string; time?: string | null; location?: string };
+export function buildIcs(o: IcsEvent & { now?: Date }) {
+  return buildCalendar([o], o.now);
+}
+/** Birden çok etkinliği (kına, nikâh, düğün) tek takvim dosyasında verir. */
+export function buildCalendar(events: IcsEvent[], now = new Date()) {
+  const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DugunOS//Davetiye//TR", "CALSCALE:GREGORIAN"];
+  for (const o of events) {
+    lines.push("BEGIN:VEVENT", `UID:${o.uid}`, `DTSTAMP:${utc(now)}`);
+    if (o.time && /^\d{2}:\d{2}$/.test(o.time)) {
+      const start = new Date(`${o.date}T${o.time}:00+03:00`);
+      lines.push(`DTSTART:${utc(start)}`, `DTEND:${utc(new Date(start.getTime() + 5 * 3600_000))}`);
+    } else {
+      const d = o.date.replace(/-/g, "");
+      const next = new Date(Date.parse(`${o.date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
+      lines.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`);
+    }
+    lines.push(`SUMMARY:${icsEscape(o.title)}`);
+    if (o.location) lines.push(`LOCATION:${icsEscape(o.location)}`);
+    lines.push("END:VEVENT");
   }
-  lines.push(`SUMMARY:${icsEscape(o.title)}`);
-  if (o.location) lines.push(`LOCATION:${icsEscape(o.location)}`);
-  lines.push("END:VEVENT", "END:VCALENDAR");
+  lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 }

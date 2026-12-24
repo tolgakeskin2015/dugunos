@@ -6,7 +6,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import type { ActionState } from "@/lib/action";
+import { zodFieldErrors, type ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { env, isProd } from "@/lib/env";
 import { CRITERIA_KEYS, REPORT_REASONS, REVIEW_MIN_BODY, reservationReviewEligibility, reviewFlags } from "@/lib/reviews";
@@ -98,7 +98,7 @@ async function answerReservationInvite(fd: FormData): Promise<ActionState> {
 
 // ───────────── Çift: değerlendirme yazma ─────────────
 
-const stars = z.coerce.number().int().min(1, "Puan seçin.").max(5);
+const stars = z.coerce.number({ message: "Puan seçin." }).int().min(1, "Puan seçin.").max(5);
 
 export async function submitReview(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
@@ -113,7 +113,7 @@ export async function submitReview(_: ActionState, fd: FormData): Promise<Action
         ...Object.fromEntries(CRITERIA_KEYS.map((k) => [k, stars])),
       })
       .safeParse(Object.fromEntries(fd));
-    if (!parsed.success) return { error: parsed.error.issues[0].message };
+    if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const d = parsed.data as Record<string, unknown> & { reservationId: string; rating: number; title?: string; body: string; recommend: "yes" | "no" };
     const [r] = await db
       .select({ r: s.reservations, businessStatus: s.businesses.status })

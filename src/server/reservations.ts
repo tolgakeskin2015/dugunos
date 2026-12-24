@@ -113,12 +113,16 @@ async function managerIds(businessId: string) {
   return ms.map((m) => m.userId);
 }
 
-/** Karşı tarafa (ve anlaşmazlıkta iki tarafa) uygulama içi + tercihe bağlı e-posta bildirimi. */
-async function notifyParties(r: Row, actor: ReservationActor, title: string) {
-  const targets: { userId: string; link: string }[] = [];
-  if (actor !== "couple" && r.coupleId) for (const u of await partnerIds(r.coupleId)) targets.push({ userId: u, link: "/panel/rezervasyonlar" });
-  if (actor !== "business") for (const u of await managerIds(r.businessId)) targets.push({ userId: u, link: `/isletme/rezervasyonlar/${r.id}` });
-  for (const t of targets) await notify(t.userId, { type: "reservation_confirmed", title, link: t.link }).catch(() => undefined);
+/** Karşı tarafa (ve anlaşmazlıkta iki tarafa) uygulama içi + tercihe bağlı e-posta bildirimi. Çift firmanın adını, firma çiftin kaydını görür. */
+async function notifyParties(r: Row, actor: ReservationActor, text: string, detail?: string | null) {
+  const targets: { userId: string; link: string; title: string }[] = [];
+  if (actor !== "couple" && r.coupleId) {
+    const [biz] = await db.select({ name: s.businesses.displayName }).from(s.businesses).where(eq(s.businesses.id, r.businessId));
+    for (const u of await partnerIds(r.coupleId)) targets.push({ userId: u, link: "/panel/rezervasyonlar", title: `${biz?.name ?? r.code}: ${text}` });
+  }
+  if (actor !== "business") for (const u of await managerIds(r.businessId)) targets.push({ userId: u, link: `/isletme/rezervasyonlar/${r.id}`, title: `${r.title}: ${text}` });
+  const body = [detail, `Rezervasyon no: ${r.code}`].filter(Boolean).join(" · ");
+  for (const t of targets) await notify(t.userId, { type: "reservation_confirmed", title: t.title.slice(0, 200), body, link: t.link }).catch(() => undefined);
 }
 
 export type TransitionInput = {
@@ -194,7 +198,9 @@ export async function transitionReservation(input: TransitionInput): Promise<Res
   }
 
   await audit({ actorUserId: input.actorUserId, action: `reservation.${input.to}`, entityType: "reservation", entityId: r.id, metadata: { from, actor: input.actor } });
-  await notifyParties(r, input.actor, `${r.code}: ${STATUS_LABELS[input.to]}`);
+  const detail =
+    input.to === "awaiting_deposit" && patch.depositAmount ? `İstenen kapora: ${formatTRY(patch.depositAmount)}` : input.to === "completed" && input.actor === "business" ? "Artık bu hizmeti değerlendirebilirsiniz." : input.note?.trim() ? `Not: ${input.note.trim()}` : null;
+  await notifyParties(r, input.actor, STATUS_LABELS[input.to].toLocaleLowerCase("tr-TR"), detail);
   if (input.to === "disputed")
     await notifyAdminsLater("admin.support.manage", { type: "admin_case", title: `Anlaşmazlık bildirildi: ${r.code}`, body: `${input.actor === "couple" ? "Çift" : "Firma"}: ${input.note?.trim().slice(0, 500) ?? ""}`, link: `/yonetim/rezervasyonlar?no=${r.code}` });
   return { ok: true };
@@ -229,7 +235,7 @@ export async function rescheduleReservation(input: { reservationId: string; busi
     throw e;
   }
   await audit({ actorUserId: input.actorUserId, action: "reservation.reschedule", entityType: "reservation", entityId: r.id });
-  await notifyParties(r, "business", `${r.code}: tarih ${formatDate(input.startsAt)} ${formatTime(input.startsAt)} olarak değiştirildi`);
+  await notifyParties(r, "business", `tarih ${formatDate(input.startsAt)} ${formatTime(input.startsAt)} olarak değiştirildi`, input.note?.trim() ? `Not: ${input.note.trim()}` : null);
   return { ok: true };
 }
 
@@ -282,7 +288,7 @@ export async function updateReservationDetails(input: {
     throw e;
   }
   await audit({ actorUserId: input.actorUserId, action: "reservation.update", entityType: "reservation", entityId: r.id, metadata: { amountChanged } });
-  if (amountChanged) await notifyParties(r, "business", `${r.code}: tutar ${formatTRY(input.totalAmount ?? 0)} olarak güncellendi`);
+  if (amountChanged) await notifyParties(r, "business", `tutar ${formatTRY(input.totalAmount ?? 0)} olarak güncellendi`);
   return { ok: true };
 }
 

@@ -5,6 +5,7 @@ import { BUDGET_RANGES, CONCEPTS, SERVICE_NEEDS } from "@/lib/wedding-options";
 import { completeOnboarding } from "@/server/actions/couple";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/url";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { todayISO } from "@/lib/dates";
@@ -14,7 +15,7 @@ import { loadCoupleContext, requireViewer } from "@/server/authz";
 
 export const metadata = { title: "İhtiyaç Analizi" };
 
-type SP = { il?: string; ilce?: string; tarih?: string; butce?: string; misafir?: string; hizmet?: string | string[]; konsept?: string };
+type SP = { il?: string; ilce?: string; tarih?: string; butce?: string; misafir?: string; hizmet?: string | string[]; konsept?: string; next?: string };
 
 function Q({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -43,6 +44,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const joined = partners.find((m) => m.role === "partner" && m.userId !== viewer.id)?.name;
   const old = (saved?.p.needsAnalysis ?? {}) as { needs?: string[]; priorities?: string[]; myRole?: string; homeSetup?: string; trousseauNeeds?: string; honeymoon?: string; savings?: string };
   const partnerName = joined ?? (saved ? (ctx!.coupleName.split("&")[1] ?? "").trim() : "");
+  const back = safeNext(sp.next, "");
   const cities = await getCities();
   // Planlayıcıdan gelen değerler: hizmetler tekrarlı ya da virgüllü, bütçe noktalı ya da düz yazılmış olabilir (parsePlanParams ile aynı kural)
   const preNeeds = (Array.isArray(sp.hizmet) ? sp.hizmet : sp.hizmet ? [sp.hizmet] : []).flatMap((x) => x.split(",")).map((x) => x.trim()).filter(Boolean);
@@ -68,6 +70,10 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       </div>
       <ActionForm action={completeOnboarding} className="space-y-4">
         <FormAlert />
+        {!saved && back && (
+          <p className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted">Eşinizin adını yazmanız yeterli; planınız oluşunca <strong className="text-ink">kaldığınız sayfaya dönersiniz</strong>. Diğer soruları sonra da yanıtlayabilirsiniz.</p>
+        )}
+        <input type="hidden" name="next" value={back} />
         <Q n={1} title="Siz ve eşiniz">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Eşinizin adı" name="partnerName">

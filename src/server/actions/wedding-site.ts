@@ -19,14 +19,18 @@ import { AuthzError, assertCouple } from "@/server/authz";
 import { overallStatus } from "@/lib/wedding-events";
 import { eventsForGuest } from "@/server/queries/wedding-extras";
 import { notify } from "@/server/notify";
-import { accessCookieName, accessCookieValue, isAllowedMapUrl, loadGuestInvite } from "@/server/queries/wedding-site";
+import { accessCookieName, accessCookieValue, freeSiteSlug, isAllowedMapUrl, loadGuestInvite } from "@/server/queries/wedding-site";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
   throw e;
 }
 
-const codeHash = (invitationId: string, code: string) => sha256(`${invitationId}:${code.trim().toLocaleLowerCase("tr-TR")}`);
+/** Telefon klavyesi ilk harfi büyütür, kimi misafir i yerine ı yazar: kod büyük/küçük harf ve ı/i farkı gözetmeden karşılaştırılır. */
+const foldCode = (code: string) => code.trim().toLocaleLowerCase("tr-TR").replace(/ı/g, "i");
+/** Eski kayıtlar için: ı/i ayrımı yapan önceki biçim. */
+const legacyCodeHash = (invitationId: string, code: string) => sha256(`${invitationId}:${code.trim().toLocaleLowerCase("tr-TR")}`);
+const codeHash = (invitationId: string, code: string) => sha256(`${invitationId}:${foldCode(code)}`);
 
 const siteSchema = z.object({
   slug: z.string().trim().max(80),
@@ -56,7 +60,7 @@ export async function saveWeddingSite(_: ActionState, fd: FormData): Promise<Act
     const slug = current && d.slug === current.slug ? current.slug : normalizeSiteSlug(d.slug);
     if (!slug) return { fieldErrors: { slug: "En az 4 karakterlik, harf ve rakamlardan oluşan bir adres yazın (ör. elif-ahmet-2027)." } };
     const [taken] = await db.select({ id: s.invitations.id }).from(s.invitations).where(and(eq(s.invitations.slug, slug), ne(s.invitations.projectId, ctx.projectId)));
-    if (taken) return { fieldErrors: { slug: "Bu adres kullanılıyor; başka bir adres deneyin." } };
+    if (taken) return { fieldErrors: { slug: `Bu adresi başka bir çift kullanıyor. "${await freeSiteSlug(slug)}" boş, onu yazabilirsiniz.` } };
     if (d.mapUrl && !isAllowedMapUrl(d.mapUrl)) return { fieldErrors: { mapUrl: "Google Haritalar, Apple Haritalar veya Yandex Haritalar bağlantısı yapıştırın." } };
     const prog = parseProgramme(d.programme);
     if (prog.errors.length) return { fieldErrors: { programme: `${prog.errors.join(", ")}. satır "19:00 Nikâh" biçiminde olmalı.` } };
@@ -189,7 +193,7 @@ export async function unlockWeddingSite(_: ActionState, fd: FormData): Promise<A
   const { ip } = await requestMeta();
   if (!(await rateLimit(`dv-code:${ip}:${slug}`, 10, 900))) return { error: "Çok fazla deneme yapıldı. 15 dakika sonra tekrar deneyin." };
   const [inv] = await db.select().from(s.invitations).where(and(eq(s.invitations.slug, slug), eq(s.invitations.isPublic, true)));
-  if (!inv?.accessCodeHash || !safeEqual(codeHash(inv.id, code), inv.accessCodeHash)) return { fieldErrors: { code: "Kod hatalı." } };
+  if (!inv?.accessCodeHash || (!safeEqual(codeHash(inv.id, code), inv.accessCodeHash) && !safeEqual(legacyCodeHash(inv.id, code), inv.accessCodeHash))) return { fieldErrors: { code: "Kod hatalı." } };
   (await cookies()).set(accessCookieName(inv.id), accessCookieValue(inv.id, inv.accessCodeHash), {
     httpOnly: true,
     sameSite: "lax",

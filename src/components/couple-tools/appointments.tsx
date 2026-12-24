@@ -91,7 +91,7 @@ export function AppointmentsBoard({ area, rows, kinds, weddingDate, today, canEd
       <div className="space-y-5">
         <Card>
           <CardHeader title="Randevularım" icon="CalendarClock" />
-          {rows.length === 0 ? <EmptyState compact icon="CalendarPlus" title="Henüz randevu yok" text="Sağdaki önerilerden ekleyin ya da kendi randevunuzu yazın." /> : list(upcoming)}
+          {rows.length === 0 ? <EmptyState compact icon="CalendarPlus" title="Henüz randevu yok" text="Önerilen randevulardan ekleyin ya da kendi randevunuzu yazın." /> : list(upcoming)}
           {rows.length > 0 && upcoming.length === 0 && <p className="px-5 pb-4 text-sm text-muted">Bekleyen randevunuz yok.</p>}
           {rows.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-sm">

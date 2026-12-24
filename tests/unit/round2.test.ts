@@ -97,3 +97,15 @@ describe("düğün takvimine göre öneriler", () => {
     expect(stageSuggestions({ ...base, daysToWedding: null })).toHaveLength(0);
   });
 });
+
+describe("gece yarısını geçen program ve davetiye takvimi", () => {
+  it("23:00 başlayıp 01:00 biten madde çakışmada doğru sayılır", () => {
+    const base = { day: null, businessId: "f1" };
+    const o = findOverlaps([
+      { id: "a", startTime: "23:00", endTime: "01:00", ...base },
+      { id: "b", startTime: "00:30", endTime: "02:00", ...base },
+      { id: "c", startTime: "20:00", endTime: "22:00", ...base },
+    ]);
+    expect([...o].sort()).toEqual(["a", "b"]);
+  });
+});

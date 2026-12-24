@@ -78,7 +78,7 @@ describe("doğrulanmış değerlendirme sistemi", () => {
 
   it("çift yazar, yorum denetime düşer ve herkese açık değildir", async () => {
     await loginAs(partner.id);
-    expect((await submitReview(undefined, review(resId, { body: "kısa" })))?.error).toBeTruthy();
+    expect((await submitReview(undefined, review(resId, { body: "kısa" })))?.fieldErrors?.body).toBeTruthy();
     expect((await submitReview(undefined, review(resId, { body: "Çok iyiydi ama beni 0532 111 22 33'ten arayın, anlatırım her şeyi." })))?.ok).toBe(true);
     const [rv] = await db.select().from(s.reviews).where(eq(s.reviews.reservationId, resId));
     reviewId = rv.id;

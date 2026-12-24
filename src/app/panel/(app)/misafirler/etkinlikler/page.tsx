@@ -34,34 +34,28 @@ export default async function EventInvitesPage() {
         <Card className="p-0">
           <ActionForm action={saveEventInvites}>
             <input type="hidden" name="cells" value={cells} />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-ivory text-left">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Misafir</th>
-                    {events.map((e) => <th key={e.id} className="px-3 py-3 text-center font-semibold">{e.title}</th>)}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {guests.map((g) => (
-                    <tr key={g.id}>
-                      <td className="px-4 py-2.5"><p className="font-medium text-ink">{g.fullName}</p><p className="text-xs text-muted">{[g.groupName, `${g.partySize} kişi`].filter(Boolean).join(" · ")}</p></td>
-                      {events.map((e) => {
-                        const r = idx.get(`${g.id}:${e.id}`);
-                        return (
-                          <td key={e.id} className="px-3 py-2.5 text-center">
-                            <label className="inline-flex flex-col items-center gap-0.5">
-                              <input type="checkbox" name={`inv:${g.id}:${e.id}`} defaultChecked={isInvited(e, r)} disabled={!canEdit} className="size-4 accent-brand" aria-label={`${g.fullName} – ${e.title}`} />
-                              {r && r.status !== "pending" && <span className="text-[11px] text-muted">{RSVP_LABEL[r.status as RsvpStatus]}</span>}
-                            </label>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {/* Telefonda her misafir bir satır, etkinlikler altında; geniş ekranda sütunlar hizalı */}
+            <ul className="divide-y divide-line">
+              {guests.map((g) => (
+                <li key={g.id} className="px-4 py-3 md:flex md:items-center md:gap-4">
+                  <div className="md:w-56 md:shrink-0">
+                    <p className="font-medium text-ink">{g.fullName}</p>
+                    <p className="text-xs text-muted">{[g.groupName, `${g.partySize} kişi`].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2 md:mt-0">
+                    {events.map((e) => {
+                      const r = idx.get(`${g.id}:${e.id}`);
+                      return (
+                        <label key={e.id} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm has-checked:border-brand has-checked:bg-brand-50">
+                          <input type="checkbox" name={`inv:${g.id}:${e.id}`} defaultChecked={isInvited(e, r)} disabled={!canEdit} className="size-4 accent-brand" />
+                          <span>{e.title}{r && r.status !== "pending" && <span className="ml-1 text-xs text-muted">({RSVP_LABEL[r.status as RsvpStatus]})</span>}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </li>
+              ))}
+            </ul>
             {canEdit && <div className="flex items-center gap-3 border-t border-line p-4"><SubmitButton>Davetleri kaydet</SubmitButton><FormAlert /></div>}
           </ActionForm>
         </Card>
