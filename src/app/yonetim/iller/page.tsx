@@ -3,6 +3,7 @@ import { asc, count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { setCityFlags } from "@/server/actions/admin";
 import { saveGeoSeoSettings, saveSeoText, setDistrictSeo, setGeoSeoBulk } from "@/server/actions/geo-seo";
@@ -30,7 +31,7 @@ function BulkButton({ scope, id, value, children, tone }: { scope: "all" | "city
       <input type="hidden" name="scope" value={scope} />
       {id && <input type="hidden" name="id" value={id} />}
       <input type="hidden" name="value" value={String(value)} />
-      <button className={`rounded-full px-4 py-2 text-sm font-semibold ${tone === "on" ? "bg-success text-white" : "bg-white text-ink ring-1 ring-line"}`}>{children}</button>
+      <ConfirmButton question={value ? "Bu sayfaların hepsi Google'a açılsın mı?" : "Bu sayfaların hepsi Google'dan kaldırılsın mı?"} className={`rounded-full px-4 py-2 text-sm font-semibold ${tone === "on" ? "bg-success text-white" : "bg-white text-ink ring-1 ring-line"}`}>{children}</ConfirmButton>
     </form>
   );
 }

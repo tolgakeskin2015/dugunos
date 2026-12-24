@@ -83,10 +83,11 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             )}
             {b.status === "rejected" && (
               <>
-                <strong>Başvurunuz onaylanmadı.</strong> {b.rejectionReason ?? ""} Eksik belgeleri <Link href="/isletme/belgeler" className="underline">Belgeler</Link> bölümünden tamamlayabilirsiniz.
+                <strong>Başvurunuz onaylanmadı.</strong> {b.rejectionReason ?? ""} Eksik belgeyi <Link href="/isletme/belgeler" className="underline">Belgeler</Link> bölümünden yüklediğinizde başvurunuz kendiliğinden yeniden incelemeye girer.
               </>
             )}
             {b.status === "suspended" && <strong>İşletme hesabınız askıya alındı ve profiliniz yayında değil.</strong>}
+            {b.status === "suspended" && b.rejectionReason && <span> Gerekçe: {b.rejectionReason}</span>}
             {(b.status === "suspended" || b.status === "rejected") && ctx.role === "owner" && (
               <details className="mt-2">
                 <summary className="cursor-pointer font-semibold underline">Karara itiraz et</summary>

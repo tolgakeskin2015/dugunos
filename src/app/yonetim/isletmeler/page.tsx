@@ -1,37 +1,43 @@
 import Link from "next/link";
-import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Badge, DemoBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pager, likeOf, pageOf } from "@/components/ui/pager";
 import { formatDate } from "@/lib/dates";
-import { setBusinessStatus } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
 
 export const metadata = { title: "İşletme Yönetimi" };
 const STATUS = { pending: ["Onay bekliyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "danger"] } as const;
 
-export default async function BusinessesAdmin({ searchParams }: { searchParams: Promise<{ durum?: string; q?: string }> }) {
+const SIZE = 50;
+
+export default async function BusinessesAdmin({ searchParams }: { searchParams: Promise<{ durum?: string; q?: string; sayfa?: string }> }) {
   await requireAdmin("admin.businesses.manage");
-  const { durum, q } = await searchParams;
+  const { durum, q, sayfa } = await searchParams;
+  const page = pageOf(sayfa);
   const where: SQL[] = [];
   if (durum && durum in STATUS) where.push(eq(s.businesses.status, durum as keyof typeof STATUS));
-  if (q?.trim()) where.push(or(ilike(s.businesses.displayName, `%${q.trim()}%`), ilike(s.businesses.legalName, `%${q.trim()}%`), eq(s.businesses.taxNumber, q.trim()))!);
+  if (q?.trim()) where.push(or(ilike(s.businesses.displayName, likeOf(q)), ilike(s.businesses.legalName, likeOf(q)), ilike(s.businesses.email, likeOf(q)), eq(s.businesses.taxNumber, q.trim()))!);
+  const cond = where.length ? and(...where) : undefined;
+  const [{ n: total }] = await db.select({ n: count() }).from(s.businesses).where(cond);
   const list = await db
     .select({ b: s.businesses, city: s.cities.name, category: s.categories.name })
     .from(s.businesses)
     .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
     .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
-    .where(where.length ? and(...where) : undefined)
-    .orderBy(desc(s.businesses.createdAt))
-    .limit(200);
+    .where(cond)
+    .orderBy(desc(s.businesses.createdAt), s.businesses.id)
+    .limit(SIZE)
+    .offset((page - 1) * SIZE);
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <h1 className="font-display text-3xl font-semibold text-plum">İşletme Yönetimi</h1>
       <form className="flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Ad, unvan veya vergi no" className="h-10 w-72 rounded-full border border-line bg-white px-4 text-sm" />
-        <select name="durum" defaultValue={durum ?? ""} className="h-10 rounded-full border border-line bg-white px-4 text-sm">
+        <input name="q" defaultValue={q} placeholder="Ad, unvan, e-posta veya vergi no" aria-label="Firma ara" className="h-10 w-72 rounded-full border border-line bg-white px-4 text-sm" />
+        <select name="durum" aria-label="Durum" defaultValue={durum ?? ""} className="h-10 rounded-full border border-line bg-white px-4 text-sm">
           <option value="">Tüm durumlar</option>
           {Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
         </select>
@@ -47,15 +53,13 @@ export default async function BusinessesAdmin({ searchParams }: { searchParams: 
                   const [l, t] = STATUS[b.status];
                   return (
                     <tr key={b.id} className="border-b border-line/60">
-                      <td className="py-2.5"><span className="font-medium">{b.displayName}</span> {b.isDemo && <DemoBadge />}<span className="block text-xs text-muted">{b.legalName}</span></td>
+                      <td className="py-2.5"><Link href={`/yonetim/isletmeler/${b.id}`} className="font-medium hover:text-brand">{b.displayName}</Link> {b.isDemo && <DemoBadge />}<span className="block text-xs text-muted">{b.legalName}</span></td>
                       <td>{category}</td>
                       <td>{city}</td>
                       <td>{formatDate(b.createdAt, { day: "numeric", month: "short", year: "numeric" })}</td>
-                      <td><Badge tone={t}>{l}</Badge>{b.rejectionReason && b.status === "rejected" && <span className="block max-w-56 text-xs text-muted">{b.rejectionReason}</span>}</td>
+                      <td><Badge tone={t}>{l}</Badge>{b.rejectionReason && (b.status === "rejected" || b.status === "suspended") && <span className="block max-w-56 text-xs text-muted">{b.rejectionReason}</span>}</td>
                       <td className="text-right">
-                        {b.status === "approved" && <form action={setBusinessStatus}><input type="hidden" name="id" value={b.id} /><button name="status" value="suspended" className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">Askıya al</button></form>}
-                        {b.status === "suspended" && <form action={setBusinessStatus}><input type="hidden" name="id" value={b.id} /><button name="status" value="approved" className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-success hover:bg-green-100">Yeniden yayınla</button></form>}
-                        {b.status === "pending" && <Link href="/yonetim/isletme-onaylari" className="text-xs font-semibold text-brand">İncele</Link>}
+                        <Link href={b.status === "pending" ? "/yonetim/isletme-onaylari" : `/yonetim/isletmeler/${b.id}`} className="rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-brand hover:bg-powder">{b.status === "pending" ? "İncele" : "Yönet"}</Link>
                       </td>
                     </tr>
                   );
@@ -65,6 +69,7 @@ export default async function BusinessesAdmin({ searchParams }: { searchParams: 
           </div>
         )}
       </Card>
+      <Pager page={page} size={SIZE} total={total} params={{ q, durum }} />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { env, isProd } from "@/lib/env";
 import { CRITERIA_KEYS, REPORT_REASONS, REVIEW_MIN_BODY, reservationReviewEligibility, reviewFlags } from "@/lib/reviews";
 import { AuthzError, assertAdmin, assertBusiness, assertCouple } from "@/server/authz";
 import { sendMail } from "@/server/mail";
+import { notifyAdminsLater } from "@/server/admins";
 import { afterResponse } from "@/server/after-response";
 import { notify } from "@/server/notify";
 
@@ -149,6 +150,7 @@ export async function submitReview(_: ActionState, fd: FormData): Promise<Action
         .returning({ id: s.reviews.id });
       await audit({ actorUserId: ctx.viewer.id, action: "review.create", entityType: "review", entityId: row.id });
     }
+    await notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: "Yayın onayı bekleyen değerlendirme", body: `${d.rating}/5 puanlı bir değerlendirme denetiminizi bekliyor.`, link: "/yonetim/yorumlar" });
     revalidatePath("/panel", "layout");
     return { ok: true, message: "Değerlendirmeniz alındı. Denetimden sonra yayınlanacak." };
   } catch (e) {
@@ -195,6 +197,7 @@ export async function reportReview(_: ActionState, fd: FormData): Promise<Action
       .onConflictDoNothing()
       .returning({ id: s.reviewReports.id });
     if (!ins.length) return { error: "Bu değerlendirme için zaten itiraz ettiniz." };
+    await notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: `Yoruma itiraz: ${ctx.business.displayName}`, body: d.details.slice(0, 500), link: "/yonetim/yorumlar?durum=itiraz" });
     await audit({ actorUserId: ctx.viewer.id, action: "review.report", entityType: "review", entityId: d.id, metadata: { reason: d.reason } });
     revalidatePath("/isletme", "layout");
     return { ok: true, message: "İtirazınız yönetime iletildi." };

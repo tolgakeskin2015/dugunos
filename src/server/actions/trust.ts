@@ -8,6 +8,7 @@ import type { ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { BUSINESS_REPORT_REASONS, type BusinessReportReason } from "@/lib/trust";
+import { notifyAdminsLater } from "@/server/admins";
 import { AuthzError, assertBusiness, getViewer } from "@/server/authz";
 
 /**
@@ -40,6 +41,7 @@ export async function reportBusiness(_: ActionState, fd: FormData): Promise<Acti
     .insert(s.supportTickets)
     .values({ openedBy: viewer.id, businessId: biz.id, kind: "firma_bildirimi", subject: `${BUSINESS_REPORT_REASONS[d.reason]}: ${biz.name}`.slice(0, 200), body: d.body })
     .returning({ id: s.supportTickets.id });
+  await notifyAdminsLater("admin.support.manage", { type: "admin_case", title: `Firma bildirimi: ${biz.name}`, body: `${BUSINESS_REPORT_REASONS[d.reason]}\n${d.body.slice(0, 500)}`, link: "/yonetim/destek" });
   await audit({ actorUserId: viewer.id, action: "business.report", entityType: "business", entityId: biz.id, metadata: { reason: d.reason, ticketId: t.id } });
   return { ok: true, message: "Bildiriminiz DüğünOS ekibine iletildi. Teşekkür ederiz." };
 }
@@ -57,6 +59,7 @@ export async function appealBusinessDecision(_: ActionState, fd: FormData): Prom
       .where(and(eq(s.supportTickets.businessId, ctx.businessId), eq(s.supportTickets.kind, "itiraz"), inArray(s.supportTickets.status, ["open", "in_progress"])));
     if (open) return { error: "İtirazınız inceleniyor; sonuç e-postayla bildirilecek." };
     await db.insert(s.supportTickets).values({ openedBy: ctx.viewer.id, businessId: ctx.businessId, kind: "itiraz", subject: `${ctx.business.status === "suspended" ? "Askıya alma" : "Başvuru reddi"} itirazı: ${ctx.business.displayName}`.slice(0, 200), body: body.data });
+    await notifyAdminsLater("admin.support.manage", { type: "admin_case", title: `Karara itiraz: ${ctx.business.displayName}`, body: body.data.slice(0, 500), link: "/yonetim/destek" });
     await audit({ actorUserId: ctx.viewer.id, action: "business.appeal", entityType: "business", entityId: ctx.businessId });
     revalidatePath("/isletme", "layout");
     return { ok: true, message: "İtirazınız alındı. DüğünOS ekibi inceleyip size dönecek." };

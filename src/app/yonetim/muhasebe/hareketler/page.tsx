@@ -3,6 +3,7 @@ import { EntryForm } from "@/components/accounting/entry-form";
 import { AccountingHeader } from "@/components/accounting/header";
 import { MonthNav } from "@/components/accounting/month-nav";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -110,7 +111,7 @@ export default async function EntriesPage({ searchParams }: { searchParams: Prom
                     <li key={x.id} className={cn("flex flex-wrap items-center gap-2 py-2.5 text-sm", !x.active && "opacity-60")}>
                       <div className="min-w-0 flex-1"><p className="font-medium">{x.title}</p><p className="text-xs text-muted">{x.everyMonths === 12 ? "Her yıl" : "Her ay"} {formatTRY(x.amount)} · {x.active ? `sıradaki ${formatDate(x.nextOn)}` : "durduruldu"}</p></div>
                       <form action={toggleRecurring}><input type="hidden" name="id" value={x.id} /><button className="text-xs font-semibold text-brand hover:underline">{x.active ? "Durdur" : "Başlat"}</button></form>
-                      <form action={deleteRecurring}><input type="hidden" name="id" value={x.id} /><button aria-label={`${x.title} düzenli giderini sil`} className="grid size-8 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-700"><Icon name="Trash2" className="size-4" /></button></form>
+                      <form action={deleteRecurring}><input type="hidden" name="id" value={x.id} /><ConfirmButton question="Silinsin mi?" ariaLabel={`${x.title} düzenli giderini sil`} className="grid size-8 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-700"><Icon name="Trash2" className="size-4" /></ConfirmButton></form>
                     </li>
                   ))}
                 </ul>

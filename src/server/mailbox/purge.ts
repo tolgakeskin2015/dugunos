@@ -18,3 +18,11 @@ export async function purgeOldMail(now = new Date()) {
   const old = await db.select({ id: s.mailThreads.id }).from(s.mailThreads).where(and(inArray(s.mailThreads.folder, ["trash", "spam"]), lt(s.mailThreads.removedAt, new Date(now.getTime() - 30 * 864e5)))).limit(20);
   return deleteThreads(old.map((x) => x.id));
 }
+
+/** Sunucu gönderim sırasında kesilirse ileti "gönderiliyor"da kalır; 15 dakika sonra yeniden denenebilir yapılır. Aynı kimlikle gönderildiği için iki kez gitmez. */
+export async function releaseStuckMail(now = new Date()) {
+  await db
+    .update(s.mailMessages)
+    .set({ status: "failed", error: "Gönderim yarıda kaldı. Yeniden deneyebilirsiniz." })
+    .where(and(eq(s.mailMessages.direction, "out"), eq(s.mailMessages.status, "sending"), lt(s.mailMessages.createdAt, new Date(now.getTime() - 15 * 60_000))));
+}

@@ -15,6 +15,7 @@ import { slugify } from "@/lib/slug";
 import { AuthzError, assertAdmin } from "@/server/authz";
 import { sendMail } from "@/server/mail";
 import { notify } from "@/server/notify";
+import { eraseUser } from "@/server/privacy";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 
 function fail(e: unknown): ActionState {
@@ -35,6 +36,7 @@ export async function reviewBusiness(_: ActionState, fd: FormData): Promise<Acti
     if (decision === "reject" && reason.length < 10) return { fieldErrors: { reason: "Ret gerekçesini işletmenin anlayacağı şekilde yazın (en az 10 karakter)." } };
     const [b] = await db.select().from(s.businesses).where(eq(s.businesses.id, id));
     if (!b) return { error: "İşletme bulunamadı." };
+    if (b.status !== "pending" && !(b.status === "rejected" && decision === "approve")) return { error: "Bu başvuru daha önce sonuçlandırılmış. Sayfayı yenileyin." };
     if (decision === "approve") {
       await db.update(s.businesses).set({ status: "approved", verifiedAt: new Date(), verifiedBy: viewer.id, rejectionReason: null }).where(eq(s.businesses.id, id));
       await db.update(s.documents).set({ reviewStatus: "accepted", reviewedBy: viewer.id }).where(and(eq(s.documents.businessId, id), eq(s.documents.reviewStatus, "pending")));
@@ -54,13 +56,36 @@ export async function reviewBusiness(_: ActionState, fd: FormData): Promise<Acti
   }
 }
 
-export async function setBusinessStatus(fd: FormData) {
-  const { viewer } = await assertAdmin("admin.businesses.manage");
-  const id = uuid.parse(fd.get("id"));
-  const status = z.enum(["approved", "suspended"]).parse(fd.get("status"));
-  await db.update(s.businesses).set({ status }).where(eq(s.businesses.id, id));
-  await audit({ actorUserId: viewer.id, action: status === "suspended" ? "business.suspend" : "business.reactivate", entityType: "business", entityId: id });
-  revalidatePath("/yonetim", "layout");
+/** Yayındaki firmayı gerekçeyle askıya alır ya da askıdan çıkarır. Sahibi her iki durumda da bilgilendirilir. */
+export async function setBusinessStatus(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin("admin.businesses.manage");
+    const id = uuid.parse(fd.get("id"));
+    const status = z.enum(["approved", "suspended"]).parse(fd.get("status"));
+    const suspend = status === "suspended";
+    const reason = String(fd.get("reason") ?? "").trim().slice(0, 1000);
+    if (suspend && reason.length < 10) return { fieldErrors: { reason: "Askıya alma gerekçesini firmanın anlayacağı şekilde yazın (en az 10 karakter)." } };
+    if (!suspend) {
+      const [owner] = await db.select({ id: s.users.id }).from(s.businessMembers).innerJoin(s.users, eq(s.users.id, s.businessMembers.userId)).where(and(eq(s.businessMembers.businessId, id), inArray(s.businessMembers.role, ["owner", "manager"]), eq(s.users.status, "active"))).limit(1);
+      if (!owner) return { error: "Firmanın açık bir hesabı kalmamış. Yanıtlayacak kimse olmadan yayına alınamaz." };
+    }
+    const [b] = await db
+      .update(s.businesses)
+      .set({ status, rejectionReason: suspend ? reason : null })
+      .where(and(eq(s.businesses.id, id), eq(s.businesses.status, suspend ? "approved" : "suspended")))
+      .returning({ name: s.businesses.displayName });
+    if (!b) return { error: "Firmanın durumu bu arada değişmiş. Sayfayı yenileyin." };
+    await audit({ actorUserId: viewer.id, action: suspend ? "business.suspend" : "business.reactivate", entityType: "business", entityId: id, metadata: reason ? { reason } : {} });
+    const owners = await db.select({ userId: s.businessMembers.userId }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, id), eq(s.businessMembers.role, "owner")));
+    for (const o of owners)
+      await notify(o.userId, suspend
+        ? { type: "business_status", title: "İşletme hesabınız askıya alındı", body: `${b.name} profili yayından kaldırıldı.\nGerekçe: ${reason}\nPanelinizden itiraz edebilirsiniz.`, link: "/isletme" }
+        : { type: "business_status", title: "İşletmeniz yeniden yayında", body: `${b.name} profili DüğünOS'ta yeniden yayına alındı.`, link: "/isletme" });
+    revalidatePath("/", "layout");
+    return { ok: true, message: suspend ? "Firma askıya alındı ve bilgilendirildi." : "Firma yeniden yayında ve bilgilendirildi." };
+  } catch (e) {
+    return fail(e);
+  }
 }
 
 // ───────────── Kategoriler ─────────────
@@ -87,7 +112,12 @@ export async function saveCategory(_: ActionState, fd: FormData): Promise<Action
     if (!slug) return { fieldErrors: { slug: "Geçerli bir adres girin." } };
     const [clash] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.slug, slug));
     if (clash && clash.id !== id) return { fieldErrors: { slug: "Bu adres başka bir kategoride kullanılıyor." } };
-    if (id && d.parentId === id) return { fieldErrors: { parentId: "Kategori kendi alt kategorisi olamaz." } };
+    if (id && d.parentId) {
+      // Kendi altındaki bir kategoriye bağlanırsa ağaç kopar ve sayfalar açılmaz
+      const parents = new Map((await db.select({ id: s.categories.id, parentId: s.categories.parentId }).from(s.categories)).map((c) => [c.id, c.parentId]));
+      for (let p: string | null | undefined = d.parentId, i = 0; p && i < 20; p = parents.get(p), i++)
+        if (p === id) return { fieldErrors: { parentId: "Kategori kendisine ya da kendi alt kategorisine bağlanamaz." } };
+    }
     const values = {
       name: d.name,
       slug,
@@ -206,7 +236,9 @@ export async function saveContentPage(_: ActionState, fd: FormData): Promise<Act
     const [clash] = await db.select({ id: s.contentPages.id }).from(s.contentPages).where(eq(s.contentPages.slug, slug));
     if (clash && clash.id !== id) return { fieldErrors: { slug: "Bu adres kullanılıyor." } };
     const isPublished = bool(fd.get("isPublished"));
-    const values = { ...d, slug, excerpt: d.excerpt || null, metaTitle: d.metaTitle || null, metaDescription: d.metaDescription || null, isPublished, publishedAt: isPublished ? new Date() : null };
+    const [before] = id ? await db.select({ publishedAt: s.contentPages.publishedAt }).from(s.contentPages).where(eq(s.contentPages.id, id)) : [];
+    // İlk yayın tarihi düzeltmelerde korunur
+    const values = { ...d, slug, excerpt: d.excerpt || null, metaTitle: d.metaTitle || null, metaDescription: d.metaDescription || null, isPublished, publishedAt: isPublished ? (before?.publishedAt ?? new Date()) : null };
     const [row] = id ? await db.update(s.contentPages).set(values).where(eq(s.contentPages.id, id)).returning() : await db.insert(s.contentPages).values(values).returning();
     await audit({ actorUserId: viewer.id, action: id ? "page.update" : "page.create", entityType: "content_page", entityId: row.id });
     revalidatePath("/", "layout");
@@ -218,13 +250,53 @@ export async function saveContentPage(_: ActionState, fd: FormData): Promise<Act
 
 // ───────────── Destek ─────────────
 
-export async function setTicketStatus(fd: FormData) {
-  const { viewer } = await assertAdmin("admin.support.manage");
-  const id = uuid.parse(fd.get("id"));
-  const status = z.enum(["open", "in_progress", "resolved", "closed"]).parse(fd.get("status"));
-  await db.update(s.supportTickets).set({ status, assignedTo: viewer.id }).where(eq(s.supportTickets.id, id));
-  await audit({ actorUserId: viewer.id, action: `ticket.${status}`, entityType: "support_ticket", entityId: id });
-  revalidatePath("/yonetim/destek");
+const TICKET_STATUS = { in_progress: "işleme alındı", resolved: "sonuçlandırıldı", closed: "kapatıldı" } as const;
+
+/** Talebin durumunu değiştirir ve/veya talebi açan kişiye yanıt yazar. Yanıtlar denetim kaydında saklanır, kişiye bildirim ve e-posta gider. */
+export async function answerTicket(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin("admin.support.manage");
+    const id = uuid.parse(fd.get("id"));
+    const status = z.enum(["open", "in_progress", "resolved", "closed"]).parse(fd.get("status"));
+    const note = String(fd.get("note") ?? "").trim().slice(0, 2000);
+    const [t] = await db
+      .select({ t: s.supportTickets, userStatus: s.users.status, accountType: s.users.accountType })
+      .from(s.supportTickets)
+      .innerJoin(s.users, eq(s.users.id, s.supportTickets.openedBy))
+      .where(eq(s.supportTickets.id, id));
+    if (!t) return { error: "Talep bulunamadı." };
+    if (t.t.status === status && !note) return { error: "Yeni bir durum seçin ya da yanıt yazın." };
+    if (status === "resolved" && t.t.status !== "resolved" && note.length < 10) return { fieldErrors: { note: "Sonucu, talebi açan kişinin anlayacağı şekilde yazın (en az 10 karakter)." } };
+    await db.update(s.supportTickets).set({ status, assignedTo: viewer.id }).where(eq(s.supportTickets.id, id));
+    await audit({ actorUserId: viewer.id, action: `ticket.${status}`, entityType: "support_ticket", entityId: id, metadata: note ? { note } : {} });
+    const told = t.userStatus === "active" && (note !== "" || status in TICKET_STATUS);
+    if (told)
+      await notify(t.t.openedBy, {
+        type: "ticket",
+        title: `${t.t.subject}: ${status in TICKET_STATUS ? TICKET_STATUS[status as keyof typeof TICKET_STATUS] : "yanıtlandı"}`.slice(0, 200),
+        body: note || undefined,
+        link: t.accountType === "business" ? "/isletme/bildirimler" : "/panel/bildirimler",
+      });
+    revalidatePath("/yonetim", "layout");
+    return { ok: true, message: told ? "Kaydedildi, talebi açan kişi bilgilendirildi." : "Kaydedildi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** KVKK: hesabını kapatan kişinin verilerini kalıcı siler (geri alınamaz). */
+export async function eraseUserData(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await assertAdmin("admin.support.manage");
+    const { viewer } = await assertAdmin("admin.sensitive.view");
+    if (String(fd.get("onay") ?? "").trim().toLocaleUpperCase("tr") !== "SİL") return { fieldErrors: { onay: "Onaylamak için SİL yazın." } };
+    const r = await eraseUser(uuid.parse(fd.get("userId")), viewer.id);
+    if (!r.ok) return { error: r.error };
+    revalidatePath("/yonetim", "layout");
+    return { ok: true, message: "Kişisel veriler kalıcı olarak silindi ve kişiye bilgi verildi." };
+  } catch (e) {
+    return fail(e);
+  }
 }
 
 // ───────────── Yönetici kullanıcılar ─────────────
@@ -256,9 +328,37 @@ export async function inviteAdmin(_: ActionState, fd: FormData): Promise<ActionS
       await audit({ actorUserId: viewer.id, action: "admin.invite", entityType: "user", entityId: u.id, metadata: { role: d.role } }, tx);
     });
     const link = `${env.APP_URL}/sifre-sifirla/${token}`;
-    await sendMail({ to: d.email, subject: "DüğünOS yönetim paneli daveti", text: `DüğünOS yönetim paneline davet edildiniz. Şifrenizi belirlemek için (72 saat geçerli):\n${link}\n\nGirişten sonra iki adımlı doğrulamayı açmanız zorunludur.` });
+    const sent = await sendAdminInvite(d.email, link);
     revalidatePath("/yonetim/yetkilendirme");
+    if (!sent) return { error: "Hesap oluşturuldu ama davet e-postası gönderilemedi. Birkaç dakika sonra listeden “Daveti yeniden gönder” düğmesini kullanın.", data: { link } };
     return { ok: true, message: "Davet gönderildi.", data: { link } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const sendAdminInvite = (to: string, link: string) =>
+  sendMail({ to, subject: "DüğünOS yönetim paneli daveti", text: `DüğünOS yönetim paneline davet edildiniz. Şifrenizi belirlemek için (72 saat geçerli):\n${link}\n\nGirişten sonra iki adımlı doğrulamayı açmanız zorunludur.` }).then(
+    () => true,
+    (e) => (console.error("[mail] yönetici daveti gönderilemedi", e instanceof Error ? e.message : e), false),
+  );
+
+/** Hiç giriş yapmamış yöneticiye yeni bağlantı gönderir; önceki bağlantı geçersiz olur. */
+export async function resendAdminInvite(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const { viewer } = await assertAdmin("admin.users.manage");
+    const userId = uuid.parse(fd.get("userId"));
+    const [u] = await db.select().from(s.users).where(and(eq(s.users.id, userId), eq(s.users.accountType, "admin")));
+    if (!u || u.status !== "active") return { error: "Kullanıcı bulunamadı." };
+    if (u.lastLoginAt) return { error: "Bu yönetici zaten giriş yapmış. Şifresini unuttuysa giriş sayfasından yenileyebilir." };
+    const token = randomToken(32);
+    await db.transaction(async (tx) => {
+      await tx.delete(s.authTokens).where(and(eq(s.authTokens.userId, userId), eq(s.authTokens.purpose, "password_reset")));
+      await tx.insert(s.authTokens).values({ userId, purpose: "password_reset", tokenHash: sha256(token), expiresAt: new Date(Date.now() + 72 * 3600_000) });
+    });
+    await audit({ actorUserId: viewer.id, action: "admin.invite_resend", entityType: "user", entityId: userId });
+    if (!(await sendAdminInvite(u.email, `${env.APP_URL}/sifre-sifirla/${token}`))) return { error: "E-posta gönderilemedi. Birkaç dakika sonra yeniden deneyin." };
+    return { ok: true, message: "Davet yeniden gönderildi." };
   } catch (e) {
     return fail(e);
   }
@@ -287,7 +387,12 @@ export async function setUserSuspended(fd: FormData) {
   const userId = uuid.parse(fd.get("userId"));
   const suspend = bool(fd.get("suspend"));
   if (userId === viewer.id) throw new AuthzError("Kendi hesabınızı askıya alamazsınız.");
-  await db.update(s.users).set({ status: suspend ? "suspended" : "active" }).where(eq(s.users.id, userId));
+  const [changed] = await db
+    .update(s.users)
+    .set({ status: suspend ? "suspended" : "active" })
+    .where(and(eq(s.users.id, userId), eq(s.users.status, suspend ? "active" : "suspended")))
+    .returning({ id: s.users.id });
+  if (!changed) throw new AuthzError("Hesabın durumu bu arada değişmiş.");
   if (suspend) await db.delete(s.sessions).where(eq(s.sessions.userId, userId));
   await audit({ actorUserId: viewer.id, action: suspend ? "user.suspend" : "user.reactivate", entityType: "user", entityId: userId });
   revalidatePath("/yonetim", "layout");
