@@ -19,9 +19,21 @@ export function sessionsFromSettings(settings: Record<string, unknown> | null | 
 
 const at = (day: string, hhmm: string) => new Date(`${day}T${hhmm}:00+03:00`);
 
+/** Gece yarısını geçen etkinlik: 19:00–01:00 ertesi gün 01:00'de biter. Öğleden önce başlayan ya da 08:00'den sonraya denk gelen ters saatler yazım hatası sayılır. */
+export function endsNextDay(start: string, end: string) {
+  return end <= start && start >= "12:00" && end <= "08:00";
+}
+
+/** Etkinliğin bitiş anı (İstanbul saati). Saatler geçersizse null. */
+export function eventEnd(day: string, start: string, end: string): Date | null {
+  if (end > start) return at(day, end);
+  return endsNextDay(start, end) ? new Date(at(day, end).getTime() + 86_400_000) : null;
+}
+export const END_ERROR = "Bitiş, başlangıçtan sonra olmalı. Gece yarısını geçen etkinlikte bitiş en geç 08:00 olabilir.";
+
 /** Seansın verilen gündeki başlangıç ve bitişi (İstanbul saati). */
 export function sessionWindow(day: string, s: Session) {
-  return { from: at(day, s.start), to: at(day, s.end) };
+  return { from: at(day, s.start), to: eventEnd(day, s.start, s.end) ?? at(day, s.end) };
 }
 
 /** Bir rezervasyon o günün seansıyla çakışıyor mu? */

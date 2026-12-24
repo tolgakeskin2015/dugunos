@@ -22,6 +22,8 @@ import { convertQuoteToReservation } from "@/server/actions/program";
 import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { memberOptions } from "@/server/queries/venue";
+import { DeleteDialog, EditDialog, EditForm } from "@/components/ui/edit-dialog";
+import { deleteCustomer, updateCustomer } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Müşteri kartı" };
 const STAGES = { lead: "Aday", offer: "Teklif verildi", won: "Kazanıldı", lost: "Kaybedildi", completed: "Tamamlandı" } as const;
@@ -74,6 +76,21 @@ export default async function CustomerDetail({ params, searchParams }: { params:
               {c.eventDate && <span className="inline-flex items-center gap-1"><Icon name="CalendarHeart" className="size-3.5" />{formatDate(c.eventDate)}</span>}
             </p>
             {c.notes && <p className="mt-2 max-w-2xl text-sm">{c.notes}</p>}
+            {canQuote && (
+              <div className="mt-3 flex items-center gap-2">
+                <EditDialog title="Müşteri bilgileri">
+                  <EditForm action={updateCustomer} id={c.id}>
+                    <Field label="Ad soyad" name="fullName" className="col-span-2"><Input name="fullName" defaultValue={c.fullName} required /></Field>
+                    <Field label="Eşinin adı" name="partnerName" className="col-span-2"><Input name="partnerName" defaultValue={c.partnerName ?? ""} /></Field>
+                    <Field label="Telefon" name="phone"><Input name="phone" type="tel" defaultValue={c.phone ?? ""} /></Field>
+                    <Field label="Etkinlik tarihi" name="eventDate"><Input name="eventDate" type="date" defaultValue={eventDay} /></Field>
+                    <Field label="E-posta" name="email" className="col-span-2"><Input name="email" type="email" defaultValue={c.email ?? ""} /></Field>
+                    <Field label="Not" name="notes" className="col-span-2"><Textarea name="notes" rows={3} maxLength={2000} defaultValue={c.notes ?? ""} /></Field>
+                  </EditForm>
+                </EditDialog>
+                {canManage && <DeleteDialog iconOnly={false} action={deleteCustomer} id={c.id} title="Müşteriyi sil" text={`${c.fullName} kaydı, hazırladığınız teklifler ve ölçülerle birlikte silinir. Bu işlem geri alınamaz.`} />}
+              </div>
+            )}
           </div>
         </div>
         <div className="space-y-2 text-right">
@@ -104,7 +121,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
           <Card>
             <CardHeader title={`Teklifler (${quotes.length})`} icon="FileText" />
             {groups.length === 0 ? (
-              <EmptyState icon="FileText" title="Henüz teklif hazırlanmadı" text="Sağdaki formdan kalem kalem teklif hazırlayın. Aynı teklife farklı paketlerle alternatif ekleyebilir, müşterinin isteğine göre revize edebilirsiniz." />
+              <EmptyState icon="FileText" title="Henüz teklif hazırlanmadı" text="Teklif formundan kalem kalem teklif hazırlayın. Aynı teklife farklı paketlerle alternatif ekleyebilir, müşterinin isteğine göre revize edebilirsiniz." />
             ) : (
               <div className="space-y-4 px-5 pb-5">
                 {groups.map((g) => (

@@ -41,3 +41,6 @@ export function packageTotal(items: { amount: number | null }[]) {
   }
   return { total, hasUnpriced };
 }
+
+/** Ana hizmet dalına ek olarak seçilebilecek hizmet sayısı. */
+export const MAX_EXTRA_CATEGORIES = 6;

@@ -19,6 +19,8 @@ import { buttonClass } from "@/components/ui/button";
 import { activeStock, lostItems, openHolds } from "@/server/queries/materials";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions } from "@/server/queries/venue";
+import { EditDialog, EditForm } from "@/components/ui/edit-dialog";
+import { updateStockItem, updateSupplier } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Stok & Satın Alma" };
 
@@ -111,16 +113,34 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Kalem</th><th className="font-medium">Tür</th><th className="text-right font-medium">Mevcut</th><th className="text-right font-medium">Kritik seviye</th><th className="text-right font-medium">Birim maliyet</th><th className="font-medium">Tedarikçi</th><th /></tr></thead>
                   <tbody>
                     {items.map(({ i, supplier }) => {
-                      const isLow = i.reorderLevel > 0 && i.quantity <= i.reorderLevel;
+                      const isLow = i.isActive && i.reorderLevel > 0 && i.quantity <= i.reorderLevel;
                       return (
                         <tr key={i.id} className={cn("border-b border-line/60", isLow && "bg-red-50/40")}>
-                          <td className="py-2.5 font-medium">{i.name}</td>
+                          <td className="py-2.5 font-medium">{i.name}{!i.isActive && <span className="block text-xs font-normal text-muted">Kullanım dışı</span>}</td>
                           <td>{STOCK_KIND[i.kind as keyof typeof STOCK_KIND] ?? i.kind}</td>
                           <td className={cn("text-right font-semibold", isLow && "text-red-700")}>{i.quantity} {i.unit}{isLow && <Badge tone="danger" className="ml-1.5">Sipariş ver</Badge>}</td>
                           <td className="text-right text-muted">{i.reorderLevel || "—"}</td>
                           <td className="text-right">{formatTRY(i.unitCost)}</td>
                           <td>{supplier ?? "—"}</td>
-                          <td className="text-right">{canEdit && <Link href={`?sekme=hareketler&kalem=${i.id}#hareket`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Hareket</Link>}</td>
+                          <td className="text-right">
+                            {canEdit && (
+                              <span className="flex items-center justify-end gap-1.5">
+                                {i.isActive && <Link href={`?sekme=hareketler&kalem=${i.id}#hareket`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Hareket</Link>}
+                                <EditDialog title={i.name}>
+                                  <EditForm action={updateStockItem} id={i.id}>
+                                    <Field label="Kalem adı" name="name" className="col-span-2"><Input name="name" defaultValue={i.name} required /></Field>
+                                    <Field label="Tür" name="kind"><Select name="kind" defaultValue={i.kind}>{Object.entries(STOCK_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+                                    <Field label="Birim" name="unit"><Input name="unit" defaultValue={i.unit} required /></Field>
+                                    <Field label="Kritik seviye" name="reorderLevel"><Input name="reorderLevel" type="number" min={0} defaultValue={i.reorderLevel} /></Field>
+                                    <Field label="Birim maliyet (₺)" name="unitCost"><Input name="unitCost" inputMode="decimal" defaultValue={i.unitCost ? (i.unitCost / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false }) : ""} /></Field>
+                                    <Field label="Tedarikçi" name="supplierId"><Select name="supplierId" defaultValue={i.supplierId ?? ""}><option value="">—</option>{suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
+                                    <Field label="Durum" name="active"><Select name="active" defaultValue={i.isActive ? "1" : "0"}><option value="1">Kullanımda</option><option value="0">Kullanım dışı</option></Select></Field>
+                                    <p className="col-span-2 text-xs text-muted">Mevcut miktarı değiştirmek için Hareket düğmesinden sayım düzeltmesi girin; böylece geçmiş kaybolmaz.</p>
+                                  </EditForm>
+                                </EditDialog>
+                              </span>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -243,7 +263,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
                 <table className="w-full min-w-[640px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
-                  <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tedarikçi</th><th className="font-medium">Kategori</th><th className="font-medium">Yetkili</th><th className="font-medium">İletişim</th></tr></thead>
+                  <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tedarikçi</th><th className="font-medium">Kategori</th><th className="font-medium">Yetkili</th><th className="font-medium">İletişim</th><th /></tr></thead>
                   <tbody>
                     {suppliers.map((x) => (
                       <tr key={x.id} className="border-b border-line/60 align-top">
@@ -251,6 +271,20 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                         <td>{x.category ?? "—"}</td>
                         <td>{x.contactName ?? "—"}</td>
                         <td className="text-xs">{x.phone && <a href={`tel:${x.phone}`} className="block hover:text-brand">{x.phone}</a>}{x.email && <a href={`mailto:${x.email}`} className="block text-muted hover:text-brand">{x.email}</a>}</td>
+                        <td className="text-right">
+                          {canEdit && (
+                            <EditDialog title={x.name}>
+                              <EditForm action={updateSupplier} id={x.id}>
+                                <Field label="Firma adı" name="name" className="col-span-2"><Input name="name" defaultValue={x.name} required /></Field>
+                                <Field label="Kategori" name="category"><Input name="category" defaultValue={x.category ?? ""} /></Field>
+                                <Field label="Yetkili" name="contactName"><Input name="contactName" defaultValue={x.contactName ?? ""} /></Field>
+                                <Field label="Telefon" name="phone"><Input name="phone" type="tel" defaultValue={x.phone ?? ""} /></Field>
+                                <Field label="E-posta" name="email"><Input name="email" type="email" defaultValue={x.email ?? ""} /></Field>
+                                <Field label="Not" name="note" className="col-span-2"><Input name="note" defaultValue={x.note ?? ""} /></Field>
+                              </EditForm>
+                            </EditDialog>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

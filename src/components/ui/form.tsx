@@ -18,19 +18,26 @@ export function Label({ htmlFor, children, hint }: { htmlFor?: string; children:
 }
 
 const FormStateContext = createContext<ActionState>(undefined);
+/** Aynı sayfada aynı alan adını taşıyan birden çok form olduğunda etiketlerin doğru alana bağlanması için ön ek. */
+const FormScopeContext = createContext<string | undefined>(undefined);
+const useFieldId = (name: string | undefined) => {
+  const scope = use(FormScopeContext);
+  return scope && name ? `${scope}-${name}` : name;
+};
 
 /** htmlFor: aynı form sayfada birden çok kez varsa (satır içi düzenleme) alanın kendine özgü kimliği. */
 export function Field({ label, name, htmlFor, error, hint, children, className }: { label: string; name: string; htmlFor?: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
   const state = use(FormStateContext);
+  const fieldId = useFieldId(name);
   error = error ?? state?.fieldErrors?.[name];
   return (
     <div className={className}>
-      <Label htmlFor={htmlFor ?? name} hint={hint}>
+      <Label htmlFor={htmlFor ?? fieldId} hint={hint}>
         {label}
       </Label>
       {children}
       {error && (
-        <p id={`${name}-error`} data-form-error className="mt-1 text-[13px] text-red-700">
+        <p id={`${fieldId}-error`} data-form-error className="mt-1 text-[13px] text-red-700">
           {error}
         </p>
       )}
@@ -39,13 +46,16 @@ export function Field({ label, name, htmlFor, error, hint, children, className }
 }
 
 export function Input(props: ComponentProps<"input">) {
-  return <input {...props} id={props.id ?? props.name} className={cn(inputClass, props.className)} />;
+  const fieldId = useFieldId(props.name);
+  return <input {...props} id={props.id ?? fieldId} className={cn(inputClass, props.className)} />;
 }
 export function Textarea(props: ComponentProps<"textarea">) {
-  return <textarea rows={4} {...props} id={props.id ?? props.name} className={cn(inputClass, props.className)} />;
+  const fieldId = useFieldId(props.name);
+  return <textarea rows={4} {...props} id={props.id ?? fieldId} className={cn(inputClass, props.className)} />;
 }
 export function Select(props: ComponentProps<"select">) {
-  return <select {...props} id={props.id ?? props.name} className={cn(inputClass, "pr-8", props.className)} />;
+  const fieldId = useFieldId(props.name);
+  return <select {...props} id={props.id ?? fieldId} className={cn(inputClass, "pr-8", props.className)} />;
 }
 
 export function SubmitButton({ children, variant = "primary", size = "md", className, pendingText = "Kaydediliyor…" }: { children: ReactNode; variant?: Parameters<typeof buttonClass>[0]; size?: Parameters<typeof buttonClass>[1]; className?: string; pendingText?: string }) {
@@ -85,6 +95,7 @@ export function ActionForm({
   resetOnSuccess = false,
   keepValues = false,
   id,
+  scope,
 }: {
   action: (state: ActionState, fd: FormData) => Promise<ActionState>;
   children: ReactNode;
@@ -93,6 +104,8 @@ export function ActionForm({
   /** Başarılı kayıttan sonra da alanlar olduğu gibi kalsın. Hata durumunda yazılanlar her formda korunur. */
   keepValues?: boolean;
   id?: string;
+  /** Sayfada aynı alan adlarını kullanan başka formlar varsa benzersiz ön ek (ör. kaydın kimliği) */
+  scope?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
@@ -120,7 +133,7 @@ export function ActionForm({
   return (
     <FormStateContext value={state}>
       <form ref={ref} id={id} action={formAction} onReset={keep ? (e) => e.preventDefault() : undefined} className={className} noValidate>
-        {children}
+        <FormScopeContext value={scope}>{children}</FormScopeContext>
         {state?.fieldErrors && <p ref={orphan} role="alert" data-form-error hidden className="text-[13px] text-red-700" />}
       </form>
     </FormStateContext>

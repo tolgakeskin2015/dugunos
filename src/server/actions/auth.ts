@@ -158,8 +158,9 @@ async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState
   const { user, business } = await db.transaction(async (tx) => {
     const [u] = await tx.insert(s.users).values({ email: d.email, passwordHash, phone: d.phone, accountType: "business" }).returning();
     await tx.insert(s.userProfiles).values({ userId: u.id, firstName: d.firstName, lastName: d.lastName });
-    const taken = await tx.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(s.businesses).where(sql`${s.businesses.slug} like ${baseSlug + "%"}`);
-    const slug = taken[0].n ? `${baseSlug}-${taken[0].n + 1}` : baseSlug;
+    const taken = new Set((await tx.select({ slug: s.businesses.slug }).from(s.businesses).where(sql`${s.businesses.slug} like ${baseSlug + "%"}`)).map((x) => x.slug));
+    let slug = baseSlug;
+    for (let i = 2; taken.has(slug); i++) slug = `${baseSlug}-${i}`;
     const [b] = await tx
       .insert(s.businesses)
       .values({

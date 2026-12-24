@@ -76,13 +76,23 @@ export async function getCalendarItems(businessId: string, from: Date, to: Date)
       .where(and(eq(s.reservations.businessId, businessId), gte(s.reservations.endsAt, from), lt(s.reservations.startsAt, to)))
       .orderBy(asc(s.reservations.startsAt)),
     db
-      .select({ id: s.appointments.id, title: s.appointments.title, startsAt: s.appointments.startsAt, kind: s.appointments.kind, customerName: s.customers.fullName })
+      .select({ id: s.appointments.id, title: s.appointments.title, startsAt: s.appointments.startsAt, kind: s.appointments.kind, status: s.appointments.status, customerId: s.appointments.customerId, customerName: s.customers.fullName })
       .from(s.appointments)
       .leftJoin(s.customers, eq(s.customers.id, s.appointments.customerId))
       .where(and(eq(s.appointments.businessId, businessId), gte(s.appointments.startsAt, from), lt(s.appointments.startsAt, to), ne(s.appointments.status, "cancelled")))
       .orderBy(asc(s.appointments.startsAt)),
   ]);
   return { res, appts };
+}
+
+/** Onay ya da kapora bekleyen, tarihi geçmemiş rezervasyonlar; hangi ayda olursa olsun takvimin üstünde gösterilir. */
+export async function getWaitingReservations(businessId: string) {
+  return db
+    .select({ id: s.reservations.id, title: s.reservations.title, startsAt: s.reservations.startsAt, status: s.reservations.status })
+    .from(s.reservations)
+    .where(and(eq(s.reservations.businessId, businessId), inArray(s.reservations.status, ["pending", "awaiting_deposit"]), gte(s.reservations.startsAt, new Date())))
+    .orderBy(asc(s.reservations.startsAt))
+    .limit(20);
 }
 
 export async function getBusinessTasks(businessId: string, limit = 50) {

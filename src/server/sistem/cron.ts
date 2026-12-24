@@ -1,4 +1,5 @@
 import "server-only";
+import { runReminders } from "@/server/hatirlatma";
 import { eq, lt } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -21,6 +22,7 @@ const STEPS: Step[] = [
   { key: "muhasebe", label: "Muhasebe", run: () => runAccountingCron() },
   { key: "destek", label: "Destek hattı", run: () => supportCron() },
   { key: "ozet", label: "Sabah özeti", run: () => runDailyReport() },
+  { key: "hatirlatma", label: "Günlük hatırlatmalar", run: () => runReminders() },
   { key: "sosyal", label: "Sosyal medya paylaşımı", run: () => runSocialCron() },
   { key: "stok", label: "Paylaşım stoku uyarısı", run: () => remindSocialStock() },
   { key: "davet", label: "Firma davetleri", run: () => runAutoInvites() },

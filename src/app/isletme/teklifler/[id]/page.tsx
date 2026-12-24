@@ -39,6 +39,8 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
     title: x.title,
     body: fillTemplate(x.body, { cift: t.couple, tarih: t.r.eventDate ? formatDate(t.r.eventDate) : null, misafir: t.r.guestCount, firma: ctx.business.displayName }),
   }));
+  const [booked] = t.bid?.status === "accepted" ? await db.select({ id: s.reservations.id }).from(s.reservations).where(and(eq(s.reservations.bidId, t.bid.id), eq(s.reservations.businessId, ctx.businessId))).limit(1) : [];
+  const reservationHref = booked ? `/isletme/rezervasyonlar/${booked.id}` : "/isletme/takvim#bekleyen";
   const lines = t.items.map((i) => `${i.description} | ${toTL(i.amount)}`).join("\n");
   // Akıllı taslak: henüz teklif yoksa, işletmenin kendi hizmet fiyatlarından doldurulur (ücretsiz, kural tabanlı)
   const draft = !t.bid && open
@@ -86,7 +88,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
         <Card className="bg-green-50/50 p-5 text-sm">
           <p className="font-semibold text-success">Teklifiniz kabul edildi 🎉</p>
           <p className="mt-1">Çiftin iletişim bilgisi: <strong>{t.contact.first} {t.contact.last}</strong> · <a className="text-brand underline" href={`mailto:${t.contact.email}`}>{t.contact.email}</a></p>
-          <p className="mt-1 text-muted">Rezervasyon taslağı <Link href="/isletme/takvim" className="underline">Rezervasyon &amp; Takvim</Link> sayfanıza eklendi; tarih ve kaynağı kontrol edip onaylayın.</p>
+          <p className="mt-1 text-muted">Rezervasyon taslağı takviminize eklendi. <Link href={reservationHref} className="font-semibold text-brand underline">Rezervasyonu açıp</Link> tarihi kontrol edin ve onaylayın.</p>
         </Card>
       )}
 

@@ -266,7 +266,10 @@ export async function submitBid(_: ActionState, fd: FormData): Promise<ActionSta
     const d = parsed.data;
     const t = await ownTender(ctx.businessId, d.tenderId);
     if (!t) return { error: "Talep bulunamadı." };
+    if (ctx.business.status !== "approved") return { error: "Firmanız şu anda yayında değil, bu yüzden teklif gönderilemez." };
     if (t.req.status !== "open") return { error: "Bu talep artık teklife açık değil." };
+    // Süre dolduktan sonra yeni teklif alınmaz; önceden verilmiş teklif güncellenebilir
+    if (t.req.closesAt && t.req.closesAt < new Date() && t.t.status !== "bid") return { error: "Bu talebin son teklif günü geçti." };
     const { items, error } = parseBidLines(d.lines);
     if (error) return { error };
     const sum = items.reduce((a, i) => a + i.amount, 0);
@@ -348,6 +351,7 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
     } else if (viewer.accountType === "business") {
       const ctx = await assertBusiness(["owner", "manager", "staff"]);
       if (ctx.businessId !== d.businessId) return { error: "Yazışma bulunamadı." };
+      if (ctx.business.status === "suspended") return { error: "Hesabınız askıda olduğu için mesaj gönderilemez." };
       side = "business";
     } else return { error: "Yazışma bulunamadı." };
 

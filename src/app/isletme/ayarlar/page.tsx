@@ -16,10 +16,12 @@ import { GELINLIK_ATTRIBUTES, STYLE_TAGS } from "@/lib/styles";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { getCities } from "@/server/queries/public";
+import { getCategoryTree, getCities } from "@/server/queries/public";
 import { addGalleryPhotos, removeGalleryPhoto, saveBusinessVideos, saveServiceAreas, setCoverPhoto } from "@/server/actions/business-gallery";
 import { MAX_VIDEOS, readVideos, videoWatchUrl } from "@/lib/video";
 import { Icon } from "@/components/ui/icon";
+import { MAX_EXTRA_CATEGORIES } from "@/lib/catalog";
+import { saveBusinessCategories } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Firma Ayarları" };
 const STATUS = { pending: ["İnceleniyor", "warning"], approved: ["Onaylı", "success"], rejected: ["Reddedildi", "neutral"], suspended: ["Askıda", "neutral"] } as const;
@@ -28,12 +30,15 @@ export default async function SettingsPage() {
   const ctx = await requireBusiness();
   const b = ctx.business;
   const canEdit = ctx.role === "owner" || ctx.role === "manager";
-  const [bridal, gallery, areas, cities] = await Promise.all([
+  const [bridal, gallery, areas, cities, categoryTree, extraCategories] = await Promise.all([
     isBridalBusiness(b.id),
     db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, b.id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).orderBy(asc(s.mediaAssets.createdAt)),
     db.select({ cityId: s.serviceAreas.cityId }).from(s.serviceAreas).where(and(eq(s.serviceAreas.businessId, b.id), isNull(s.serviceAreas.districtId))),
     getCities(),
+    getCategoryTree(),
+    db.select({ id: s.businessCategories.categoryId }).from(s.businessCategories).where(eq(s.businessCategories.businessId, b.id)),
   ]);
+  const extraIds = new Set(extraCategories.map((c) => c.id));
   const prof = await professionOf(b);
   const secondary = secondaryModules(b.settings, prof);
   const areaIds = new Set(areas.map((a) => a.cityId));
@@ -47,7 +52,7 @@ export default async function SettingsPage() {
         <CardHeader title="Firma bilgileri" icon="Building2" />
         <div className="flex flex-wrap gap-4 px-5 pb-2 text-sm text-muted">
           <span>Durum: <Badge tone={tone}>{label}</Badge></span>
-          <span>Profil adresi: <a className="text-brand hover:underline" href={`/firma/${b.slug}`}>/firma/{b.slug}</a></span>
+          <span>Profil adresi: <a className="text-brand hover:underline" href={`/firma/${b.slug}`}>/firma/{b.slug}</a>{b.status !== "approved" && " (şimdilik yalnızca ekibiniz görür)"}</span>
         </div>
         <ActionForm action={updateBusinessProfile} className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
           <div className="sm:col-span-2"><FormAlert /></div>
@@ -134,6 +139,32 @@ export default async function SettingsPage() {
             <Textarea name="videos" rows={4} disabled={!canEdit} placeholder={"https://www.youtube.com/watch?v=… | Salon turu\nhttps://vimeo.com/…"} defaultValue={videos.map((v) => `${videoWatchUrl(v)}${v.title ? ` | ${v.title}` : ""}`).join("\n")} />
           </Field>
           {canEdit && <div className="flex items-center gap-3"><SubmitButton variant="soft" size="sm">Kaydet</SubmitButton><FormAlert /></div>}
+        </ActionForm>
+      </Card>
+      <Card id="hizmetler">
+        <CardHeader title="Hizmet dalları" icon="Tags" />
+        <ActionForm action={saveBusinessCategories} keepValues className="space-y-3 px-5 pb-5">
+          <p className="text-sm text-muted">
+            Ana hizmetiniz: <strong className="text-ink">{categoryTree.flatMap((g) => g.children).find((c) => c.id === b.primaryCategoryId)?.name ?? "—"}</strong>. Başka hizmetler de veriyorsanız işaretleyin (en fazla {MAX_EXTRA_CATEGORIES}). O kategorilerin arama ve il sayfalarında da listelenir, onlara özel paket ve model ekleyebilirsiniz. Ana hizmeti değiştirmek için destek hattına yazın.
+          </p>
+          <fieldset disabled={!canEdit} className="max-h-80 space-y-3 overflow-y-auto rounded-xl p-3 ring-1 ring-line">
+            <legend className="sr-only">Hizmet dalları</legend>
+            {categoryTree.filter((g) => g.children.length > 0).map((g) => (
+              <div key={g.id}>
+                <p className="mb-1 text-xs font-semibold text-muted">{g.name}</p>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {g.children.map((c) => (
+                    <label key={c.id} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-powder-50">
+                      <input type="checkbox" name="categoryIds" value={c.id} defaultChecked={extraIds.has(c.id) || c.id === b.primaryCategoryId} disabled={c.id === b.primaryCategoryId} className="accent-brand" />
+                      {c.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+          <FormAlert />
+          {canEdit && <SubmitButton variant="soft" size="sm">Kaydet</SubmitButton>}
         </ActionForm>
       </Card>
       <Card id="bolgeler">

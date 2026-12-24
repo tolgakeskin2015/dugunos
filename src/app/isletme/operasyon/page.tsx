@@ -15,6 +15,8 @@ import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessTasks } from "@/server/queries/business";
 import { listBusinessDayTasks } from "@/server/queries/day-plan";
+import { DeleteDialog } from "@/components/ui/edit-dialog";
+import { deleteBusinessTask } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Operasyon & Görevler" };
 
@@ -99,6 +101,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
                       </span>
                     </span>
                     {t.dueAt && <span className={`text-xs ${t.dueAt < new Date() ? "font-semibold text-red-700" : "text-muted"}`}>{formatDate(t.dueAt, { day: "numeric", month: "short" })} {formatTime(t.dueAt)}</span>}
+                    {ctx.role !== "accountant" && <DeleteDialog action={deleteBusinessTask} id={t.id} title="Görevi sil" text={`“${t.title}” görevi listeden kaldırılır.`} />}
                   </li>
                 ))}
               </ul>
@@ -111,7 +114,8 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
                 {done.slice(0, 30).map((t) => (
                   <li key={t.id} className="flex items-center gap-3 py-2 text-sm text-muted">
                     <form action={toggleBusinessTask}><input type="hidden" name="id" value={t.id} /><button aria-label="Yeniden aç" className="grid size-5 place-items-center rounded-full bg-success text-white"><Icon name="Check" className="size-3" /></button></form>
-                    <span className="line-through">{t.title}</span>
+                    <span className="min-w-0 flex-1 line-through">{t.title}</span>
+                    {ctx.role !== "accountant" && <DeleteDialog action={deleteBusinessTask} id={t.id} title="Görevi sil" text={`“${t.title}” görevi listeden kaldırılır.`} />}
                   </li>
                 ))}
               </ul>

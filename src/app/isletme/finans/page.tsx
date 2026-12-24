@@ -12,6 +12,8 @@ import { formatTRY } from "@/lib/money";
 import { recordBusinessPayment } from "@/server/actions/business";
 import { requireBusiness } from "@/server/authz";
 import { monthStart } from "@/server/queries/business";
+import { DeleteDialog } from "@/components/ui/edit-dialog";
+import { deleteBusinessPayment } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Ödeme & Finans" };
 const KIND = { deposit: "Kapora", installment: "Taksit", full: "Tam ödeme", refund: "İade" } as const;
@@ -74,7 +76,7 @@ export default async function FinancePage() {
                       <td>{p.payerLabel ?? "—"}</td>
                       <td>{p.method ? METHOD[p.method as keyof typeof METHOD] : "—"}</td>
                       <td className={`text-right font-semibold ${p.kind === "refund" ? "text-red-700" : "text-ink"}`}>{p.kind === "refund" ? "−" : ""}{formatTRY(p.amount)}</td>
-                      <td className="pl-3 text-right"><Link href={`/isletme/finans/makbuz/${p.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Makbuz</Link></td>
+                      <td className="pl-3"><span className="flex items-center justify-end gap-1"><Link href={`/isletme/finans/makbuz/${p.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Makbuz</Link><DeleteDialog action={deleteBusinessPayment} id={p.id} title="Tahsilat kaydını sil" text={`${formatDate(p.paidAt)} tarihli ${formatTRY(p.amount)} tutarındaki kayıt silinir. Ödeme planındaysa taksit yeniden bekliyor durumuna döner. Doğrusunu yeniden kaydedebilirsiniz.`} /></span></td>
                     </tr>
                   ))}
                 </tbody>

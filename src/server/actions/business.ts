@@ -12,6 +12,7 @@ import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
 import { parseTRYToKurus } from "@/lib/money";
 import { audit } from "@/lib/audit";
+import { END_ERROR, eventEnd } from "@/lib/venue";
 import { notifyAdminsLater } from "@/server/admins";
 import { ACTIVE_BUSINESS_COOKIE, AuthzError, assertBusiness, getViewer } from "@/server/authz";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
@@ -132,8 +133,9 @@ export async function createReservation(_: ActionState, fd: FormData): Promise<A
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const d = parsed.data;
     const startsAt = at(d.date, d.start);
-    const endsAt = at(d.endDate || d.date, d.end);
-    if (endsAt <= startsAt) return { fieldErrors: { end: "Bitiş, başlangıçtan sonra olmalı." } };
+    // Bitiş tarihi boşsa 19:00–01:00 gibi saatler ertesi güne taşar
+    const endsAt = d.endDate && d.endDate !== d.date ? at(d.endDate, d.end) : eventEnd(d.date, d.start, d.end);
+    if (!endsAt || endsAt <= startsAt) return { fieldErrors: { end: END_ERROR } };
     // Kaynak ve müşteri bu işletmeye ait olmalı (URL/parametre ile başka işletmenin kaydına erişim engellenir)
     let buffer = 0;
     if (d.resourceId) {
@@ -199,18 +201,20 @@ export async function changeReservationStatus(_: ActionState, fd: FormData): Pro
 export async function changeReservationDate(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await assertBusiness(["owner", "manager"]);
-    const parsed = z.object({ id: z.string().uuid(), date: isoDate, start: hhmm, note: z.string().trim().max(1000).optional() }).safeParse(Object.fromEntries(fd));
+    const parsed = z.object({ id: z.string().uuid(), date: isoDate, start: hhmm, end: hhmm.optional(), note: z.string().trim().max(1000).optional() }).safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const d = parsed.data;
     const [cur] = await db.select({ startsAt: s.reservations.startsAt, endsAt: s.reservations.endsAt }).from(s.reservations).where(and(eq(s.reservations.id, d.id), eq(s.reservations.businessId, ctx.businessId)));
     if (!cur) return { error: "Rezervasyon bulunamadı." };
     const startsAt = at(d.date, d.start);
-    const endsAt = new Date(startsAt.getTime() + (cur.endsAt.getTime() - cur.startsAt.getTime()));
+    // Birden çok gün süren kayıtlarda form bitiş saatini göstermez; süre korunur
+    const endsAt = d.end ? eventEnd(d.date, d.start, d.end) : new Date(startsAt.getTime() + (cur.endsAt.getTime() - cur.startsAt.getTime()));
+    if (!endsAt) return { fieldErrors: { end: END_ERROR } };
     const r = await rescheduleReservation({ reservationId: d.id, businessId: ctx.businessId, actorUserId: ctx.viewer.id, startsAt, endsAt, note: d.note });
     if (!r.ok) return { error: r.error };
     revalidatePath("/isletme", "layout");
     revalidatePath("/panel", "layout");
-    return { ok: true, message: "Tarih güncellendi; çift bilgilendirildi." };
+    return { ok: true, message: "Tarih ve saat güncellendi; bağlı çift hesabı varsa bilgilendirildi." };
   } catch (e) {
     return fail(e);
   }

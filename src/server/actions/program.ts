@@ -10,6 +10,7 @@ import { audit } from "@/lib/audit";
 import { cleanImportRow, importKey, type ImportKind, type ImportRow, type ImportRowResult } from "@/lib/import-sheet";
 import { parseTRYToKurus } from "@/lib/money";
 import { OPTIONAL_MODULES, PROFESSIONS, chosenProfession, secondaryModules } from "@/lib/profession";
+import { END_ERROR, eventEnd } from "@/lib/venue";
 import { AuthzError, assertBusiness } from "@/server/authz";
 import { professionOf } from "@/server/queries/profession";
 import { insertBusinessReservation } from "@/server/reservations";
@@ -129,7 +130,8 @@ export async function convertQuoteToReservation(_: ActionState, fd: FormData): P
       .where(and(eq(s.customerQuotes.id, d.id), eq(s.customerQuotes.businessId, ctx.businessId)));
     if (!q) return { error: "Teklif bulunamadı." };
     if (q.q.status === "revised" || q.q.status === "rejected") return { error: "Kapanmış teklif rezervasyona çevrilemez." };
-    if (d.end <= d.start) return { fieldErrors: { end: "Bitiş, başlangıçtan sonra olmalı." } };
+    const endsAt = eventEnd(d.date, d.start, d.end);
+    if (!endsAt) return { fieldErrors: { end: END_ERROR } };
     let buffer = 0;
     if (d.resourceId) {
       const [r] = await db.select({ b: s.bookableResources.bufferHours }).from(s.bookableResources).where(and(eq(s.bookableResources.id, d.resourceId), eq(s.bookableResources.businessId, ctx.businessId)));
@@ -138,7 +140,7 @@ export async function convertQuoteToReservation(_: ActionState, fd: FormData): P
     }
     const who = q.partner ? `${q.name} & ${q.partner}` : q.name;
     const res = await insertBusinessReservation(
-      { businessId: ctx.businessId, customerId: q.q.customerId, resourceId: d.resourceId || null, title: `${who} · ${q.q.title}`.slice(0, 200), startsAt: at(d.date, d.start), endsAt: new Date(at(d.date, d.end).getTime() + buffer * 3600_000), guestCount: q.q.guestCount, totalAmount: q.q.total, status: d.status },
+      { businessId: ctx.businessId, customerId: q.q.customerId, resourceId: d.resourceId || null, title: `${who} · ${q.q.title}`.slice(0, 200), startsAt: at(d.date, d.start), endsAt: new Date(endsAt.getTime() + buffer * 3600_000), guestCount: q.q.guestCount, totalAmount: q.q.total, status: d.status },
       ctx.viewer.id,
       {
         metadata: { quoteId: q.q.id },
@@ -227,7 +229,7 @@ export async function importRows(input: { kind: ImportKind; offset: number; rows
       const madeNew = !customerId;
       const cid = await newCustomer();
       const r = await insertBusinessReservation(
-        { businessId: bid, customerId: cid, resourceId: resource?.id ?? null, title: (c.title ?? (c.partner ? `${c.name} & ${c.partner}` : c.name)).slice(0, 200), startsAt, endsAt: at(c.date!, c.end!), guestCount: c.guests, totalAmount: c.total, status: c.past ? "completed" : "confirmed" },
+        { businessId: bid, customerId: cid, resourceId: resource?.id ?? null, title: (c.title ?? (c.partner ? `${c.name} & ${c.partner}` : c.name)).slice(0, 200), startsAt, endsAt: eventEnd(c.date!, c.start!, c.end!) ?? at(c.date!, c.end!), guestCount: c.guests, totalAmount: c.total, status: c.past ? "completed" : "confirmed" },
         ctx.viewer.id,
         {
           metadata: { import: true },

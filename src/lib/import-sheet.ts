@@ -1,4 +1,5 @@
 import { parseTRYToKurus } from "@/lib/money";
+import { endsNextDay } from "@/lib/venue";
 
 /**
  * Excel / CSV aktarımı. Dosya firmanın tarayıcısında okunur (ek kütüphane yok): .xlsx bir zip içindeki XML'dir.
@@ -134,7 +135,7 @@ export function cleanImportRow(kind: ImportKind, raw: ImportRow, today = new Int
   if (row.end === "00:00") row.end = "23:59";
   // Bitiş yazılmamışsa 3 saat varsayılır, gün sonunu geçmez
   row.end ??= Number(row.start.slice(0, 2)) >= 21 ? "23:59" : `${pad(Number(row.start.slice(0, 2)) + 3)}:${row.start.slice(3)}`;
-  if (row.end <= row.start) return { error: `Bitiş saati (${row.end}) başlangıçtan (${row.start}) önce` };
+  if (row.end <= row.start && !endsNextDay(row.start, row.end)) return { error: `Bitiş saati (${row.end}) başlangıçtan (${row.start}) önce` };
   for (const [k, label] of [["total", "Tutar"], ["paid", "Alınan ödeme"]] as const) {
     const v = g(k, 40);
     if (!v) continue;
