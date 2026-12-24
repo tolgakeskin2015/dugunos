@@ -2,11 +2,11 @@
 import {
   ActionForm,
   Field,
+  FieldError,
   FormAlert,
   Input,
   SubmitButton,
   Textarea,
-  useFormResult,
 } from "@/components/ui/form";
 import { submitRsvp } from "@/server/actions/wedding-site";
 
@@ -22,11 +22,6 @@ export type RsvpEvent = {
   when: string | null;
   status: string | null;
 };
-
-function EventError({ name }: { name: string }) {
-  const err = useFormResult()?.fieldErrors?.[name];
-  return err ? <p className="mt-1 text-xs text-red-700">{err}</p> : null;
-}
 
 export function RsvpForm({
   slug,
@@ -97,7 +92,7 @@ export function RsvpForm({
                   </label>
                 ))}
               </div>
-              <EventError name={`ev_${ev.id}`} />
+              <FieldError name={`ev_${ev.id}`} />
             </div>
           ))}
         </fieldset>
@@ -124,6 +119,7 @@ export function RsvpForm({
               </label>
             ))}
           </div>
+          <FieldError name="status" />
         </fieldset>
       )}
       <div className="grid gap-4 sm:grid-cols-2">

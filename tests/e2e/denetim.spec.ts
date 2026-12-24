@@ -212,7 +212,9 @@ test("teklif → işletme yanıtı → kabul → rezervasyon her iki panelde, me
   await c.locator('a[href^="/panel/teklifler/"]').first().click();
   await c.waitForURL(/\/panel\/teklifler\/.+/);
   await expect(c.getByText("Demo Kristal Davet Salonu").first()).toBeVisible();
-  await c.getByRole("button", { name: "Teklifi kabul et" }).first().click();
+  await c.getByText("Teklifi kabul et", { exact: true }).first().click();
+  await c.getByRole("button", { name: "Evet, kabul ediyorum" }).first().click();
+  await expect(c.getByText("Teklifi kabul ettiniz.").first()).toBeVisible();
   await c.waitForLoadState("networkidle");
   await c.goto("/panel/rezervasyonlar");
   await expect(c.getByText("Demo Kristal Davet Salonu").first()).toBeVisible();

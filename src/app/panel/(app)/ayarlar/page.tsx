@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, CopyableResult, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
+import { ProfileCard } from "@/components/account/profile-card";
 import { AccountSections } from "@/components/account/account-sections";
 import { formatDate } from "@/lib/dates";
 import { COUPLE_SCOPES } from "@/lib/permissions";
@@ -132,6 +133,7 @@ export default async function CoupleSettings() {
         </div>
       </Card>
 
+      <ProfileCard viewer={ctx.viewer} />
       <AccountSections viewer={ctx.viewer} />
     </div>
   );

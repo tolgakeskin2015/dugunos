@@ -25,13 +25,14 @@ const useFieldId = (name: string | undefined) => {
   return scope && name ? `${scope}-${name}` : name;
 };
 
-export function Field({ label, name, error, hint, children, className }: { label: string; name: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
+/** htmlFor: aynı form sayfada birden çok kez varsa (satır içi düzenleme) alanın kendine özgü kimliği. */
+export function Field({ label, name, htmlFor, error, hint, children, className }: { label: string; name: string; htmlFor?: string; error?: string; hint?: string; children: ReactNode; className?: string }) {
   const state = use(FormStateContext);
   const fieldId = useFieldId(name);
   error = error ?? state?.fieldErrors?.[name];
   return (
     <div className={className}>
-      <Label htmlFor={fieldId} hint={hint}>
+      <Label htmlFor={htmlFor ?? fieldId} hint={hint}>
         {label}
       </Label>
       {children}
@@ -108,6 +109,7 @@ export function ActionForm({
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
+  const orphan = useRef<HTMLParagraphElement>(null);
   // React, eylem bitince formu kendiliğinden sıfırlar; hatada kullanıcının yazdıkları silinmesin
   const keep = keepValues || Boolean(state?.error || state?.fieldErrors);
   useEffect(() => {
@@ -115,8 +117,15 @@ export function ActionForm({
   }, [state, resetOnSuccess]);
   useEffect(() => {
     if (!state?.error && !state?.fieldErrors) return;
+    // Formda yeri olmayan alan hatası (seçenek düğmeleri, gizli alanlar) sessiz kalmasın: formun sonunda gösterilir
+    if (orphan.current && ref.current) {
+      const shown = [...ref.current.querySelectorAll('[role="alert"], [data-form-error]')].filter((el) => el !== orphan.current).map((el) => el.textContent?.trim());
+      const missing = [...new Set(Object.values(state.fieldErrors ?? {}))].filter((m) => m && !shown.includes(m.trim()));
+      orphan.current.textContent = missing.join(" ");
+      orphan.current.hidden = missing.length === 0;
+    }
     // Uzun formda hata ekranın dışında kalırsa kişi gönderildiğini sanıyor: ilk hataya götür
-    const first = ref.current?.querySelector<HTMLElement>("[data-form-error]");
+    const first = ref.current?.querySelector<HTMLElement>("[data-form-error]:not([hidden])");
     if (!first) return;
     const { top, bottom } = first.getBoundingClientRect();
     if (top < 0 || bottom > window.innerHeight) first.scrollIntoView({ block: "center" });
@@ -125,6 +134,7 @@ export function ActionForm({
     <FormStateContext value={state}>
       <form ref={ref} id={id} action={formAction} onReset={keep ? (e) => e.preventDefault() : undefined} className={className} noValidate>
         <FormScopeContext value={scope}>{children}</FormScopeContext>
+        {state?.fieldErrors && <p ref={orphan} role="alert" data-form-error hidden className="text-[13px] text-red-700" />}
       </form>
     </FormStateContext>
   );

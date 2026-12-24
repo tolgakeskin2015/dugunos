@@ -5,14 +5,14 @@ import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import type { ActionState } from "@/lib/action";
+import { zodFieldErrors, type ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { isDemoEnv } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { MAX_BUSINESSES_PER_REQUEST, MAX_REQUESTS_PER_DAY, MAX_SERVICES_PER_REQUEST, REQUEST_OPEN_DAYS, maskContactInfo, parseBidLines } from "@/lib/quotes";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayISO } from "@/lib/dates";
 import { syncCrm } from "@/server/crm-sync";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
@@ -49,8 +49,8 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     const ctx = await assertCouple("offers", { edit: true });
     const parsed = z
       .object({
-        categoryId: uuid,
-        cityId: z.coerce.number().int().min(1).max(81),
+        categoryId: z.string({ message: "Hizmet seçin." }).uuid("Hizmet seçin."),
+        cityId: z.coerce.number({ message: "İl seçin." }).int().min(1, "İl seçin.").max(81),
         districtId: z.coerce.number().int().positive().optional().or(z.literal("").transform(() => undefined)),
         eventDate: isoDate.optional().or(z.literal("").transform(() => undefined)),
         dateFlex: z.enum(["exact", "flexible", "undecided"]).default("exact"),
@@ -59,11 +59,13 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
         notes: z.string().trim().min(10, "İhtiyacınızı kısaca anlatın (en az 10 karakter).").max(3000),
       })
       .safeParse(Object.fromEntries(fd));
-    if (!parsed.success) return { error: parsed.error.issues[0].message };
+    if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
     const d = parsed.data;
-    if (d.eventDate && d.eventDate < new Date().toISOString().slice(0, 10)) return { error: "Etkinlik tarihi geçmişte olamaz." };
+    if (d.eventDate && d.eventDate < todayISO()) return { fieldErrors: { eventDate: "Etkinlik tarihi geçmişte olamaz." } };
     const budget = d.budget ? parseTRYToKurus(d.budget) : null;
-    if (d.budget && budget === null) return { error: "Bütçeyi rakamla yazın (ör. 150.000)." };
+    if (d.budget && budget === null) return { fieldErrors: { budget: "Bütçeyi rakamla yazın (ör. 150.000)." } };
+    // Telefon, e-posta ve bağlantılar mesajlardaki gibi teklif kabulüne kadar gizlenir
+    const notes = maskContactInfo(d.notes).text;
 
     // Hedef işletmeler: formdan seçilenler (profilden tek firma) ya da bölge+kategori eşleşmesi
     const chosen = fd.getAll("businessIds").map(String).filter((x) => uuid.safeParse(x).success);
@@ -118,7 +120,7 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
             dateFlex: d.eventDate ? d.dateFlex : "undecided",
             guestCount: d.guestCount ?? null,
             totalBudget: itemBudget,
-            notes: d.notes,
+            notes,
             status: "open",
             publishedAt: new Date(),
             closesAt: new Date(Date.now() + REQUEST_OPEN_DAYS * 86400_000),
@@ -146,15 +148,27 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
 export async function cancelQuoteRequest(fd: FormData) {
   const ctx = await assertCouple("offers", { edit: true });
   const id = uuid.parse(fd.get("id"));
-  await db.update(s.requests).set({ status: "cancelled" }).where(and(eq(s.requests.id, id), eq(s.requests.coupleId, ctx.coupleId), eq(s.requests.status, "open")));
+  const [cancelled] = await db.update(s.requests).set({ status: "cancelled" }).where(and(eq(s.requests.id, id), eq(s.requests.coupleId, ctx.coupleId), eq(s.requests.status, "open"))).returning({ id: s.requests.id });
+  if (!cancelled) return revalidatePath("/panel", "layout");
+  // Teklif veren firmalar boşuna beklemesin
+  const bidders = await db.select({ businessId: s.bids.businessId, tenderId: s.tenders.id }).from(s.bids).innerJoin(s.tenders, and(eq(s.tenders.requestId, s.bids.requestId), eq(s.tenders.businessId, s.bids.businessId))).where(and(eq(s.bids.requestId, id), eq(s.bids.status, "submitted")));
   await db.update(s.bids).set({ status: "expired" }).where(and(eq(s.bids.requestId, id), eq(s.bids.status, "submitted")));
+  for (const b of bidders) await notifyBusiness(b.businessId, { type: "new_bid", title: "Çift teklif talebini iptal etti", link: `/isletme/teklifler/${b.tenderId}` });
   await audit({ actorUserId: ctx.viewer.id, action: "request.cancel", entityType: "request", entityId: id });
   revalidatePath("/panel", "layout");
   revalidatePath("/isletme", "layout");
 }
 
 /** Teklifi kabul et: diğer teklifler reddedilir, talep kapanır, çift onaylı bir rezervasyon taslağı oluşur. */
-export async function respondToBid(fd: FormData) {
+export async function respondToBid(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    return await decideBid(fd);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+async function decideBid(fd: FormData): Promise<ActionState> {
   const ctx = await assertCouple("offers", { edit: true });
   if (ctx.role !== "partner") throw new AuthzError("Teklifi yalnızca çiftin kendisi kabul edebilir.");
   const id = uuid.parse(fd.get("id"));
@@ -179,8 +193,9 @@ export async function respondToBid(fd: FormData) {
     });
     await audit({ actorUserId: ctx.viewer.id, action: "bid.reject", entityType: "bid", entityId: id });
     revalidatePath("/panel", "layout");
-    return;
+    return { ok: true, message: "Teklif reddedildi; işletmeye bildirildi." };
   }
+  if (row.req.status !== "open") throw new AuthzError("Bu talep kapanmış. Sayfayı yenileyip tekrar deneyin.");
   const [project] = ctx.projectId ? await db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId)) : [];
   const day = row.req.eventDate ?? project?.weddingDate ?? null;
   const startsAt = day ? new Date(`${day}T18:00:00+03:00`) : new Date(Date.now() + 30 * 86400_000);
@@ -189,10 +204,12 @@ export async function respondToBid(fd: FormData) {
   const reqItems = await db.select({ categoryId: s.requestItems.categoryId }).from(s.requestItems).where(eq(s.requestItems.requestId, row.req.id));
   const [bizCat] = await db.select({ id: s.businesses.primaryCategoryId }).from(s.businesses).where(eq(s.businesses.id, row.bid.businessId));
   const reqItem = reqItems.find((i) => i.categoryId === bizCat?.id) ?? reqItems[0] ?? (bizCat?.id ? { categoryId: bizCat.id } : undefined);
-  const others = await db.transaction(async (tx) => {
-    await tx.update(s.bids).set({ status: "accepted" }).where(eq(s.bids.id, id));
+  const { others, reservationId } = await db.transaction(async (tx) => {
+    // Çift dokunuşta ya da iki eş aynı anda kabul ettiğinde yalnızca ilki geçerli olur; tek rezervasyon açılır
+    const [closed] = await tx.update(s.requests).set({ status: "closed" }).where(and(eq(s.requests.id, row.req.id), eq(s.requests.status, "open"))).returning({ id: s.requests.id });
+    const [won] = closed ? await tx.update(s.bids).set({ status: "accepted" }).where(and(eq(s.bids.id, id), eq(s.bids.status, "submitted"))).returning({ id: s.bids.id }) : [];
+    if (!won) throw new AuthzError("Bu talep için az önce karar verildi. Sayfayı yenileyin.");
     const rest = await tx.update(s.bids).set({ status: "rejected" }).where(and(eq(s.bids.requestId, row.req.id), ne(s.bids.id, id), eq(s.bids.status, "submitted"))).returning({ businessId: s.bids.businessId });
-    await tx.update(s.requests).set({ status: "closed" }).where(eq(s.requests.id, row.req.id));
     const [created] = await tx.insert(s.reservations).values({
       businessId: row.bid.businessId,
       coupleId: ctx.coupleId,
@@ -211,13 +228,14 @@ export async function respondToBid(fd: FormData) {
     await addReservationExpense(tx, { reservationId: created.id, projectId: ctx.projectId ?? null, businessId: row.bid.businessId, categoryId: reqItem?.categoryId ?? null, amount: row.bid.totalAmount, ownerUserId: ctx.viewer.id, dueDate: day });
     await syncCrm(tx, { businessIds: [row.bid.businessId], coupleId: ctx.coupleId, stage: "won", eventDate: day });
     await syncCrm(tx, { businessIds: rest.map((r) => r.businessId), coupleId: ctx.coupleId, stage: "lost" });
-    return rest;
+    return { others: rest, reservationId: created.id };
   });
-  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu onaylayın veya kapora isteyin.", link: "/isletme/takvim" });
+  await notifyBusiness(row.bid.businessId, { type: "reservation_confirmed", title: "Teklifiniz kabul edildi! Rezervasyonu onaylayın veya kapora isteyin.", link: `/isletme/rezervasyonlar/${reservationId}` });
   for (const o of others) await notifyBusiness(o.businessId, { type: "new_bid", title: "Çift başka bir teklifi tercih etti", link: "/isletme/teklifler" });
   await audit({ actorUserId: ctx.viewer.id, action: "bid.accept", entityType: "bid", entityId: id, metadata: { requestId: row.req.id } });
   revalidatePath("/panel", "layout");
   revalidatePath("/isletme", "layout");
+  return { ok: true, message: "Teklifi kabul ettiniz. İşletme rezervasyonu onaylayınca bildirim alacaksınız." };
 }
 
 // ───────────── İşletme: teklif verme ─────────────
