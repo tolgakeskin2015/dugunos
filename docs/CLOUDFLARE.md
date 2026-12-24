@@ -5,6 +5,8 @@ DüğünOS canlıda Cloudflare Workers (Workers Paid, aylık 5$) üzerinde, [Ope
 ## Neden bu ayarlar
 - **Şifre özeti scrypt (node:crypto):** Argon2 kütüphanesi yerel (native) modül olduğu için Workers'ta çalışmaz. Yeni özet biçimi `scrypt$14$8$5$<tuz>$<özet>`.
 - **Veritabanı istemcisi istek başına:** Workers'ta bir isteğin açtığı bağlantı başka istekte kullanılamaz. `src/db/index.ts` Workers'ta her istek için ayrı istemci açar; `HYPERDRIVE` bağlaması varsa onu kullanır.
+- **Worker veritabanının yanında çalışır:** `wrangler.jsonc` → `placement.region` (Frankfurt). Yanıttaki `cf-placement` başlığı (ör. `remote-FRA`) nerede çalıştığını gösterir. Statik dosyalar ziyaretçiye en yakın merkezden gelir. Bu yüzden Hyperdrive şart değildir.
+- **Hazır tutulan sayfalar:** beş dakikalık zamanlanmış görev `cloudflare/edge-cache.ts` → `WARM_PATHS` listesindeki sayfaları açar; önbellek ve Worker uyanık kalır.
 - **E-posta HTTP ile:** `RESEND_API_KEY` tanımlıysa e-postalar Resend API'siyle gider (SMTP gerekmez).
 - **Derleme gizli değişken istemez:** `next build` sırasında `src/lib/env.ts` yer tutucu değerler kullanır ve canlı ortam denetimlerini atlar. Denetimler çalışma anında uygulanır.
 - **Görseller:** `images.unoptimized` (görseller zaten WebP).

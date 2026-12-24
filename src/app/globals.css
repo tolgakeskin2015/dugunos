@@ -162,6 +162,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .nav-progress-bar { animation: none; width: 100%; opacity: 0.7; }
 }
+/* Kurumsal yükleniyor işareti: amblem durur, halka döner. "Hareketi azalt" açıkken de yavaşça döner; duran halka takılmış gibi görünür. */
+@keyframes brand-ring { to { transform: rotate(360deg); } }
+.brand-ring { animation: brand-ring 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-ring { animation: brand-ring 3s linear infinite !important; }
+}
+.nav-loader { visibility: hidden; opacity: 0; }
+.nav-loader-on { visibility: visible; opacity: 1; transition: opacity 0.15s ease-out 0.15s; }
 
 /* Tablolarda hücreler birbirine yapışmasın (yardımcı sınıflar bunu ezebilir) */
 @layer base {

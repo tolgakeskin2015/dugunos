@@ -38,6 +38,10 @@ const BYPASS_PREFIXES = [
   "/_next/",
 ];
 
+/** Yasaklı yolların altında olsa da herkese aynı görünen formlar. Adreste kişiye özel bilgi (davet kodu gibi) varsa saklanmaz. */
+const SHARED_FORMS = new Set(["/giris", "/kayit", "/kayit/cift", "/kayit/isletme", "/sifremi-unuttum"]);
+const isSharedForm = (url: URL) => SHARED_FORMS.has(url.pathname) && [...url.searchParams.keys()].every((k) => k === "_rsc" || TRACKING_PARAM.test(k));
+
 /** Bu çerezlerden biri varsa sayfa kişiye özeldir (dos_cookie_pref yalnızca çerez tercihidir, sayfayı değiştirmez). */
 const PRIVATE_COOKIE = /(?:^|;\s*)(dos_session|dos_biz|dos_dv_[^=]*)=/;
 
@@ -48,7 +52,7 @@ export function isCacheable(req: Request): boolean {
   if (req.method !== "GET") return false;
   const url = new URL(req.url);
   const path = url.pathname;
-  if (BYPASS_PREFIXES.some((p) => path === p.replace(/\/$/, "") || path.startsWith(p))) return false;
+  if (!isSharedForm(url) && BYPASS_PREFIXES.some((p) => `${path}/`.startsWith(p.endsWith("/") ? p : `${p}/`))) return false;
   if (PRIVATE_COOKIE.test(req.headers.get("cookie") ?? "")) return false;
   if (req.headers.get("authorization")) return false;
   // Sunucu işlemleri (Server Actions) POST'tur; yine de başlık varsa geç.
@@ -112,6 +116,25 @@ function forClient(res: Response, state: "HIT" | "STALE" | "MISS"): Response {
   headers.delete(STORED_AT);
   headers.set("x-dos-cache", state);
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+/**
+ * Beş dakikada bir açılan sayfalar (worker.ts → scheduled): ziyaretçi az olduğunda da Worker uyanık ve
+ * bu sayfalar önbellekte hazır kalır; günün ilk ziyaretçisi beklemez.
+ */
+export const WARM_PATHS = ["/", "/kategoriler", "/ara", "/rehber", "/ciftler-icin", "/isletmeler-icin", "/giris", "/kayit", "/kayit/cift", "/kayit/isletme"];
+
+/** İsteği genel adresten yapar ki sayfa, ziyaretçilerin kullandığı merkezde (placement) hazırlansın. */
+export async function warmPages(origin: string, fetcher: (url: string) => Promise<Response>): Promise<void> {
+  for (const path of WARM_PATHS) {
+    try {
+      const res = await fetcher(new URL(path, origin).toString());
+      await res.body?.cancel();
+      if (!res.ok) console.error(`[isitma] ${path} ${res.status}`);
+    } catch {
+      console.error(`[isitma] ${path} açılamadı`);
+    }
+  }
 }
 
 export type EdgeCache = { match(key: Request): Promise<Response | undefined>; put(key: Request, res: Response): Promise<void> };
@@ -213,8 +236,8 @@ export function isPageRequest(req: Request): boolean {
 }
 
 const RETRY_PAGE = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa yükleniyor | DüğünOS</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAFAFC;color:#241B2B;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}a,button{display:inline-block;margin-top:16px;border:0;border-radius:999px;background:#DC0052;color:#fff;font-weight:600;font-size:15px;padding:12px 24px;text-decoration:none}p{color:#6b6472;max-width:420px}</style></head>
-<body><main><h1 style="font-size:22px">Sayfa beklenenden uzun sürdü</h1><p id="m">Birkaç saniye içinde otomatik olarak yeniden deneniyor…</p><button type="button" id="b">Şimdi yeniden dene</button></main>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FAFAFC;color:#241B2B;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px}a,button{display:inline-block;margin-top:16px;border:0;border-radius:999px;background:#DC0052;color:#fff;font-weight:600;font-size:15px;padding:12px 24px;text-decoration:none}p{color:#6b6472;max-width:420px}.l{position:relative;width:96px;height:96px;margin:0 auto 20px;display:grid;place-items:center}.l img{width:56px;height:56px}.l i{position:absolute;inset:0;border:4px solid #FFE6F1;border-top-color:#DC0052;border-radius:50%;animation:d .9s linear infinite}@keyframes d{to{transform:rotate(360deg)}}</style></head>
+<body><main><div class="l"><img src="/brand/brand-symbol.svg" alt=""><i></i></div><h1 style="font-size:22px">Sayfa beklenenden uzun sürdü</h1><p id="m">Birkaç saniye içinde otomatik olarak yeniden deneniyor…</p><button type="button" id="b">Şimdi yeniden dene</button></main>
 <script>(function(){var k="dos_retry:"+location.pathname,n=+(sessionStorage.getItem(k)||0);document.getElementById("b").addEventListener("click",function(){location.reload()});if(n<2){sessionStorage.setItem(k,String(n+1));setTimeout(function(){location.reload()},1500)}else{sessionStorage.removeItem(k);document.getElementById("m").textContent="Bağlantı yavaş görünüyor. Lütfen biraz sonra tekrar deneyin."}})();</script></body></html>`;
 
 /**
