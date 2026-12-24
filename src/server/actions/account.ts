@@ -112,7 +112,7 @@ export async function requestAccountDeletion(_: ActionState, fd: FormData): Prom
   await audit({ actorUserId: v.id, action: "kvkk.deletion_requested", entityType: "user", entityId: v.id, sensitive: true });
   await notifyAdminsLater("admin.support.manage", { type: "admin_case", title: "Hesap ve veri silme talebi", body: `Hesap kapatıldı${live.length ? `, ${live.map((b) => b.name).join(", ")} yayından kaldırıldı` : ""}. Veriler en geç 30 gün içinde silinmelidir.`, link: "/yonetim/destek" });
   await destroySession();
-  redirect("/?hesap=kapatildi");
+  redirect("/giris?hesap=kapatildi");
 }
 
 export async function markNotificationsRead() {
