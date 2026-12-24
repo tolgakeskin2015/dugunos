@@ -10,6 +10,11 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 android {
     namespace = "com.dugunos.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    lint {
+        // HTML raporu lint'in kendi hatasıyla çöküyor (AGP 9.4.1); denetim aynen yapılır, sonuç metin olarak yazılır
+        htmlReport = false
+        textReport = true
+    }
     defaultConfig {
         applicationId "com.dugunos.app"
         minSdkVersion rootProject.ext.minSdkVersion
