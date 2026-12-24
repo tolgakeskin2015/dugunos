@@ -28,14 +28,13 @@ cd android && ./gradlew bundleRelease
 
 Yeni sürümde `mobil/capacitor.config.ts` içindeki sürüm, `android/app/build.gradle` (`versionCode` her yüklemede artar, `versionName`) ve Xcode'daki `MARKETING_VERSION` birlikte değişir. İkonlar `scripts/ikonlar.py` ile `public/brand` dosyalarından üretilir; elle düzenlenmez.
 
-## Bildirimleri açmak
-1. Ücretsiz bir Firebase projesine `com.dugunos.app` kimliğiyle Android ve iOS uygulaması eklenir.
-2. `google-services.json` → `mobil/android/app/`, `GoogleService-Info.plist` → `mobil/ios/App/App/`. Yoklarsa uygulama çalışır, bildirim izni hiç istenmez.
-3. Hizmet hesabı anahtarı (JSON) Cloudflare'de `FCM_SERVICE_ACCOUNT` gizli değişkenine yazılır. Yoksa site telefon bildirimi göndermez, e-posta ve site içi bildirim sürer.
-4. Apple hesabı açılınca APNs anahtarı (.p8) Firebase'e yüklenir.
+## Bildirimler
+Firebase projesi: `dugunos` (ücretsiz Spark planı, Analytics kapalı). `google-services.json` ve `GoogleService-Info.plist` uygulamanın içinde herkese giden istemci ayarlarıdır, gizli değildir; bildirim göndermeye yetmezler.
+- Gönderim yetkisi hizmet hesabı anahtarındadır (JSON). Yalnızca Cloudflare'de `FCM_SERVICE_ACCOUNT` gizli değişkenine yazılır, depoya konmaz. Yoksa site telefon bildirimi göndermez; e-posta ve site içi bildirim sürer.
+- iPhone için Apple hesabı açılınca APNs anahtarı (.p8) Firebase'e yüklenir.
 
 ## İmza
 Depo herkese açıktır: anahtar deposu (`.jks`), şifre, `.p8` ve hizmet hesabı dosyası **asla** depoya konmaz. Android imzası `DUGUNOS_KEYSTORE` ve `DUGUNOS_KEYSTORE_PASSWORD` ortam değişkenlerinden okunur. Google Play uygulama imzalama açık olmalıdır; o zaman yükleme anahtarı kaybolsa da yenilenebilir.
 
 ## Neler denendi, neler kaldı
-Sanal Android ve sanal iPhone'da açılış, canlı siteye geçiş ve alt menü; Android'de ayrıca internetsiz plan ekranı, telefonda saklama ve dosya yazma denendi. Gerçek bildirim gönderimi Firebase açılınca, rehberden seçme ve paylaşma gerçek telefonda denenmelidir.
+Sanal Android ve sanal iPhone'da açılış, canlı siteye geçiş ve alt menü; Android'de ayrıca internetsiz plan ekranı, telefonda saklama ve dosya yazma denendi. Android'de telefonun bildirim adresi aldığı da denenir. Gerçek bildirim gönderimi, rehberden seçme ve paylaşma gerçek telefonda denenmelidir.

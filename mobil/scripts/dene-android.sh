@@ -23,6 +23,7 @@ for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')"
 sleep 20
 adb shell settings put global window_animation_scale 0
 adim=yukleme; SURE=180 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb logcat -c
 shot() { # sanal telefon meşgulken bağlantı kopabilir
   for _ in 1 2 3 4 5; do

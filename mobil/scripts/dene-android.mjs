@@ -32,7 +32,11 @@ const out = await run(`(async () => {
 console.log(out);
 const plan = { v: 1, savedAt: new Date().toISOString(), title: "Elif & Ahmet", subtitle: "20 Haziran 2027 Pazar · 19:00", date: "2027-06-20", sections: [{ title: "Düğün günü akışı", items: [{ time: "08:00", title: "Kuaför ve makyaj", detail: "Gelin" }, { time: "19:00", title: "Nikâh / tören", detail: "Salon" }] }], phones: [{ name: "Örnek Salon", phone: "0212 000 00 00" }] };
 console.log(await run(`window.Capacitor.nativePromise("Preferences", "set", { key: "cevrimdisi-plan", value: ${JSON.stringify(JSON.stringify(plan))} }).then(() => "plan yazıldı")`));
+// Bildirim adresi alınabiliyor mu? Adresin kendisi günlüğe yazılmaz (depo herkese açık)
+const push = await run(`window.Capacitor.nativePromise("FirebaseMessaging", "getToken", {}).then((r) => "adres uzunluğu " + r.token.length, (e) => "HATA " + e.message)`);
+console.log("bildirim:", push);
 ws.close();
 const r = JSON.parse(out);
 if (!r.adres.startsWith("https://dugunos.com/") || r.uygulama !== "android" || !r.altMenu) throw new Error("Site uygulama görünümünde açılmadı: " + r.adres);
+if (!r.bildirim?.value || !String(push).startsWith("adres")) throw new Error("Telefon bildirim adresi alamadı");
 if (r.sakla?.value !== "tamam" || !r.dosya?.uri) process.exit(1);
