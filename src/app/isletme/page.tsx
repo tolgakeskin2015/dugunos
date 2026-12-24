@@ -195,7 +195,7 @@ export default async function BusinessOverview() {
                         <span className="brand-gradient absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">{packageBadge(p.kind, p.tier).label}</span>
                       </span>
                       <span className="line-clamp-2 block px-2 pt-1.5 text-xs leading-snug text-muted" title={p.name}>{p.name}</span>
-                      <span className="block px-2 pb-2 font-bold text-ink">{p.price.amount ? formatMoney(p.price.amount, p.price.currency) : "Teklifle"}</span>
+                      <span className="block px-2 pb-2 text-sm font-bold tracking-tight text-ink">{p.price.amount ? formatMoney(p.price.amount, p.price.currency) : "Teklifle"}</span>
                     </Link>
                   </li>
                 );
