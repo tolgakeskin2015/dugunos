@@ -112,3 +112,10 @@ export function countdown(weddingDate: string | null, time = "20:00", now = new 
   const minutesTotal = Math.floor(ms / 60000);
   return { days: Math.floor(minutesTotal / 1440), hours: Math.floor((minutesTotal % 1440) / 60), minutes: minutesTotal % 60, past: false };
 }
+
+/** Kalemlere henüz tutar ayrılmadıysa toplam bütçeyi önerilen oranlarla kalemlere dağıtır; ayrılmışsa dokunmaz (boş dizi). */
+export function firstDistribution(total: number, items: { id: string; key: string; allocatedAmount: number }[]) {
+  if (total <= 0 || items.some((i) => i.allocatedAmount > 0)) return [];
+  const split = DEFAULT_BUDGET_SPLIT.filter((x) => items.some((i) => i.key === x.key));
+  return splitBudget(total, split).flatMap((x) => items.filter((i) => i.key === x.key).slice(0, 1).map((i) => ({ id: i.id, amount: x.amount })));
+}

@@ -14,6 +14,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
 import { cardDesignSchema, isPhotoTemplate } from "@/lib/invitation-card";
 import { RSVP_LABEL, THEMES, clampAttending, normalizeSiteSlug, parseProgramme, rsvpClosed } from "@/lib/wedding-site";
+import { needsOf, syncPlanTasks } from "@/server/plan-tasks";
 import { AuthzError, assertCouple } from "@/server/authz";
 import { overallStatus } from "@/lib/wedding-events";
 import { eventsForGuest } from "@/server/queries/wedding-extras";
@@ -211,10 +212,17 @@ export async function updateWeddingDateTime(_: ActionState, fd: FormData): Promi
       })
       .safeParse(Object.fromEntries(fd));
     if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
-    await db
-      .update(s.weddingProjects)
-      .set({ weddingDate: parsed.data.weddingDate || null, weddingTime: parsed.data.weddingTime || null, updatedAt: new Date() })
-      .where(eq(s.weddingProjects.id, ctx.projectId));
+    const weddingDate = parsed.data.weddingDate || null;
+    const [before] = await db.select({ weddingDate: s.weddingProjects.weddingDate, analysis: s.weddingProjects.needsAnalysis }).from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId));
+    if (weddingDate && weddingDate < todayISO() && weddingDate !== before?.weddingDate) return { fieldErrors: { weddingDate: "Düğün tarihi geçmişte olamaz." } };
+    await db.transaction(async (tx) => {
+      await tx
+        .update(s.weddingProjects)
+        .set({ weddingDate, weddingTime: parsed.data.weddingTime || null, updatedAt: new Date() })
+        .where(eq(s.weddingProjects.id, ctx.projectId));
+      const needs = needsOf(before?.analysis);
+      if (weddingDate !== before?.weddingDate) await syncPlanTasks(tx, { projectId: ctx.projectId, weddingDate, oldNeeds: needs, needs, ownerUserId: ctx.viewer.id });
+    });
     revalidatePath("/panel", "layout");
     return { ok: true, message: "Tarih güncellendi." };
   } catch (e) {
