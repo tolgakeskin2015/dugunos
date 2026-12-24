@@ -79,7 +79,7 @@ export default async function CoupleVendorInvites() {
         </Card>
         <Card className="p-5 text-sm">
           <p className="font-semibold text-plum">Firmaya ne gider?</p>
-          <p className="mt-1 text-muted">Firmanın adı ve hizmetiyle hazırlanmış, <p className="mt-1 text-muted">&quot;Müşteriniz {ctx.coupleName} sizi davet ediyor&quot; yazan, firmanın adı ve hizmetiyle hazırlanmış bir görsel ve kişiye özel kayıt bağlantısı.</p>quot;Müşteriniz {ctx.coupleName} düğün hazırlığını sizinle birlikte yönetmek istiyor<p className="mt-1 text-muted">&quot;Müşteriniz {ctx.coupleName} sizi davet ediyor&quot; yazan, firmanın adı ve hizmetiyle hazırlanmış bir görsel ve kişiye özel kayıt bağlantısı.</p>quot; yazan bir görsel ve kişiye özel kayıt bağlantısı.</p>
+          <p className="mt-1 text-muted">&quot;Müşteriniz {ctx.coupleName} sizi davet ediyor&quot; yazan, firmanın adı ve hizmetiyle hazırlanmış bir görsel ve kişiye özel kayıt bağlantısı.</p>
           <ul className="mt-3 space-y-1.5">
             {INVITE_BENEFITS.map((b) => <li key={b.title}><strong>{b.title}</strong> {b.text}</li>)}
           </ul>

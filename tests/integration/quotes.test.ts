@@ -57,7 +57,7 @@ describe("teklif iste ve mesajlaşma", () => {
 
   it("çift seçtiği iki işletmeye talep gönderir", async () => {
     await loginAs(partner.id);
-    expect((await createQuoteRequest(undefined, form({ categoryId, cityId: "34", notes: "kısa", businessIds: [a.id] })))?.error).toBeTruthy();
+    expect((await createQuoteRequest(undefined, form({ categoryId, cityId: "34", notes: "kısa", businessIds: [a.id] })))?.fieldErrors?.notes).toBeTruthy();
     const r = await createRequestExpectRedirect(form({ categoryId, cityId: "34", eventDate: "2030-06-15", guestCount: "300", budget: "400.000", notes: "300 kişilik akşam düğünü, açık büfe olabilir.", businessIds: [a.id, b.id] }));
     expect(r.id).toBeTruthy();
     requestId = r.id!;
@@ -107,7 +107,7 @@ describe("teklif iste ve mesajlaşma", () => {
   it("çift bir teklifi nedeniyle reddeder; neden işletmeye iletilir, nottaki iletişim bilgisi gizlenir", async () => {
     const bidA = (await db.select().from(s.bids).where(and(eq(s.bids.requestId, requestId), eq(s.bids.businessId, a.id))))[0];
     await loginAs(partner.id);
-    await respondToBid(form({ id: bidA.id, decision: "reject", reason: "price", note: "Bütçemiz 250 bin, 0532 111 22 33" }));
+    await respondToBid(undefined, form({ id: bidA.id, decision: "reject", reason: "price", note: "Bütçemiz 250 bin, 0532 111 22 33" }));
     const [after] = await db.select().from(s.bids).where(eq(s.bids.id, bidA.id));
     expect(after).toMatchObject({ status: "rejected", rejectReason: "price" });
     expect(after.rejectNote).not.toMatch(/0532/);
@@ -119,9 +119,12 @@ describe("teklif iste ve mesajlaşma", () => {
     const bids = await db.select().from(s.bids).where(eq(s.bids.requestId, requestId));
     const bidB = bids.find((x) => x.businessId === b.id)!;
     await loginAs(family.id);
-    await expect(respondToBid(form({ id: bidB.id, decision: "accept" }))).rejects.toThrow();
+    await expect(respondToBid(undefined, form({ id: bidB.id, decision: "accept" }))).resolves.toMatchObject({ error: expect.any(String) });
     await loginAs(partner.id);
-    await respondToBid(form({ id: bidB.id, decision: "accept" }));
+    // Çift dokunuş: iki kabul aynı anda gelse de tek rezervasyon açılır
+    const [r1, r2] = await Promise.all([1, 2].map(() => respondToBid(undefined, form({ id: bidB.id, decision: "accept" }))));
+    expect([r1?.ok, r2?.ok].filter(Boolean)).toHaveLength(1);
+    expect(await db.select().from(s.reservations).where(eq(s.reservations.bidId, bidB.id))).toHaveLength(1);
     const after = await db.select().from(s.bids).where(eq(s.bids.requestId, requestId));
     expect(after.find((x) => x.businessId === b.id)?.status).toBe("accepted");
     expect(after.find((x) => x.businessId === a.id)?.status).toBe("rejected");

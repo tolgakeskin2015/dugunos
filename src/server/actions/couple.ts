@@ -2,7 +2,7 @@
 import { budgetSplitForNeeds } from "@/lib/wedding-plan";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -11,6 +11,7 @@ import { zodFieldErrors } from "@/lib/action";
 import { firstDistribution, splitBudget } from "@/lib/budget";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { env } from "@/lib/env";
+import { parseGuestLines } from "@/lib/guest-lines";
 import { parseTRYToKurus } from "@/lib/money";
 import { COUPLE_SCOPES } from "@/lib/permissions";
 import { rateLimit } from "@/lib/rate-limit";
@@ -192,14 +193,14 @@ export async function createInvitation(_: ActionState, fd: FormData): Promise<Ac
       expiresAt: new Date(Date.now() + 7 * 864e5),
     });
     const link = `${env.APP_URL}/davet/${token}`;
-    await sendMail({
+    const mailed = await sendMail({
       to: d.email,
       subject: d.role === "partner" ? `${ctx.viewer.firstName} sizi DüğünOS'taki ortak düğün planına davet etti` : `${ctx.coupleName} sizi DüğünOS'a davet etti`,
       text: `Merhaba,\n\n${ctx.viewer.firstName} ${ctx.viewer.lastName} sizi DüğünOS'ta "${ctx.coupleName}" planına davet etti.\nDaveti kabul etmek için (7 gün geçerlidir):\n${link}\n\nBu daveti beklemiyorsanız e-postayı yok sayabilirsiniz.`,
-    });
+    }).then(() => true, (e) => (console.error("[mail] çift daveti", e instanceof Error ? e.message : String(e)), false));
     await audit({ actorUserId: ctx.viewer.id, action: "couple.invite", entityType: "couple", entityId: ctx.coupleId, metadata: { role: d.role, scopes } });
     revalidatePath("/panel/ayarlar");
-    return { ok: true, message: "Davet oluşturuldu. Bağlantı e-postayla gönderildi; dilerseniz aşağıdaki bağlantıyı kendiniz de paylaşabilirsiniz.", data: { link } };
+    return { ok: true, message: mailed ? "Davet oluşturuldu. Bağlantı e-postayla gönderildi; dilerseniz aşağıdaki bağlantıyı kendiniz de paylaşabilirsiniz." : "Davet oluşturuldu ama e-posta gönderilemedi. Aşağıdaki bağlantıyı WhatsApp'tan kendiniz paylaşın.", data: { link } };
   } catch (e) {
     return fail(e);
   }
@@ -226,11 +227,15 @@ export async function acceptInvitation(_: ActionState, fd: FormData): Promise<Ac
   if (inv.email !== viewer.email) return { error: `Bu davet ${maskEmail(inv.email)} adresine gönderildi. Lütfen o e-posta ile giriş yapın.` };
   if (viewer.accountType !== "couple") return { error: "Davetleri kabul etmek için bireysel (çift) hesabı gerekir." };
   const current = await loadCoupleContext(viewer);
-  if (inv.role === "partner" && current && current.role === "partner" && current.coupleId !== inv.coupleId) {
-    return { error: "Hesabınız zaten başka bir düğün planına eş olarak bağlı. Önce o plandan ayrılmanız gerekir." };
+  const leaving = inv.role === "partner" && current?.role === "partner" && current.coupleId !== inv.coupleId ? current : null;
+  if (leaving) {
+    const blocker = await planLeaveBlocker(leaving.coupleId, viewer.id);
+    if (blocker) return { error: blocker };
+    if (fd.get("leave") !== "on") return { error: "Kendi planınızdan ayrılacağınızı onaylayın." };
   }
   try {
     await db.transaction(async (tx) => {
+      if (leaving) await tx.delete(s.coupleMembers).where(and(eq(s.coupleMembers.coupleId, leaving.coupleId), eq(s.coupleMembers.userId, viewer.id)));
       await tx
         .insert(s.coupleMembers)
         .values({ coupleId: inv.coupleId, userId: viewer.id, role: inv.role, relationLabel: inv.relationLabel, scopes: inv.scopes, canEdit: inv.canEdit })
@@ -238,7 +243,8 @@ export async function acceptInvitation(_: ActionState, fd: FormData): Promise<Ac
       await tx.update(s.coupleInvitations).set({ acceptedAt: new Date(), acceptedBy: viewer.id }).where(eq(s.coupleInvitations.id, inv.id));
       if (inv.role === "partner") {
         const [c] = await tx.select().from(s.couples).where(eq(s.couples.id, inv.coupleId));
-        const first = c.displayName.split("&")[0].trim();
+        const [other] = await tx.select({ name: s.userProfiles.firstName }).from(s.coupleMembers).innerJoin(s.userProfiles, eq(s.userProfiles.userId, s.coupleMembers.userId)).where(and(eq(s.coupleMembers.coupleId, inv.coupleId), eq(s.coupleMembers.role, "partner"), ne(s.coupleMembers.userId, viewer.id)));
+        const first = other?.name ?? c.displayName.split("&")[0].trim();
         await tx.update(s.couples).set({ displayName: `${first} & ${viewer.firstName}` }).where(eq(s.couples.id, inv.coupleId));
       }
     });
@@ -249,6 +255,19 @@ export async function acceptInvitation(_: ActionState, fd: FormData): Promise<Ac
   await notify(inv.invitedBy, { type: "invite_accepted", title: `${viewer.firstName} ${viewer.lastName} davetinizi kabul etti`, link: "/panel/ayarlar" });
   await audit({ actorUserId: viewer.id, action: "couple.invite_accepted", entityType: "couple", entityId: inv.coupleId, metadata: { role: inv.role } });
   redirect("/panel");
+}
+
+/** Kişi kendi başına açtığı plandan, ancak o planda başka eş ve süren bir firma ilişkisi yoksa ayrılabilir. */
+async function planLeaveBlocker(coupleId: string, userId: string): Promise<string | null> {
+  const [{ partners, live }] = await db
+    .select({
+      partners: sql<number>`(select count(*)::int from ${s.coupleMembers} m where m.couple_id = ${coupleId} and m.role = 'partner' and m.user_id <> ${userId})`,
+      live: sql<number>`(select count(*)::int from ${s.reservations} r where r.couple_id = ${coupleId} and r.status in ('pending','awaiting_deposit','confirmed','disputed')) + (select count(*)::int from ${s.requests} q where q.couple_id = ${coupleId} and q.status = 'open')`,
+    })
+    .from(sql`(select 1) as x`);
+  if (partners) return "Hesabınız eşinizle birlikte kullandığınız başka bir plana bağlı. Bu daveti kabul etmek için destek hattına yazın.";
+  if (live) return "Kendi planınızda süren teklif talebi veya rezervasyon var. Daveti kabul etmeden önce onları sonuçlandırın ya da iptal edin.";
+  return null;
 }
 
 function maskEmail(e: string) {
@@ -491,6 +510,60 @@ export async function addGuest(_: ActionState, fd: FormData): Promise<ActionStat
     await db.insert(s.guests).values({ projectId: ctx.projectId, ...parsed.data, groupName: parsed.data.groupName || null, phone: parsed.data.phone || null, email: parsed.data.email || null });
     revalidatePath("/panel/misafirler");
     return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const phoneOk = (v: string) => /^[0-9+()\s-]*$/.test(v) && v.length <= 32;
+
+/** Misafir bilgisini düzeltir (yanıt ve davetiye bağlantısı değişmez). */
+export async function updateGuest(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertCouple("guests", { edit: true });
+    const parsed = z
+      .object({
+        id: z.string().uuid(),
+        fullName: z.string().trim().min(2, "Ad soyad girin.").max(200),
+        side: z.enum(["gelin", "damat", "ortak"]),
+        groupName: z.string().trim().max(80),
+        phone: z.string().trim().refine(phoneOk, "Geçerli bir telefon girin."),
+        partySize: z.coerce.number().int().min(1, "En az 1 kişi.").max(20, "En fazla 20 kişi."),
+      })
+      .safeParse(Object.fromEntries(fd));
+    if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+    const { id, ...d } = parsed.data;
+    const upd = await db
+      .update(s.guests)
+      .set({ ...d, groupName: d.groupName || null, phone: d.phone || null, attendingCount: sql`least(${s.guests.attendingCount}, ${d.partySize})` })
+      .where(and(eq(s.guests.id, id), eq(s.guests.projectId, ctx.projectId)))
+      .returning({ id: s.guests.id });
+    if (!upd.length) return { error: "Misafir bulunamadı." };
+    revalidatePath("/panel/misafirler");
+    return { ok: true, message: "Kaydedildi." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Toplu ekleme: her satır bir misafir. "Ayşe Yılmaz, 4, 0532 111 22 33" (kişi sayısı ve telefon isteğe bağlı). */
+export async function addGuestsBulk(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await assertCouple("guests", { edit: true });
+    const side = z.enum(["gelin", "damat", "ortak"]).catch("ortak").parse(fd.get("bulkSide"));
+    const groupName = String(fd.get("bulkGroup") ?? "").trim().slice(0, 80) || null;
+    const { guests, errors } = parseGuestLines(String(fd.get("lines") ?? ""));
+    if (errors.length) return { fieldErrors: { lines: errors.slice(0, 5).join(" ") } };
+    if (!guests.length) return { fieldErrors: { lines: "En az bir misafir yazın." } };
+    const existing = await db.select({ fullName: s.guests.fullName }).from(s.guests).where(eq(s.guests.projectId, ctx.projectId));
+    const key = (v: string) => v.toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+    const seen = new Set(existing.map((g) => key(g.fullName)));
+    const fresh = guests.filter((g) => !seen.has(key(g.fullName)) && seen.add(key(g.fullName)));
+    if (existing.length + fresh.length > 3000) return { error: "Listenizde en fazla 3.000 kayıt olabilir." };
+    if (fresh.length) await db.insert(s.guests).values(fresh.map((g) => ({ projectId: ctx.projectId, side, groupName, ...g })));
+    revalidatePath("/panel/misafirler");
+    const skipped = guests.length - fresh.length;
+    return { ok: true, message: `${fresh.length} misafir eklendi.${skipped ? ` Listede zaten olan ${skipped} kişi atlandı.` : ""}` };
   } catch (e) {
     return fail(e);
   }
