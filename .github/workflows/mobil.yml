@@ -39,6 +39,7 @@ jobs:
             mobil/android/app/build/outputs/bundle/release/app-release.aab
             mobil/android/app/build/reports/lint-results-debug.txt
       - name: Sanal telefonda dene
+        timeout-minutes: 12
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -49,8 +50,7 @@ jobs:
       - name: GECICI goruntuler
         if: always()
         run: |
-          sudo apt-get install -y imagemagick > /dev/null 2>&1
-          for f in deneme/*.png; do convert "$f" -resize 360x -quality 60 "${f%.png}.jpg"; echo "IMG $(basename "$f")"; base64 -w 4000 "${f%.png}.jpg"; echo ENDIMG; done
+          for f in deneme/*.png; do echo "IMG $(basename "$f")"; base64 -w 4000 "$f"; echo ENDIMG; done
       - name: Android denetimi
         if: always()
         working-directory: mobil/android
