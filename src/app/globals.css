@@ -32,6 +32,31 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Telefon uygulamasındaki alt menünün yüksekliği; sitede 0. Altta sabit duran öğeler bu kadar yukarı kayar. */
+  --app-tabs: 0px;
+}
+
+/* ───────── Telefon uygulaması (html[data-app], bkz. src/lib/native-app.ts) ───────── */
+html:not([data-app]) .app-only {
+  display: none !important;
+}
+html[data-app] .app-hide {
+  display: none !important;
+}
+html[data-app]:has(.app-tabs) {
+  --app-tabs: 3.75rem;
+}
+html[data-app] body {
+  padding-bottom: var(--app-tabs);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+/* Klavye açıkken alt menü yazı alanının üstüne çıkmasın */
+html[data-app]:has(:is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"])):focus) {
+  --app-tabs: 0px;
+}
+html[data-app]:has(:is(textarea, select, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"])):focus) .app-tabs {
+  display: none;
 }
 
 body {

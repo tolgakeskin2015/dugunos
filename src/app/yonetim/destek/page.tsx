@@ -13,7 +13,7 @@ import { requireAdmin } from "@/server/authz";
 import { ERASE_DEADLINE_DAYS } from "@/server/privacy";
 
 export const metadata = { title: "Şikâyet ve Destek" };
-const KIND: Record<string, string> = { destek: "Destek", sikayet: "Şikâyet", uyusmazlik: "Uyuşmazlık", ilan_bildirimi: "İlan bildirimi", kvkk_talebi: "KVKK talebi", firma_bildirimi: "Firma bildirimi", itiraz: "Karar itirazı" };
+const KIND: Record<string, string> = { mesaj_bildirimi: "Mesaj bildirimi", destek: "Destek", sikayet: "Şikâyet", uyusmazlik: "Uyuşmazlık", ilan_bildirimi: "İlan bildirimi", kvkk_talebi: "KVKK talebi", firma_bildirimi: "Firma bildirimi", itiraz: "Karar itirazı" };
 const STATUS = { open: ["Açık", "warning"], in_progress: ["İşlemde", "brand"], resolved: ["Çözüldü", "success"], closed: ["Kapandı", "neutral"] } as const;
 type Status = keyof typeof STATUS;
 const OPEN: Status[] = ["open", "in_progress"];

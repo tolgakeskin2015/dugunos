@@ -71,7 +71,7 @@ export function SupportLauncher() {
             setOpen(true);
             setNews(false);
           }}
-          className={cn("fixed right-4 z-40 flex h-13 items-center gap-2 rounded-full bg-plum px-4 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgb(90_0_91/0.55)] transition hover:bg-plum-800 sm:right-6 print:hidden", above ? "bottom-20 md:bottom-6" : "bottom-4 sm:bottom-6")}
+          className={cn("fixed right-4 z-40 flex h-13 items-center gap-2 rounded-full bg-plum px-4 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgb(90_0_91/0.55)] transition hover:bg-plum-800 sm:right-6 print:hidden", above ? "bottom-[calc(5rem+var(--app-tabs))] md:bottom-6" : "bottom-[calc(1rem+var(--app-tabs))] sm:bottom-[calc(1.5rem+var(--app-tabs))]")}
           aria-label={news ? "Destek sohbetini aç, yeni yanıt var" : "Destek sohbetini aç"}
         >
           <MessageSquare className="size-5" aria-hidden />

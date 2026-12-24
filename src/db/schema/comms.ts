@@ -17,6 +17,9 @@ export const conversations = pgTable(
     contextType: varchar("context_type", { length: 24 }), // request | bid | reservation | partnership
     contextId: uuid("context_id"),
     lastMessageAt: ts("last_message_at"),
+    /** Taraflardan biri karşı tarafı engellediyse yeni mesaj gönderilemez; engeli yalnızca koyan taraf kaldırır. */
+    blockedAt: ts("blocked_at"),
+    blockedSide: varchar("blocked_side", { length: 8 }), // couple | business
     createdAt: createdAt(),
   },
   (t) => [

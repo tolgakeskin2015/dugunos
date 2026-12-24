@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { notifications, userProfiles, users } from "@/db/schema";
 import { afterResponse } from "./after-response";
 import { sendMail } from "./mail";
+import { sendPush } from "./push";
 import { env } from "@/lib/env";
 
 type Notice = { type: string; title: string; body?: string | null; link?: string | null };
@@ -39,6 +40,7 @@ export async function notify(userId: string, n: { type: string; title: string; b
     .insert(notifications)
     .values({ userId, type: n.type, title: n.title, body: n.body, link: n.link, channels: { email: emailOn ? "queued" : "skipped" } })
     .returning({ id: notifications.id });
+  if (u.prefs?.push?.[n.type] ?? true) await afterResponse(() => sendPush(userId, n));
   if (emailOn) await afterResponse(() => enqueue(() => deliver(row.id, u.email, n).then(() => undefined)));
 }
 

@@ -1,0 +1,81 @@
+name: Telefon uygulaması
+
+# Android ve iPhone uygulamasını derler, sanal telefonda açar ve ekran görüntüsünü alır.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["mobil/**", ".github/workflows/mobil.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobil
+
+jobs:
+  android:
+    concurrency: { group: "mobil-android-${{ github.ref }}", cancel-in-progress: true }
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobil/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci && npx cap sync android
+      - name: Derle
+        working-directory: mobil/android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" > /dev/null || true
+          ./gradlew --no-daemon assembleDebug bundleRelease
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            mobil/android/app/build/outputs/apk/debug/app-debug.apk
+            mobil/android/app/build/outputs/bundle/release/app-release.aab
+            mobil/android/app/build/reports/lint-results-debug.txt
+      - name: Sanal telefonda dene
+        timeout-minutes: 12
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash scripts/dene-android.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android-deneme, path: mobil/deneme }
+      - name: GECICI goruntuler
+        if: always()
+        run: |
+          for f in deneme/*.png; do echo "IMG $(basename "$f")"; base64 -w 4000 "$f"; echo ENDIMG; done
+      - name: Android denetimi
+        if: always()
+        working-directory: mobil/android
+        run: ./gradlew --no-daemon lintDebug
+
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobil/package-lock.json }
+      - run: npm ci && npx cap sync ios
+      - name: Derle
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath derleme CODE_SIGNING_ALLOWED=NO build | tail -60
+          exit "${PIPESTATUS[0]}"
+        shell: bash
+      - name: Sanal telefonda dene
+        run: bash scripts/dene-ios.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ios-deneme, path: mobil/deneme }
+      - name: GECICI goruntuler
+        if: always()
+        run: |
+          for f in deneme/*.png; do sips -Z 780 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" > /dev/null; echo "IMG $(basename "$f")"; base64 -b 4000 -i "${f%.png}.jpg"; echo ENDIMG; done

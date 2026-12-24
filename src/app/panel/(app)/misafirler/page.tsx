@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
+import { ContactPicker } from "@/components/native/contact-picker";
 import { CopyButton } from "@/components/wedding/copy-button";
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/dates";
@@ -78,6 +79,7 @@ export default async function GuestsPage() {
           <details className="mt-3 rounded-xl border border-line px-4 py-3">
             <summary className="cursor-pointer text-sm font-semibold text-brand">Listeyi toplu ekle (Excel&apos;den veya notlarınızdan yapıştırın)</summary>
             <ActionForm action={addGuestsBulk} resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2"><ContactPicker target="lines" /></div>
               <Field label="Misafirler" name="lines" className="sm:col-span-2">
                 <Textarea name="lines" rows={6} placeholder={"Ayşe Yılmaz, 4, 0532 111 22 33\nMehmet Kaya, 2\nZehra Demir"} />
               </Field>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DüğünOS</title>
+    <link rel="stylesheet" href="stil.css" />
+  </head>
+  <body>
+    <header><img src="logo.svg" alt="DüğünOS" /></header>
+    <main>
+      <div class="uyari">
+        <h1 id="baslik" style="font-size: 20px">İnternet bağlantısı yok</h1>
+        <p id="aciklama">Bağlantı gelince uygulama kendiliğinden devam eder.</p>
+        <button type="button" id="tekrar">Yeniden dene</button>
+      </div>
+      <div id="plan" hidden></div>
+    </main>
+    <script src="plan.js"></script>
+  </body>
+</html>

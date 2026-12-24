@@ -12,7 +12,13 @@ const COLS = [
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-white">
-      <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-10">
+      <nav aria-label="Yasal bilgiler" className="app-only flex flex-wrap justify-center gap-x-5 gap-y-2 px-4 py-5 text-xs text-muted">
+        <Link href="/iletisim">İletişim</Link>
+        <Link href="/yasal/kvkk-aydinlatma-metni">KVKK</Link>
+        <Link href="/yasal/kullanim-kosullari">Kullanım koşulları</Link>
+        <Link href="/hesap-silme">Hesap silme</Link>
+      </nav>
+      <div className="app-hide mx-auto grid max-w-[1400px] grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-10">
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-muted">Evliliğin akıllı hali. Çiftleri ve işletmeleri aynı ekosistemde buluşturan evlilik platformu.</p>
@@ -32,7 +38,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-line">
+      <div className="app-hide border-t border-line">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:px-6 lg:px-10">
           <p>© {new Date().getFullYear()} DüğünOS · dugunos.com · {COMPANY.title}</p>
           <p className="font-medium text-plum">Evliliğin akıllı hali.</p>

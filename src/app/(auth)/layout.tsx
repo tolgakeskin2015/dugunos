@@ -1,3 +1,4 @@
+import { AppTabs } from "@/components/native/app-tabs";
 import { SupportWidget } from "@/components/support/widget";
 import { Logo } from "@/components/ui/logo";
 import { responsiveImg } from "@/lib/responsive-image";
@@ -19,6 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
       <SupportWidget />
+      <AppTabs />
     </div>
   );
 }

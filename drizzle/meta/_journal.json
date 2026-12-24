@@ -225,6 +225,13 @@
       "when": 1798119680099,
       "tag": "0031_quote_details",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798118306912,
+      "tag": "0032_push_devices",
+      "breakpoints": true
     }
   ]
 }
