@@ -14,7 +14,8 @@ bitir() {
 trap bitir EXIT
 (yes || true) 2> /dev/null | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n tel -k "$IMG" -d pixel_7 --force > /dev/null
-"$SDK/emulator/emulator" -avd tel -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -memory 4096 > deneme/emulator.log 2>&1 &
+"$SDK/emulator/emulator" -avd tel -no-window -no-audio -no-boot-anim -gpu swangle_indirect -no-snapshot -memory 4096 > deneme/emulator.log 2>&1 &
+# swangle: varsayılan çizici (SwiftShader GLES) ekran kartı olmayan makinede WebView açılınca çöküyor
 # Sanal telefon kapanırsa adb sonsuza kadar bekler; her komutun süresi sınırlıdır
 adb() { timeout "${SURE:-120}" "$SDK/platform-tools/adb" "$@"; }
 adim=acilis; SURE=120 adb wait-for-device
