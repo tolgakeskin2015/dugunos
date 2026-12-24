@@ -145,7 +145,7 @@ export const siteContent = pgTable("site_content", {
 export const contentPages = pgTable("content_pages", {
   id: id(),
   slug: varchar("slug", { length: 160 }).notNull().unique(),
-  section: varchar("section", { length: 32 }).notNull().default("sayfa"), // sayfa | akademi | rehber | yasal
+  section: varchar("section", { length: 32 }).notNull().default("sayfa"), // sayfa | akademi | rehber (eski "yasal" satırları kullanılmaz: src/content/yasal)
   title: varchar("title", { length: 200 }).notNull(),
   excerpt: text("excerpt"),
   body: text("body").notNull().default(""),

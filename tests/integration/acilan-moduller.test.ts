@@ -99,7 +99,7 @@ describe("açılan modüller", () => {
     expect(await findTeamInvite(token)).toBeTruthy();
     logout();
     // Başarılı kayıt işletme paneline yönlendirir
-    await expect(registerTeamMember(undefined, form({ token, firstName: "Ayşe", lastName: "Yılmaz", password: "Guclu-Sifre-2026!", kvkk: "on" }))).rejects.toThrow(/REDIRECT:\/isletme/);
+    await expect(registerTeamMember(undefined, form({ token, firstName: "Ayşe", lastName: "Yılmaz", password: "Guclu-Sifre-2026!", kvkk: "on", terms: "on" }))).rejects.toThrow(/REDIRECT:\/isletme/);
     const [u] = await db.select().from(s.users).where(eq(s.users.email, email));
     const [m] = await db.select().from(s.businessMembers).where(and(eq(s.businessMembers.businessId, a.id), eq(s.businessMembers.userId, u.id)));
     expect(m.role).toBe("staff");

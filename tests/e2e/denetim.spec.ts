@@ -34,6 +34,7 @@ test("üyelik öncesi oluşturulan düğün planı kayıttan sonra eksiksiz akta
   await p.fill("[name=email]", email);
   await p.fill("[name=password]", "GucluSifre123!");
   await p.check("[name=kvkk]");
+  await p.check("[name=terms]");
   await p.click("button[type=submit]");
   await p.waitForURL(/\/panel\/baslangic/);
   console.log("ADIM: Planlayıcıda girilen her değer ihtiyaç analizine hazır gelir");

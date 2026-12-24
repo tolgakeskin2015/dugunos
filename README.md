@@ -26,7 +26,7 @@ npm install
 cp .env.example .env            # DATA_ENCRYPTION_KEY için: openssl rand -base64 32
 createdb dugunos
 npm run db:migrate              # şema + bütünlük kuralları
-npm run db:seed                 # 81 il, 973 ilçe, kategoriler, roller, planlar, ana sayfa içerikleri, yasal metin taslakları
+npm run db:seed                 # 81 il, 973 ilçe, kategoriler, roller, planlar, ana sayfa içerikleri
 ADMIN_EMAIL=... ADMIN_PASSWORD=... ADMIN_NAME="Ad Soyad" npm run admin:create
 npm run dev
 ```

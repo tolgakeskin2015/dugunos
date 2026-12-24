@@ -12,6 +12,7 @@ export async function registerCouple(page: Page, email: string, firstName = "Eli
   await page.fill("[name=email]", email);
   await page.fill("[name=password]", "GucluSifre123!");
   await page.check("[name=kvkk]");
+  await page.check("[name=terms]");
   await page.click("button[type=submit]");
 }
 

@@ -213,7 +213,7 @@ export async function saveJsonContent(_: ActionState, fd: FormData): Promise<Act
   }
 }
 
-// ───────────── İçerik sayfaları (SEO, akademi, yasal) ─────────────
+// ───────────── İçerik sayfaları (SEO, akademi) ─────────────
 
 export async function saveContentPage(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
@@ -222,7 +222,7 @@ export async function saveContentPage(_: ActionState, fd: FormData): Promise<Act
       .object({
         title: z.string().trim().min(2, "Başlık girin.").max(200),
         slug: z.string().trim().max(160).optional(),
-        section: z.enum(["sayfa", "akademi", "rehber", "yasal"]),
+        section: z.enum(["sayfa", "akademi", "rehber"]),
         excerpt: z.string().trim().max(500).optional(),
         body: z.string().max(100_000),
         metaTitle: z.string().trim().max(200).optional(),

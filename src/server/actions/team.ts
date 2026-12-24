@@ -12,7 +12,7 @@ import { hashPassword, passwordProblems } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { env } from "@/lib/env";
-import { KVKK_VERSION } from "@/lib/legal";
+import { CONSENT, LEGAL_VERSION } from "@/lib/legal";
 import { BUSINESS_ROLE_LABELS } from "@/lib/permissions";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
@@ -140,6 +140,7 @@ const registerSchema = z.object({
     if (p) c.addIssue({ code: "custom", message: p });
   }),
   kvkk: z.literal("on", { message: "Devam etmek için aydınlatma metnini okuduğunuzu onaylayın." }),
+  terms: z.literal("on", { message: "Devam etmek için Kullanım Koşulları'nı kabul edin." }),
 });
 
 /** Hesabı olmayan personel: davet e-postası doğrulanmış sayılır (bağlantı yalnızca o adrese gitti). */
@@ -158,8 +159,9 @@ export async function registerTeamMember(_: ActionState, fd: FormData): Promise<
     const [u] = await tx.insert(s.users).values({ email: found.invite.email, passwordHash, accountType: "business", emailVerifiedAt: new Date() }).returning();
     await tx.insert(s.userProfiles).values({ userId: u.id, firstName: d.firstName, lastName: d.lastName });
     await tx.insert(s.consentRecords).values([
-      { userId: u.id, consentType: "kvkk_aydinlatma", version: KVKK_VERSION, granted: true, ip },
-      { userId: u.id, consentType: "ticari_ileti", version: KVKK_VERSION, granted: false, ip },
+      { userId: u.id, consentType: CONSENT.kvkk, version: LEGAL_VERSION, granted: true, ip },
+      { userId: u.id, consentType: CONSENT.terms, version: LEGAL_VERSION, granted: true, ip },
+      { userId: u.id, consentType: CONSENT.marketing, version: LEGAL_VERSION, granted: false, ip },
     ]);
     return u;
   });

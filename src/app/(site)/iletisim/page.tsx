@@ -4,6 +4,7 @@ import { OpenSupportButton } from "@/components/support/launcher";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { companyLines } from "@/lib/company";
 import { MAILBOX } from "@/lib/mail-center";
 
 export const metadata = {
@@ -52,8 +53,14 @@ export default function ContactPage() {
       </div>
       <Card className="p-6 text-sm text-muted">
         <h2 className="font-semibold text-ink">Şirket bilgileri</h2>
-        <p className="mt-2">DüğünOS, TATİLPOİNT TURİZM TİCARET LİMİTED ŞİRKETİ tarafından işletilir.</p>
-        <p className="mt-1">Taşyaka Mah. Ölüdeniz (TSY) Cad. Fethiye Otogar No: 12 BF, Fethiye / Muğla</p>
+        <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+          {companyLines().map((x) => (
+            <div key={x.label} className="contents">
+              <dt className="font-medium text-ink">{x.label}</dt>
+              <dd className="mb-2 break-words sm:mb-0">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
       </Card>
     </div>
   );

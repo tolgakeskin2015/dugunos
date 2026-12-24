@@ -329,7 +329,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                 <div className="mt-4 divide-y divide-line border-t border-line">
                   {r.reviews.map((rv) => <ReviewItem key={rv.id} r={rv} businessName={b.displayName} />)}
                 </div>
-                <p className="pt-3 text-xs text-muted">Değerlendirmeler yalnızca tamamlanmış ve çift tarafından onaylanmış rezervasyonlar için yazılabilir; yayından önce DüğünOS ekibi tarafından denetlenir. İşletmeler değerlendirmeleri silemez veya değiştiremez.</p>
+                <p className="pt-3 text-xs text-muted">Değerlendirmeler yalnızca tamamlanmış ve çift tarafından onaylanmış rezervasyonlar için yazılabilir; yayından önce DüğünOS ekibi tarafından denetlenir. İşletmeler değerlendirmeleri silemez veya değiştiremez. <Link href="/yasal/kullanim-kosullari#6-degerlendirme-kurallari" className="underline">Değerlendirme kuralları</Link></p>
               </div>
             )}
           </Card>

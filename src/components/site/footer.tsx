@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { COMPANY } from "@/lib/company";
 import { Logo } from "@/components/ui/logo";
 
 const COLS = [
   { title: "Çiftler", links: [["Çiftler İçin", "/ciftler-icin"], ["Kategoriler", "/kategoriler"], ["Evlilik Paketleri", "/paketler"], ["Gelinlik Modelleri", "/modeller"], ["Kampanyalar", "/kampanyalar"], ["Gerçek Düğünler", "/gercek-dugunler"], ["Ücretsiz Kayıt", "/kayit/cift"]] },
   { title: "Planlama", links: [["Düğün Rehberi", "/rehber"], ["Düğün Hazırlık Listesi", "/rehber/dugun-hazirlik-listesi"], ["Nikâh Belgeleri", "/rehber/nikah-icin-gerekli-belgeler"], ["Ücretsiz Araçlar", "/araclar"], ["Stil Testi", "/stil-testi"]] },
   { title: "İşletmeler", links: [["İşletmeler İçin", "/isletmeler-icin"], ["İşletme Kaydı", "/kayit/isletme"], ["Çözümler", "/cozumler"], ["Akademi", "/akademi"], ["İletişim", "/iletisim"]] },
-  { title: "Yasal", links: [["KVKK Aydınlatma Metni", "/yasal/kvkk-aydinlatma-metni"], ["Çerez Politikası", "/yasal/cerez-politikasi"], ["Kullanım Koşulları", "/yasal/kullanim-kosullari"], ["Çerez Tercihleri", "/cerez-tercihleri"]] },
+  { title: "Yasal", links: [["KVKK Aydınlatma Metni", "/yasal/kvkk-aydinlatma-metni"], ["Çerez Politikası", "/yasal/cerez-politikasi"], ["Kullanım Koşulları", "/yasal/kullanim-kosullari"], ["İşletme Sözleşmesi", "/yasal/isletme-sozlesmesi"], ["Tüm Yasal Metinler", "/yasal"], ["Çerez Tercihleri", "/cerez-tercihleri"]] },
 ];
 
 export function SiteFooter() {
@@ -33,7 +34,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:px-6 lg:px-10">
-          <p>© {new Date().getFullYear()} DüğünOS · dugunos.com</p>
+          <p>© {new Date().getFullYear()} DüğünOS · dugunos.com · {COMPANY.title}</p>
           <p className="font-medium text-plum">Evliliğin akıllı hali.</p>
         </div>
       </div>

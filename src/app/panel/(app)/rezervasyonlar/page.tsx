@@ -151,7 +151,7 @@ export default async function ReservationsPage() {
                       <Field label="Deneyiminiz" name="body" className="sm:col-span-2" hint={`En az ${REVIEW_MIN_BODY} karakter. Telefon, adres veya başkalarına ait kişisel bilgi yazmayın.`}>
                         <Textarea name="body" rows={5} minLength={REVIEW_MIN_BODY} maxLength={3000} required defaultValue={rv?.body ?? ""} />
                       </Field>
-                      <p className="text-xs text-muted sm:col-span-2">Değerlendirmeniz DüğünOS ekibinin denetiminden sonra adınız ve soyadınızın baş harfiyle (ör. Elif Y.) yayınlanır. İşletme yorumunuzu silemez veya değiştiremez, yalnızca yanıt verebilir.</p>
+                      <p className="text-xs text-muted sm:col-span-2">Değerlendirmeniz DüğünOS ekibinin denetiminden sonra adınız ve soyadınızın baş harfiyle (ör. Elif Y.) yayınlanır. İşletme yorumunuzu silemez veya değiştiremez, yalnızca yanıt verebilir. <Link href="/yasal/kullanim-kosullari#6-degerlendirme-kurallari" className="underline">Değerlendirme kuralları</Link></p>
                       <div className="flex items-center gap-3 sm:col-span-2"><SubmitButton>Gönder</SubmitButton><FormAlert /><FormIncomplete>Değerlendirmeniz gönderilmedi.</FormIncomplete></div>
                     </ActionForm>
                   </details>

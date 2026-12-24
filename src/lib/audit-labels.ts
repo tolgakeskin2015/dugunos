@@ -26,6 +26,7 @@ const ACTIONS: Record<string, string> = {
   "business.approve": "Firma onaylandı",
   "business.profile_update": "Firma profili güncellendi",
   "business.reactivate": "Firma yeniden yayına alındı",
+  "business.terms_accepted": "İşletme sözleşmesi onaylandı",
   "business.register": "Firma başvurusu yapıldı",
   "business.register_incomplete": "Firma başvurusu yarım kaldı",
   "business.reject": "Firma başvurusu reddedildi",

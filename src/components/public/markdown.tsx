@@ -57,7 +57,7 @@ export function Markdown({ source }: { source: string }) {
       return i > 0 && startsBlock(l) && lines[i - 1].trim() && !startsBlock(lines[i - 1]) ? `\n${l}` : l;
     })
     .join("\n");
-  const blocks = normalized.split(/\n{2,}/).filter((b) => b.trim());
+  const blocks = normalized.trim().split(/\n{2,}/).filter((b) => b.trim());
   return (
     <div className="space-y-4 leading-relaxed text-ink">
       {blocks.map((b, i) => {

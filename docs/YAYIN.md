@@ -9,7 +9,7 @@ Canlı ortam (APP_ENV=production) eksik ayarla açılmaz: https adresi, nesne de
 - [ ] dugunos.com alan adı ve DNS erişimi
 - [ ] E-posta servisi (SMTP) ve alan adı doğrulaması (SPF, DKIM, DMARC)
 - [ ] Şirket bilgileri: ünvan, adres, MERSİS, KEP, iletişim e-postası (aydınlatma metni ve altbilgi)
-- [ ] KVKK aydınlatma, çerez politikası, kullanım koşulları için hukuki onay; yurt dışı sunucu kullanılacaksa standart sözleşme ve Kurul'a bildirim; VERBİS muafiyetinin teyidi
+- [ ] Yasal metinler `src/content/yasal`, şirket bilgisi `src/lib/company.ts` içinde. Kalanlar: MERSİS, KEP ve telefonun yazılması; ETBİS kaydı; yurt dışı hizmet sağlayıcılarla (Supabase, Cloudflare, Resend) KVKK standart sözleşmesi ve imzadan sonra 5 iş günü içinde Kurul'a bildirim; VERBİS muafiyetinin teyidi
 - [ ] PR #1 ve ardından PR #2 için birleştirme onayı
 
 ## 2. Altyapı
@@ -24,7 +24,7 @@ Canlı ortam (APP_ENV=production) eksik ayarla açılmaz: https adresi, nesne de
 - [ ] GitHub Actions → "Veritabanı göçü (elle)" → production, seed işaretli (il/ilçe, kategoriler, roller; demo veri yüklenmez)
 - [ ] `npm run admin:create` ile ilk yönetici; girişte 2FA zorunlu
 - [ ] /api/health 200 dönüyor
-- [ ] Yasal metinlere şirket bilgileri girildi (Yönetim → İçerik ve SEO)
+- [ ] Şirket bilgileri tam (`src/lib/company.ts`)
 - [ ] Ana sayfa istatistikleri gerçek veriden geliyor (sahte sayı yok)
 
 ## 4. Uçtan uca kontrol (canlıda, gerçek e-postayla)

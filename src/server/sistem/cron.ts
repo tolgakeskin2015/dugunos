@@ -1,6 +1,6 @@
 import "server-only";
 import { runReminders } from "@/server/hatirlatma";
-import { eq, lt } from "drizzle-orm";
+import { and, eq, isNotNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { runAccountingCron } from "@/server/accounting";
@@ -62,5 +62,7 @@ export async function purgeExpired(now = Date.now()) {
   await db.delete(s.sessions).where(lt(s.sessions.expiresAt, old));
   await db.delete(s.authTokens).where(lt(s.authTokens.expiresAt, old));
   await db.delete(s.rateLimits).where(lt(s.rateLimits.windowStart, old));
+  // Aydınlatma metnindeki süre: işlem kayıtlarındaki IP adresi 2 yıl sonra silinir, kaydın kendisi kalır
+  await db.update(s.auditLogs).set({ ip: null }).where(and(isNotNull(s.auditLogs.ip), lt(s.auditLogs.createdAt, new Date(now - 730 * 864e5))));
   await purgeOldErrors(now);
 }
