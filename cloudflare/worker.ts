@@ -8,7 +8,7 @@
 import handler from "../.open-next/worker.js";
 import { signedCronRequest, signedErrorRequest } from "./cron";
 import { receiveEmail, type IncomingEmail } from "./email";
-import { canonicalHostRedirect, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
+import { canonicalHostRedirect, warmPages, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
 type NextHandler = { fetch(req: Request, env: unknown, ctx: Ctx): Promise<Response> };
@@ -38,8 +38,9 @@ const worker = {
     return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx), Date.now(), (env as { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id);
   },
 
-  /** Zamanlanmış görev (wrangler.jsonc → triggers.crons): Sosyal Medya Merkezi'nin paylaşım sırası. */
+  /** Zamanlanmış görev (wrangler.jsonc → triggers.crons): sık açılan sayfaları hazır tutar, Sosyal Medya Merkezi'nin paylaşım sırasını yürütür. */
   async scheduled(_event: unknown, env: { DATA_ENCRYPTION_KEY?: string; APP_URL?: string }, ctx: Ctx): Promise<void> {
+    ctx.waitUntil(warmPages(env.APP_URL ?? "https://dugunos.com", (url) => fetch(url)));
     if (!env.DATA_ENCRYPTION_KEY) return;
     const req = await signedCronRequest(env.APP_URL ?? "https://dugunos.com", env.DATA_ENCRYPTION_KEY);
     const res = await (handler as NextHandler).fetch(req, env, ctx);

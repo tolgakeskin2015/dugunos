@@ -51,6 +51,7 @@ export function SubmitButton({ children, variant = "primary", size = "md", class
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className={buttonClass(variant, size, className)}>
+      {pending && <span aria-hidden className="brand-ring size-4 shrink-0 rounded-full border-2 border-current border-t-transparent" />}
       {pending ? pendingText : children}
     </button>
   );

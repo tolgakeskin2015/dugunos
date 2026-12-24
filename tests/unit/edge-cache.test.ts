@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalHostRedirect, FRESH_SECONDS, isCacheable, isPageRequest, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
+import { canonicalHostRedirect, FRESH_SECONDS, isCacheable, isPageRequest, WARM_PATHS, warmPages, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
 
 function memCache(): EdgeCache & { size: () => number } {
   const m = new Map<string, Response>();
@@ -27,8 +27,33 @@ describe("kenar önbelleği", () => {
     expect(isCacheable(new Request("https://dugunos.com/panel"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/isletme/takvim"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/api/health"))).toBe(false);
-    expect(isCacheable(new Request("https://dugunos.com/giris"))).toBe(false);
+    expect(isCacheable(new Request("https://dugunos.com/giris/dogrulama"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/", { method: "POST", body: "x" }))).toBe(false);
+  });
+
+  it("giriş ve kayıt formlarını yalnızca kişiye özel bilgi taşımadığında önbelleğe alır", () => {
+    const ok = (path: string, cookie = "") => isCacheable(new Request(`https://dugunos.com${path}`, { headers: { cookie } }));
+    expect(ok("/giris")).toBe(true);
+    expect(ok("/kayit/isletme?utm_source=x&_rsc=1")).toBe(true);
+    expect(ok("/kayit/isletme?davet=ABC")).toBe(false);
+    expect(ok("/giris?next=/panel")).toBe(false);
+    expect(ok("/giris", "dos_session=abc")).toBe(false);
+    expect(ok("/davet/abc")).toBe(false);
+    // "/isletme" paneli kapalı, adı benzeyen tanıtım sayfası açık
+    expect(ok("/isletme")).toBe(false);
+    expect(ok("/isletmeler-icin")).toBe(true);
+    expect(ok("/sifre-sifirla/abc")).toBe(false);
+  });
+
+  it("ısıtma: bir sayfa açılmasa da diğerleri denenir ve hepsi önbelleğe alınabilir sayfalardır", async () => {
+    const seen: string[] = [];
+    await warmPages("https://dugunos.com", async (url) => {
+      seen.push(url);
+      if (seen.length === 1) throw new Error("ağ");
+      return new Response("ok");
+    });
+    expect(seen).toHaveLength(WARM_PATHS.length);
+    expect(seen.every((u) => isCacheable(new Request(u)))).toBe(true);
   });
 
   it("yeni yayında eski yayının sayfasını göstermez", async () => {
