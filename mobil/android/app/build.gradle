@@ -11,8 +11,8 @@ android {
     namespace = "com.dugunos.app"
     compileSdk = rootProject.ext.compileSdkVersion
     lint {
-        // HTML raporu lint'in kendi hatasıyla çöküyor (AGP 9.4.1); denetim aynen yapılır, sonuç metin olarak yazılır
-        htmlReport = false
+        // SARIF raporu lint'in kendi hatasıyla çöküyor (AGP 9.4.1, SarifReporter.computeContext); denetim aynen yapılır
+        sarifReport = false
         textReport = true
     }
     defaultConfig {

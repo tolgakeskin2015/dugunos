@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Sanal Android telefonda uygulamayı açar: açılış, internetsiz ekran ve çökme denetimi. Görüntüler deneme/ klasörüne yazılır.
-set -euo pipefail
+set -eu
 cd "$(dirname "$0")/.."
 SDK="$ANDROID_HOME"; IMG="system-images;android-36;google_apis;x86_64"; APP=com.dugunos.app
 mkdir -p deneme
-yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
+(yes || true) 2> /dev/null | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n tel -k "$IMG" -d pixel_7 --force > /dev/null
 "$SDK/emulator/emulator" -avd tel -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > deneme/emulator.log 2>&1 &
 adb="$SDK/platform-tools/adb"
