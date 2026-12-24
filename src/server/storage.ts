@@ -106,7 +106,7 @@ export async function readVariant(storageKey: string, w: number): Promise<{ body
   return body && mime ? { body, mime } : null;
 }
 
-/** Worker'ın ürettiği küçük kopyayı aslının yanına yazar; görsel değilse false. */
+/** Üretilen küçük kopyayı aslının yanına yazar; görsel değilse false. */
 export async function storeVariant(storageKey: string, w: number, body: Buffer): Promise<boolean> {
   const mime = imageMime(body);
   if (!mime) return false;

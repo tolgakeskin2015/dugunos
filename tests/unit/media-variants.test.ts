@@ -1,65 +1,46 @@
 import { describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
 import { withMediaCache, type EdgeCache } from "../../cloudflare/edge-cache";
-import { imageInfo } from "../../cloudflare/media-variants";
-import { mediaImg, SHRINK_HEADER, variantKeys, variantWidth } from "@/lib/media-variants";
+import { DISPLAY_WIDTHS, mediaImg, SHARE_WIDTH, variantKeys, variantWidth } from "@/lib/media-variants";
+import { DISPLAY, makeCopies, SHARE } from "../../scripts/fotograf-kopyalari.mjs";
 
+type Copy = { w: number; body: Buffer };
 const ID = "93b84a8f-9bc9-499f-b168-e79c440b4b57";
-const memCache = () => {
-  const m = new Map<string, Response>();
-  const c: EdgeCache = { match: async (k) => m.get(k.url)?.clone(), put: async (k, r) => void m.set(k.url, new Response(await r.arrayBuffer(), r)) };
-  return { c, m };
-};
-const ctx = () => {
-  const jobs: Promise<unknown>[] = [];
-  return { waitUntil: (p: Promise<unknown>) => void jobs.push(p), flush: () => Promise.all(jobs) };
-};
-const pending = (w: number) => new Response("ASIL-DOSYA", { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400", [SHRINK_HEADER]: String(w) } });
 const get = (q = "") => new Request(`https://dugunos.com/api/v1/media/${ID}${q}`);
 
 describe("fotoğraf kopyaları", () => {
-  it("yalnızca tanımlı genişlikleri kabul eder; belge ve videoda kopya anahtarı üretmez", () => {
+  it("yalnızca tanımlı genişlikleri kabul eder; belgede kopya anahtarı üretmez; betikle aynı genişlikler", () => {
     expect(variantWidth(new URLSearchParams("w=480"))).toBe(480);
     for (const q of ["w=481", "w=", "", "w=99999", "w=abc"]) expect(variantWidth(new URLSearchParams(q))).toBeNull();
     expect(variantKeys("public/2026/12/a.png")).toContain("public/2026/12/a.png.w480");
     expect(variantKeys("private/2026/12/a.pdf")).toEqual([]);
     expect(mediaImg("x", "50vw").srcSet).toContain("/api/v1/media/x?w=160 160w");
+    expect(DISPLAY).toEqual([...DISPLAY_WIDTHS]);
+    expect(SHARE).toBe(SHARE_WIDTH);
   });
 
-  it("kopya yoksa üretir, kaydeder, önbelleğe alır; iç işareti ziyaretçiye göndermez", async () => {
-    const { c, m } = memCache();
-    const x = ctx();
-    const origin = vi.fn(async () => pending(480));
-    const save = vi.fn(async () => undefined);
-    const v = { shrink: vi.fn(async () => ({ body: new TextEncoder().encode("kucuk").buffer as ArrayBuffer, type: "image/webp" })), save };
-    const r = (await withMediaCache(get("?w=480"), x, c, origin, v))!;
-    expect(await r.text()).toBe("kucuk");
-    expect(r.headers.get("content-type")).toBe("image/webp");
-    expect(r.headers.has(SHRINK_HEADER)).toBe(false);
-    await x.flush();
-    expect(save).toHaveBeenCalledWith(expect.any(URL), ID, 480, expect.any(ArrayBuffer));
-    expect((await withMediaCache(get("?w=480"), x, c, origin, v))!.headers.get("x-dos-cache")).toBe("HIT");
-    expect(origin).toHaveBeenCalledTimes(1);
-    // Asıl dosya ayrı anahtardadır; tanımsız genişlik aslına düşer
-    expect([...m.keys()]).toEqual([`https://dugunos.com/api/v1/media/${ID}?w=480`]);
+  it("kenar önbelleği genişlikleri ayrı tutar, hazır olmayan kopyayı kısa saklar", async () => {
+    const m = new Map<string, Response>();
+    const cache: EdgeCache = { match: async (k) => m.get(k.url)?.clone(), put: async (k, r) => void m.set(k.url, new Response(await r.arrayBuffer(), r)) };
+    const jobs: Promise<unknown>[] = [];
+    const ctx = { waitUntil: (p: Promise<unknown>) => void jobs.push(p) };
+    const origin = vi.fn(async (r: Request) => new Response(r.url, { headers: { "cache-control": `public, max-age=${r.url.includes("w=480") ? 300 : 86400}` } }));
+    for (const q of ["", "?w=480", "?w=77"]) await (await withMediaCache(get(q), ctx, cache, origin))!.text();
+    await Promise.all(jobs);
+    expect([...m.values()].map((r) => r.headers.get("cache-control"))).toEqual(["public, max-age=21600", "public, max-age=300"]);
+    expect((await withMediaCache(get("?w=480"), ctx, cache, origin))!.headers.get("x-dos-cache")).toBe("HIT");
+    expect(origin).toHaveBeenCalledTimes(2); // tanımsız genişlik aslının kopyasından gelir
   });
 
-  it("küçültme başarısızsa ya da görsel çok büyükse asıl fotoğraf gösterilir ve kopya kaydedilmez", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    for (const shrink of [async () => null, async () => { throw new Error("bozuk"); }]) {
-      const save = vi.fn(async () => undefined);
-      const r = (await withMediaCache(get("?w=960"), ctx(), memCache().c, async () => pending(960), { shrink, save }))!;
-      expect(r.status).toBe(200);
-      expect(await r.text()).toBe("ASIL-DOSYA");
-      expect(r.headers.has(SHRINK_HEADER)).toBe(false);
-      expect(save).not.toHaveBeenCalled();
-    }
-  });
-
-  it("dosyayı çözmeden boyutunu okur", () => {
-    const png = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
-    expect(imageInfo(png)).toEqual({ type: "image/png", width: 1, height: 1 });
-    const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x03, 0xe8, 0x07, 0xd0, 1, 0, 0, 0]);
-    expect(imageInfo(jpg)).toEqual({ type: "image/jpeg", width: 2000, height: 1000 });
-    expect(imageInfo(new Uint8Array(40))).toBeNull();
+  it("kopyalar doğru boyda ve yönde üretilir, büyütülmez; paylaşım kopyası beyaz zeminli JPEG'dir", async () => {
+    const photo = await sharp({ create: { width: 1300, height: 900, channels: 3, background: "#884422" } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+    const r: { width: number; height: number; copies: Copy[] } = await makeCopies(sharp, photo);
+    expect([r.width, r.height]).toEqual([900, 1300]);
+    const sizes = await Promise.all(r.copies.map(async (c: Copy) => [c.w, (await sharp(c.body).metadata()).width]));
+    expect(sizes).toEqual([[160, 160], [480, 480], [960, 900], [1600, 900], [1200, 900]]);
+    const clear = await sharp({ create: { width: 200, height: 200, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+    const share = (await makeCopies(sharp, clear)).copies.find((c: Copy) => c.w === SHARE)!.body;
+    expect((await sharp(share).metadata()).format).toBe("jpeg");
+    expect((await sharp(share).stats()).channels[0].min).toBeGreaterThan(250);
   });
 });

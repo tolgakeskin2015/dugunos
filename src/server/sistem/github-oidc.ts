@@ -1,24 +1,33 @@
 import "server-only";
 
 /**
- * Haftalık raporu isteyen GitHub iş akışının kimliğini doğrular. GitHub her çalışmaya kısa ömürlü,
+ * Siteyi çağıran GitHub iş akışının (haftalık rapor, fotoğraf kopyaları) kimliğini doğrular. GitHub her çalışmaya kısa ömürlü,
  * imzalı bir belge verir; böylece hiçbir yerde kalıcı şifre saklanmaz.
  */
 const ISSUER = "https://token.actions.githubusercontent.com";
-export const REPORT_AUDIENCE = "dugunos-haftalik-rapor";
+type Workflow = { audience: string; file: string };
+const REPORT_WORKFLOW: Workflow = { audience: "dugunos-haftalik-rapor", file: "haftalik-rapor.yml" };
+export const PHOTO_WORKFLOW: Workflow = { audience: "dugunos-fotograf-kopyalari", file: "fotograf-kopyalari.yml" };
 const REPOSITORY_ID = "1499317573";
-const WORKFLOW_REF = "tolgakeskin2015/dugunos/.github/workflows/haftalik-rapor.yml@refs/heads/main";
 
 type Jwk = JsonWebKey & { kid?: string };
 const json = (part: string) => JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as Record<string, unknown>;
 
-async function githubKeys(): Promise<Jwk[]> {
+let cached: { keys: Jwk[]; at: number } | null = null;
+
+/** Anahtarlar 10 dakika bellekte tutulur: fotoğraf işi arka arkaya çok istek gönderir. */
+async function githubKeys(kid: unknown): Promise<Jwk[]> {
+  if (cached && Date.now() - cached.at < 600_000 && cached.keys.some((k) => k.kid === kid)) return cached.keys;
   const res = await fetch(`${ISSUER}/.well-known/jwks`, { cache: "no-store" });
   if (!res.ok) throw new Error(`GitHub anahtarları alınamadı: ${res.status}`);
-  return ((await res.json()) as { keys: Jwk[] }).keys;
+  cached = { keys: ((await res.json()) as { keys: Jwk[] }).keys, at: Date.now() };
+  return cached.keys;
 }
 
-export async function verifyReportToken(token: string, now = Date.now()): Promise<boolean> {
+export const verifyReportToken = (token: string) => verifyWorkflowToken(token, REPORT_WORKFLOW);
+
+/** Belge yalnızca bu deponun main dalındaki, adı verilen iş akışına aitse geçerlidir. */
+export async function verifyWorkflowToken(token: string, workflow: Workflow, now = Date.now()): Promise<boolean> {
   const parts = token.split(".");
   if (parts.length !== 3) return false;
   let header: Record<string, unknown>, claims: Record<string, unknown>;
@@ -31,14 +40,14 @@ export async function verifyReportToken(token: string, now = Date.now()): Promis
   const valid =
     header.alg === "RS256" &&
     claims.iss === ISSUER &&
-    claims.aud === REPORT_AUDIENCE &&
+    claims.aud === workflow.audience &&
     claims.repository_id === REPOSITORY_ID &&
     claims.ref === "refs/heads/main" &&
-    claims.workflow_ref === WORKFLOW_REF &&
+    claims.workflow_ref === `tolgakeskin2015/dugunos/.github/workflows/${workflow.file}@refs/heads/main` &&
     typeof claims.exp === "number" && claims.exp > t &&
     typeof claims.nbf === "number" && claims.nbf <= t + 60;
   if (!valid) return false;
-  const jwk = (await githubKeys()).find((k) => k.kid === header.kid);
+  const jwk = (await githubKeys(header.kid)).find((k) => k.kid === header.kid);
   if (!jwk) return false;
   const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
   return crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, Buffer.from(parts[2], "base64url"), Buffer.from(`${parts[0]}.${parts[1]}`));
