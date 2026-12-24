@@ -17,7 +17,7 @@ import { DealSummary } from "@/components/business/deal-summary";
 import { JobSteps } from "@/components/business/job-steps";
 import { getJobSheet, stepStates } from "@/lib/job-sheets";
 import { getSheet } from "@/server/queries/job-sheets";
-import { professionOf } from "@/server/queries/profession";
+import { professionOf, quoteFormOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getReservationEvents } from "@/server/reservations";
 import { getProfitability, getSchedules, isOverdue } from "@/server/queries/venue";
@@ -59,6 +59,7 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
   const status = r.status as ReservationStatus;
   const prof = await professionOf(ctx.business);
   const profession = prof.key;
+  const qf = await quoteFormOf(ctx.business);
   const sheet = getJobSheet(profession);
   const [saved, events, resources, customers] = await Promise.all([
     getSheet(ctx.businessId, r.id),
@@ -83,7 +84,7 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
           <h1 className="mt-1 font-display text-2xl font-semibold text-plum">{r.title}</h1>
           <p className="mt-1 text-sm text-muted">
             {formatDate(r.startsAt)} · {formatTime(r.startsAt)}–{formatTime(r.endsAt)}
-            {r.guestCount ? ` · ${r.guestCount} kişi` : ""}
+            {r.guestCount ? ` · ${r.guestCount} ${qf.people?.unit ?? "kişi"}` : ""}
             {row.resourceName ? ` · ${row.resourceName}` : ""}
           </p>
           {canManage && status !== "cancelled" && (
@@ -91,7 +92,9 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
               <EditDialog title="Rezervasyon bilgileri" label="Bilgileri düzenle">
                 <EditForm action={editReservation} id={r.id}>
                   <Field label="Başlık" name="title" className="col-span-2"><Input name="title" defaultValue={r.title} required /></Field>
-                  <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} defaultValue={r.guestCount ?? ""} /></Field>
+                  {qf.people || r.guestCount ? (
+                    <Field label={qf.people?.label ?? "Kişi sayısı"} name="guestCount"><Input name="guestCount" type="number" min={0} defaultValue={r.guestCount ?? ""} /></Field>
+                  ) : null}
                   <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" defaultValue={r.totalAmount ? (r.totalAmount / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false }) : ""} /></Field>
                   <Field label="Müşteri" name="customerId" className="col-span-2"><Select name="customerId" defaultValue={r.customerId ?? ""}><option value="">Seçilmedi</option>{customers.map((x) => <option key={x.id} value={x.id}>{x.fullName}</option>)}</Select></Field>
                   <Field label={prof.resourceLabel} name="resourceId" className="col-span-2">

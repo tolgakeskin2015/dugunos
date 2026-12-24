@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { BID_STATUS } from "@/lib/quotes";
+import { formOf, requestSummary } from "@/lib/quote-forms";
 import { requireBusiness } from "@/server/authz";
 import { FOLLOW_UP_DAYS, listBusinessTenders, listFollowUps } from "@/server/queries/quotes";
 import { and, eq } from "drizzle-orm";
@@ -86,7 +87,7 @@ export default async function TendersPage({ searchParams }: { searchParams: Prom
               <div>
                 <p className="font-semibold">{!t.viewedAt && <span className="mr-2 inline-block size-2 rounded-full bg-brand" aria-label="Yeni" />}{t.category} · {t.district ? `${t.district}, ` : ""}{t.city}</p>
                 <p className="text-sm text-muted">
-                  {t.eventDate ? formatDate(t.eventDate) : "Tarih esnek"}{t.guestCount ? ` · ${t.guestCount} kişi` : ""}{t.budget ? ` · Bütçe ${formatTRY(t.budget)}` : ""} · Talep {formatDate(t.notifiedAt)}
+                  {requestSummary(formOf(t.details, t), t, t.details)}{t.budget ? ` · Bütçe ${formatTRY(t.budget)}` : ""} · Talep {formatDate(t.notifiedAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2">

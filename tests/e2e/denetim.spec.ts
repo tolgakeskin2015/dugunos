@@ -196,8 +196,8 @@ test("teklif → işletme yanıtı → kabul → rezervasyon her iki panelde, me
   await b.locator('a[href^="/isletme/teklifler/"]', { hasText: "22 Temmuz 2028" }).first().click();
   await b.waitForURL(/\/isletme\/teklifler\/.+/);
   // Akıllı taslak işletmenin fiyatından kalemleri ve mesajı doldurur; işletme kalemlerle gönderir
-  const bid = b.locator("form", { has: b.locator("[name=tenderId]") }).filter({ has: b.locator("[name=lines]") }).first();
-  await expect(bid.locator("[name=lines]")).not.toHaveValue("");
+  const bid = b.locator("form", { has: b.locator("[name=tenderId]") }).filter({ has: b.locator("[name=price_0]") }).first();
+  await expect(bid.locator("[name=price_0]")).not.toHaveValue("");
   await bid.locator("[name=total]").fill("");
   await bid.getByRole("button", { name: "Teklifi gönder" }).click();
   await expect(b.getByText("Teklifiniz çifte iletildi.")).toBeVisible();
