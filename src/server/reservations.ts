@@ -195,7 +195,7 @@ export async function transitionReservation(input: TransitionInput): Promise<Res
   await audit({ actorUserId: input.actorUserId, action: `reservation.${input.to}`, entityType: "reservation", entityId: r.id, metadata: { from, actor: input.actor } });
   await notifyParties(r, input.actor, `${r.code}: ${STATUS_LABELS[input.to]}`);
   if (input.to === "disputed")
-    notifyAdminsLater("admin.support.manage", { type: "admin_case", title: `Anlaşmazlık bildirildi: ${r.code}`, body: `${input.actor === "couple" ? "Çift" : "Firma"}: ${input.note?.trim().slice(0, 500) ?? ""}`, link: `/yonetim/rezervasyonlar?no=${r.code}` });
+    await notifyAdminsLater("admin.support.manage", { type: "admin_case", title: `Anlaşmazlık bildirildi: ${r.code}`, body: `${input.actor === "couple" ? "Çift" : "Firma"}: ${input.note?.trim().slice(0, 500) ?? ""}`, link: `/yonetim/rezervasyonlar?no=${r.code}` });
   return { ok: true };
 }
 

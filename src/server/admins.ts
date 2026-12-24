@@ -1,9 +1,9 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
-import { after } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { AdminPermission } from "@/lib/permissions";
+import { afterResponse } from "./after-response";
 import { notify } from "./notify";
 
 /** Belirli bir izne sahip, hesabı açık yöneticiler. Askıya alınan yöneticiye hiçbir bilgi gitmez. */
@@ -28,4 +28,4 @@ export async function notifyAdmins(permission: AdminPermission, n: { type: strin
 }
 
 /** Kullanıcıyı bekletmeden, istek bittikten sonra haber verir. */
-export const notifyAdminsLater = (...args: Parameters<typeof notifyAdmins>) => after(() => notifyAdmins(...args));
+export const notifyAdminsLater = (...args: Parameters<typeof notifyAdmins>) => afterResponse(() => notifyAdmins(...args));

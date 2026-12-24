@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Card, CardHeader } from "@/components/ui/card";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActionForm, Field, FormAlert, Input, Select, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { CopyButton } from "@/components/wedding/copy-button";
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/dates";
 import { RSVP_LABEL, inviteMessage, summarizeRsvp, whatsappShareUrl } from "@/lib/wedding-site";
-import { addGuest, deleteGuest, setGuestRsvp } from "@/server/actions/couple";
+import { addGuest, addGuestsBulk, deleteGuest, setGuestRsvp, updateGuest } from "@/server/actions/couple";
 import { regenerateGuestLink } from "@/server/actions/wedding-site";
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
@@ -75,6 +75,20 @@ export default async function GuestsPage() {
             <SubmitButton>Ekle</SubmitButton>
             <div className="sm:col-span-8"><FormAlert /></div>
           </ActionForm>
+          <details className="mt-3 rounded-xl border border-line px-4 py-3">
+            <summary className="cursor-pointer text-sm font-semibold text-brand">Listeyi toplu ekle (Excel&apos;den veya notlarınızdan yapıştırın)</summary>
+            <ActionForm action={addGuestsBulk} resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Field label="Misafirler" name="lines" className="sm:col-span-2">
+                <Textarea name="lines" rows={6} placeholder={"Ayşe Yılmaz, 4, 0532 111 22 33\nMehmet Kaya, 2\nZehra Demir"} />
+              </Field>
+              <p className="text-xs text-muted sm:col-span-2">Her satıra bir misafir yazın: ad soyad, kişi sayısı, telefon. Kişi sayısı ve telefon isteğe bağlıdır. Listede zaten olan isimler atlanır.</p>
+              <Field label="Taraf" name="bulkSide">
+                <Select name="bulkSide" defaultValue="ortak"><option value="gelin">Gelin</option><option value="damat">Damat</option><option value="ortak">Ortak</option></Select>
+              </Field>
+              <Field label="Grup" name="bulkGroup" hint="(isteğe bağlı)"><Input name="bulkGroup" placeholder="Aile, iş…" /></Field>
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-2"><SubmitButton pendingText="Ekleniyor…">Hepsini ekle</SubmitButton><FormAlert /></div>
+            </ActionForm>
+          </details>
           <p className="mt-3 text-xs text-muted">Telefon isteğe bağlıdır ve yalnızca davetiyeyi WhatsApp ile kendi telefonunuzdan göndermeniz için kullanılır. Misafir bilgileri reklam veya başka amaçlarla paylaşılmaz.</p>
         </Card>
       )}
@@ -85,21 +99,36 @@ export default async function GuestsPage() {
           <EmptyState icon="UserPlus" title="Misafir listeniz boş" text="Misafirlerinizi ekleyin; her birine kişiye özel online davetiye gönderin ve katılım yanıtlarını buradan takip edin." />
         ) : (
           <div className="overflow-x-auto px-5 pb-4">
-            <table className="w-full min-w-[860px] text-sm">
-              <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ad soyad</th><th className="font-medium">Taraf / grup</th><th className="font-medium">Kişi</th><th className="font-medium">Katılım</th><th className="font-medium">Davetiye</th><th /></tr></thead>
-              <tbody>
+            <table className="block w-full text-sm md:table md:min-w-[860px]">
+              <thead className="hidden md:table-header-group"><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ad soyad</th><th className="font-medium">Taraf / grup</th><th className="font-medium">Kişi</th><th className="font-medium">Katılım</th><th className="font-medium">Davetiye</th><th /></tr></thead>
+              <tbody className="block md:table-row-group">
                 {list.map((g) => {
                   const link = site ? `${env.APP_URL}/dugun/${site.slug}/${g.inviteToken}` : null;
                   return (
-                    <tr key={g.id} className="border-b border-line/60 align-top">
-                      <td className="py-2.5">
+                    <tr key={g.id} className="relative grid grid-cols-[1fr_auto] gap-x-3 border-b border-line/60 py-3 align-top md:table-row md:py-0">
+                      <td className="col-span-2 pr-10 md:py-2.5 md:pr-3">
                         <p className="font-medium">{g.fullName}</p>
                         {g.rsvpMessage && <p className="mt-0.5 max-w-xs text-xs text-ink/70">“{g.rsvpMessage}”</p>}
+                        {g.phone && <p className="mt-0.5 text-xs text-muted">{g.phone}</p>}
                         {g.mealPreference && <p className="mt-0.5 text-xs text-muted">Yemek: {g.mealPreference}</p>}
+                        {canEdit && (
+                          <details>
+                            <summary className="mt-1 inline-block cursor-pointer text-xs font-semibold text-brand">Düzenle</summary>
+                            <ActionForm action={updateGuest} keepValues className="mt-2 grid w-full max-w-sm grid-cols-2 gap-2 rounded-xl bg-ivory p-3">
+                              <input type="hidden" name="id" value={g.id} />
+                              <Field label="Ad soyad" name="fullName" htmlFor={`ad-${g.id}`} className="col-span-2"><Input id={`ad-${g.id}`} name="fullName" defaultValue={g.fullName} required /></Field>
+                              <Field label="Taraf" name="side" htmlFor={`taraf-${g.id}`}><Select id={`taraf-${g.id}`} name="side" defaultValue={g.side ?? "ortak"}><option value="gelin">Gelin</option><option value="damat">Damat</option><option value="ortak">Ortak</option></Select></Field>
+                              <Field label="Kişi" name="partySize" htmlFor={`kisi-${g.id}`}><Input id={`kisi-${g.id}`} name="partySize" type="number" min={1} max={20} defaultValue={g.partySize} /></Field>
+                              <Field label="Grup" name="groupName" htmlFor={`grup-${g.id}`}><Input id={`grup-${g.id}`} name="groupName" defaultValue={g.groupName ?? ""} /></Field>
+                              <Field label="Telefon" name="phone" htmlFor={`tel-${g.id}`}><Input id={`tel-${g.id}`} name="phone" type="tel" defaultValue={g.phone ?? ""} /></Field>
+                              <div className="col-span-2 flex items-center gap-3"><SubmitButton size="sm">Kaydet</SubmitButton><FormAlert /></div>
+                            </ActionForm>
+                          </details>
+                        )}
                       </td>
-                      <td className="py-2.5">{SIDE[g.side ?? ""] ?? "—"}{g.groupName ? <span className="text-muted"> · {g.groupName}</span> : null}</td>
-                      <td className="py-2.5">{g.rsvpStatus === "yes" || g.rsvpStatus === "maybe" ? `${g.attendingCount ?? g.partySize} / ${g.partySize}` : g.partySize}</td>
-                      <td className="py-2.5">
+                      <td className="text-muted md:py-2.5 md:text-ink">{SIDE[g.side ?? ""] ?? "—"}{g.groupName ? <span className="text-muted"> · {g.groupName}</span> : null}</td>
+                      <td className="md:py-2.5">{g.rsvpStatus === "yes" || g.rsvpStatus === "maybe" ? `${g.attendingCount ?? g.partySize} / ${g.partySize}` : g.partySize}<span className="text-muted md:hidden"> kişi</span></td>
+                      <td className="col-span-2 pt-2 md:py-2.5">
                         {canEdit ? (
                           <form action={setGuestRsvp} className="flex flex-wrap gap-1">
                             <input type="hidden" name="id" value={g.id} />
@@ -114,7 +143,7 @@ export default async function GuestsPage() {
                         )}
                         {g.rsvpAt && <p className="mt-1 text-xs text-muted">{g.rsvpSource === "guest" ? "Misafir yanıtladı" : "Siz işaretlediniz"} · {formatDate(g.rsvpAt, { day: "numeric", month: "short" })}</p>}
                       </td>
-                      <td className="py-2.5">
+                      <td className="col-span-2 pt-1 md:py-2.5">
                         {link && live ? (
                           <div className="flex items-center gap-0.5">
                             <CopyButton value={link} label={`${g.fullName} için davetiye bağlantısını kopyala`} />
@@ -128,7 +157,7 @@ export default async function GuestsPage() {
                           <span className="text-xs text-muted">Site yayında değil</span>
                         )}
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="absolute top-2 right-0 md:static md:py-2.5 md:text-right">
                         {canEdit && (
                           <form action={deleteGuest}><input type="hidden" name="id" value={g.id} /><button aria-label="Misafiri sil" className="grid size-8 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-700"><Icon name="Trash2" className="size-4" /></button></form>
                         )}

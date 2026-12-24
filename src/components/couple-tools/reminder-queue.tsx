@@ -40,8 +40,8 @@ export function ReminderQueue({ guests, coupleTitle, deadlineText, canEdit }: { 
   const sentCount = Object.keys(sent).length;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-      <div className="rounded-2xl border border-line bg-white">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0 rounded-2xl border border-line bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="font-semibold text-ink">Hatırlatılacak misafirler ({guests.length})</h2>
@@ -72,7 +72,7 @@ export function ReminderQueue({ guests, coupleTitle, deadlineText, canEdit }: { 
           ))}
         </ul>
       </div>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="rounded-2xl border border-line bg-white p-5">
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-ink">Hatırlatma mesajı</span>
@@ -92,7 +92,7 @@ export function ReminderQueue({ guests, coupleTitle, deadlineText, canEdit }: { 
           {sample && (
             <div className="mt-4 rounded-xl bg-[#E7F7E9] p-3 text-sm text-ink">
               <p className="mb-1 text-xs font-semibold text-success">Önizleme ({guests[0].fullName})</p>
-              <p className="whitespace-pre-line break-words">{sample}</p>
+              <p className="whitespace-pre-line [overflow-wrap:anywhere]">{sample}</p>
             </div>
           )}
         </div>

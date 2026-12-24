@@ -13,6 +13,7 @@ import { CRITERIA_KEYS, REPORT_REASONS, REVIEW_MIN_BODY, reservationReviewEligib
 import { AuthzError, assertAdmin, assertBusiness, assertCouple } from "@/server/authz";
 import { sendMail } from "@/server/mail";
 import { notifyAdminsLater } from "@/server/admins";
+import { afterResponse } from "@/server/after-response";
 import { notify } from "@/server/notify";
 
 function fail(e: unknown): ActionState {
@@ -46,11 +47,11 @@ export async function inviteCoupleToReservation(_: ActionState, fd: FormData): P
     if (r.status === "cancelled") return { error: "İptal edilmiş rezervasyon için davet gönderilemez." };
     if (r.coupleId) return { error: "Bu rezervasyon zaten bir çift hesabına bağlı." };
     await db.update(s.reservations).set({ inviteEmail: email, inviteSentAt: new Date() }).where(eq(s.reservations.id, id));
-    await sendMail({
+    await afterResponse(() => sendMail({
       to: email,
       subject: `${ctx.business.displayName} rezervasyonunuzu DüğünOS hesabınıza eklemek istiyor`,
       text: `${ctx.business.displayName}, "${r.title}" rezervasyonunu DüğünOS hesabınıza eklemek için onayınızı istiyor.\n\nOnaylamak için bu e-posta adresiyle giriş yapın veya ücretsiz hesap oluşturun:\n${env.APP_URL}/panel/rezervasyonlar\n\nOnayladığınızda rezervasyonu panelinizden takip edebilir, hizmet tamamlandıktan sonra doğrulanmış değerlendirme yazabilirsiniz. Bu isteği tanımıyorsanız yok sayın.`,
-    });
+    }));
     const [u] = await db.select({ id: s.users.id }).from(s.users).where(eq(sql`lower(${s.users.email})`, email));
     if (u) await notify(u.id, { type: "review_invite", title: `${ctx.business.displayName} bir rezervasyonu hesabınıza eklemek istiyor`, link: "/panel/rezervasyonlar" });
     await audit({ actorUserId: ctx.viewer.id, action: "reservation.invite_couple", entityType: "reservation", entityId: id, metadata: { businessId: ctx.businessId } });
@@ -63,12 +64,20 @@ export async function inviteCoupleToReservation(_: ActionState, fd: FormData): P
 
 // ───────────── Çift: daveti kabul / ret ─────────────
 
-export async function respondReservationInvite(fd: FormData) {
+export async function respondReservationInvite(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    return await answerReservationInvite(fd);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+async function answerReservationInvite(fd: FormData): Promise<ActionState> {
   const ctx = await assertCouple("reservations", { edit: true });
   const id = uuid.parse(fd.get("id"));
   const accept = fd.get("decision") === "accept";
   const [u] = await db.select({ email: s.users.email, verified: s.users.emailVerifiedAt }).from(s.users).where(eq(s.users.id, ctx.viewer.id));
-  if (isProd && !u?.verified) throw new AuthzError("Daveti kabul etmek için e-posta adresinizi doğrulayın.");
+  if (isProd && !u?.verified) throw new AuthzError("Onaylamak için önce e-posta adresinizi doğrulayın. Sayfanın üstündeki \"Bağlantıyı tekrar gönder\" düğmesiyle yeni bağlantı isteyebilirsiniz.");
   const email = (u?.email ?? "").toLowerCase();
   const [r] = await db
     .select()
@@ -84,6 +93,7 @@ export async function respondReservationInvite(fd: FormData) {
   }
   await audit({ actorUserId: ctx.viewer.id, action: accept ? "reservation.couple_accept" : "reservation.couple_decline", entityType: "reservation", entityId: id });
   revalidatePath("/panel", "layout");
+  return { ok: true, message: accept ? "Rezervasyon hesabınıza eklendi." : "Bildiriminiz alındı; rezervasyon hesabınıza eklenmedi." };
 }
 
 // ───────────── Çift: değerlendirme yazma ─────────────
@@ -140,7 +150,7 @@ export async function submitReview(_: ActionState, fd: FormData): Promise<Action
         .returning({ id: s.reviews.id });
       await audit({ actorUserId: ctx.viewer.id, action: "review.create", entityType: "review", entityId: row.id });
     }
-    notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: "Yayın onayı bekleyen değerlendirme", body: `${d.rating}/5 puanlı bir değerlendirme denetiminizi bekliyor.`, link: "/yonetim/yorumlar" });
+    await notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: "Yayın onayı bekleyen değerlendirme", body: `${d.rating}/5 puanlı bir değerlendirme denetiminizi bekliyor.`, link: "/yonetim/yorumlar" });
     revalidatePath("/panel", "layout");
     return { ok: true, message: "Değerlendirmeniz alındı. Denetimden sonra yayınlanacak." };
   } catch (e) {
@@ -187,7 +197,7 @@ export async function reportReview(_: ActionState, fd: FormData): Promise<Action
       .onConflictDoNothing()
       .returning({ id: s.reviewReports.id });
     if (!ins.length) return { error: "Bu değerlendirme için zaten itiraz ettiniz." };
-    notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: `Yoruma itiraz: ${ctx.business.displayName}`, body: d.details.slice(0, 500), link: "/yonetim/yorumlar?durum=itiraz" });
+    await notifyAdminsLater("admin.reviews.moderate", { type: "admin_review", title: `Yoruma itiraz: ${ctx.business.displayName}`, body: d.details.slice(0, 500), link: "/yonetim/yorumlar?durum=itiraz" });
     await audit({ actorUserId: ctx.viewer.id, action: "review.report", entityType: "review", entityId: d.id, metadata: { reason: d.reason } });
     revalidatePath("/isletme", "layout");
     return { ok: true, message: "İtirazınız yönetime iletildi." };

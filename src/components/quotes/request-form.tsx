@@ -1,5 +1,6 @@
 import { ActionForm, Field, FormAlert, Input, Select, SubmitButton, Textarea, inputClass } from "@/components/ui/form";
 import { CityDistrictFields } from "@/components/home/district-select";
+import { todayISO } from "@/lib/dates";
 import { createQuoteRequest } from "@/server/actions/quotes";
 
 type Tree = { id: string; name: string; children: { id: string; name: string }[] }[];
@@ -18,7 +19,7 @@ export function QuoteRequestForm({
   businessId?: string;
   fixedCategory?: { id: string; name: string };
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   return (
     <ActionForm action={createQuoteRequest} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {businessId && <input type="hidden" name="businessIds" value={businessId} />}
@@ -73,7 +74,7 @@ export function QuoteRequestForm({
         <SubmitButton pendingText="Gönderiliyor…">{businessId ? "Teklif iste" : "Uygun işletmelere gönder"}</SubmitButton>
         <FormAlert />
       </div>
-      <p className="text-xs text-muted sm:col-span-2">{businessId ? "Talebiniz yalnızca bu işletmeye iletilir." : "Talebiniz bu bölgede hizmet veren en fazla 10 doğrulanmış işletmeye iletilir."} İşletmeler adınızı ve iletişim bilgilerinizi görmez; teklifleri panelinizden karşılaştırırsınız.</p>
+      <p className="text-xs text-muted sm:col-span-2">{businessId ? "Talebiniz yalnızca bu işletmeye iletilir." : "Talebiniz bu bölgede hizmet veren en fazla 10 doğrulanmış işletmeye iletilir."} İşletmeler telefonunuzu ve e-postanızı görmez, yalnızca plandaki adınızı görür; teklifleri panelinizden karşılaştırırsınız.</p>
     </ActionForm>
   );
 }

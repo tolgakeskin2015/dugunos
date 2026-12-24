@@ -89,7 +89,7 @@ export async function saveRealWedding(_: ActionState, fd: FormData): Promise<Act
       await tx.delete(s.realWeddingVendors).where(eq(s.realWeddingVendors.realWeddingId, id!));
       if (vendorIds.length) await tx.insert(s.realWeddingVendors).values(vendorIds.map((businessId) => ({ realWeddingId: id!, businessId })));
     });
-    if ("status" in values && existing?.status !== "submitted") notifyAdminsLater("admin.content.manage", { type: "admin_review", title: `Gerçek düğün hikâyesi onay bekliyor: ${d.title}`, link: "/yonetim/gercek-dugunler?durum=submitted" });
+    if ("status" in values && existing?.status !== "submitted") await notifyAdminsLater("admin.content.manage", { type: "admin_review", title: `Gerçek düğün hikâyesi onay bekliyor: ${d.title}`, link: "/yonetim/gercek-dugunler?durum=submitted" });
     refresh();
     return { ok: true, message: d.op === "submit" ? "Hikâyeniz incelemeye gönderildi. Onaylanınca yayınlanacak." : existing?.status === "published" ? "Kaydedildi. Değişiklikler onaylanana kadar hikâye yayından kaldırıldı." : "Taslak kaydedildi." };
   } catch (e) {

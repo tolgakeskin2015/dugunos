@@ -59,9 +59,9 @@ describe("doğrulanmış değerlendirme sistemi", () => {
     const stranger = await createUser("couple");
     await createCouple(stranger.id);
     await loginAs(stranger.id);
-    await expect(respondReservationInvite(form({ id: resId, decision: "accept" }))).rejects.toThrow();
+    await expect(respondReservationInvite(undefined, form({ id: resId, decision: "accept" }))).resolves.toMatchObject({ error: expect.any(String) });
     await loginAs(partner.id);
-    await respondReservationInvite(form({ id: resId, decision: "accept" }));
+    await respondReservationInvite(undefined, form({ id: resId, decision: "accept" }));
     const [r] = await db.select().from(s.reservations).where(eq(s.reservations.id, resId));
     expect(r.coupleId).toBe(coupleId);
     expect(r.confirmedByCoupleAt).toBeTruthy();

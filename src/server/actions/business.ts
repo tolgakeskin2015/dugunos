@@ -359,7 +359,7 @@ export async function uploadBusinessDocument(_: ActionState, fd: FormData): Prom
     const [again] = await db.update(s.businesses).set({ status: "pending", rejectionReason: null }).where(and(eq(s.businesses.id, ctx.businessId), eq(s.businesses.status, "rejected"))).returning({ id: s.businesses.id });
     if (again) {
       await audit({ actorUserId: ctx.viewer.id, action: "business.resubmit", entityType: "business", entityId: ctx.businessId });
-      notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Eksik belge tamamlandı: ${ctx.business.displayName}`, body: "Düzeltme istediğiniz firma yeni belge yükledi, başvurusu yeniden onayınızı bekliyor.", link: "/yonetim/isletme-onaylari" });
+      await notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Eksik belge tamamlandı: ${ctx.business.displayName}`, body: "Düzeltme istediğiniz firma yeni belge yükledi, başvurusu yeniden onayınızı bekliyor.", link: "/yonetim/isletme-onaylari" });
     }
     revalidatePath("/isletme", "layout");
     return { ok: true, message: again ? "Belge yüklendi ve başvurunuz yeniden incelemeye alındı." : "Belge yüklendi; doğrulama ekibi inceleyecek." };

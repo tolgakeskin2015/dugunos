@@ -1,8 +1,8 @@
 import "server-only";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
-import { after } from "next/server";
 import { db } from "@/db";
 import { notifications, userProfiles, users } from "@/db/schema";
+import { afterResponse } from "./after-response";
 import { sendMail } from "./mail";
 import { env } from "@/lib/env";
 
@@ -39,7 +39,7 @@ export async function notify(userId: string, n: { type: string; title: string; b
     .insert(notifications)
     .values({ userId, type: n.type, title: n.title, body: n.body, link: n.link, channels: { email: emailOn ? "queued" : "skipped" } })
     .returning({ id: notifications.id });
-  if (emailOn) after(() => enqueue(() => deliver(row.id, u.email, n).then(() => undefined)));
+  if (emailOn) await afterResponse(() => enqueue(() => deliver(row.id, u.email, n).then(() => undefined)));
 }
 
 async function deliver(id: string, to: string, n: Notice) {
