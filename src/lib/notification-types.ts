@@ -29,5 +29,8 @@ export const NOTIFICATION_TYPES: { key: string; label: string; audience: ("coupl
   { key: "auto_invite_iys", label: "Davet sırası İYS denetimi beklediğinde", audience: ["admin"] },
   { key: "iys_optout", label: "İYS'ye bildirilecek ret olduğunda", audience: ["admin"] },
   { key: "ticket", label: "Şikâyet, itiraz ve destek talebi yanıtı", audience: ["couple", "business"] },
+  { key: "vendor_invite_joined", label: "Davet ettiğim firma katıldığında", audience: ["couple", "business"] },
+  { key: "customer_invite_joined", label: "Davet ettiğim çift katıldığında", audience: ["business"] },
+  { key: "invite_reward", label: "Firma daveti ödülü", audience: ["business"] },
   { key: "business_status", label: "İşletme başvuru ve yayın durumu", audience: ["business"] },
 ];

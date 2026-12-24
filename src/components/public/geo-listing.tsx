@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Breadcrumbs, BusinessGrid } from "./listing";
 import type { loadListing } from "@/server/queries/listing";
+import { FeaturedStrip } from "./featured-firms";
 import { JsonLd, breadcrumbLd, siteUrl } from "./geo-seo-blocks";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
 
-export function GeoListing({ l, city, district, districts, title, intro, children }: { l: Listing; city: { name: string; slug: string }; district?: { name: string; slug: string }; districts: { name: string; slug: string }[]; title?: string | null; intro?: ReactNode; children?: ReactNode }) {
+export function GeoListing({ l, city, district, districts, title, intro, children }: { l: Listing; city: { id: number; name: string; slug: string }; district?: { name: string; slug: string }; districts: { name: string; slug: string }[]; title?: string | null; intro?: ReactNode; children?: ReactNode }) {
   const place = district ? `${district.name}, ${city.name}` : city.name;
   const crumbs = [
     { label: "Ana Sayfa", href: "/" },
@@ -43,6 +44,7 @@ export function GeoListing({ l, city, district, districts, title, intro, childre
           ))}
         </ul>
       )}
+      <FeaturedStrip city={city} total={l.businesses.length} categoryIds={[l.category.id, ...(l.parent ? [] : l.siblings.map((c) => c.id))]} />
       <BusinessGrid items={l.businesses} emptyTitle={`${place} için henüz doğrulanmış ${l.category.name.toLocaleLowerCase("tr")} işletmesi yok`} emptyText="Bu bölgede hizmet veren işletmeler doğrulandıkça burada listelenecek." />
       {children}
     </div>

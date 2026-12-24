@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { inputClass } from "@/components/ui/form";
 import { CityDistrictFields } from "@/components/home/district-select";
 import { Breadcrumbs } from "@/components/public/listing";
+import { FeaturedStrip } from "@/components/public/featured-firms";
 import { ResultCard } from "@/components/search/result-card";
 import { formatDate } from "@/lib/dates";
 import { parseSearchParams, searchHref } from "@/lib/search";
@@ -167,6 +168,7 @@ export default async function SearchPage({ searchParams }: SP) {
             {(f.stil || attrChips.length > 0) && <span className="text-xs text-muted">Tarz ve model bilgisi işletmenin kendi beyanıdır.</span>}
             {(f.misafir || f.fiyat) && <span className="text-xs text-muted">Kapasite veya fiyat bilgisini girmemiş işletmeler bu filtrelerde gösterilmez.</span>}
           </div>
+          {city && f.sayfa === 1 && !f.q && <FeaturedStrip city={city} total={total} categoryIds={categoryIds} />}
           {items.length === 0 ? (
             <EmptyState icon="Search" title="Bu kriterlere uyan işletme bulunamadı" text="Filtreleri azaltmayı ya da yakın ilçeleri denemeyi öneririz. Dilerseniz talebinizi yazın, bölgedeki işletmeler size teklif göndersin." action={<Link href="/panel/teklifler" className="text-sm font-semibold text-brand">Teklif talebi oluştur</Link>} />
           ) : (

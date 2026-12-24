@@ -63,7 +63,7 @@ export async function recordSignup(kind: "couple" | "business", field: FormDataE
       } catch {}
     }
     let c: Classified = (input ? await resolve(input, userAgent) : null) ?? UNKNOWN_SOURCE;
-    if (opts.invited && (c.medium === "bilinmiyor" || c.medium === "dogrudan")) c = { source: "firma-davet", medium: "davet", campaign: "", landing: c.landing };
+    if (opts.invited && (c.medium === "bilinmiyor" || c.medium === "dogrudan")) c = { source: kind === "couple" ? "musteri-davet" : "firma-davet", medium: "davet", campaign: "", landing: c.landing };
     await bump(c, kind === "couple" ? "coupleSignups" : "businessSignups");
   } catch (e) {
     console.error("[ziyaret] üyelik kaynağı yazılamadı", e instanceof Error ? e.message : e);

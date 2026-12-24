@@ -77,6 +77,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
               {c.phone && <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 hover:text-brand"><Icon name="Phone" className="size-3.5" />{c.phone}</a>}
               {c.email && <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1 hover:text-brand"><Icon name="Mail" className="size-3.5" />{c.email}</a>}
+              {c.coupleId && <span className="inline-flex items-center gap-1 text-success"><Icon name="BadgeCheck" className="size-3.5" />DüğünOS hesabı var</span>}
               {c.eventDate && <span className="inline-flex items-center gap-1"><Icon name="CalendarHeart" className="size-3.5" />{formatDate(c.eventDate)}</span>}
             </p>
             {c.notes && <p className="mt-2 max-w-2xl text-sm">{c.notes}</p>}
@@ -92,6 +93,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
                     <Field label="Not" name="notes" className="col-span-2"><Textarea name="notes" rows={3} maxLength={2000} defaultValue={c.notes ?? ""} /></Field>
                   </EditForm>
                 </EditDialog>
+                {!c.coupleId && ctx.business.status === "approved" && <Link href={`/isletme/davet?musteri=${c.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-powder-50 px-3 text-xs font-semibold text-brand hover:bg-powder"><Icon name="Send" className="size-3.5" />DüğünOS&apos;a davet et</Link>}
                 {canManage && <DeleteDialog iconOnly={false} action={deleteCustomer} id={c.id} title="Müşteriyi sil" text={`${c.fullName} kaydı, hazırladığınız teklifler ve ölçülerle birlikte silinir. Bu işlem geri alınamaz.`} />}
               </div>
             )}

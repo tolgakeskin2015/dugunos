@@ -27,15 +27,20 @@ export const INVITE_BENEFITS = [
   { title: "Google'da görünün:", text: "il ve ilçe sayfalarında" },
 ] as const;
 
+export type InviteSource = "admin" | "couple" | "business";
+export const inviteSource = (v: string): InviteSource => (v === "couple" || v === "business" ? v : "admin");
+
 export type InviteView = {
   code: string;
-  source: "admin" | "couple";
+  source: InviteSource;
   businessName: string;
   contactName?: string | null;
   categoryName?: string | null;
   cityName?: string | null;
   districtName?: string | null;
   coupleName?: string | null;
+  /** source = business: davet eden firmanın adı */
+  inviterName?: string | null;
   design: InviteDesign;
 };
 
@@ -81,6 +86,16 @@ export function inviteCopy(v: InviteView) {
       cta: "Profilinizi ücretsiz açın",
     };
   }
+  if (v.source === "business" && v.inviterName) {
+    return {
+      badge: "İŞ ORTAĞINIZDAN DAVET",
+      kicker: `${v.inviterName} sizi davet ediyor`,
+      meta,
+      message: `${v.inviterName}, DüğünOS'ta da sizinle birlikte çalışmak ve çiftlere birbirinizi önermek istiyor.`,
+      highlight: "Size ücretsiz bir profil ayırdık.",
+      cta: "Profilinizi ücretsiz açın",
+    };
+  }
   const who = v.categoryName ? `${trLower(v.categoryName)} firmalarını` : "sizin gibi firmaları";
   return {
     badge: "ÖZEL DAVET",
@@ -107,6 +122,8 @@ export function inviteMessage(v: InviteView, url: string) {
     "",
     v.source === "couple" && v.coupleName
       ? `Müşteriniz ${v.coupleName}, düğün hazırlıklarını DüğünOS'ta sizinle birlikte yönetmek istiyor.`
+      : v.source === "business" && v.inviterName
+        ? `${v.inviterName} olarak düğün firmalarını çiftlerle buluşturan DüğünOS'u kullanıyoruz. Siz de katılın, profillerimizde birbirimizi "birlikte çalıştığımız firmalar" arasında gösterelim.`
       : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message}`,
     "",
     "Neden DüğünOS?",

@@ -55,6 +55,8 @@ export const businesses = pgTable(
     /** Yapay zekâ ile üretilmiş yorum özeti (yalnızca yayımlanmış doğrulanmış yorumlardan) */
     reviewSummary: text("review_summary"),
     reviewSummaryAt: ts("review_summary_at"),
+    /** Firma daveti ödülü: bu ana kadar kendi ilinde "Öne çıkan" görünür (satılmaz, yalnızca davetle kazanılır) */
+    featuredUntil: ts("featured_until"),
     isDemo: boolean("is_demo").notNull().default(false),
     createdBy: uuid("created_by")
       .notNull()

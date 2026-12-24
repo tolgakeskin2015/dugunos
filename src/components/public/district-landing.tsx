@@ -3,6 +3,7 @@ import { Breadcrumbs, BusinessGrid } from "./listing";
 import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "./geo-content";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 import { firmCountsByParentCategory, firmTotal, getCityDistricts, getSeoText } from "@/server/queries/geo-seo";
+import { FeaturedStrip } from "./featured-firms";
 import { PlaceExtras } from "./geo-place-extras";
 import { DistrictMarriageCard, marriageFaq } from "./geo-tuik";
 import { loadPlaceGuide, PlaceGuide } from "./geo-rehber";
@@ -51,6 +52,7 @@ export async function DistrictLanding({ city, district }: { city: City; district
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}/${district.slug}`} />
       {cm && dm && <DistrictMarriageCard name={district.name} cityName={city.name} d={dm} m={cm} />}
+      <FeaturedStrip city={city} total={total} />
       {firms.length > 0 && (
         <section>
           <h2 className="mb-3 font-display text-2xl font-semibold text-plum">{district.name} bölgesindeki işletmeler</h2>

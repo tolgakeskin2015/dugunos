@@ -22,6 +22,7 @@ import { needsOf, syncPlanTasks } from "@/server/plan-tasks";
 import { todayISO } from "@/lib/dates";
 import { AuthzError, assertCouple, getCoupleContext, getViewer, loadCoupleContext } from "@/server/authz";
 import { sendMail } from "@/server/mail";
+import { linkInvitesToCouple } from "@/server/customer-invites";
 import { notify } from "@/server/notify";
 
 function fail(e: unknown): ActionState {
@@ -132,6 +133,7 @@ export async function completeOnboarding(_: ActionState, fd: FormData): Promise<
       }
     }
   });
+  await linkInvitesToCouple(viewer.id).catch((e) => console.error("[musteri-davet]", e instanceof Error ? e.message : e));
   await audit({ actorUserId: viewer.id, action: "couple.onboarding", entityType: "user", entityId: viewer.id });
   revalidatePath("/panel", "layout");
   redirect(before ? "/panel/ayarlar" : safeNext(fd.get("next"), "/panel?hosgeldin=1"));

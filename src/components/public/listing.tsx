@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { ButtonLink } from "@/components/ui/button";
 import type { PublicBusinessCard } from "@/server/queries/public";
+import { FeaturedBadge } from "@/components/public/featured-firms";
 import { mediaImg } from "@/lib/media-variants";
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
@@ -52,7 +53,7 @@ export function BusinessGrid({ items, emptyTitle, emptyText }: { items: PublicBu
               <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-powder font-display text-xl font-bold text-brand">{b.displayName.slice(0, 1)}</span>
             )}
             <span className="min-w-0">
-              <span className="flex flex-wrap items-center gap-2 font-semibold text-ink group-hover:text-brand">{b.displayName} {b.isDemo && <DemoBadge />}</span>
+              <span className="flex flex-wrap items-center gap-2 font-semibold text-ink group-hover:text-brand">{b.displayName} {b.featured && <FeaturedBadge />} {b.isDemo && <DemoBadge />}</span>
               <span className="block text-sm text-muted">{b.categoryName}</span>
               <span className="mt-1 flex items-center gap-1 text-sm text-muted"><Icon name="MapPin" className="size-3.5" />{b.districtName}, {b.cityName}</span>
               <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-success"><Icon name="ShieldCheck" className="size-3.5" />Doğrulanmış işletme</span>

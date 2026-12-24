@@ -114,6 +114,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                           {r.customerName ?? "—"}
                           {r.coupleId ? (
                             <span className="mt-1 flex items-center gap-1 text-xs text-success"><Icon name="ShieldCheck" className="size-3.5" />Çift hesabından onaylandı</span>
+                          ) : canManage && r.status !== "cancelled" && r.customerCoupleId ? (
+                            r.inviteEmail ? (
+                              <span className="mt-1 block text-xs text-muted">Çiftin onayı bekleniyor</span>
+                            ) : (
+                              <ActionForm action={inviteCoupleToReservation} className="mt-1 max-w-64 space-y-1.5 text-xs">
+                                <input type="hidden" name="id" value={r.id} />
+                                <SubmitButton size="sm" variant="soft" pendingText="Gönderiliyor…">Çiftin hesabına bağla</SubmitButton>
+                                <FormAlert />
+                              </ActionForm>
+                            )
                           ) : canManage && r.status !== "cancelled" ? (
                             <details className="mt-1 text-xs">
                               <summary className="cursor-pointer text-brand">{r.inviteEmail ? `Davet gönderildi (${r.inviteEmail})` : "Çifti DüğünOS hesabına bağla"}</summary>
