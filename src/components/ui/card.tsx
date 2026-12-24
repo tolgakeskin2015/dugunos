@@ -15,7 +15,7 @@ export function CardHeader({ title, icon, action, className }: { title: ReactNod
   return (
     <div className={cn("flex items-center justify-between gap-3 px-5 pt-4 pb-3", className)}>
       <h2 className="flex items-center gap-2.5 text-[17px] font-semibold text-ink">
-        {icon && <Icon name={icon} className="size-5 text-brand" />}
+        {icon && <Icon name={icon} className="size-5 shrink-0 text-brand" />}
         {title}
       </h2>
       {action && (

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, DemoBadge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { ActionForm, FormAlert, SubmitButton } from "@/components/ui/form";
 import { MessageThread } from "@/components/quotes/thread";
 import { Stars } from "@/components/reviews/review-ui";
 import { formatDate } from "@/lib/dates";
@@ -53,7 +54,14 @@ export default async function RequestDetail({ params, searchParams }: P) {
           <Badge tone={REQUEST_STATUS[r.r.status]?.tone ?? "neutral"}>{REQUEST_STATUS[r.r.status]?.label ?? r.r.status}</Badge>
           {r.r.status === "open" && r.r.closesAt && <span className="text-xs text-muted">Son teklif günü {formatDate(r.r.closesAt)}</span>}
           {r.r.status === "open" && canWrite && (
-            <form action={cancelQuoteRequest}><input type="hidden" name="id" value={r.r.id} /><button className="text-xs text-muted underline">Talebi iptal et</button></form>
+            <details className="text-right">
+              <summary className="cursor-pointer list-none text-xs text-muted underline">Talebi iptal et</summary>
+              <form action={cancelQuoteRequest} className="mt-2 max-w-56 space-y-2 rounded-xl border border-line bg-white p-3 text-left text-xs">
+                <input type="hidden" name="id" value={r.r.id} />
+                <p>Talep kapanır ve gelen teklifler geçersiz olur. Teklif veren işletmelere haber verilir.</p>
+                <button className="rounded-full bg-stone-800 px-3 py-1.5 font-semibold text-white">Evet, iptal et</button>
+              </form>
+            </details>
           )}
         </div>
       </Card>
@@ -89,10 +97,22 @@ export default async function RequestDetail({ params, searchParams }: P) {
                     <Link href={`/panel/teklifler/${r.r.id}?firma=${b.businessId}#mesajlar`} className="rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-line">Soru sor</Link>
                     {b.live && isPartner && !accepted && (
                       <>
-                        <form action={respondToBid}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="decision" value="accept" /><button className="rounded-full bg-success px-3 py-1.5 text-xs font-semibold text-white">Teklifi kabul et</button></form>
+                        <details className="w-full">
+                          <summary className="cursor-pointer list-none rounded-full bg-success px-3 py-2 text-center text-sm font-semibold text-white">Teklifi kabul et</summary>
+                          <ActionForm action={respondToBid} className="mt-2 space-y-2 rounded-2xl border border-line bg-white p-3 text-sm">
+                            <input type="hidden" name="id" value={b.id} />
+                            <input type="hidden" name="decision" value="accept" />
+                            <p>
+                              <strong>{biz.business.name}</strong> firmasının {formatTRY(b.totalAmount)} teklifini kabul ediyorsunuz.
+                              {compared.filter((x) => x.live).length > 1 ? " Bu talepteki diğer teklifler kapanır." : ""} Firma onaylayınca rezervasyonunuz kesinleşir; şimdi ödeme yapılmaz.
+                            </p>
+                            <SubmitButton size="sm" pendingText="Kabul ediliyor…">Evet, kabul ediyorum</SubmitButton>
+                            <FormAlert />
+                          </ActionForm>
+                        </details>
                         <details className="relative">
                           <summary className="cursor-pointer list-none rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold">Reddet</summary>
-                          <form action={respondToBid} className="absolute right-0 z-10 mt-2 w-72 space-y-2 rounded-2xl border border-line bg-white p-3 text-left shadow-soft">
+                          <ActionForm action={respondToBid} className="absolute left-0 z-10 mt-2 w-72 space-y-2 rounded-2xl border border-line bg-white p-3 text-left shadow-soft">
                             <input type="hidden" name="id" value={b.id} />
                             <input type="hidden" name="decision" value="reject" />
                             <label className="block text-xs font-medium text-ink">Neden? <span className="font-normal text-muted">(işletmeye iletilir, isteğe bağlı)</span>
@@ -102,8 +122,9 @@ export default async function RequestDetail({ params, searchParams }: P) {
                               </select>
                             </label>
                             <input name="note" maxLength={300} placeholder="Kısa not (isteğe bağlı)" className="w-full rounded-lg border border-line px-2 py-1.5 text-sm" aria-label="Not" />
-                            <button className="w-full rounded-full bg-stone-800 px-3 py-1.5 text-xs font-semibold text-white">Teklifi reddet</button>
-                          </form>
+                            <SubmitButton size="sm" variant="danger" className="w-full" pendingText="Gönderiliyor…">Teklifi reddet</SubmitButton>
+                            <FormAlert />
+                          </ActionForm>
                         </details>
                       </>
                     )}

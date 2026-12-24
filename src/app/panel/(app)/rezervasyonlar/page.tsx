@@ -59,9 +59,19 @@ export default async function ReservationsPage() {
                 <p className="text-muted">{formatDate(r.startsAt)}{r.totalAmount ? ` · ${formatTRY(r.totalAmount)}` : ""}</p>
               </div>
               {canEdit && (
-                <div className="flex gap-2">
-                  <form action={respondReservationInvite}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="accept" /><button className="rounded-full bg-success px-4 py-2 text-sm font-semibold text-white">Benim rezervasyonum, onayla</button></form>
-                  <form action={respondReservationInvite}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="decline" /><button className="rounded-full px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line">Tanımıyorum</button></form>
+                <div className="flex flex-wrap items-start gap-2 sm:justify-end">
+                  <ActionForm action={respondReservationInvite} className="space-y-2">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="decision" value="accept" />
+                    <SubmitButton size="sm">Benim rezervasyonum, onayla</SubmitButton>
+                    <FormAlert />
+                  </ActionForm>
+                  <ActionForm action={respondReservationInvite} className="space-y-2">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="decision" value="decline" />
+                    <SubmitButton size="sm" variant="outline">Tanımıyorum</SubmitButton>
+                    <FormAlert />
+                  </ActionForm>
                 </div>
               )}
             </div>

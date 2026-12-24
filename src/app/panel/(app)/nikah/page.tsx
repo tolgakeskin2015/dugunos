@@ -51,17 +51,17 @@ export default async function NikahPage() {
             {NIKAH_DOCS.map((d) => {
               const v = docs[d.key] ?? "todo";
               return (
-                <li key={d.key} className="flex flex-wrap items-start gap-3 py-3">
+                <li key={d.key} className="flex flex-wrap items-start gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
                   <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 ${v === "done" ? "border-success bg-success text-white" : v === "na" ? "border-stone-300 bg-stone-100 text-stone-500" : "border-line"}`}>
                     {v === "done" && <Icon name="Check" className="size-3.5" strokeWidth={3} />}
                     {v === "na" && <Icon name="X" className="size-3.5" strokeWidth={3} />}
                   </span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 basis-[calc(100%-2.5rem)] sm:flex-1 sm:basis-auto">
                     <p className={`font-medium ${v === "na" ? "text-muted" : "text-ink"}`}>{d.label}</p>
                     <p className="text-xs text-muted">{d.detail}</p>
                   </div>
                   {canEdit && (
-                    <div className="flex gap-1">
+                    <div className="flex shrink-0 gap-1 pl-9 sm:pl-0">
                       {(v === "done" ? [["todo", "Geri al"]] : v === "na" ? [["todo", "Geri al"]] : [["done", "Hazır"], ["na", "Bana gerekmiyor"]]).map(([val, label]) => (
                         <form key={val} action={setNikahDoc}>
                           <input type="hidden" name="key" value={d.key} />

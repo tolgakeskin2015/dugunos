@@ -17,6 +17,7 @@ import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
 import { sendMail } from "@/server/mail";
 import { markInviteRegistered } from "@/server/vendor-invites";
+import { afterResponse } from "@/server/after-response";
 import { sendVerificationEmail } from "@/server/email-verification";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { recordSignup } from "@/server/otomatik/traffic";
@@ -37,7 +38,7 @@ const phone = z
 
 function safeNext(next: FormDataEntryValue | null, fallback: string) {
   const n = typeof next === "string" ? next : "";
-  return n.startsWith("/") && !n.startsWith("//") ? n : fallback;
+  return /^\/(?![/\\])[^\\\s]*$/.test(n) ? n : fallback;
 }
 
 async function recordConsents(userId: string, fd: FormData, ip: string) {
@@ -67,15 +68,18 @@ export async function registerCouple(_: ActionState, fd: FormData): Promise<Acti
   if (exists.length) return { fieldErrors: { email: "Bu e-posta ile kayıtlı bir hesap var. Giriş yapmayı deneyin." } };
   const passwordHash = await hashPassword(d.password);
   const user = await db.transaction(async (tx) => {
-    const [u] = await tx.insert(s.users).values({ email: d.email, passwordHash, phone: d.phone || null, accountType: "couple" }).returning();
+    // Düğmeye iki kez basılırsa ikinci istek aynı e-postayla hata sayfasına düşmesin
+    const [u] = await tx.insert(s.users).values({ email: d.email, passwordHash, phone: d.phone || null, accountType: "couple" }).onConflictDoNothing().returning();
+    if (!u) return null;
     await tx.insert(s.userProfiles).values({ userId: u.id, firstName: d.firstName, lastName: d.lastName });
     return u;
   });
+  if (!user) return { fieldErrors: { email: "Bu e-posta ile kayıtlı bir hesap var. Giriş yapmayı deneyin." } };
   await recordConsents(user.id, fd, ip);
   await createSession(user.id, { mfaPassed: true });
   await audit({ actorUserId: user.id, action: "user.register", entityType: "user", entityId: user.id, metadata: { accountType: "couple" } });
   await recordSignup("couple", fd.get("kaynak"));
-  await sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName });
+  await afterResponse(() => sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName }));
   redirect(safeNext(fd.get("next"), "/panel/baslangic"));
 }
 
@@ -269,12 +273,15 @@ export async function requestPasswordReset(_: ActionState, fd: FormData): Promis
   const [user] = await db.select().from(s.users).where(eq(s.users.email, parsed.data)).limit(1);
   if (user && user.status === "active") {
     const token = randomToken(32);
+    // Yalnızca son istenen bağlantı çalışsın
+    await db.update(s.authTokens).set({ usedAt: new Date() }).where(and(eq(s.authTokens.userId, user.id), eq(s.authTokens.purpose, "password_reset"), isNull(s.authTokens.usedAt)));
     await db.insert(s.authTokens).values({ userId: user.id, purpose: "password_reset", tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3600_000) });
-    await sendMail({
+    // Yanıt süresi hesabın varlığını ele vermesin ve posta hatası sayfayı bozmasın diye gönderim yanıttan sonra yapılır
+    await afterResponse(() => sendMail({
       to: user.email,
       subject: "DüğünOS şifre sıfırlama",
       text: `Şifrenizi sıfırlamak için bağlantı (1 saat geçerlidir):\n${env.APP_URL}/sifre-sifirla/${token}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.`,
-    });
+    }));
   }
   // Hesabın var olup olmadığını açığa çıkarmamak için her durumda aynı yanıt
   return { ok: true, message: "Bu e-posta ile kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi." };
@@ -293,7 +300,8 @@ export async function resetPassword(_: ActionState, fd: FormData): Promise<Actio
   const v = { userId: row.userId };
   const newHash = await hashPassword(pw.data);
   await db.transaction(async (tx) => {
-    await tx.update(s.users).set({ passwordHash: newHash }).where(eq(s.users.id, v.userId));
+    // Bağlantıyı e-postasından açan kişi adresin sahibi olduğunu da göstermiş olur
+    await tx.update(s.users).set({ passwordHash: newHash, emailVerifiedAt: sql`coalesce(${s.users.emailVerifiedAt}, now())` }).where(eq(s.users.id, v.userId));
     await tx.update(s.authTokens).set({ usedAt: new Date() }).where(eq(s.authTokens.id, row.id));
     await tx.delete(s.sessions).where(eq(s.sessions.userId, v.userId));
   });
