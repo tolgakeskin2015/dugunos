@@ -12,10 +12,17 @@ echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n tel -k "$IMG"
 adb="$SDK/platform-tools/adb"
 timeout 120 "$adb" wait-for-device
 timeout 300 bash -c "until [ \"\$($adb shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
+sleep 20
 "$adb" shell settings put global window_animation_scale 0
 "$adb" install -r android/app/build/outputs/apk/debug/app-debug.apk
 "$adb" logcat -c
-shot() { "$adb" exec-out screencap -p > "deneme/$1.png"; }
+shot() { # sanal telefon meşgulken bağlantı kopabilir
+  for _ in 1 2 3 4 5; do
+    "$adb" shell screencap -p /sdcard/ekran.png && "$adb" pull /sdcard/ekran.png "deneme/$1.png" > /dev/null && return 0
+    sleep 3; "$adb" wait-for-device
+  done
+  return 1
+}
 "$adb" shell am start -W -n "$APP/.MainActivity"; sleep 3; shot android-1-acilis
 sleep 22; shot android-2-baslangic
 node scripts/dene-android.mjs || echo "::warning::Uygulama içi denetim tamamlanamadı"
