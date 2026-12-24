@@ -11,6 +11,7 @@ import { createSession, destroySession, getSessionViewer } from "@/lib/auth/sess
 import { verifyTotp } from "@/lib/auth/totp";
 import { decrypt, randomToken, sha256 } from "@/lib/crypto";
 import { env } from "@/lib/env";
+import { afterCoupleSignup, safeNext } from "@/lib/url";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
 import { slugify } from "@/lib/slug";
@@ -36,11 +37,6 @@ const phone = z
   .trim()
   .transform((v) => v.replace(/[\s()-]/g, ""))
   .refine((v) => v === "" || /^(\+90|0)?5\d{9}$|^(\+90|0)?[2-4]\d{9}$/.test(v), "Geçerli bir telefon numarası girin (ör. 0532 123 45 67).");
-
-function safeNext(next: FormDataEntryValue | null, fallback: string) {
-  const n = typeof next === "string" ? next : "";
-  return /^\/(?![/\\])[^\\\s]*$/.test(n) ? n : fallback;
-}
 
 async function recordConsents(userId: string, fd: FormData, ip: string) {
   const rows = [{ userId, consentType: "kvkk_aydinlatma", version: KVKK_VERSION, granted: true, ip }];
@@ -81,7 +77,7 @@ export async function registerCouple(_: ActionState, fd: FormData): Promise<Acti
   await audit({ actorUserId: user.id, action: "user.register", entityType: "user", entityId: user.id, metadata: { accountType: "couple" } });
   await recordSignup("couple", fd.get("kaynak"));
   await afterResponse(() => sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName }));
-  redirect(safeNext(fd.get("next"), "/panel/baslangic"));
+  redirect(afterCoupleSignup(fd.get("next")));
 }
 
 // ───────────── İşletme kaydı ─────────────

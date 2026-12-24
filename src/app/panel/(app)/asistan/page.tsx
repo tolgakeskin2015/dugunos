@@ -63,7 +63,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
       <Card className="p-5">
         <form method="get" className="flex flex-col gap-2 sm:flex-row">
           <label htmlFor="soru" className="sr-only">Sorunuz</label>
-          <input id="soru" name="soru" defaultValue={soru} maxLength={200} className={`${inputClass} flex-1`} placeholder="Sorunuzu yazın. Örn. Nikâh için hangi belgeler gerekli?" />
+          <input id="soru" name="soru" defaultValue={soru} maxLength={200} required className={`${inputClass} flex-1`} placeholder="Sorunuzu yazın. Örn. Nikâh için hangi belgeler gerekli?" />
           <button className="brand-gradient h-11 shrink-0 rounded-full px-6 font-semibold text-white">Sor</button>
         </form>
         {soru && (

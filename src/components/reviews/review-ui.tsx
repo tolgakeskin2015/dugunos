@@ -1,3 +1,4 @@
+import { FieldError } from "@/components/ui/form";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { formatDate } from "@/lib/dates";
@@ -26,6 +27,7 @@ export function StarInput({ name, label, defaultValue }: { name: string; label: 
           </label>
         ))}
       </div>
+      <FieldError name={name} />
     </fieldset>
   );
 }

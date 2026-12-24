@@ -347,6 +347,11 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                   defaults={{ cityId: project?.cityId ?? city.id, districtId: project?.cityId ? project.districtId : district.id, eventDate: project?.weddingDate, guestCount: project?.guestCount }}
                 />
               </div>
+            ) : viewer?.accountType === "couple" && !cc ? (
+              <div className="mt-2 space-y-3">
+                <p className="text-muted">Teklif istemeden önce kısa planınızı oluşturun; eşinizin adını yazmanız yeterli. Sonra buraya dönersiniz.</p>
+                <ButtonLink href={`/panel/baslangic?next=/firma/${b.slug}%23teklif-al`} size="sm">Planımı oluştur</ButtonLink>
+              </div>
             ) : viewer ? (
               <p className="mt-1 text-muted">Teklif talebini çift hesabıyla oluşturabilirsiniz.</p>
             ) : (

@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
+import { ActionForm, Field, FieldError, FormAlert, FormIncomplete, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { StarInput, Stars } from "@/components/reviews/review-ui";
 import { formatDate } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
@@ -145,13 +145,14 @@ export default async function ReservationsPage() {
                           <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="yes" required defaultChecked={rv?.recommend === true} className="accent-brand" /> Evet</label>
                           <label className="flex items-center gap-1.5"><input type="radio" name="recommend" value="no" defaultChecked={rv?.recommend === false} className="accent-brand" /> Hayır</label>
                         </div>
+                        <FieldError name="recommend" />
                       </fieldset>
                       <Field label="Başlık (isteğe bağlı)" name="title" className="sm:col-span-2"><Input name="title" maxLength={120} defaultValue={rv?.title ?? ""} /></Field>
                       <Field label="Deneyiminiz" name="body" className="sm:col-span-2" hint={`En az ${REVIEW_MIN_BODY} karakter. Telefon, adres veya başkalarına ait kişisel bilgi yazmayın.`}>
                         <Textarea name="body" rows={5} minLength={REVIEW_MIN_BODY} maxLength={3000} required defaultValue={rv?.body ?? ""} />
                       </Field>
                       <p className="text-xs text-muted sm:col-span-2">Değerlendirmeniz DüğünOS ekibinin denetiminden sonra adınız ve soyadınızın baş harfiyle (ör. Elif Y.) yayınlanır. İşletme yorumunuzu silemez veya değiştiremez, yalnızca yanıt verebilir.</p>
-                      <div className="flex items-center gap-3 sm:col-span-2"><SubmitButton>Gönder</SubmitButton><FormAlert /></div>
+                      <div className="flex items-center gap-3 sm:col-span-2"><SubmitButton>Gönder</SubmitButton><FormAlert /><FormIncomplete>Değerlendirmeniz gönderilmedi.</FormIncomplete></div>
                     </ActionForm>
                   </details>
                 ) : !rv && r.status !== "cancelled" ? (

@@ -7,7 +7,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
-import { TIME_RE, starterItems, toMinutes } from "@/lib/day-plan";
+import { TIME_RE, dayMinutes, starterItems } from "@/lib/day-plan";
 import { maskContactInfo } from "@/lib/quotes";
 import { AuthzError, assertCouple } from "@/server/authz";
 import { eligibleVendors } from "@/server/queries/real-weddings";
@@ -29,7 +29,7 @@ const itemSchema = z
     notes: opt(500),
     businessId: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
   })
-  .refine((d) => !d.endTime || toMinutes(d.endTime) > toMinutes(d.startTime), { path: ["endTime"], message: "Bitiş başlangıçtan sonra olmalı." });
+  .refine((d) => !d.endTime || dayMinutes(d.endTime) > dayMinutes(d.startTime), { path: ["endTime"], message: "Bitiş başlangıçtan sonra olmalı." });
 
 export async function saveDayItem(_: ActionState, fd: FormData): Promise<ActionState> {
   try {

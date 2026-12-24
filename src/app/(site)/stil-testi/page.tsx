@@ -31,6 +31,8 @@ const MAX_PICK = 3;
 export default async function StyleQuizPage({ searchParams }: SP) {
   const sp = await searchParams;
   const picked = cleanStyleTags(([] as unknown[]).concat(sp.s ?? [])).slice(0, MAX_PICK);
+  // Form tarz seçilmeden gönderildiyse sessizce aynı sayfa açılmasın
+  const asked = sp.kategori !== undefined || sp.il !== undefined;
   const base = parseSearchParams({ kategori: sp.kategori, il: sp.il, misafir: sp.misafir });
   const perGuestTl = Number(String(sp.kisi ?? "").replace(/\./g, ""));
   const budgetPerGuest = Number.isFinite(perGuestTl) && perGuestTl > 0 && perGuestTl < 1_000_000 ? Math.round(perGuestTl * 100) : null;
@@ -112,6 +114,9 @@ export default async function StyleQuizPage({ searchParams }: SP) {
         </fieldset>
         <button className="brand-gradient h-12 rounded-full px-8 font-semibold text-white">Bana uygun firmaları göster</button>
       </form>
+      {asked && picked.length === 0 && (
+        <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Size firma önerebilmemiz için yukarıdan en az bir tarz seçin.</p>
+      )}
 
       {picked.length > 0 && (
         <section className="space-y-4" aria-labelledby="sonuc">

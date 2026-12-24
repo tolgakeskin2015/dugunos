@@ -8,6 +8,8 @@ import type { SupportState } from "@/lib/support";
 
 const ChatPanel = dynamic(() => import("./chat-panel").then((m) => m.ChatPanel), { ssr: false });
 
+export const OPEN_SUPPORT = "dugunos:destek-ac";
+
 /** Ekipten yanıt bekleyen sohbet varsa saklanır; yalnızca o zaman sunucuya sorulur. */
 export const WAIT_KEY = "dos_destek_bekliyor";
 const store = {
@@ -48,6 +50,13 @@ export function SupportLauncher() {
     return () => clearInterval(t);
   }, [open]);
 
+  // İletişim sayfası gibi başka yerlerden açmak için
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_SUPPORT, show);
+    return () => window.removeEventListener(OPEN_SUPPORT, show);
+  }, []);
+
   const onState = useCallback((s: SupportState) => store.set(s.status === "waiting" || s.status === "human" ? lastHuman(s) : null), []);
   const close = useCallback(() => setOpen(false), []);
   // Firma profilinde telefonda altta sabit "Teklif al" çubuğu var; düğme onun üstünde durur
@@ -72,5 +81,14 @@ export function SupportLauncher() {
       )}
       {open && <ChatPanel page={path} onClose={close} onState={onState} />}
     </>
+  );
+}
+
+/** Sayfa içinden destek sohbetini açan düğme. */
+export function OpenSupportButton({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_SUPPORT))}>
+      {children}
+    </button>
   );
 }

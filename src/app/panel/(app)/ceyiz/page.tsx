@@ -96,7 +96,7 @@ export default async function TrousseauPage({ searchParams }: { searchParams: SP
           </div>
 
           {all.length === 0 ? (
-            <EmptyState icon="Gift" title="Çeyiz listeniz boş" text="Sağdaki hazır listeden kategori seçerek hızlıca başlayın ya da kendi kalemlerinizi ekleyin." />
+            <EmptyState icon="Gift" title="Çeyiz listeniz boş" text="“Hazır listeden başla” bölümünden kategori seçerek hızlıca başlayın ya da kendi kalemlerinizi ekleyin." />
           ) : byCat.length === 0 ? (
             <EmptyState icon="Search" title="Bu filtrede kalem yok" compact />
           ) : (

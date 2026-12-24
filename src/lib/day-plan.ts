@@ -33,7 +33,7 @@ export function starterItems(ceremony: string | null | undefined) {
 
 /** 05:00'ten önceki saatler gece yarısını geçen kapanış gibi önceki günün devamı sayılır. */
 export const NIGHT_CUTOFF = 5 * 60;
-const dayMinutes = (t: string) => (toMinutes(t) < NIGHT_CUTOFF ? toMinutes(t) + 1440 : toMinutes(t));
+export const dayMinutes = (t: string) => (toMinutes(t) < NIGHT_CUTOFF ? toMinutes(t) + 1440 : toMinutes(t));
 
 /** Gün + saat sırası; gün yoksa düğün gününe ait sayılır. Gece 00:00–04:59 arası günün sonuna dizilir. */
 export function sortPlan<T extends { day: string | null; startTime: string }>(items: T[], weddingDay: string | null) {
@@ -48,7 +48,7 @@ export function findOverlaps<T extends { id: string; day: string | null; startTi
     for (let j = i + 1; j < withEnd.length; j++) {
       const a = withEnd[i], b = withEnd[j];
       if (a.businessId !== b.businessId || a.day !== b.day) continue;
-      if (toMinutes(a.startTime) < toMinutes(b.endTime!) && toMinutes(b.startTime) < toMinutes(a.endTime!)) {
+      if (dayMinutes(a.startTime) < dayMinutes(b.endTime!) && dayMinutes(b.startTime) < dayMinutes(a.endTime!)) {
         out.add(a.id);
         out.add(b.id);
       }

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, like, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { sha256 } from "@/lib/crypto";
 import { db } from "@/db";
@@ -66,4 +66,14 @@ export async function getCoupleWeddingSite(projectId: string) {
 
 export async function listGuestsForProject(projectId: string) {
   return db.select().from(s.guests).where(eq(s.guests.projectId, projectId)).orderBy(asc(s.guests.fullName));
+}
+
+/** Önerilen adres başka bir çift tarafından alınmışsa sonuna sayı ekleyerek boş olanı bulur. */
+export async function freeSiteSlug(base: string): Promise<string> {
+  const rows = await db.select({ slug: s.invitations.slug }).from(s.invitations).where(or(eq(s.invitations.slug, base), like(s.invitations.slug, `${base}-%`)));
+  const taken = new Set(rows.map((r) => r.slug));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
 }

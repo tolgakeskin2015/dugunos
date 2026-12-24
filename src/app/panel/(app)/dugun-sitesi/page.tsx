@@ -11,7 +11,7 @@ import { programmeToText, suggestSiteSlug, summarizeRsvp } from "@/lib/wedding-s
 import { saveWeddingSite, setWeddingSitePublished, updateWeddingDateTime } from "@/server/actions/wedding-site";
 import { requireCouple } from "@/server/authz";
 import { getProject } from "@/server/queries/couple";
-import { getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
+import { freeSiteSlug, getCoupleWeddingSite, listGuestsForProject } from "@/server/queries/wedding-site";
 import { allGuestbook, listEventRows, listEvents } from "@/server/queries/wedding-extras";
 import { getSiteContent } from "@/server/queries/site-content";
 import { completion } from "@/lib/site-content";
@@ -30,6 +30,7 @@ export default async function WeddingSitePage() {
   const ready = completion(content);
   const url = inv ? `${env.APP_URL}/dugun/${inv.slug}` : null;
   const names = ctx.coupleName.split("&").map((x) => x.trim());
+  const slugIdea = inv ? inv.slug : await freeSiteSlug(suggestSiteSlug(names, project.weddingDate));
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -111,7 +112,7 @@ export default async function WeddingSitePage() {
           {canEdit ? (
             <ActionForm action={saveWeddingSite} className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
               <Field label="Sayfa adresi" name="slug" hint={`${env.APP_URL.replace(/^https?:\/\//, "")}/dugun/…`}>
-                <Input name="slug" required defaultValue={inv?.slug ?? suggestSiteSlug(names, project.weddingDate)} />
+                <Input name="slug" required defaultValue={slugIdea} />
               </Field>
               <Field label="Başlık" name="title"><Input name="title" required defaultValue={inv?.title ?? ctx.coupleName} /></Field>
               <Field label="Davet mesajı" name="message" className="sm:col-span-2">
