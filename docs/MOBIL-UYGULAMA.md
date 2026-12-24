@@ -36,3 +36,6 @@ Yeni sürümde `mobil/capacitor.config.ts` içindeki sürüm, `android/app/build
 
 ## İmza
 Depo herkese açıktır: anahtar deposu (`.jks`), şifre, `.p8` ve hizmet hesabı dosyası **asla** depoya konmaz. Android imzası `DUGUNOS_KEYSTORE` ve `DUGUNOS_KEYSTORE_PASSWORD` ortam değişkenlerinden okunur. Google Play uygulama imzalama açık olmalıdır; o zaman yükleme anahtarı kaybolsa da yenilenebilir.
+
+## Neler denendi, neler kaldı
+Sanal Android ve sanal iPhone'da açılış, canlı siteye geçiş ve alt menü; Android'de ayrıca internetsiz plan ekranı, telefonda saklama ve dosya yazma denendi. Gerçek bildirim gönderimi Firebase açılınca, rehberden seçme ve paylaşma gerçek telefonda denenmelidir.

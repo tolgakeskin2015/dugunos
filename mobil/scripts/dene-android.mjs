@@ -34,4 +34,5 @@ const plan = { v: 1, savedAt: new Date().toISOString(), title: "Elif & Ahmet", s
 console.log(await run(`window.Capacitor.nativePromise("Preferences", "set", { key: "cevrimdisi-plan", value: ${JSON.stringify(JSON.stringify(plan))} }).then(() => "plan yazıldı")`));
 ws.close();
 const r = JSON.parse(out);
+if (!r.adres.startsWith("https://dugunos.com/") || r.uygulama !== "android" || !r.altMenu) throw new Error("Site uygulama görünümünde açılmadı: " + r.adres);
 if (r.sakla?.value !== "tamam" || !r.dosya?.uri) process.exit(1);

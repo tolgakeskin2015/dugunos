@@ -33,7 +33,7 @@ shot() { # sanal telefon meşgulken bağlantı kopabilir
 }
 adim=uygulama; adb shell am start -n "$APP/.MainActivity"; sleep 6; shot android-1-acilis
 sleep 40; shot android-2-baslangic
-timeout 90 node scripts/dene-android.mjs || echo "::warning::Uygulama içi denetim tamamlanamadı"
+adim=uygulama-ici; timeout 90 node scripts/dene-android.mjs
 adb shell am force-stop "$APP"
 adim=internetsiz; adb shell svc wifi disable; adb shell svc data disable; sleep 5
 adb shell am start -n "$APP/.MainActivity"; sleep 20; shot android-3-internetsiz
