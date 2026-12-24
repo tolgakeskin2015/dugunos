@@ -117,8 +117,6 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
           <div className="grid gap-4 sm:grid-cols-2">
             <CityDistrictFields cities={cities} defaultCity={inv?.cityId ?? undefined} defaultDistrict={inv?.districtId ?? undefined} required selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
           </div>
-          <FieldError name="cityId" />
-          <FieldError name="districtId" />
           <Field label="Firma adresi" name="address" hint="(açık adres, en az 10 karakter)">
             <Input name="address" autoComplete="street-address" required />
           </Field>

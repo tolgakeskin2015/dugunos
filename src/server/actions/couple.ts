@@ -8,14 +8,16 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
-import { splitBudget } from "@/lib/budget";
+import { firstDistribution, splitBudget } from "@/lib/budget";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { parseTRYToKurus } from "@/lib/money";
 import { COUPLE_SCOPES } from "@/lib/permissions";
 import { rateLimit } from "@/lib/rate-limit";
-import { buildTasks } from "@/lib/task-templates";
+import { BUDGET_TASK, DATE_TASK, buildTasks } from "@/lib/task-templates";
 import { audit } from "@/lib/audit";
+import { needsOf, syncPlanTasks } from "@/server/plan-tasks";
+import { todayISO } from "@/lib/dates";
 import { AuthzError, assertCouple, getCoupleContext, getViewer, loadCoupleContext } from "@/server/authz";
 import { sendMail } from "@/server/mail";
 import { notify } from "@/server/notify";
@@ -45,8 +47,9 @@ const onboardingSchema = z.object({
   partnerName: z.string().trim().min(2, "Eşinizin adını girin.").max(100),
   myRole: z.enum(["gelin", "damat", "diger"]),
   weddingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarih seçin.").or(z.literal("")),
-  cityId: z.coerce.number().int().min(0).max(81),
-  districtId: z.coerce.number().int().min(0),
+  // İl seçilmeden ilçe kutusu kapalıdır ve formda hiç gelmez; boş gelen alan hata değil "belli değil" demektir
+  cityId: z.coerce.number().int().min(0).max(81).default(0),
+  districtId: z.coerce.number().int().min(0).default(0),
   totalBudget: money().refine((v) => v === null || v <= 1_000_000_000_00, "Tutar çok büyük."),
   guestCount: z.coerce.number().int().min(0).max(10000),
   concept: z.string().max(64).optional(),
@@ -71,6 +74,9 @@ export async function completeOnboarding(_: ActionState, fd: FormData): Promise<
   }
   const existing = await loadCoupleContext(viewer);
   if (existing && existing.role !== "partner") return { error: "Bu çift hesabında planı yalnızca eşler düzenleyebilir." };
+
+  const [before] = existing?.projectId ? await db.select().from(s.weddingProjects).where(eq(s.weddingProjects.id, existing.projectId)) : [];
+  if (d.weddingDate && d.weddingDate < todayISO() && d.weddingDate !== before?.weddingDate) return { fieldErrors: { weddingDate: "Düğün tarihi geçmişte olamaz." } };
 
   const analysis = {
     myRole: d.myRole,
@@ -109,14 +115,24 @@ export async function completeOnboarding(_: ActionState, fd: FormData): Promise<
       const [b] = await tx.insert(s.weddingBudgets).values({ projectId, totalAmount: total }).returning();
       await tx.insert(s.budgetItems).values(splitBudget(total, budgetSplitForNeeds(d.needs)).map((x, i) => ({ budgetId: b.id, key: x.key, name: x.name, allocatedAmount: x.amount, sortOrder: i })));
       const tasks = buildTasks(d.weddingDate || null, d.needs);
-      if (tasks.length) await tx.insert(s.weddingTasks).values(tasks.map((t) => ({ ...t, projectId: projectId!, ownerUserId: viewer.id })));
+      if (tasks.length) await tx.insert(s.weddingTasks).values(tasks.map((t) => ({ ...t, projectId: projectId!, ownerUserId: viewer.id, ...((t.title === DATE_TASK && d.weddingDate) || (t.title === BUDGET_TASK && total > 0) ? { status: "done" as const, completedAt: new Date(), completedBy: viewer.id } : {}) })));
     } else {
       await tx.update(s.weddingProjects).set(projectValues).where(eq(s.weddingProjects.id, projectId));
-      if (d.totalBudget !== null) await tx.update(s.weddingBudgets).set({ totalAmount: d.totalBudget }).where(eq(s.weddingBudgets.projectId, projectId));
+      await syncPlanTasks(tx, { projectId, weddingDate: d.weddingDate || null, oldNeeds: needsOf(before?.needsAnalysis), needs: d.needs, ownerUserId: viewer.id });
+      // Eş henüz katılmadıysa planda görünen adı buradan düzeltilebilir
+      const partners = await tx.select({ id: s.coupleMembers.id }).from(s.coupleMembers).where(and(eq(s.coupleMembers.coupleId, coupleId), eq(s.coupleMembers.role, "partner")));
+      if (partners.length < 2) await tx.update(s.couples).set({ displayName: `${viewer.firstName} & ${d.partnerName}` }).where(eq(s.couples.id, coupleId));
+      if (d.totalBudget !== null) {
+        const [b] = await tx.update(s.weddingBudgets).set({ totalAmount: d.totalBudget }).where(eq(s.weddingBudgets.projectId, projectId)).returning({ id: s.weddingBudgets.id });
+        // Bütçe ilk kez giriliyorsa kalemlere de dağıtılır; elle ayarlanmış dağılıma dokunulmaz
+        const items = b ? await tx.select({ id: s.budgetItems.id, key: s.budgetItems.key, allocatedAmount: s.budgetItems.allocatedAmount }).from(s.budgetItems).where(eq(s.budgetItems.budgetId, b.id)) : [];
+        for (const x of firstDistribution(d.totalBudget, items)) await tx.update(s.budgetItems).set({ allocatedAmount: x.amount }).where(eq(s.budgetItems.id, x.id));
+      }
     }
   });
   await audit({ actorUserId: viewer.id, action: "couple.onboarding", entityType: "user", entityId: viewer.id });
-  redirect("/panel?hosgeldin=1");
+  revalidatePath("/panel", "layout");
+  redirect(before ? "/panel/ayarlar" : "/panel?hosgeldin=1");
 }
 
 // ───────────── Davetler ─────────────
@@ -331,12 +347,14 @@ export async function updateBudget(_: ActionState, fd: FormData): Promise<Action
       if (k === null) return { fieldErrors: { [`item_${it.id}`]: "Geçerli bir tutar girin." } };
       updates.push({ id: it.id, amount: k });
     }
+    const first = updates.every((u) => u.amount === 0) ? firstDistribution(total, items) : [];
+    if (first.length) updates.splice(0, updates.length, ...first);
     await db.transaction(async (tx) => {
       await tx.update(s.weddingBudgets).set({ totalAmount: total }).where(eq(s.weddingBudgets.id, budget.id));
       for (const u of updates) await tx.update(s.budgetItems).set({ allocatedAmount: u.amount }).where(and(eq(s.budgetItems.id, u.id), eq(s.budgetItems.budgetId, budget.id)));
     });
     revalidatePath("/panel", "layout");
-    return { ok: true, message: "Bütçe güncellendi." };
+    return { ok: true, message: first.length ? "Bütçe kaydedildi ve kalemlere önerilen oranlarla dağıtıldı. Tutarları dilediğiniz gibi değiştirebilirsiniz." : "Bütçe güncellendi." };
   } catch (e) {
     return fail(e);
   }

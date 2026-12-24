@@ -88,12 +88,14 @@ export function ActionForm({
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
-  /** Uzun formlarda hata sonrası yazılanlar silinmesin (React, eylem bitince formu sıfırlar) */
+  /** Başarılı kayıttan sonra da alanlar olduğu gibi kalsın. Hata durumunda yazılanlar her formda korunur. */
   keepValues?: boolean;
   id?: string;
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
+  // React, eylem bitince formu kendiliğinden sıfırlar; hatada kullanıcının yazdıkları silinmesin
+  const keep = keepValues || Boolean(state?.error || state?.fieldErrors);
   useEffect(() => {
     if (resetOnSuccess && state?.ok) ref.current?.reset();
   }, [state, resetOnSuccess]);
@@ -107,7 +109,7 @@ export function ActionForm({
   }, [state]);
   return (
     <FormStateContext value={state}>
-      <form ref={ref} id={id} action={formAction} onReset={keepValues ? (e) => e.preventDefault() : undefined} className={className} noValidate>
+      <form ref={ref} id={id} action={formAction} onReset={keep ? (e) => e.preventDefault() : undefined} className={className} noValidate>
         {children}
       </form>
     </FormStateContext>

@@ -18,7 +18,7 @@ test("çift kaydolur, planını oluşturur, eşini davet eder; eş aynı planı 
   await a.fill("[name=weddingDate]", "2027-06-20");
   await a.fill("[name=totalBudget]", "1.000.000");
   await a.fill("[name=guestCount]", "300");
-  await a.click("button[type=submit]");
+  await a.getByRole("button", { name: "Planımı Oluştur" }).click();
   await a.waitForURL(/\/panel(\?|$)/, { waitUntil: "commit" });
   await expect(a.getByRole("heading", { name: /Merhaba/ })).toBeVisible();
   await expect(a.getByText("Bütçe Takibi")).toBeVisible();
@@ -61,4 +61,21 @@ test("yanlış şifre ile giriş yapılamaz", async ({ page, baseURL }) => {
   await login(page, unique("yok"), "YanlisSifre123");
   await expect(page.getByText(/E-posta veya şifre hatalı/)).toBeVisible();
   await expect(page).toHaveURL(/\/giris/);
+});
+
+/** Gerileme: il/ilçe boşken ilçe alanı formda hiç gelmiyor ve plan sessizce oluşturulamıyordu. */
+test("yalnızca eş adıyla plan oluşur; güncelleme formu kayıtlı bilgilerle açılır", async ({ page, baseURL }) => {
+  await acceptCookies(page.context(), baseURL!);
+  await registerCouple(page, unique("sade"), "Zeynep");
+  await page.waitForURL(/\/panel\/baslangic/);
+  await page.fill("[name=partnerName]", "Can");
+  await page.getByRole("button", { name: "Planımı Oluştur" }).click();
+  await page.waitForURL(/\/panel(\?|$)/, { waitUntil: "commit" });
+  await page.goto("/panel/baslangic");
+  await expect(page.locator("[name=partnerName]")).toHaveValue("Can");
+  await page.selectOption("[name=cityId]", "34");
+  await page.fill("[name=guestCount]", "120");
+  await page.getByRole("button", { name: "Değişiklikleri Kaydet" }).click();
+  await page.waitForURL(/\/panel\/ayarlar/, { waitUntil: "commit" });
+  await expect(page.locator("#plan")).toContainText("İstanbul");
 });

@@ -1,4 +1,5 @@
 "use client";
+import { FieldError } from "@/components/ui/form";
 import { useEffect, useState } from "react";
 
 export function useDistricts(cityId: string | number | undefined) {
@@ -57,10 +58,11 @@ export function CityDistrictFields({
             </option>
           ))}
         </select>
+        <FieldError name={cityName} />
       </div>
       <div>
         {districtLabel}
-        <select id={districtName} name={districtName} required={required} defaultValue={defaultDistrict ? String(defaultDistrict) : ""} key={city} disabled={!city} className={selectClass}>
+        <select id={districtName} name={districtName} required={required} defaultValue={defaultDistrict ? String(defaultDistrict) : ""} key={`${city}:${districts.length}`} disabled={!city} className={selectClass}>
           <option value="">{city ? "İlçe seçin" : "Önce il seçin"}</option>
           {districts.map((d) => (
             <option key={d.id} value={d.id}>
@@ -68,6 +70,7 @@ export function CityDistrictFields({
             </option>
           ))}
         </select>
+        <FieldError name={districtName} />
       </div>
     </>
   );
