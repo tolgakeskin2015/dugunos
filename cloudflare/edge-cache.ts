@@ -9,6 +9,8 @@
  * - STALE_SECONDS geçince kopya silinir, istek normal şekilde üretilir.
  * Oturum, aktif işletme veya düğün sitesi erişim çerezi olan istekler hiç önbelleğe girmez.
  */
+import { SHRINK_HEADER, variantWidth } from "../src/lib/media-variants";
+import type { Shrink } from "./media-variants";
 
 export const FRESH_SECONDS = 120;
 export const STALE_SECONDS = 60 * 60 * 24;
@@ -183,12 +185,15 @@ const MEDIA_PATH = /^\/api\/v1\/media\/[0-9a-f-]{36}$/i;
  * Yalnızca uygulamanın "public" işaretlediği yanıtlar (Cache-Control: public) kenarda 6 saat saklanır;
  * özel dosyalar "private, no-store" döndüğü için hiç saklanmaz. Anahtar yalnızca adrestir (çerez fark etmez,
  * çünkü saklanan her yanıt zaten herkese açıktır).
+ * ?w= ile istenen küçük kopya depoda yoksa uygulama aslını SHRINK_HEADER işaretiyle döner; kopya burada üretilir
+ * ve kaydedilir. Üretilemezse ziyaretçi asıl fotoğrafı görür.
  */
-export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>): Promise<Response | null> {
+export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, origin: (r: Request) => Promise<Response>, variants?: { shrink: Shrink; save: (url: URL, id: string, w: number, body: ArrayBuffer) => Promise<unknown> }): Promise<Response | null> {
   if (req.method !== "GET") return null;
   const url = new URL(req.url);
   if (!MEDIA_PATH.test(url.pathname)) return null;
-  const key = new Request(`${url.origin}${url.pathname}`, { method: "GET" });
+  const w = variantWidth(url.searchParams);
+  const key = new Request(`${url.origin}${url.pathname}${w ? `?w=${w}` : ""}`, { method: "GET" });
   let hit: Response | undefined;
   try {
     hit = await cache.match(key);
@@ -200,7 +205,8 @@ export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, o
     headers.set("x-dos-cache", "HIT");
     return new Response(hit.body, { status: hit.status, headers });
   }
-  const res = await origin(req);
+  let res = await origin(req);
+  if (w && res.status === 200 && res.headers.has(SHRINK_HEADER)) res = await shrunkResponse(res, url, w, ctx, variants);
   const cc = res.headers.get("cache-control") ?? "";
   if (res.status !== 200 || !/^public/.test(cc) || res.headers.has("set-cookie") || !res.body) return res;
   const [a, b] = res.body.tee();
@@ -210,6 +216,25 @@ export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, o
   const out = new Headers(res.headers);
   out.set("x-dos-cache", "MISS");
   return new Response(b, { status: 200, headers: out });
+}
+
+async function shrunkResponse(res: Response, url: URL, w: number, ctx: Ctx, variants: Parameters<typeof withMediaCache>[4]): Promise<Response> {
+  const headers = new Headers(res.headers);
+  headers.delete(SHRINK_HEADER);
+  if (!variants) return new Response(res.body, { status: 200, headers });
+  const original = await res.arrayBuffer();
+  try {
+    const out = await variants.shrink(original, w);
+    if (out) {
+      headers.set("content-type", out.type);
+      headers.set("content-length", String(out.body.byteLength));
+      ctx.waitUntil(variants.save(url, url.pathname.split("/").pop()!, w, out.body).catch((e) => console.error("[kopya] kaydedilemedi", e)));
+      return new Response(out.body, { status: 200, headers });
+    }
+  } catch (e) {
+    console.error(`[kopya] üretilemedi: ${url.pathname} w=${w}`, e);
+  }
+  return new Response(original, { status: 200, headers });
 }
 
 /* ───────── Tek adres: www → dugunos.com ───────── */

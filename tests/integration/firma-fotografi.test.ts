@@ -62,7 +62,7 @@ describe("firmanın kendi fotoğrafı", () => {
   });
 
   it("paylaşım önizlemesi hem Open Graph hem X için firmanın fotoğrafını verir", () => {
-    expect(shareImage("a")).toMatchObject({ openGraph: { images: ["/api/v1/media/a"] }, twitter: { images: ["/api/v1/media/a"] } });
+    expect(shareImage("a")).toMatchObject({ openGraph: { images: ["/api/v1/media/a?w=1200"] }, twitter: { images: ["/api/v1/media/a?w=1200"] } });
     expect(shareImage(null)).toEqual({});
   });
 });

@@ -8,6 +8,8 @@
 import handler from "../.open-next/worker.js";
 import { signedCronRequest, signedErrorRequest } from "./cron";
 import { receiveEmail, type IncomingEmail } from "./email";
+import { shrinkImage } from "./image-codec";
+import { signedVariantRequest } from "./media-variants";
 import { canonicalHostRedirect, warmPages, withDeadline, withEdgeCache, withMediaCache, type EdgeCache } from "./edge-cache";
 
 type Ctx = { waitUntil(p: Promise<unknown>): void; passThroughOnException?(): void };
@@ -33,7 +35,15 @@ const worker = {
     const next: NextHandler = { fetch: (r, e, c) => withDeadline(r, (rr) => h.fetch(rr, e, c), undefined, () => c.waitUntil(reportTimeout(h, r, e, c))) };
     const cache = (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default;
     if (!cache) return next.fetch(req, env, ctx);
-    const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx));
+    const media = await withMediaCache(req, ctx, cache, (r) => next.fetch(r, env, ctx), {
+      shrink: shrinkImage,
+      save: async (url, id, w, body) => {
+        const secret = (env as { DATA_ENCRYPTION_KEY?: string }).DATA_ENCRYPTION_KEY;
+        if (!secret) return;
+        const saved = await next.fetch(await signedVariantRequest(url, id, w, body, secret), env, ctx);
+        if (!saved.ok) console.error(`[kopya] kayıt ${saved.status}: ${id} w=${w}`);
+      },
+    });
     if (media) return media;
     return withEdgeCache(req, ctx, cache, (r) => next.fetch(r, env, ctx), Date.now(), (env as { CF_VERSION_METADATA?: { id?: string } }).CF_VERSION_METADATA?.id);
   },

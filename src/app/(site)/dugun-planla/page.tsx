@@ -15,6 +15,7 @@ import { getCoupleContext, getViewer } from "@/server/authz";
 import { priceRows } from "@/server/queries/geo-seo";
 import { getCategoryTree, getCities, getDistricts } from "@/server/queries/public";
 import { searchBusinesses } from "@/server/queries/search";
+import { mediaImg } from "@/lib/media-variants";
 
 type SP = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -390,7 +391,7 @@ export default async function PlanWizardPage({ searchParams }: SP) {
                             <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display font-semibold text-brand">
                               {r.thumbId ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={`/api/v1/media/${r.thumbId}`} alt="" className="size-full object-cover" loading="lazy" />
+                                <img {...mediaImg(r.thumbId, "44px")} alt="" className="size-full object-cover" loading="lazy" />
                               ) : (
                                 r.displayName.charAt(0)
                               )}

@@ -13,6 +13,7 @@ import { requireCouple } from "@/server/authz";
 import { compareBusinesses } from "@/server/queries/search";
 import { listPublicModels } from "@/server/queries/models";
 import { ModelCard } from "@/components/public/model-card";
+import { mediaImg } from "@/lib/media-variants";
 
 export const metadata = { title: "Favorilerim" };
 
@@ -74,7 +75,7 @@ export default async function FavoritesPage({ searchParams }: SP) {
                   <input type="checkbox" form="karsilastir" name="k" value={r.id} defaultChecked={selected.includes(r.id)} className="size-4 accent-brand" aria-label={`${r.name} karşılaştır`} />
                   <span aria-hidden className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display text-lg font-semibold text-brand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {r.thumbId ? <img src={`/api/v1/media/${r.thumbId}`} alt="" loading="lazy" className="size-full object-cover" /> : r.name.charAt(0)}
+                    {r.thumbId ? <img {...mediaImg(r.thumbId, "48px")} alt="" loading="lazy" className="size-full object-cover" /> : r.name.charAt(0)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link href={`/firma/${r.slug}`} className="font-semibold hover:text-brand">{r.name}</Link> {r.isDemo && <DemoBadge />}

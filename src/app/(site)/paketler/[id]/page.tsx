@@ -13,6 +13,7 @@ import { currentPriceRow, fieldText, formatMoney, formatRange, getKind } from "@
 import { getOwnPackagePreview, getPublicPackage, listPublicPackages } from "@/server/queries/catalog";
 import { getViewer } from "@/server/authz";
 import { shareImage } from "@/lib/share-image";
+import { mediaImg } from "@/lib/media-variants";
 
 type P = { params: Promise<{ id: string }> };
 /** Yayındaki paket herkese; taslak/yayından alınmış paket yalnızca işletmenin kendi üyelerine önizleme olarak açılır. */
@@ -90,14 +91,14 @@ export default async function PackagePage({ params }: P) {
         <div className={rest.length ? "grid gap-2 md:h-[440px] md:grid-cols-[2fr_1fr] md:grid-rows-1" : ""}>
           <a href={`/api/v1/media/${cover.id}`} target="_blank" rel="noopener" className={`relative block overflow-hidden rounded-2xl ${rest.length ? "aspect-[16/10] md:aspect-auto" : "aspect-[16/9] max-h-[480px] w-full"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/v1/media/${cover.id}`} alt={`${p.name} – ${cover.label}`} className="absolute inset-0 size-full object-cover" />
+            <img {...mediaImg(cover.id, "(min-width: 768px) 770px, 100vw")} alt={`${p.name} – ${cover.label}`} className="absolute inset-0 size-full object-cover" />
           </a>
           {rest.length > 0 && (
             <div className={`grid grid-cols-2 gap-2 md:grid-cols-1 ${rest.length > 1 ? "md:grid-rows-2" : "md:grid-rows-1"}`}>
               {rest.slice(0, 2).map((ph, i) => (
                 <a key={ph.id} href={`/api/v1/media/${ph.id}`} target="_blank" rel="noopener" className="relative block aspect-[16/10] overflow-hidden rounded-2xl md:aspect-auto">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/api/v1/media/${ph.id}`} alt={`${p.name} – ${ph.label}`} className="absolute inset-0 size-full object-cover" />
+                  <img {...mediaImg(ph.id, "(min-width: 768px) 385px, 50vw")} alt={`${p.name} – ${ph.label}`} className="absolute inset-0 size-full object-cover" />
                   {i === 1 && rest.length > 2 && <span className="absolute inset-0 grid place-items-center bg-ink/45 text-sm font-semibold text-white">+{rest.length - 2} fotoğraf</span>}
                 </a>
               ))}
@@ -226,7 +227,7 @@ export default async function PackagePage({ params }: P) {
                 {d.photos.map((ph) => (
                   <a key={ph.id} href={`/api/v1/media/${ph.id}`} target="_blank" rel="noopener" className="group relative block overflow-hidden rounded-xl">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/v1/media/${ph.id}`} alt={`${p.name} – ${ph.label}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                    <img {...mediaImg(ph.id, "(min-width: 768px) 385px, 50vw")} alt={`${p.name} – ${ph.label}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                     <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-medium text-ink">{ph.label}</span>
                   </a>
                 ))}

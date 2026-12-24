@@ -13,6 +13,7 @@ import { getHomePackages } from "@/server/queries/catalog";
 import { JsonLd } from "@/components/public/guide";
 import { env } from "@/lib/env";
 import { BRAND } from "@/lib/brand";
+import { mediaImg } from "@/lib/media-variants";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -173,7 +174,7 @@ export default async function HomePage() {
                     <div className="relative">
                       {/* Firmanın kendi fotoğrafı; hazır görsel yalnızca firma hiç fotoğraf yüklemediyse */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img {...(p.image ? { src: `/api/v1/media/${p.image}` } : responsiveImg(packageStockImage(p.kind, p.tier), "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw"))} alt={p.image ? p.name : ""} width={900} height={600} className="aspect-[16/10] w-full object-cover" loading="lazy" decoding="async" />
+                      <img {...(p.image ? mediaImg(p.image, "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw") : responsiveImg(packageStockImage(p.kind, p.tier), "(min-width: 1280px) 260px, (min-width: 640px) 30vw, 100vw"))} alt={p.image ? p.name : ""} width={900} height={600} className="aspect-[16/10] w-full object-cover" loading="lazy" decoding="async" />
                       <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
                         <Icon name={badge.icon} className="size-3" /> {badge.label}
                       </span>

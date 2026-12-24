@@ -7,6 +7,7 @@ import { formatTRY } from "@/lib/money";
 import { PRICE_UNIT_LABEL } from "@/lib/search";
 import type { SearchResult } from "@/server/queries/search";
 import { toggleFavorite } from "@/server/actions/favorites";
+import { mediaImg } from "@/lib/media-variants";
 
 export function FavoriteButton({ businessId, active, canUse, loginHref }: { businessId: string; active: boolean; canUse: boolean; loginHref: string }) {
   if (!canUse)
@@ -32,7 +33,7 @@ export function ResultCard({ r, date, fav, canFav, loginHref, extra }: { r: Sear
         <Link href={`/firma/${r.slug}`} className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display text-xl font-semibold text-brand">
           {r.thumbId ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/media/${r.thumbId}`} alt="" className="size-full object-cover" />
+            <img {...mediaImg(r.thumbId, "56px")} alt="" className="size-full object-cover" />
           ) : (
             r.displayName.charAt(0)
           )}
