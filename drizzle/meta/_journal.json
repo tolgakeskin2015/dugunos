@@ -232,6 +232,13 @@
       "when": 1798118306912,
       "tag": "0032_push_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798125827030,
+      "tag": "0033_business_link_clicks",
+      "breakpoints": true
     }
   ]
 }

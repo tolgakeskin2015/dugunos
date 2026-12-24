@@ -43,6 +43,8 @@ import { formatDate } from "@/lib/dates";
 import { shareImage } from "@/lib/share-image";
 import { firmImageSql } from "@/server/queries/firm-photo";
 import { mediaImg } from "@/lib/media-variants";
+import { readFirmLinks } from "@/lib/firm-links";
+import { FirmLinkList } from "@/components/public/firm-links";
 
 type P = { params: Promise<{ slug: string }>; searchParams?: Promise<{ tarih?: string }> };
 
@@ -93,6 +95,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
   const validAsk = askDate && /^\d{4}-\d{2}-\d{2}$/.test(askDate) && askDate >= todayISO() && !Number.isNaN(Date.parse(askDate)) ? askDate : null;
   const available = validAsk ? await businessAvailableOn(b.id, validAsk) : null;
   const videos = readVideos(b.settings);
+  const links = readFirmLinks(b);
   const viewer = await getViewer();
   const [responseHours, favRow, deals, stories, services, pkgs, models, partners] = await Promise.all([
     businessResponseHours(b.id),
@@ -141,7 +144,8 @@ export default async function BusinessProfile({ params, searchParams }: P) {
     description: b.description ?? undefined,
     telephone: b.phone,
     image: heroImg ? `${env.APP_URL}/api/v1/media/${heroImg}` : undefined,
-    url: b.website ?? undefined,
+    url: links.find((l) => l.kind === "website")?.url,
+    sameAs: links.some((l) => l.kind !== "website") ? links.filter((l) => l.kind !== "website").map((l) => l.url) : undefined,
     address: { "@type": "PostalAddress", streetAddress: b.address, addressLocality: district.name, addressRegion: city.name, addressCountry: "TR" },
     // Yalnızca gerçek, doğrulanmış değerlendirmeler varsa puan bildirilir
     ...(r.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: r.rating.avg.toFixed(1), reviewCount: r.rating.n } } : {}),
@@ -389,8 +393,13 @@ export default async function BusinessProfile({ params, searchParams }: P) {
               <li className="flex gap-3"><Icon name="MapPin" className="mt-0.5 size-4 shrink-0 text-muted" /><span className="text-ink">{b.address}<span className="block text-xs text-muted">{district.name}, {city.name}</span></span></li>
               <li className="flex gap-3"><Icon name="Phone" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={`tel:${b.phone.replace(/\s/g, "")}`} className="font-medium text-ink hover:text-brand">{b.phone}</a></li>
               <li className="flex gap-3"><Icon name="Mail" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={`mailto:${b.email}`} className="truncate text-ink hover:text-brand">{b.email}</a></li>
-              {b.website && <li className="flex gap-3"><Icon name="Globe" className="mt-0.5 size-4 shrink-0 text-muted" /><a href={b.website} rel="nofollow noopener" target="_blank" className="truncate text-brand hover:underline">{b.website.replace(/^https?:\/\//, "")}</a></li>}
             </ul>
+            {links.length > 0 && (
+              <div className="border-t border-line px-5 py-4">
+                <p className="mb-2.5 text-xs font-semibold text-muted">Firmanın diğer sayfaları</p>
+                <FirmLinkList businessId={b.id} businessName={b.displayName} links={links} counted={!r.preview} />
+              </div>
+            )}
           </Card>
           {r.areas.length > 0 && (
             <Card>

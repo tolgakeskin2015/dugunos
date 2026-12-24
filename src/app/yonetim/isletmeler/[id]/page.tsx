@@ -8,7 +8,10 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, FormAlert, SubmitButton } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { auditLabel } from "@/lib/audit-labels";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime, todayISO } from "@/lib/dates";
+import { FIRM_LINKS, firmLinkText, readFirmLinks } from "@/lib/firm-links";
+import { linkClicks } from "@/server/link-clicks";
+import { addDays } from "@/server/otomatik/traffic";
 import { BUSINESS_ROLE_LABELS } from "@/lib/permissions";
 import { reviewBusiness } from "@/server/actions/admin";
 import { requireAdmin } from "@/server/authz";
@@ -31,7 +34,7 @@ export default async function BusinessDetail({ params }: { params: Promise<{ id:
     .where(eq(s.businesses.id, id));
   if (!row) notFound();
   const { b, city, district, category } = row;
-  const [docs, members, tickets, history, [counts]] = await Promise.all([
+  const [docs, members, tickets, history, [counts], clicks] = await Promise.all([
     db.select().from(s.documents).where(eq(s.documents.businessId, id)).orderBy(desc(s.documents.createdAt)),
     db.select({ role: s.businessMembers.role, first: s.userProfiles.firstName, last: s.userProfiles.lastName, email: s.users.email, lastLoginAt: s.users.lastLoginAt, verified: s.users.emailVerifiedAt, status: s.users.status }).from(s.businessMembers).innerJoin(s.users, eq(s.users.id, s.businessMembers.userId)).innerJoin(s.userProfiles, eq(s.userProfiles.userId, s.users.id)).where(eq(s.businessMembers.businessId, id)),
     db.select().from(s.supportTickets).where(eq(s.supportTickets.businessId, id)).orderBy(desc(s.supportTickets.createdAt)).limit(10),
@@ -44,11 +47,13 @@ export default async function BusinessDetail({ params }: { params: Promise<{ id:
       reviews: db.$count(s.reviews, eq(s.reviews.businessId, id)),
       n: count(),
     }).from(s.businesses).where(eq(s.businesses.id, id)),
+    linkClicks(addDays(todayISO(), -29), id),
   ]);
+  const links = readFirmLinks(b);
   const [label, tone] = STATUS[b.status];
   const facts: [string, string | null][] = [
     ["Yetkili", b.contactName], ["Telefon", b.phone], ["E-posta", b.email], ["Vergi dairesi / no", `${b.taxOffice} · ${b.taxNumber}`],
-    ["Web sitesi", b.website], ["Kayıt", formatDate(b.createdAt)], ["Onay", b.verifiedAt ? formatDate(b.verifiedAt) : null], ["Adres", b.address],
+    ["Kayıt", formatDate(b.createdAt)], ["Onay", b.verifiedAt ? formatDate(b.verifiedAt) : null], ["Adres", b.address],
   ];
   return (
     <div className="mx-auto max-w-[1200px] space-y-5">
@@ -72,6 +77,15 @@ export default async function BusinessDetail({ params }: { params: Promise<{ id:
               {([["Hizmet", counts.services], ["Paket", counts.packages], ["Teklif", counts.bids], ["Rezervasyon", counts.reservations], ["Yorum", counts.reviews]] as const).map(([k, v]) => <div key={k}><dd className="text-xl font-bold text-ink">{v}</dd><dt className="text-xs text-muted">{k}</dt></div>)}
             </dl>
           </Card>
+          {links.length > 0 && (
+            <Card>
+              <CardHeader title="Profildeki bağlantılar" icon="Share2" />
+              <ul className="divide-y divide-line px-5 pb-4 text-sm">
+                {links.map((l) => <li key={l.kind} className="flex items-center gap-3 py-2"><span className="w-32 shrink-0 text-muted">{FIRM_LINKS[l.kind].label}</span><a href={l.url} target="_blank" rel="nofollow noopener noreferrer" className="min-w-0 flex-1 truncate font-medium text-brand hover:underline">{firmLinkText(l.kind, l.url)}</a><span className="shrink-0 text-xs text-muted">{clicks.byKind[l.kind]} tıklama</span></li>)}
+              </ul>
+              <p className="border-t border-line px-5 py-3 text-xs text-muted">Tıklamalar son 30 güne aittir.</p>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Belgeler" icon="FileText" />
             <div className="px-5 pb-5 text-sm">

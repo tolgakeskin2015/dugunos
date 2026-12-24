@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { readFirmLinks } from "@/lib/firm-links";
 import type { BusinessContext } from "@/server/authz";
 import { professionOf } from "@/server/queries/profession";
 
@@ -25,6 +26,7 @@ export async function businessSetup(ctx: BusinessContext): Promise<SetupStep[]> 
     { key: "logo", label: "Logonuzu ekleyin", text: "Arama sonuçlarında ve tekliflerinizde görünür.", href: "/isletme/ayarlar", done: !!b.logoAssetId },
     { key: "gallery", label: "En az 4 fotoğraf yükleyin", text: "Kendi işlerinizden fotoğraflar profilinizin en çok bakılan yeridir.", href: "/isletme/ayarlar#galeri", done: n("gallery") >= 4 },
     { key: "about", label: "Kendinizi tanıtın", text: "Ne sunduğunuzu birkaç cümleyle anlatın.", href: "/isletme/ayarlar", done: (b.description?.length ?? 0) >= 120 },
+    { key: "links", label: "Sosyal medyanızı ekleyin", text: "Instagram, Google yorumları ve web siteniz profilinizde görünsün.", href: "/isletme/ayarlar#baglantilar", done: readFirmLinks(b).length > 0 },
     { key: "catalog", label: "Hizmet ya da paket ekleyin", text: "Fiyatı görünen firmalar daha kolay karşılaştırılır.", href: "/isletme/urunler", done: n("catalog") > 0 },
     { key: "resources", label: `${prof.resourceLabel} bilgisini girin`, text: "Takvim aynı tarihe iki iş almanızı bununla engeller.", href: "/isletme/takvim#kaynaklar", done: n("resources") > 0 },
     { key: "autoreply", label: "Otomatik karşılamayı açın", text: "Talep gelince çifte sizin adınıza hemen yanıt gider.", href: "/isletme/mesajlar#otomatik-karsilama", done: b.autoReplyEnabled },

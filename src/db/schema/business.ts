@@ -1,4 +1,5 @@
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import type { FirmLinkKind } from "@/lib/firm-links";
 import { createdAt, id, ts, updatedAt } from "./_common";
 import { users } from "./identity";
 import { cities, districts } from "./geo";
@@ -224,4 +225,19 @@ export const businessTasks = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("business_tasks_business_idx").on(t.businessId, t.status, t.dueAt)],
+);
+
+/** Firma profilindeki sosyal medya, Google ve web sitesi bağlantılarının günlük tıklama toplamı. Tıklayan kişi hakkında bilgi içermez. */
+export const businessLinkClicks = pgTable(
+  "business_link_clicks",
+  {
+    businessId: uuid("business_id")
+      .notNull()
+      .references(() => businesses.id, { onDelete: "cascade" }),
+    /** Türkiye saatine göre gün */
+    day: date("day").notNull(),
+    kind: varchar("kind", { length: 16 }).$type<FirmLinkKind>().notNull(),
+    clicks: integer("clicks").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.businessId, t.day, t.kind] }), index("business_link_clicks_day_idx").on(t.day)],
 );
