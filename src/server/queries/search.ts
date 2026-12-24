@@ -3,6 +3,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { isDemoEnv } from "@/lib/env";
 import type { SearchFilters } from "@/lib/search";
+import { firmImageSql } from "./firm-photo";
 
 export const PAGE_SIZE = 24;
 
@@ -15,7 +16,8 @@ export type SearchResult = {
   cityName: string;
   districtName: string;
   categoryName: string;
-  logoId: string | null;
+  /** Logo, yoksa firmanın kendi fotoğrafı */
+  thumbId: string | null;
   rating: number | null;
   reviewCount: number;
   priceFrom: number | null;
@@ -119,7 +121,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
   const [rows, [{ total }]] = await Promise.all([
     db.execute<Record<string, unknown>>(sql`
       select b.id, b.slug, b.display_name, b.description, b.is_demo, c.name as city_name, d.name as district_name, k.name as category_name,
-             m.id as logo_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours, b.style_tags
+             coalesce(m.id::text, ${firmImageSql(sql`b.id`)}) as thumb_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours, b.style_tags
       ${base} order by ${order} limit ${PAGE_SIZE} offset ${offset}`),
     db.execute<{ total: number }>(sql`select count(*)::int as total ${base}`),
   ]);
@@ -132,7 +134,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     cityName: String(r.city_name),
     districtName: String(r.district_name),
     categoryName: String(r.category_name),
-    logoId: (r.logo_id as string) ?? null,
+    thumbId: (r.thumb_id as string) ?? null,
     rating: r.rating === null ? null : Number(r.rating),
     reviewCount: Number(r.review_count ?? 0),
     priceFrom: r.price_from === null ? null : Number(r.price_from),
@@ -160,7 +162,7 @@ export async function compareBusinesses(ids: string[], date?: string | null) {
   const idList = sql.join(ids.map((i) => sql`${i}::uuid`), sql`, `);
   const day = date ? dayRange(date) : null;
   const rows = await db.execute<Record<string, unknown>>(sql`
-    select b.id, b.slug, b.display_name, b.is_demo, b.price_from, b.price_unit, c.name as city_name, k.name as category_name, b.verified_at,
+    select b.id, b.slug, b.display_name, b.is_demo, coalesce((select m.id::text from media_assets m where m.id = b.logo_asset_id and m.deleted_at is null), ${firmImageSql(sql`b.id`)}) as thumb_id, b.price_from, b.price_unit, c.name as city_name, k.name as category_name, b.verified_at,
       (select round(avg(rv.rating)::numeric, 1)::float from reviews rv where rv.business_id = b.id and rv.status = 'published') as rating,
       (select count(*)::int from reviews rv where rv.business_id = b.id and rv.status = 'published') as review_count,
       (select round(100.0 * count(*) filter (where rv.recommend) / nullif(count(*) filter (where rv.recommend is not null), 0))::int from reviews rv where rv.business_id = b.id and rv.status = 'published') as recommend_pct,
@@ -180,6 +182,7 @@ export async function compareBusinesses(ids: string[], date?: string | null) {
     id: String(r.id),
     slug: String(r.slug),
     name: String(r.display_name),
+    thumbId: (r.thumb_id as string) ?? null,
     isDemo: Boolean(r.is_demo),
     city: String(r.city_name),
     category: String(r.category_name),

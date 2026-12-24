@@ -307,7 +307,9 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
               {nearbyPackages.map((p) => (
                 <li key={p.id}>
                   <Link href={`/paketler/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-brand">
-                    <span className="min-w-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {p.image && <img src={`/api/v1/media/${p.image}`} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover" />}
+                    <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
                       <span className="block truncate text-xs text-muted">{p.kind ? p.kindLabel : (PACKAGE_TIERS[p.tier as keyof typeof PACKAGE_TIERS] ?? "Paket")} · {p.businessName}, {p.city}</span>
                     </span>

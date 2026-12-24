@@ -388,9 +388,9 @@ export default async function PlanWizardPage({ searchParams }: SP) {
                         <li key={r.id}>
                           <Link href={`/firma/${r.slug}`} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-powder-50">
                             <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display font-semibold text-brand">
-                              {r.logoId ? (
+                              {r.thumbId ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={`/api/v1/media/${r.logoId}`} alt="" className="size-full object-cover" loading="lazy" />
+                                <img src={`/api/v1/media/${r.thumbId}`} alt="" className="size-full object-cover" loading="lazy" />
                               ) : (
                                 r.displayName.charAt(0)
                               )}

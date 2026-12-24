@@ -30,9 +30,9 @@ export function ResultCard({ r, date, fav, canFav, loginHref, extra }: { r: Sear
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
         <Link href={`/firma/${r.slug}`} className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-powder font-display text-xl font-semibold text-brand">
-          {r.logoId ? (
+          {r.thumbId ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/media/${r.logoId}`} alt="" className="size-full object-cover" />
+            <img src={`/api/v1/media/${r.thumbId}`} alt="" className="size-full object-cover" />
           ) : (
             r.displayName.charAt(0)
           )}

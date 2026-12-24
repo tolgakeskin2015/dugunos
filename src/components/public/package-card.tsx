@@ -72,7 +72,7 @@ export function PackageCard({
   const shown = included.slice(0, 4);
   return (
     <Card className="group flex flex-col overflow-hidden">
-      {p.cover && (
+      {p.image && (
         <Link
           href={`/paketler/${p.id}`}
           className="relative block overflow-hidden"
@@ -80,8 +80,8 @@ export function PackageCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/v1/media/${p.cover}`}
-            alt={p.details.photos[0]?.label ?? p.name}
+            src={`/api/v1/media/${p.image}`}
+            alt={p.cover ? `${p.name} – ${p.details.photos[0].label}` : p.businessName}
             loading="lazy"
             className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
@@ -101,7 +101,7 @@ export function PackageCard({
         </Link>
       )}
       <div className="flex flex-1 flex-col p-5">
-        {!p.cover && (
+        {!p.image && (
           <p className="mb-2 inline-flex w-fit items-center gap-1 rounded-full bg-powder-50 px-2.5 py-1 text-[11px] font-semibold text-plum">
             <Icon name={kind.icon} className="size-3.5" />
             {p.kind
