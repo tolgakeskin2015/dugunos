@@ -1,11 +1,12 @@
 import { ActionForm, FormAlert, SubmitButton, Textarea } from "@/components/ui/form";
 import { formatDate, formatTime } from "@/lib/dates";
 import { sendMessage } from "@/server/actions/quotes";
+import { ConversationSafety } from "@/components/quotes/conversation-safety";
 import { TemplatePicker, type FilledTemplate } from "@/components/quotes/template-picker";
 
 type Msg = { id: string; body: string; masked: boolean; automated?: boolean; createdAt: Date; senderId: string; accountType: string; first: string | null };
 
-export function MessageThread({ messages, viewerId, requestId, businessId, businessName, canSend, contactOpen, templates }: { messages: Msg[]; viewerId: string; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean; templates?: FilledTemplate[] }) {
+export function MessageThread({ messages, viewerId, viewerSide, requestId, businessId, businessName, canSend, contactOpen, templates, block = null }: { messages: Msg[]; viewerId: string; viewerSide: "couple" | "business"; requestId: string; businessId: string; businessName: string; canSend: boolean; contactOpen: boolean; templates?: FilledTemplate[]; block?: "couple" | "business" | null }) {
   return (
     <section id="mesajlar" className="space-y-3">
       <div className="max-h-[420px] space-y-2 overflow-y-auto rounded-2xl bg-ivory p-3">
@@ -24,7 +25,8 @@ export function MessageThread({ messages, viewerId, requestId, businessId, busin
           );
         })}
       </div>
-      {canSend && (
+      {block && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Bu yazışma kapatıldı, yeni mesaj gönderilemez.</p>}
+      {canSend && !block && (
         <ActionForm action={sendMessage} resetOnSuccess className="space-y-2">
           <input type="hidden" name="requestId" value={requestId} />
           <input type="hidden" name="businessId" value={businessId} />
@@ -37,6 +39,7 @@ export function MessageThread({ messages, viewerId, requestId, businessId, busin
           </div>
         </ActionForm>
       )}
+      {messages.length > 0 && <ConversationSafety requestId={requestId} businessId={businessId} viewerSide={viewerSide} block={block} />}
     </section>
   );
 }

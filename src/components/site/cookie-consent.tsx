@@ -1,10 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { parseNativeApp } from "@/lib/native-app";
 
 const COOKIE = "dos_cookie_pref";
 
 export function readCookiePref(): { analytics: boolean; marketing: boolean } | null {
+  // Telefon uygulamasında zorunlu olmayan çerez hiç kullanılmaz; bu yüzden izin de sorulmaz (KVKK metni, "Telefon uygulaması")
+  if (parseNativeApp(navigator.userAgent)) return { analytics: false, marketing: false };
   const m = document.cookie.match(new RegExp(`${COOKIE}=([^;]+)`));
   if (!m) return null;
   try {
@@ -34,7 +37,7 @@ export function CookieConsent() {
     setOpen(false);
   };
   return (
-    <div role="dialog" aria-label="Çerez tercihleri" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <div role="dialog" aria-label="Çerez tercihleri" className="fixed inset-x-3 bottom-[calc(0.75rem+var(--app-tabs))] z-50 mx-auto max-w-3xl rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
       <p className="text-sm text-ink">
         Sitemizin çalışması için zorunlu çerezleri kullanıyoruz. Analiz ve pazarlama çerezleri yalnızca izin verirseniz etkinleşir. Ayrıntılar için{" "}
         <Link href="/yasal/cerez-politikasi" className="font-medium text-brand underline">

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DüğünOS</string>
+    <string name="title_activity_main">DüğünOS</string>
+    <string name="package_name">com.dugunos.app</string>
+    <string name="custom_url_scheme">com.dugunos.app</string>
+</resources>

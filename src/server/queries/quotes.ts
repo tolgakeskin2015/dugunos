@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 
@@ -63,6 +63,16 @@ export async function getThread(requestId: string, businessId: string) {
     .orderBy(asc(s.messages.createdAt))
     .limit(500);
   return { conversationId: conv.id, messages: msgs };
+}
+
+/** Çift ile firma arasındaki herhangi bir yazışmada engel varsa, engeli koyan taraf. */
+export async function conversationBlock(coupleId: string, businessId: string): Promise<"couple" | "business" | null> {
+  const [c] = await db
+    .select({ side: s.conversations.blockedSide })
+    .from(s.conversations)
+    .where(and(eq(s.conversations.coupleId, coupleId), eq(s.conversations.businessId, businessId), isNotNull(s.conversations.blockedAt)))
+    .limit(1);
+  return (c?.side as "couple" | "business" | undefined) ?? null;
 }
 
 export async function markRead(conversationId: string | null, userId: string) {

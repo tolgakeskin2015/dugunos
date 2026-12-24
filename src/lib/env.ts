@@ -36,6 +36,8 @@ const schema = z.object({
   SMTP_URL: z.string().optional(),
   /** Resend HTTP API anahtarı (Cloudflare Workers'ta SMTP yerine). Tanımlıysa SMTP_URL'ye tercih edilir. */
   RESEND_API_KEY: z.string().optional(),
+  /** Telefon bildirimleri: Firebase hizmet hesabı anahtarının JSON içeriği. Boşsa telefona bildirim gönderilmez. */
+  FCM_SERVICE_ACCOUNT: z.string().optional(),
   MAIL_FROM: z.string().default("DüğünOS <bildirim@dugunos.com>"),
 }).superRefine((e, ctx) => {
   const need = (cond: boolean, path: string, message: string) => cond || isBuildPhase || ctx.addIssue({ code: "custom", path: [path], message });

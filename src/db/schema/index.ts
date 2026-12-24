@@ -16,3 +16,4 @@ export * from "./support";
 export * from "./system";
 export * from "./accounting";
 export * from "./traffic";
+export * from "./device";

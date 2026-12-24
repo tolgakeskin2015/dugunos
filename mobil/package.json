@@ -1,0 +1,25 @@
+{
+  "name": "dugunos-mobil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DüğünOS telefon uygulaması (Android ve iPhone)",
+  "scripts": {
+    "sync": "cap sync",
+    "ikonlar": "python3 scripts/ikonlar.py"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3"
+  }
+}

@@ -21,6 +21,7 @@ const PROVIDERS = `| Hizmet sağlayıcı | Ne için | Verinin bulunduğu yer |
 | Supabase | Veritabanı ve dosya saklama | Almanya (Frankfurt) |
 | Cloudflare | Sitenin yayını ve güvenliği, gelen e-postaların yönlendirilmesi, destek sohbetindeki yapay zekâ yanıtları | Almanya ve Cloudflare'in dünya genelindeki merkezleri |
 | Resend | Bildirim ve yanıt e-postalarının gönderimi | İrlanda ve ABD |
+| Google (Firebase) ve Apple | Telefon uygulamasında izin verdiyseniz bildirimi telefonunuza ulaştırmak | ABD ve şirketlerin dünya genelindeki merkezleri |
 
 Bu sağlayıcıların sunucuları Türkiye dışındadır. Hizmeti kullandığınızda verileriniz bu ülkelere aktarılır; aktarımda Kanun'un yurt dışına aktarımı düzenleyen 9. maddesi uygulanır.`;
 
@@ -47,6 +48,7 @@ Verileri; üyelik, teklif, randevu ve destek formlarına yazdıklarınızdan, y�
 | Değerlendirme, puan ve işletmenin yanıtı | Gerçek müşteri deneyimini yayımlamak, sahte yorumu önlemek | Hukuki yükümlülük (m. 5/2-ç), meşru menfaat (m. 5/2-f) |
 | Destek sohbeti, e-posta yazışması, şikâyet ve itiraz | Sorunuzu yanıtlamak, uyuşmazlığı çözmek | Sözleşmenin ifası (m. 5/2-c), hakkın korunması (m. 5/2-e) |
 | IP adresi, tarayıcı bilgisi, giriş ve işlem kayıtları, hata kayıtları | Hesap güvenliği, kötüye kullanımı önleme, arızayı giderme | Hukuki yükümlülük (m. 5/2-ç), meşru menfaat (m. 5/2-f) |
+| Telefon uygulaması kullanıyorsanız bildirim adresi, telefonun türü (Android veya iPhone) ve uygulama sürümü | İzin verdiyseniz bildirim göndermek | Sözleşmenin ifası (m. 5/2-c) |
 | Davet edilen işletmenin adı, yetkilisi, e-postası, telefonu | İşletmeyi DüğünOS'a davet etmek, ret bildirimini uygulamak | Meşru menfaat (m. 5/2-f) |
 | Kampanya iletisi izni | İzin verdiyseniz duyuru göndermek | Açık rıza (m. 5/1), [onay metni](/yasal/ticari-ileti-onay-metni) |
 | Analitik ve pazarlama tercihi, geldiğiniz kaynak | İzin verdiyseniz kaynağı hatırlamak | Açık rıza (m. 5/1), [Çerez Politikası](/yasal/cerez-politikasi) |
@@ -68,11 +70,15 @@ ${PROVIDERS}
 ## Yapay zekâ
 Destek sohbetinde yazdığınız mesajlar yanıt hazırlanması için Cloudflare'in yapay zekâ hizmetinde işlenir. Adınız ve e-postanız bu hizmete ayrıca eklenmez; bu yüzden mesaja kimlik, kart veya şifre bilgisi yazmayın. Dilediğinizde sohbeti ekibimize aktarabilirsiniz. Hakkınızda yalnızca otomatik sistemle karar verilmez.
 
+## Telefon uygulaması
+Uygulama siteyle aynı hesabı ve aynı verileri kullanır. Bildirim izni isteğe bağlıdır; telefonunuzun ayarlarından ya da panelinizdeki Ayarlar sayfasından kapatabilirsiniz. Bildirimde yalnızca kısa bir başlık bulunur, tutarlar yazılmaz. Misafir eklerken telefon rehberini açarsanız rehberinizin tamamına erişmeyiz, yalnızca seçtiğiniz kişilerin adı ve telefonu listenize yazılır. Düğün günü akışınız ve anlaştığınız firmaların telefonları internet yokken görebilmeniz için telefonunuzda saklanır, çıkış yaptığınızda silinir. Uygulamada analitik ve pazarlama çerezi kullanılmaz.
+
 ## Ne kadar saklıyoruz
 | Kayıt | Süre |
 | --- | --- |
 | Hesap, plan, misafir listesi, davetiye | Hesabınız açık kaldığı sürece. Hesabınızı kapatıp silme istediğinizde en geç 30 gün içinde silinir |
-| Oturum kaydı | 30 gün |
+| Oturum kaydı | 30 gün. Telefon uygulamasını kullandıkça uzar |
+| Telefon bildirim adresi | Çıkış yaptığınızda, hesabınızı kapattığınızda veya uygulamayı sildiğinizde silinir |
 | Destek sohbeti | Son mesajdan sonra 180 gün |
 | Teknik hata kaydı | 60 gün |
 | İşlem kayıtlarındaki IP adresi | 2 yıl |

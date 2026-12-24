@@ -83,8 +83,14 @@ export async function saveNotificationPrefs(_: ActionState, fd: FormData): Promi
   const v = await me();
   const types = fd.getAll("types").map(String);
   const email: Record<string, boolean> = {};
-  for (const t of types) email[t] = fd.get(`email_${t}`) === "on";
-  await db.update(s.userProfiles).set({ notificationPrefs: { email } }).where(eq(s.userProfiles.userId, v.id));
+  const push: Record<string, boolean> = {};
+  for (const t of types) {
+    email[t] = fd.get(`email_${t}`) === "on";
+    push[t] = fd.get(`push_${t}`) === "on";
+  }
+  const [p] = await db.select({ prefs: s.userProfiles.notificationPrefs }).from(s.userProfiles).where(eq(s.userProfiles.userId, v.id));
+  // Telefon sütunu yalnızca uygulamayı kullananlara gösterilir; gösterilmediyse eski tercih korunur
+  await db.update(s.userProfiles).set({ notificationPrefs: { ...p?.prefs, email, ...(fd.has("pushShown") ? { push } : {}) } }).where(eq(s.userProfiles.userId, v.id));
   // Ticari ileti izni ayrı tutulur (Bölüm 32); yalnızca değiştiğinde yeni kayıt düşer
   if (fd.has("marketingShown")) {
     const marketing = fd.get("marketing") === "on";

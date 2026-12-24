@@ -414,7 +414,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
           </details>
         </aside>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-(--app-tabs) z-30 flex gap-2 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <ButtonLink href={`tel:${b.phone.replace(/\s/g, "")}`} variant="outline" className="flex-1"><Icon name="Phone" className="size-4" />Ara</ButtonLink>
         <ButtonLink href="#teklif-al" className="flex-1"><Icon name="Send" className="size-4" />Teklif al</ButtonLink>
       </div>

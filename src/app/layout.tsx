@@ -3,8 +3,10 @@ import { Inter, Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import { CookieConsent } from "@/components/site/cookie-consent";
 import { VisitTracker } from "@/components/site/visit-tracker";
+import { NativeBridge } from "@/components/native/native-bridge";
 import { NavProgress } from "@/components/ui/nav-progress";
 import { BRAND } from "@/lib/brand";
+import { NATIVE_APP_SCRIPT } from "@/lib/native-app";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
 // Playfair yalnızca çiftlerin düğün sitesi temalarında (font-serif) kullanılır.
@@ -28,12 +30,14 @@ export const viewport: Viewport = { themeColor: BRAND.colors.pink };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${inter.variable} ${poppins.variable} ${poppinsItalic.variable} ${playfair.variable} h-full antialiased`}>
+    <html lang="tr" suppressHydrationWarning className={`${inter.variable} ${poppins.variable} ${poppinsItalic.variable} ${playfair.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: NATIVE_APP_SCRIPT }} />
         <NavProgress />
         {children}
         <CookieConsent />
         <VisitTracker />
+        <NativeBridge />
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { sessions, userProfiles, users } from "@/db/schema";
 import { randomToken, sha256 } from "@/lib/crypto";
@@ -16,13 +16,27 @@ export async function createSession(userId: string, opts: { mfaPassed: boolean }
   const { ip, userAgent } = await requestMeta();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
   await db.insert(sessions).values({ userId, tokenHash: sha256(token), mfaPassed: opts.mfaPassed, expiresAt, ip, userAgent });
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: env.APP_URL.startsWith("https://"),
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
+  setSessionCookie(await cookies(), token, expiresAt);
+}
+
+function setSessionCookie(jar: Awaited<ReturnType<typeof cookies>>, token: string, expires: Date) {
+  jar.set(SESSION_COOKIE, token, { httpOnly: true, secure: env.APP_URL.startsWith("https://"), sameSite: "lax", path: "/", expires });
+}
+
+/** Uygulamayı kullanan kişi her ay yeniden giriş yapmasın: oturumun yarısı geçtiyse 30 gün uzatılır. */
+export async function renewSession(sessionId: string) {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (!token) return false;
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 864e5);
+  const [row] = await db
+    .update(sessions)
+    .set({ expiresAt, lastSeenAt: new Date() })
+    .where(and(eq(sessions.id, sessionId), eq(sessions.tokenHash, sha256(token)), gt(sessions.expiresAt, new Date()), lt(sessions.expiresAt, new Date(Date.now() + (SESSION_DAYS / 2) * 864e5))))
+    .returning({ id: sessions.id });
+  if (!row) return false;
+  setSessionCookie(jar, token, expiresAt);
+  return true;
 }
 
 export async function destroySession() {

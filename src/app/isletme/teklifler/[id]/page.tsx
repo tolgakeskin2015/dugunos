@@ -12,7 +12,7 @@ import { formatTRY } from "@/lib/money";
 import { BID_STATUS } from "@/lib/quotes";
 import { declineTender, submitBid } from "@/server/actions/quotes";
 import { requireBusiness } from "@/server/authz";
-import { getBusinessTender, getThread, markRead } from "@/server/queries/quotes";
+import { conversationBlock, getBusinessTender, getThread, markRead } from "@/server/queries/quotes";
 import { TemplatePicker } from "@/components/quotes/template-picker";
 import { REJECT_REASONS, fillTemplate, type RejectReason } from "@/lib/deals";
 import { draftBid } from "@/lib/bid-draft";
@@ -30,6 +30,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
   if (!t) notFound();
   if (!t.t.viewedAt) await db.update(s.tenders).set({ viewedAt: new Date() }).where(eq(s.tenders.id, t.t.id));
   const thread = await getThread(t.r.id, ctx.businessId);
+  const block = await conversationBlock(t.r.coupleId, ctx.businessId);
   await markRead(thread.conversationId, ctx.viewer.id);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const open = t.r.status === "open" && t.t.status !== "declined" && (!t.bid || ["draft", "submitted", "withdrawn"].includes(t.bid.status));
@@ -148,7 +149,7 @@ export default async function TenderDetail({ params }: { params: Promise<{ id: s
         </Card>
         <Card className="p-5">
           <h2 className="mb-3 font-semibold">{t.couple} ile yazışma</h2>
-          <MessageThread messages={thread.messages} viewerId={ctx.viewer.id} requestId={t.r.id} businessId={ctx.businessId} businessName={ctx.business.displayName} canSend={t.t.status !== "declined"} contactOpen={t.bid?.status === "accepted"} templates={templates} />
+          <MessageThread messages={thread.messages} block={block} viewerSide="business" viewerId={ctx.viewer.id} requestId={t.r.id} businessId={ctx.businessId} businessName={ctx.business.displayName} canSend={t.t.status !== "declined"} contactOpen={t.bid?.status === "accepted"} templates={templates} />
         </Card>
       </div>
     </div>
