@@ -1,5 +1,6 @@
 import { MailHeader } from "@/components/mail/header";
 import { Card, CardHeader } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
 import { deleteMailTemplate, saveMailSettings, saveMailTemplate } from "@/server/actions/mailbox";
@@ -43,7 +44,7 @@ export default async function MailSettingsPage() {
                   <FormAlert />
                   <SubmitButton size="sm">Kaydet</SubmitButton>
                 </ActionForm>
-                <form action={deleteMailTemplate} className="mt-3"><input type="hidden" name="id" value={t.id} /><button className="flex items-center gap-1.5 text-[13px] font-semibold text-red-700 hover:underline"><Icon name="Trash2" className="size-4" /> Bu hazır yanıtı sil</button></form>
+                <form action={deleteMailTemplate} className="mt-3"><input type="hidden" name="id" value={t.id} /><ConfirmButton question="Hazır yanıt silinsin mi?" className="flex items-center gap-1.5 text-[13px] font-semibold text-red-700 hover:underline"><Icon name="Trash2" className="size-4" /> Bu hazır yanıtı sil</ConfirmButton></form>
               </div>
             </details>
           ))}

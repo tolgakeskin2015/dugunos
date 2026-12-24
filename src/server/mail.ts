@@ -2,6 +2,16 @@ import "server-only";
 import { env } from "@/lib/env";
 import { brandedMailHtml } from "@/lib/mail-template";
 
+/** Hız sınırı (429) ya da geçici kesintide bir saniye sonra bir kez daha dener. Günlük kota dolduysa beklemenin yararı yoktur. */
+async function postOnceMore(init: RequestInit): Promise<Response> {
+  const post = () => fetch("https://api.resend.com/emails", init);
+  const first = await post().catch(() => null);
+  if (first && first.status !== 429 && first.status < 500) return first;
+  if (first?.status === 429 && /quota/i.test(await first.clone().text())) return first;
+  await new Promise((r) => setTimeout(r, 1100));
+  return post();
+}
+
 type Mail = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string> };
 
 /**
@@ -13,9 +23,10 @@ type Mail = { to: string; subject: string; text: string; html?: string; headers?
 export async function sendMail(input: Mail) {
   const mail = { ...input, html: input.html ?? brandedMailHtml(input.text, input.subject, env.APP_URL) };
   if (env.RESEND_API_KEY) {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await postOnceMore({
       method: "POST",
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      // Aynı anahtarla yinelenen istek ikinci e-posta oluşturmaz
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
       body: JSON.stringify({ from: env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, ...(mail.headers ? { headers: mail.headers } : {}) }),
     });
     if (!res.ok) throw new Error(`E-posta gönderilemedi (Resend ${res.status}): ${(await res.text()).slice(0, 300)}`);

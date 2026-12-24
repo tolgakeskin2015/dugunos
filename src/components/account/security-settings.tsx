@@ -22,6 +22,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
       <p className="text-sm text-muted">Giriş yaparken şifrenize ek olarak doğrulama uygulamanızdaki (Google Authenticator, Microsoft Authenticator vb.) kod istenir.</p>
       {!data ? (
         <form action={start} className="mt-3">
+          {setup?.error && <p role="alert" className="mb-2 text-sm text-red-700">{setup.error}</p>}
           <button disabled={pending} className="brand-gradient h-10 rounded-full px-5 text-sm font-semibold text-white">{pending ? "Hazırlanıyor…" : "Kurulumu Başlat"}</button>
         </form>
       ) : (

@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import { DESK, DeskHeader } from "@/components/support/desk-header";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, SubmitButton, Textarea } from "@/components/ui/form";
 import { Icon } from "@/components/ui/icon";
@@ -43,7 +44,7 @@ export default async function KnowledgePage() {
                   <FormAlert />
                   <SubmitButton size="sm">Kaydet</SubmitButton>
                 </ActionForm>
-                <form action={deleteSupportEntry}><input type="hidden" name="id" value={r.id} /><button className="flex items-center gap-1.5 text-[13px] font-semibold text-red-700 hover:underline"><Icon name="Trash2" className="size-4" /> Sil</button></form>
+                <form action={deleteSupportEntry}><input type="hidden" name="id" value={r.id} /><ConfirmButton question="Yanıt silinsin mi?" className="flex items-center gap-1.5 text-[13px] font-semibold text-red-700 hover:underline"><Icon name="Trash2" className="size-4" /> Sil</ConfirmButton></form>
               </div>
             </details>
           ))}

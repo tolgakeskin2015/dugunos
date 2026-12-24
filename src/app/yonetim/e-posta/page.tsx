@@ -3,6 +3,7 @@ import { MailHeader } from "@/components/mail/header";
 import { ThreadList } from "@/components/mail/thread-list";
 import { ThreadView } from "@/components/mail/thread-view";
 import { ButtonLink } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/form";
@@ -94,7 +95,7 @@ export default async function MailCenter({ searchParams }: { searchParams: Promi
                         <span className="mt-0.5 block truncate text-sm text-ink/85">{d.subject || "(Konu yok)"}</span>
                         <span className="mt-0.5 block truncate text-[13px] text-muted">{snippetOf(d.body)}</span>
                       </Link>
-                      <form action={deleteMailDraft}><input type="hidden" name="id" value={d.id} /><button aria-label="Taslağı sil" title="Taslağı sil" className="grid size-9 place-items-center rounded-full text-muted hover:bg-white hover:text-red-700"><Icon name="Trash2" className="size-4" /></button></form>
+                      <form action={deleteMailDraft}><input type="hidden" name="id" value={d.id} /><ConfirmButton question="Taslak silinsin mi?" ariaLabel="Taslağı sil" className="grid size-9 place-items-center rounded-full text-muted hover:bg-white hover:text-red-700"><Icon name="Trash2" className="size-4" /></ConfirmButton></form>
                     </li>
                   ))}
                 </ul>

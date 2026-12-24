@@ -19,14 +19,14 @@ describe("yönetici iki aşamalı doğrulama (canlı ortam)", () => {
     const owner = await createUser("business");
     const b = await createBusiness(owner.id);
     await loginAs((await admin(false)).id);
-    await expect(setBusinessStatus(form({ id: b.id, status: "suspended" }))).rejects.toThrow(/iki aşamalı/);
+    expect((await setBusinessStatus(undefined, form({ id: b.id, status: "suspended", reason: "Deneme gerekçesi yazıldı" })))?.error).toMatch(/iki aşamalı/);
     expect((await db.select().from(s.businesses).where(eq(s.businesses.id, b.id)))[0].status).toBe("approved");
   });
   it("2FA açık yönetici işlemi yapabilir", async () => {
     const owner = await createUser("business");
     const b = await createBusiness(owner.id);
     await loginAs((await admin(true)).id);
-    await setBusinessStatus(form({ id: b.id, status: "suspended" }));
+    await setBusinessStatus(undefined, form({ id: b.id, status: "suspended", reason: "Deneme gerekçesi yazıldı" }));
     expect((await db.select().from(s.businesses).where(eq(s.businesses.id, b.id)))[0].status).toBe("suspended");
   });
 });

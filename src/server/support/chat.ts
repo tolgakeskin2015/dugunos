@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { randomToken, sha256 } from "@/lib/crypto";
 import type { Viewer } from "@/lib/auth/session";
 import { MAX_BOT_REPLIES, type SupportLink, type SupportState } from "@/lib/support";
-import { notify } from "@/server/notify";
+import { notifyAdmins } from "@/server/admins";
 import { composeAndSend } from "@/server/mailbox/send";
 import { answerQuestion, readyAnswer } from "./answer";
 import { readSupportSettings } from "./settings";
@@ -84,19 +84,10 @@ export async function askFree(chat: Chat, text: string) {
   await db.update(s.supportChats).set({ status: "bot", offerHuman: a.human, lastMessageAt: new Date() }).where(eq(s.supportChats.id, chat.id));
 }
 
-async function supportAdmins() {
-  return db
-    .selectDistinct({ id: s.userRoles.userId })
-    .from(s.userRoles)
-    .innerJoin(s.rolePermissions, eq(s.rolePermissions.roleId, s.userRoles.roleId))
-    .innerJoin(s.permissions, eq(s.permissions.id, s.rolePermissions.permissionId))
-    .where(eq(s.permissions.key, "admin.support.manage"));
-}
-
 export const chatLink = (id: string) => `/yonetim/destek-hatti?k=${id}`;
 
 async function tellAdmins(chat: Chat, title: string, body: string) {
-  for (const a of await supportAdmins()) await notify(a.id, { type: "support_chat", title, body, link: chatLink(chat.id) }).catch(() => console.error("[destek] bildirim gönderilemedi"));
+  await notifyAdmins("admin.support.manage", { type: "support_chat", title, body, link: chatLink(chat.id) });
 }
 
 async function followUp(chat: Chat, text: string) {
