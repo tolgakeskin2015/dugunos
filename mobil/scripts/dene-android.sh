@@ -40,4 +40,8 @@ adim=internetsiz; adb shell svc wifi disable; adb shell svc data disable; sleep 
 adb shell am start -n "$APP/.MainActivity"; sleep 20; shot android-3-internetsiz
 adim=cokme-denetimi; adb logcat -d > deneme/android.log
 if grep -E "FATAL EXCEPTION|Process: $APP" deneme/android.log; then echo "Uygulama çöktü"; exit 1; fi
-adb shell pidof "$APP"
+if ! adb shell pidof "$APP"; then
+  echo "Uygulama ekranda değil; telefonun günlüğü:"
+  grep -E "ActivityManager|ActivityTaskManager|AndroidRuntime|DEBUG|com.dugunos.app|Zygote" deneme/android.log | grep -vi token | tail -60 | cut -c1-300
+  exit 1
+fi

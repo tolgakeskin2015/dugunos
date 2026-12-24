@@ -47,6 +47,9 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: android-deneme, path: mobil/deneme }
+      - name: GECICI goruntuler
+        if: always()
+        run: echo "IMG android-3-internetsiz.png"; base64 -w 4000 deneme/android-3-internetsiz.png; echo ENDIMG
       - name: Android denetimi
         if: always()
         working-directory: mobil/android
