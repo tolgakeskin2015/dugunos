@@ -3,6 +3,7 @@ import { safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { runAccountingCron } from "@/server/accounting";
 import { purgeOldMail } from "@/server/mailbox/purge";
+import { runReminders } from "@/server/hatirlatma";
 import { runDailyReport } from "@/server/otomatik/rapor";
 import { runAutoInvites } from "@/server/auto-invite";
 import { runSocialCron } from "@/server/social";
@@ -26,6 +27,7 @@ export async function POST(req: Request) {
   await runAccountingCron().catch(() => console.error("[muhasebe] zamanlanmış işler tamamlanamadı"));
   await supportCron().catch(() => console.error("[destek] zamanlanmış görev çalışmadı"));
   await runDailyReport().catch((e) => console.error("[ozet] sabah özeti hazırlanamadı", e instanceof Error ? e.message : e));
+  await runReminders().catch((e) => console.error("[hatirlatma] günlük hatırlatmalar gönderilemedi", e instanceof Error ? e.message : e));
   await purgeOldErrors().catch(() => console.error("[hata-kaydi] eski kayıtlar temizlenemedi"));
   const social = await runSocialCron();
   await remindSocialStock().catch(() => console.error("[sosyal] stok uyarısı gönderilemedi"));

@@ -84,7 +84,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const panelTitle = kinds[0].key === "genel" ? "Paketler" : kinds[0].panelTitle;
   const catalogCats = categories.filter((c) => isCatalogCategory(c.slug));
   const tabs = TABS.filter((t) => t.key !== "modeller" || catalogCats.length > 0);
-  const tab = tabs.find((t) => t.key === sekme)?.key ?? (model ? "modeller" : yeni || duzenle ? "paketler" : catalogCats.length ? "modeller" : defaultKind === "genel" ? "hizmetler" : "paketler");
+  const tab = tabs.find((t) => t.key === sekme)?.key ?? (model && catalogCats.length ? "modeller" : yeni || duzenle ? "paketler" : catalogCats.length ? "modeller" : defaultKind === "genel" ? "hizmetler" : "paketler");
   const modelCount = catalogCats.length ? (await db.select({ id: s.products.id }).from(s.products).where(eq(s.products.businessId, ctx.businessId))).length : 0;
 
   let editor: { kind: PackageKind; d: EditorDefaults; held: boolean } | null = null;

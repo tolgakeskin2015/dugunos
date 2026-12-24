@@ -18,6 +18,8 @@ import { saveCommissionRates } from "@/server/actions/booking";
 import { addLeave, addStaff, addStaffPayment, saveAttendance, setStaffActive } from "@/server/actions/venue";
 import { requireBusiness } from "@/server/authz";
 import { reservationOptions } from "@/server/queries/venue";
+import { DeleteDialog, EditDialog, EditForm } from "@/components/ui/edit-dialog";
+import { deleteStaffPayment, updateStaff } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Personel & Puantaj" };
 
@@ -257,6 +259,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                     <span className="font-medium">{staff.find((x) => x.id === p.staffId)?.fullName}</span>
                     <span className="text-muted">{STAFF_PAYMENT_KIND[p.kind as keyof typeof STAFF_PAYMENT_KIND] ?? p.kind}{p.note ? ` · ${p.note}` : ""}</span>
                     <span className="ml-auto font-semibold">{formatTRY(p.amount)}</span>
+                    <DeleteDialog action={deleteStaffPayment} id={p.id} title="Ödeme kaydını sil" text={`${formatTRY(p.amount)} tutarındaki ödeme silinir ve personelin kalan alacağı yeniden hesaplanır. Aynı ödemeyi giderlere de işlediyseniz onu Giderler sayfasından silin.`} />
                   </li>
                 ))}
               </ul>
@@ -265,7 +268,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           <Card>
             <CardHeader title={`Personel listesi (${staff.length})`} icon="UsersRound" />
             {staff.length === 0 ? (
-              <EmptyState compact icon="UsersRound" title="Personel yok" text="Sağdaki formdan ilk personelinizi ekleyin." />
+              <EmptyState compact icon="UsersRound" title="Personel yok" text="Personel ekle formundan ilk personelinizi ekleyin." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
                 <table className="w-full min-w-[600px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
@@ -280,11 +283,23 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                         <td>{st.startDate ? formatDate(st.startDate, { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
                         <td className="text-right">
                           {canEdit && (
+                            <span className="flex items-center justify-end gap-1.5">
+                            <EditDialog title={st.fullName}>
+                              <EditForm action={updateStaff} id={st.id}>
+                                <Field label="Ad soyad" name="fullName" className="col-span-2"><Input name="fullName" defaultValue={st.fullName} required /></Field>
+                                <Field label="Görev" name="title"><Input name="title" defaultValue={st.title ?? ""} /></Field>
+                                <Field label="Telefon" name="phone"><Input name="phone" type="tel" defaultValue={st.phone ?? ""} /></Field>
+                                <Field label="Ücret türü" name="wageType"><Select name="wageType" defaultValue={st.wageType}>{Object.entries(WAGE_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+                                <Field label="Ücret (₺)" name="wageAmount"><Input name="wageAmount" inputMode="decimal" defaultValue={st.wageAmount ? (st.wageAmount / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false }) : ""} /></Field>
+                                <Field label="İşe başlama" name="startDate" className="col-span-2"><Input name="startDate" type="date" defaultValue={st.startDate ?? ""} /></Field>
+                              </EditForm>
+                            </EditDialog>
                             <form action={setStaffActive}>
                               <input type="hidden" name="id" value={st.id} />
                               <input type="hidden" name="active" value={st.isActive ? "0" : "1"} />
                               <button className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-powder-50">{st.isActive ? "Pasife al" : "Aktif et"}</button>
                             </form>
+                            </span>
                           )}
                         </td>
                       </tr>

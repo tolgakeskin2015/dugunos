@@ -50,9 +50,16 @@ const load = cache(async (slug: string) => {
     .innerJoin(s.cities, eq(s.cities.id, s.businesses.cityId))
     .innerJoin(s.districts, eq(s.districts.id, s.businesses.districtId))
     .innerJoin(s.categories, eq(s.categories.id, s.businesses.primaryCategoryId))
-    .where(and(eq(s.businesses.slug, slug), eq(s.businesses.status, "approved"), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)))
+    .where(and(eq(s.businesses.slug, slug), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)))
     .limit(1);
   if (!row) return null;
+  // Onaylanmamış profil yalnızca firmanın kendi ekibine önizleme olarak açılır
+  const preview = row.b.status !== "approved";
+  if (preview) {
+    const viewer = await getViewer();
+    const [member] = viewer ? await db.select({ id: s.businessMembers.id }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, row.b.id), eq(s.businessMembers.userId, viewer.id))).limit(1) : [];
+    if (!member) return null;
+  }
   const id = row.b.id;
   const [gallery, areas, summary, reviews] = await Promise.all([
     db.select({ id: s.mediaAssets.id }).from(s.mediaAssets).where(and(eq(s.mediaAssets.businessId, id), eq(s.mediaAssets.purpose, "gallery"), eq(s.mediaAssets.accessLevel, "public"), isNull(s.mediaAssets.deletedAt))).orderBy(asc(s.mediaAssets.createdAt)).limit(30),
@@ -60,7 +67,7 @@ const load = cache(async (slug: string) => {
     getReviewSummary(id),
     listPublishedReviews(id, 20),
   ]);
-  return { ...row, gallery, areas, rating: summary ? { avg: summary.average, n: summary.count } : null, summary, reviews };
+  return { ...row, preview, gallery, areas, rating: summary ? { avg: summary.average, n: summary.count } : null, summary, reviews };
 });
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -70,7 +77,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${r.b.displayName} – ${r.category.name}, ${r.district.name}/${r.city.name}`,
     description: r.b.description?.slice(0, 160) ?? `${r.b.displayName}: ${r.city.name} ${r.category.name.toLocaleLowerCase("tr")} hizmeti.`,
     alternates: { canonical: `/firma/${r.b.slug}` },
-    robots: r.b.isDemo ? { index: false } : undefined,
+    robots: r.b.isDemo || r.preview ? { index: false } : undefined,
   };
 }
 
@@ -137,7 +144,13 @@ export default async function BusinessProfile({ params, searchParams }: P) {
   };
   return (
     <div className="mx-auto max-w-[1200px] space-y-6 px-4 pt-8 pb-24 sm:px-6 md:pb-8 lg:px-10">
-      {!b.isDemo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      {!b.isDemo && !r.preview && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      {r.preview && (
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <strong>Önizleme.</strong> Bu sayfayı şu anda yalnızca siz ve ekibiniz görüyor. {b.status === "pending" ? "Başvurunuz onaylanınca herkese açılır." : "Profiliniz şu anda yayında değil."}{" "}
+          <Link href="/isletme/ayarlar" className="font-semibold underline">Profili düzenle</Link>
+        </p>
+      )}
       <Breadcrumbs items={[{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: category.name, href: `/${city.slug}/${category.slug}` }, { label: b.displayName }]} />
       <Card className="overflow-hidden">
         <div className="relative h-36 bg-gradient-to-br from-plum via-plum-800 to-brand sm:h-52">
@@ -160,7 +173,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
               <h1 className="flex flex-wrap items-center gap-3 font-display text-2xl font-semibold text-plum sm:text-3xl">{b.displayName} {b.isDemo && <DemoBadge />}</h1>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted"><span className="inline-flex items-center gap-1"><Icon name={category.icon ?? "Store"} className="size-4 text-brand" />{category.name}</span><span aria-hidden>·</span><span className="inline-flex items-center gap-1"><Icon name="MapPin" className="size-4 text-brand" />{district.name}, {city.name}</span></p>
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-3.5" />Belgeleri doğrulanmış</span>
+                {!r.preview && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-success"><Icon name="ShieldCheck" className="size-3.5" />Belgeleri doğrulanmış</span>}
                 {r.rating ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-800"><Icon name="Star" className="size-3.5" />{r.rating.avg.toFixed(1)} · {r.rating.n} değerlendirme</span> : <span className="inline-flex items-center gap-1 rounded-full bg-ivory px-2.5 py-1 text-muted ring-1 ring-line">Henüz değerlendirme yok</span>}
                 {responseHours !== null && <span className="inline-flex items-center gap-1 rounded-full bg-powder-50 px-2.5 py-1 text-plum"><Icon name="Clock" className="size-3.5" />Genellikle {responseHours < 1 ? "1 saat içinde" : `${responseHours} saatte`} yanıtlar</span>}
               </div>

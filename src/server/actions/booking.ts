@@ -12,7 +12,7 @@ import { cleanSheet, getJobSheet, sheetRows } from "@/lib/job-sheets";
 import { parseTRYToKurus } from "@/lib/money";
 import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
-import { waPhone } from "@/lib/venue";
+import { END_ERROR, eventEnd, waPhone } from "@/lib/venue";
 import { AuthzError, assertBusiness, type BusinessContext } from "@/server/authz";
 import { notify } from "@/server/notify";
 import { professionOf } from "@/server/queries/profession";
@@ -122,7 +122,8 @@ export async function createGroupBooking(_: ActionState, fd: FormData): Promise<
       .safeParse({ requestId: fd.get("requestId") ?? "", fullName: fd.get("fullName"), phone: fd.get("phone"), date: fd.get("date"), start: fd.get("start"), end: fd.get("end"), resourceId: fd.get("resourceId") ?? "" });
     if (!p.success) return { fieldErrors: zodFieldErrors(p.error) };
     const d = p.data;
-    if (d.end <= d.start) return { fieldErrors: { end: "Bitiş, başlangıçtan sonra olmalı." } };
+    const endsAt = eventEnd(d.date, d.start, d.end);
+    if (!endsAt) return { fieldErrors: { end: END_ERROR } };
     const c = cleanSheet(sheet, (k) => (k === "kisiler" ? String(fd.get("kisiler") ?? "[]") : ""));
     if ("field" in c) return { fieldErrors: { [c.field]: c.message } };
     const rows = sheetRows(c.data, "kisiler");
@@ -136,7 +137,7 @@ export async function createGroupBooking(_: ActionState, fd: FormData): Promise<
     const total = rows.reduce((a, r) => a + (parseTRYToKurus(r.tutar) ?? 0), 0);
     const title = `${d.fullName} · ${rows[0].hizmet || "Gelin hazırlığı"}`.slice(0, 200);
     const res = await insertBusinessReservation(
-      { businessId: ctx.businessId, resourceId: d.resourceId || null, title, startsAt: at(d.date, d.start), endsAt: new Date(at(d.date, d.end).getTime() + buffer * 3600_000), guestCount: rows.length, totalAmount: total || null, status: "confirmed" },
+      { businessId: ctx.businessId, resourceId: d.resourceId || null, title, startsAt: at(d.date, d.start), endsAt: new Date(endsAt.getTime() + buffer * 3600_000), guestCount: rows.length, totalAmount: total || null, status: "confirmed" },
       ctx.viewer.id,
       {
         before: async (tx) => (!d.requestId || (await lockRequest(tx, ctx, d.requestId)) ? null : TAKEN),

@@ -4,6 +4,7 @@ import { db, type Tx } from "@/db";
 import * as s from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { formatDate, formatTime } from "@/lib/dates";
+import { formatTRY } from "@/lib/money";
 import {
   COMMITTED_STATUSES,
   STATUS_LABELS,
@@ -226,6 +227,59 @@ export async function rescheduleReservation(input: { reservationId: string; busi
   }
   await audit({ actorUserId: input.actorUserId, action: "reservation.reschedule", entityType: "reservation", entityId: r.id });
   await notifyParties(r, "business", `${r.code}: tarih ${formatDate(input.startsAt)} ${formatTime(input.startsAt)} olarak değiştirildi`);
+  return { ok: true };
+}
+
+/** Firma rezervasyon bilgisini düzeltir (başlık, kişi, tutar, müşteri, kaynak). Tutar değişirse çift bilgilendirilir ve bütçesi eşitlenir. */
+export async function updateReservationDetails(input: {
+  reservationId: string;
+  businessId: string;
+  actorUserId: string;
+  title: string;
+  guestCount: number | null;
+  totalAmount: number | null;
+  customerId: string | null;
+  resourceId: string | null;
+}): Promise<Result> {
+  const [r] = await db.select().from(s.reservations).where(and(eq(s.reservations.id, input.reservationId), eq(s.reservations.businessId, input.businessId)));
+  if (!r) return { ok: false, error: "Rezervasyon bulunamadı." };
+  if (r.status === "cancelled") return { ok: false, error: "İptal edilmiş rezervasyon değiştirilemez." };
+  const amountChanged = (r.totalAmount ?? 0) !== (input.totalAmount ?? 0);
+  const changes = [
+    amountChanged && `Tutar: ${formatTRY(r.totalAmount ?? 0)} yerine ${formatTRY(input.totalAmount ?? 0)}`,
+    r.title !== input.title && `Başlık: ${input.title}`,
+    r.guestCount !== input.guestCount && `Kişi sayısı: ${input.guestCount ?? "belirtilmedi"}`,
+    r.customerId !== input.customerId && "Müşteri değiştirildi",
+    r.resourceId !== input.resourceId && "Kaynak değiştirildi",
+  ].filter(Boolean) as string[];
+  if (!changes.length) return { ok: true };
+  try {
+    const err = await db.transaction(async (tx) => {
+      if (!input.resourceId && r.resourceId && COMMITTED_STATUSES.includes(r.status as ReservationStatus)) {
+        const msg = await assertBusinessCapacity(tx, r);
+        if (msg) return msg;
+      }
+      await tx
+        .update(s.reservations)
+        .set({ title: input.title, guestCount: input.guestCount, totalAmount: input.totalAmount, customerId: input.customerId, resourceId: input.resourceId })
+        .where(eq(s.reservations.id, r.id));
+      await logReservationEvent(tx, { reservationId: r.id, actorUserId: input.actorUserId, side: "business", kind: "note", note: changes.join(". ") });
+      if (r.coupleId && amountChanged) {
+        const amount = input.totalAmount ?? 0;
+        await tx
+          .update(s.expenses)
+          .set(r.status === "pending" ? { plannedAmount: amount } : { contractAmount: amount })
+          .where(and(eq(s.expenses.sourceType, "reservation"), eq(s.expenses.sourceId, r.id)));
+      }
+      return null;
+    });
+    if (err) return { ok: false, error: err };
+  } catch (e) {
+    if (pgCode(e) === "23P01") return { ok: false, error: "Seçilen kaynak bu saatlerde başka bir rezervasyonla çakışıyor." };
+    throw e;
+  }
+  await audit({ actorUserId: input.actorUserId, action: "reservation.update", entityType: "reservation", entityId: r.id, metadata: { amountChanged } });
+  if (amountChanged) await notifyParties(r, "business", `${r.code}: tutar ${formatTRY(input.totalAmount ?? 0)} olarak güncellendi`);
   return { ok: true };
 }
 

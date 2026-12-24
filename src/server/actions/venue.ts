@@ -8,7 +8,7 @@ import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { parseTRYToKurus } from "@/lib/money";
-import { EXPENSE_CATEGORY, PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STOCK_DIRECTION, STOCK_KIND, WA_TEMPLATES, splitInstallments } from "@/lib/venue";
+import { END_ERROR, EXPENSE_CATEGORY, PAY_METHOD, STAFF_PAYMENT_KIND, STAFF_STATUS, STOCK_DIRECTION, STOCK_KIND, WA_TEMPLATES, endsNextDay, splitInstallments } from "@/lib/venue";
 import { AuthzError, assertBusiness } from "@/server/authz";
 
 function fail(e: unknown): ActionState {
@@ -71,7 +71,7 @@ export async function saveSessions(_: ActionState, fd: FormData): Promise<Action
       if (!label && !start && !end) continue;
       if (!label) return { fieldErrors: { [`label_${i}`]: "Seans adı girin." } };
       if (!HHMM.test(start) || !HHMM.test(end)) return { fieldErrors: { [`start_${i}`]: "Saatleri seçin." } };
-      if (end <= start) return { fieldErrors: { [`end_${i}`]: "Bitiş, başlangıçtan sonra olmalı." } };
+      if (end <= start && !endsNextDay(start, end)) return { fieldErrors: { [`end_${i}`]: END_ERROR } };
       sessions.push({ key: `s${i}`, label, start, end });
     }
     if (!sessions.length) return { error: "En az bir seans tanımlayın." };

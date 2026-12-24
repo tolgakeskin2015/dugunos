@@ -21,6 +21,9 @@ import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
 import { getReservationEvents } from "@/server/reservations";
 import { getProfitability, getSchedules, isOverdue } from "@/server/queries/venue";
+import { EditDialog, EditForm } from "@/components/ui/edit-dialog";
+import { eventEnd } from "@/lib/venue";
+import { editReservation } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Rezervasyon" };
 
@@ -54,13 +57,17 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
   if (!row) notFound();
   const { r } = row;
   const status = r.status as ReservationStatus;
-  const profession = (await professionOf(ctx.business)).key;
+  const prof = await professionOf(ctx.business);
+  const profession = prof.key;
   const sheet = getJobSheet(profession);
-  const [saved, events, resources] = await Promise.all([
+  const [saved, events, resources, customers] = await Promise.all([
     getSheet(ctx.businessId, r.id),
     getReservationEvents(r.id),
     db.select({ id: s.bookableResources.id, name: s.bookableResources.name }).from(s.bookableResources).where(and(eq(s.bookableResources.businessId, ctx.businessId), eq(s.bookableResources.isActive, true))).orderBy(asc(s.bookableResources.name)),
+    db.select({ id: s.customers.id, fullName: s.customers.fullName }).from(s.customers).where(eq(s.customers.businessId, ctx.businessId)).orderBy(asc(s.customers.fullName)),
   ]);
+  // Tek akşama sığan rezervasyonda bitiş saati de değişebilir; birden çok gün sürenlerde süre korunur
+  const endEditable = eventEnd(isoDay(r.startsAt), formatTime(r.startsAt), formatTime(r.endsAt))?.getTime() === r.endsAt.getTime();
   const canManage = ctx.role === "owner" || ctx.role === "manager";
   const canFinance = canManage || ctx.role === "accountant";
   const [schedule, profitMap] = canFinance ? await Promise.all([getSchedules(ctx.businessId, { status: "all", reservationId: r.id }), getProfitability(ctx.businessId, [r.id])]) : [[], new Map()];
@@ -79,6 +86,26 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
             {r.guestCount ? ` · ${r.guestCount} kişi` : ""}
             {row.resourceName ? ` · ${row.resourceName}` : ""}
           </p>
+          {canManage && status !== "cancelled" && (
+            <div className="mt-3">
+              <EditDialog title="Rezervasyon bilgileri" label="Bilgileri düzenle">
+                <EditForm action={editReservation} id={r.id}>
+                  <Field label="Başlık" name="title" className="col-span-2"><Input name="title" defaultValue={r.title} required /></Field>
+                  <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} defaultValue={r.guestCount ?? ""} /></Field>
+                  <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" defaultValue={r.totalAmount ? (r.totalAmount / 100).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false }) : ""} /></Field>
+                  <Field label="Müşteri" name="customerId" className="col-span-2"><Select name="customerId" defaultValue={r.customerId ?? ""}><option value="">Seçilmedi</option>{customers.map((x) => <option key={x.id} value={x.id}>{x.fullName}</option>)}</Select></Field>
+                  <Field label={prof.resourceLabel} name="resourceId" className="col-span-2">
+                    <Select name="resourceId" defaultValue={r.resourceId ?? ""}>
+                      <option value="">Seçilmedi</option>
+                      {r.resourceId && !resources.some((x) => x.id === r.resourceId) && <option value={r.resourceId}>{row.resourceName} (kullanım dışı)</option>}
+                      {resources.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                    </Select>
+                  </Field>
+                  {r.coupleId && <p className="col-span-2 text-xs text-muted">Tutarı değiştirirseniz çifte bildirim gider ve bütçesindeki tutar güncellenir.</p>}
+                </EditForm>
+              </EditDialog>
+            </div>
+          )}
           <p className="mt-1 text-sm">{row.couple ? `Çift: ${row.couple}` : row.customerName ? `Müşteri: ${row.customerName}` : "Müşteri bağlı değil"}</p>
         </div>
         <div className="space-y-1 text-right">
@@ -180,13 +207,14 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
           )}
           {canManage && canReschedule(status) && (
             <Card>
-              <CardHeader title="Tarih değişikliği" icon="CalendarClock" />
+              <CardHeader title="Tarih ve saat değişikliği" icon="CalendarClock" />
               <ActionForm action={changeReservationDate} className="grid grid-cols-2 gap-3 px-5 pb-5">
                 <input type="hidden" name="id" value={r.id} />
-                <Field label="Yeni tarih" name="date"><Input name="date" type="date" required defaultValue={isoDay(r.startsAt)} /></Field>
-                <Field label="Saat" name="start"><Input name="start" type="time" required defaultValue={formatTime(r.startsAt)} /></Field>
+                <Field label="Yeni tarih" name="date" className={endEditable ? "col-span-2" : undefined}><Input name="date" type="date" required defaultValue={isoDay(r.startsAt)} /></Field>
+                <Field label={endEditable ? "Başlangıç" : "Saat"} name="start"><Input name="start" type="time" required defaultValue={formatTime(r.startsAt)} /></Field>
+                {endEditable && <Field label="Bitiş" name="end"><Input name="end" type="time" required defaultValue={formatTime(r.endsAt)} /></Field>}
                 <Field label="Not (çifte iletilir)" name="note" className="col-span-2"><Textarea name="note" rows={2} maxLength={1000} /></Field>
-                <p className="col-span-2 text-xs text-muted">Süre aynı kalır. Çakışma kontrolleri yeni tarih için yeniden uygulanır.</p>
+                <p className="col-span-2 text-xs text-muted">{endEditable ? "Bitiş gece yarısını geçebilir." : "Süre aynı kalır."} Çakışma kontrolleri yeni tarih için yeniden uygulanır.</p>
                 <div className="col-span-2"><FormAlert /></div>
                 <SubmitButton size="sm" variant="outline" className="col-span-2">Tarihi değiştir</SubmitButton>
               </ActionForm>

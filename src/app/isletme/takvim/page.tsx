@@ -14,11 +14,13 @@ import { STATUS_LABELS, STATUS_TONES, parallelLimit, type ReservationStatus } fr
 import { inviteCoupleToReservation } from "@/server/actions/reviews";
 import { professionOf } from "@/server/queries/profession";
 import { requireBusiness } from "@/server/authz";
-import { getCalendarItems } from "@/server/queries/business";
+import { getCalendarItems, getWaitingReservations } from "@/server/queries/business";
 import { SessionBoard } from "@/components/business/session-board";
 import { ModuleHeader } from "@/components/panel/module-tabs";
 import { sessionsFromSettings } from "@/lib/venue";
 import { saveSessions } from "@/server/actions/venue";
+import { EditDialog, EditForm } from "@/components/ui/edit-dialog";
+import { setAppointmentStatus, updateAppointment, updateResource } from "@/server/actions/business-edit";
 
 export const metadata = { title: "Rezervasyon & Takvim" };
 
@@ -33,18 +35,21 @@ function parseMonth(v: string | undefined) {
   const mo = m ? Number(m[2]) - 1 : tm - 1;
   return { from: new Date(Date.UTC(y, mo, 1, -3)), to: new Date(Date.UTC(y, mo + 1, 1, -3)), y, mo };
 }
+const isoDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
 const key = (y: number, mo: number) => `${new Date(Date.UTC(y, mo, 1)).getUTCFullYear()}-${String(new Date(Date.UTC(y, mo, 1)).getUTCMonth() + 1).padStart(2, "0")}`;
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ ay?: string; tarih?: string; seans?: string; kaynak?: string }> }) {
   const ctx = await requireBusiness();
   const { ay, tarih, seans, kaynak } = await searchParams;
   const { from, to, y, mo } = parseMonth(ay);
-  const [cal, resources, customers] = await Promise.all([
+  const [cal, waiting, resources, customers] = await Promise.all([
     getCalendarItems(ctx.businessId, from, to),
+    getWaitingReservations(ctx.businessId),
     db.select().from(s.bookableResources).where(eq(s.bookableResources.businessId, ctx.businessId)).orderBy(asc(s.bookableResources.name)),
     db.select({ id: s.customers.id, fullName: s.customers.fullName }).from(s.customers).where(eq(s.customers.businessId, ctx.businessId)).orderBy(asc(s.customers.fullName)),
   ]);
   const canManage = ctx.role === "owner" || ctx.role === "manager";
+  const canWrite = ctx.role !== "accountant";
   const prof = await professionOf(ctx.business);
   const sessions = sessionsFromSettings(ctx.business.settings, prof.sessions);
   const activeRes = resources.filter((r) => r.isActive);
@@ -68,6 +73,22 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         </div>
       </div>
 
+      {waiting.length > 0 && (
+        <Card id="bekleyen" className="scroll-mt-24">
+          <CardHeader title={`Sizden işlem bekleyen rezervasyonlar (${waiting.length})`} icon="Hourglass" />
+          <ul className="divide-y divide-line px-5 pb-3 text-sm">
+            {waiting.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+                <span className="w-28 shrink-0 text-muted">{formatDate(r.startsAt, { day: "numeric", month: "short", year: "numeric" })}</span>
+                <Link href={`/isletme/rezervasyonlar/${r.id}`} className="min-w-0 flex-1 font-medium hover:text-brand">{r.title}</Link>
+                <Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge>
+                <Link href={`/isletme/rezervasyonlar/${r.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">{canManage ? "Yönet" : "Görüntüle"}</Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
           <Card>
@@ -77,7 +98,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <Card>
             <CardHeader title={`Rezervasyonlar (${cal.res.length})`} icon="CalendarCheck" />
             {cal.res.length === 0 ? (
-              <EmptyState icon="CalendarX" title="Bu ay rezervasyon yok" text="Sağdaki formdan rezervasyon oluşturun. Aynı kaynak için çakışan saatlere sistem izin vermez." />
+              <EmptyState icon="CalendarX" title="Bu ay rezervasyon yok" text="Yeni rezervasyon formunu doldurun ya da panoda boş bir güne dokunun. Aynı kaynak için çakışan saatlere sistem izin vermez." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
                 <table className="w-full min-w-[720px] text-sm">
@@ -124,11 +145,36 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             ) : (
               <ul className="divide-y divide-line px-5 pb-3">
                 {cal.appts.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm sm:flex-nowrap">
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5 text-sm">
                     <span className="w-24 shrink-0 text-muted">{formatDate(a.startsAt, { day: "numeric", month: "short" })} {formatTime(a.startsAt)}</span>
                     <span className="min-w-0 flex-1 font-medium">{a.title}</span>
                     <Badge tone="neutral">{APPT[a.kind as keyof typeof APPT] ?? a.kind}</Badge>
                     {a.customerName && <span className="basis-full text-xs text-muted sm:basis-auto sm:text-sm">{a.customerName}</span>}
+                    {a.status === "done" && <Badge tone="success">Yapıldı</Badge>}
+                    {canWrite && (
+                      <span className="flex items-center gap-1.5">
+                        <EditDialog title="Randevuyu düzenle">
+                          <EditForm action={updateAppointment} id={a.id}>
+                            <Field label="Başlık" name="title" className="col-span-2"><Input name="title" defaultValue={a.title} required /></Field>
+                            <Field label="Tür" name="kind"><Select name="kind" defaultValue={a.kind}>{Object.entries(APPT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+                            <Field label="Müşteri" name="customerId"><Select name="customerId" defaultValue={a.customerId ?? ""}><option value="">Seçilmedi</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.fullName}</option>)}</Select></Field>
+                            <Field label="Tarih" name="date"><Input name="date" type="date" defaultValue={isoDay(a.startsAt)} required /></Field>
+                            <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={formatTime(a.startsAt)} required /></Field>
+                          </EditForm>
+                        </EditDialog>
+                        <form action={setAppointmentStatus} className="flex gap-1.5">
+                          <input type="hidden" name="id" value={a.id} />
+                          {a.status === "scheduled" ? (
+                            <>
+                              <button name="status" value="done" className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-success hover:bg-green-100">Yapıldı</button>
+                              <button name="status" value="cancelled" className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-red-50 hover:text-red-700">İptal et</button>
+                            </>
+                          ) : (
+                            <button name="status" value="scheduled" className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-powder-50">Geri al</button>
+                          )}
+                        </form>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -156,7 +202,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </Field>
               <Field label="Başlangıç tarihi" name="date"><Input name="date" type="date" defaultValue={pickDate} required /></Field>
               <Field label="Saat" name="start"><Input name="start" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).start} required /></Field>
-              <Field label="Bitiş tarihi" name="endDate" hint="Aynı gün ise boş bırakın"><Input name="endDate" type="date" /></Field>
+              <Field label="Bitiş tarihi" name="endDate" hint="Gece yarısını geçse de boş bırakın"><Input name="endDate" type="date" /></Field>
               <Field label="Bitiş saati" name="end"><Input name="end" type="time" defaultValue={(pickSession ?? sessions[sessions.length - 1]).end} required /></Field>
               <Field label="Kişi sayısı" name="guestCount"><Input name="guestCount" type="number" min={0} /></Field>
               <Field label="Tutar (₺)" name="totalAmount"><Input name="totalAmount" inputMode="decimal" placeholder="150.000" /></Field>
@@ -183,7 +229,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <CardHeader title="Seanslar" icon="Clock" />
               <ActionForm action={saveSessions} className="space-y-2 px-5 pb-5">
                 <FormAlert />
-                <p className="text-xs text-muted">Günü seanslara bölün (ör. gündüz ve akşam). Doluluk panosu ve boş seans hesabı bu saatlere göre yapılır. Üçüncü satır isteğe bağlıdır.</p>
+                <p className="text-xs text-muted">Günü seanslara bölün (ör. gündüz ve akşam). Doluluk panosu ve boş seans hesabı bu saatlere göre yapılır. Gece 01:00 gibi ertesi güne taşan bitiş yazabilirsiniz. Üçüncü satır isteğe bağlıdır.</p>
                 {[0, 1, 2].map((i) => {
                   const x = sessions[i];
                   return (
@@ -198,7 +244,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </ActionForm>
             </Card>
           )}
-          <Card>
+          <Card id="kaynaklar" className="scroll-mt-24">
             <CardHeader title={`Kaynaklar (${prof.resourceLabel.toLocaleLowerCase("tr")})`} icon="Layers" />
             <div className="px-5 pb-5">
               {resources.length === 0 ? (
@@ -206,7 +252,21 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               ) : (
                 <ul className="mb-4 space-y-1.5 text-sm">
                   {resources.map((r) => (
-                    <li key={r.id} className="flex justify-between"><span className="font-medium">{r.name}</span><span className="text-muted">{KINDS[r.kind as keyof typeof KINDS] ?? r.kind}{r.capacity ? ` · ${r.capacity} kişi` : ""}{r.bufferHours ? ` · ${r.bufferHours} sa tampon` : ""}</span></li>
+                    <li key={r.id} className="flex items-center justify-between gap-2">
+                      <span className={r.isActive ? "min-w-0" : "min-w-0 text-muted"}><span className="block font-medium">{r.name}</span><span className="block text-xs text-muted">{KINDS[r.kind as keyof typeof KINDS] ?? r.kind}{r.capacity ? ` · ${r.capacity} kişi` : ""}{r.bufferHours ? ` · ${r.bufferHours} saat hazırlık payı` : ""}{r.isActive ? "" : " · kullanım dışı"}</span></span>
+                      {canManage && (
+                        <EditDialog title={r.name}>
+                          <EditForm action={updateResource} id={r.id}>
+                            <Field label="Ad" name="name" className="col-span-2"><Input name="name" defaultValue={r.name} required /></Field>
+                            <Field label="Tür" name="kind"><Select name="kind" defaultValue={r.kind}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+                            <Field label="Kapasite" name="capacity"><Input name="capacity" type="number" min={0} defaultValue={r.capacity ?? ""} /></Field>
+                            <Field label="Hazırlık payı (saat)" name="bufferHours"><Input name="bufferHours" type="number" min={0} defaultValue={r.bufferHours} /></Field>
+                            <Field label="Durum" name="active"><Select name="active" defaultValue={r.isActive ? "1" : "0"}><option value="1">Kullanımda</option><option value="0">Kullanım dışı</option></Select></Field>
+                            <p className="col-span-2 text-xs text-muted">Kullanım dışı kayıt yeni rezervasyonlarda seçilemez, geçmişteki rezervasyonlar değişmez. Hazırlık payı bundan sonra açılan rezervasyonlara eklenir.</p>
+                          </EditForm>
+                        </EditDialog>
+                      )}
+                    </li>
                   ))}
                 </ul>
               )}
@@ -225,7 +285,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   <Field label="Ad" name="name" className="col-span-2"><Input name="name" placeholder={prof.resourcePlaceholder} required /></Field>
                   <Field label="Tür" name="kind"><Select name="kind" defaultValue={prof.resourceKind}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
                   <Field label="Kapasite" name="capacity"><Input name="capacity" type="number" min={0} /></Field>
-                  <Field label="Tampon süre (saat)" name="bufferHours" hint="Temizlik/hazırlık" className="col-span-2"><Input name="bufferHours" type="number" min={0} defaultValue={0} /></Field>
+                  <Field label="Hazırlık payı (saat)" name="bufferHours" hint="İki iş arasında temizlik, hazırlık" className="col-span-2"><Input name="bufferHours" type="number" min={0} defaultValue={0} /></Field>
                   <SubmitButton variant="outline" className="col-span-2">Kaynak ekle</SubmitButton>
                 </ActionForm>
               )}

@@ -119,7 +119,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           <Card>
             <CardHeader title={`İş ortaklarım (${active.length})`} icon="Handshake" />
             {active.length === 0 ? (
-              <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Birlikte çalıştığınız ya da çiftlere önerdiğiniz işletmeleri sağdaki aramadan bulup ortaklık önerin." />
+              <EmptyState compact icon="Handshake" title="Henüz iş ortağınız yok" text="Birlikte çalıştığınız ya da çiftlere önerdiğiniz işletmeleri bu sayfadaki aramadan bulup ortaklık önerin." />
             ) : (
               <ul className="divide-y divide-line px-5 pb-3">
                 {active.map(({ p, other }) => (

@@ -50,7 +50,7 @@ export default async function PaymentPlanPage({ searchParams }: { searchParams: 
             {chip("yaklasan", "30 gün içinde", upcoming.length)}
           </div>
           {list.length === 0 ? (
-            <EmptyState icon="CalendarCheck" title={open.length ? "Bu filtrede vade yok" : "Henüz ödeme planı yok"} text="Sağdaki formdan bir rezervasyon için kapora sonrası kalan tutarı taksitlere bölün. Vadesi gelen ve geçen ödemeler burada ve WhatsApp merkezinde listelenir." />
+            <EmptyState icon="CalendarCheck" title={open.length ? "Bu filtrede vade yok" : "Henüz ödeme planı yok"} text="Bir rezervasyon seçip kapora sonrası kalan tutarı taksitlere bölün. Vadesi gelen ve geçen ödemeler burada ve WhatsApp merkezinde listelenir." />
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
               <table className="w-full min-w-[860px] text-sm [&_td]:pr-3 [&_th]:pr-3">

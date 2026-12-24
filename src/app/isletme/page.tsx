@@ -14,6 +14,7 @@ import { getBusinessDashboard, getBusinessPackages, getBusinessTasks, getCalenda
 import { MiniCalendar } from "@/components/business/mini-calendar";
 import { businessInsights } from "@/server/queries/business-assistant";
 import { responsiveImg } from "@/lib/responsive-image";
+import { businessSetup } from "@/server/queries/business-setup";
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev) return null;
@@ -26,7 +27,8 @@ export default async function BusinessOverview() {
   const id = ctx.businessId;
   const m0 = monthStart();
   const m1 = monthStart(new Date(), 1);
-  const [dash, cal, tasks, partners, pkgs, insights] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), businessInsights(ctx)]);
+  const [dash, cal, tasks, partners, pkgs, insights, setup] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), businessInsights(ctx), businessSetup(ctx)]);
+  const setupDone = setup.filter((x) => x.done).length;
   // Bugün yapılabilecek, gerçek veriye dayalı işler (kural tabanlı İşletme Asistanı)
   const todayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
   const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
@@ -84,6 +86,27 @@ export default async function BusinessOverview() {
           </div>
         </div>
       </Card>
+
+      {setupDone < setup.length && ctx.role !== "accountant" && (
+        <Card>
+          <CardHeader title={`Profilinizi hazırlayın (${setupDone}/${setup.length})`} icon="ListChecks" action={{ label: ctx.business.status === "approved" ? "Profili gör" : "Önizle", href: `/firma/${ctx.business.slug}` }} />
+          <div className="px-5 pb-5">
+            <div className="mb-3 h-2 overflow-hidden rounded-full bg-powder-50" role="progressbar" aria-label="Kurulum" aria-valuemin={0} aria-valuemax={setup.length} aria-valuenow={setupDone}>
+              <div className="brand-gradient h-full rounded-full" style={{ width: `${(setupDone / setup.length) * 100}%` }} />
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {[...setup].sort((a, b) => Number(a.done) - Number(b.done)).map((x) => (
+                <li key={x.key}>
+                  <Link href={x.href} className={`flex h-full items-start gap-2 rounded-xl border border-line px-3 py-2.5 text-sm hover:border-brand/40 hover:bg-powder-50 ${x.done ? "text-muted" : ""}`}>
+                    <Icon name={x.done ? "CheckCircle2" : "Circle"} className={`mt-0.5 size-4 shrink-0 ${x.done ? "text-success" : "text-brand"}`} />
+                    <span className="min-w-0"><span className="block font-semibold">{x.label}</span>{!x.done && <span className="block text-xs text-muted">{x.text}</span>}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
         {kpis.map((k) => (
