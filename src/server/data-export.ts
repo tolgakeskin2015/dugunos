@@ -15,7 +15,7 @@ export async function buildPersonalDataExport(userId: string) {
     .from(s.users)
     .where(eq(s.users.id, userId));
   const [profile] = await db.select({ firstName: s.userProfiles.firstName, lastName: s.userProfiles.lastName, locale: s.userProfiles.locale, notificationPrefs: s.userProfiles.notificationPrefs }).from(s.userProfiles).where(eq(s.userProfiles.userId, userId));
-  const [consents, notifications, sessions, tickets, sentMessages, coupleMemberships, businessMemberships] = await Promise.all([
+  const [consents, notifications, sessions, tickets, sentMessages, coupleMemberships, businessMemberships, phones] = await Promise.all([
     db.select({ type: s.consentRecords.consentType, version: s.consentRecords.version, granted: s.consentRecords.granted, at: s.consentRecords.createdAt }).from(s.consentRecords).where(eq(s.consentRecords.userId, userId)),
     db.select({ type: s.notifications.type, title: s.notifications.title, link: s.notifications.link, readAt: s.notifications.readAt, createdAt: s.notifications.createdAt }).from(s.notifications).where(eq(s.notifications.userId, userId)),
     db.select({ ip: s.sessions.ip, userAgent: s.sessions.userAgent, createdAt: s.sessions.createdAt, expiresAt: s.sessions.expiresAt }).from(s.sessions).where(eq(s.sessions.userId, userId)),
@@ -23,6 +23,7 @@ export async function buildPersonalDataExport(userId: string) {
     db.select({ body: s.messages.body, createdAt: s.messages.createdAt }).from(s.messages).where(eq(s.messages.senderUserId, userId)),
     db.select({ coupleId: s.coupleMembers.coupleId, role: s.coupleMembers.role, relationLabel: s.coupleMembers.relationLabel, scopes: s.coupleMembers.scopes }).from(s.coupleMembers).where(eq(s.coupleMembers.userId, userId)),
     db.select({ businessId: s.businessMembers.businessId, role: s.businessMembers.role, business: s.businesses.displayName }).from(s.businessMembers).innerJoin(s.businesses, eq(s.businesses.id, s.businessMembers.businessId)).where(eq(s.businessMembers.userId, userId)),
+    db.select({ platform: s.pushDevices.platform, appVersion: s.pushDevices.appVersion, lastSeenAt: s.pushDevices.lastSeenAt }).from(s.pushDevices).where(eq(s.pushDevices.userId, userId)),
   ]);
 
   const supportChat = await db.select({ role: s.supportMessages.role, body: s.supportMessages.body, createdAt: s.supportMessages.createdAt }).from(s.supportMessages).innerJoin(s.supportChats, eq(s.supportChats.id, s.supportMessages.chatId)).where(eq(s.supportChats.userId, userId));
@@ -66,6 +67,7 @@ export async function buildPersonalDataExport(userId: string) {
     izinler: consents,
     bildirimler: notifications,
     oturumlar: sessions,
+    bildirimAlanTelefonlar: phones,
     destekTalepleri: tickets,
     destekSohbetleri: supportChat,
     gonderilenMesajlar: sentMessages,

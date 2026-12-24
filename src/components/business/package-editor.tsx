@@ -499,7 +499,7 @@ export function PackageEditor({ kind, d, services, canPublish, direct, backHref 
         </div>
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
+      <div className="sticky bottom-(--app-tabs) z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
         <SubmitButton>{d.id ? "Değişiklikleri kaydet" : "Paketi kaydet"}</SubmitButton>
         {canPublish ? (
           d.status === "active" ? <p className="text-xs text-muted">Yayındaki paket hemen güncellenir.</p> : (

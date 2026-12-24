@@ -19,6 +19,8 @@ import { syncCrm } from "@/server/crm-sync";
 import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, loadCoupleContext } from "@/server/authz";
 import { notify } from "@/server/notify";
 import { logReservationEvent } from "@/server/reservations";
+import { hasAbusiveText } from "@/lib/abusive-text";
+import { conversationBlock } from "@/server/queries/quotes";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 import { addReservationExpense } from "@/server/reservation-budget";
 
@@ -407,6 +409,10 @@ export async function sendMessage(_: ActionState, fd: FormData): Promise<ActionS
       if (ctx.business.status === "suspended") return { error: "Hesabınız askıda olduğu için mesaj gönderilemez." };
       side = "business";
     } else return { error: "Yazışma bulunamadı." };
+
+    const blocked = await conversationBlock(tender.coupleId, d.businessId);
+    if (blocked) return { error: blocked === side ? "Bu kişiyi engellediniz. Yazmak için önce engeli kaldırın." : "Bu yazışma kapatıldı, yeni mesaj gönderilemez." };
+    if (hasAbusiveText(d.body)) return { error: "Mesajınızda hakaret veya uygunsuz ifade var. Lütfen düzenleyip yeniden gönderin." };
 
     const [accepted] = await db.select({ id: s.bids.id }).from(s.bids).where(and(eq(s.bids.requestId, d.requestId), eq(s.bids.businessId, d.businessId), eq(s.bids.status, "accepted")));
     const { text, masked } = accepted ? { text: d.body, masked: false } : maskContactInfo(d.body);

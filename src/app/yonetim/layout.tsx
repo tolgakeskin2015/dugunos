@@ -1,3 +1,4 @@
+import { AppTabs } from "@/components/native/app-tabs";
 import { notFound } from "next/navigation";
 import { count, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -63,6 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       ) : (
         children
       )}
+      <AppTabs />
     </PanelShell>
   );
 }

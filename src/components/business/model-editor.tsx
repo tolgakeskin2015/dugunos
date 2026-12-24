@@ -114,7 +114,7 @@ export function ModelEditor({ d, categories, styles, canPublish, direct, backHre
         <PhotoManager labels={MODEL_PHOTO_LABELS} max={MAX_MODEL_PHOTOS} existing={photos} setExisting={setPhotos} pending={pending} setPending={setPending} direct={direct} />
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
+      <div className="sticky bottom-(--app-tabs) z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-soft backdrop-blur">
         <SubmitButton>{d.id ? "Değişiklikleri kaydet" : "Modeli kaydet"}</SubmitButton>
         {canPublish ? (
           d.status === "active" ? <p className="text-xs text-muted">Yayındaki model hemen güncellenir.</p> : (

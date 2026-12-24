@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DüğünOS</title>
+    <link rel="stylesheet" href="stil.css" />
+  </head>
+  <body>
+    <div class="acilis" role="status" aria-label="Açılıyor">
+      <img src="logo.svg" alt="DüğünOS" />
+      <div class="cizgi"></div>
+    </div>
+    <script>
+      // İnternet yoksa beklemeden çevrimdışı ekrana geçilir
+      location.replace(navigator.onLine ? "https://dugunos.com/uygulama" : "hata.html");
+    </script>
+  </body>
+</html>

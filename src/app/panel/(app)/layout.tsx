@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { AppTabs } from "@/components/native/app-tabs";
+import { PushPrompt } from "@/components/native/push-prompt";
 import { SupportWidget } from "@/components/support/widget";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { COUPLE_NAV, COUPLE_TOPNAV } from "@/components/panel/nav-config";
@@ -62,8 +64,10 @@ export default async function CoupleLayout({ children }: { children: React.React
       }
     >
       {!viewer.emailVerified && <EmailVerifyBanner email={viewer.email} />}
+      <PushPrompt text="Yeni teklif, mesaj ve yarınki randevularınız telefonunuza gelsin." />
       {children}
       <SupportWidget />
+      <AppTabs />
     </PanelShell>
   );
 }

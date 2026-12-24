@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { count, and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { appointmentRequests, tenders } from "@/db/schema";
+import { AppTabs } from "@/components/native/app-tabs";
+import { PushPrompt } from "@/components/native/push-prompt";
 import { SupportWidget } from "@/components/support/widget";
 import { PanelShell, initials } from "@/components/panel/shell";
 import { BUSINESS_NAV, BUSINESS_TOPNAV } from "@/components/panel/nav-config";
@@ -105,8 +107,10 @@ export default async function BusinessLayout({ children }: { children: React.Rea
           </div>
         </div>
       )}
+      <PushPrompt text="Yeni müşteri talebi, mesaj ve yarınki işleriniz telefonunuza gelsin." />
       {children}
       <SupportWidget />
+      <AppTabs />
     </PanelShell>
   );
 }

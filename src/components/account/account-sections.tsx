@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { pushDevices, userProfiles } from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
@@ -16,6 +16,9 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
   const marketing = isAdmin ? false : await marketingConsent(viewer.id);
   const types = NOTIFICATION_TYPES.filter((t) => t.audience.includes(viewer.accountType));
   const prefs = profile?.notificationPrefs?.email ?? {};
+  const pushPrefs = profile?.notificationPrefs?.push ?? {};
+  // Telefon tercihi yalnızca uygulamadan bildirim izni vermiş kişiye görünür
+  const hasPhone = (await db.$count(pushDevices, eq(pushDevices.userId, viewer.id))) > 0;
   return (
     <>
       <Card>
@@ -39,14 +42,26 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
         <CardHeader title="Bildirim tercihleri" icon="Bell" />
         <ActionForm action={saveNotificationPrefs} keepValues className="px-5 pb-5">
           <FormAlert />
-          <p className="mb-3 text-sm text-muted">Sistem içi bildirimler her zaman panelinizde görünür. Aşağıdan hangi bildirimlerin e-posta ile de gönderileceğini seçin.</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {types.map((t) => (
-              <label key={t.key} className="flex items-center gap-2 text-sm">
-                <input type="hidden" name="types" value={t.key} />
-                <input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-brand" /> {t.label}
-              </label>
-            ))}
+          <p className="mb-3 text-sm text-muted">Sistem içi bildirimler her zaman panelinizde görünür. Aşağıdan hangi bildirimlerin e-posta {hasPhone ? "veya telefon bildirimi olarak" : "ile"} de gönderileceğini seçin.</p>
+          {hasPhone && <input type="hidden" name="pushShown" value="1" />}
+          <div className={hasPhone ? "divide-y divide-line/60" : "grid gap-2 sm:grid-cols-2"}>
+            {types.map((t) =>
+              hasPhone ? (
+                <fieldset key={t.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm">
+                  <legend className="float-left contents">{t.label}</legend>
+                  <input type="hidden" name="types" value={t.key} />
+                  <span className="ml-auto flex gap-4">
+                    <label className="flex items-center gap-1.5"><input type="checkbox" name={`push_${t.key}`} defaultChecked={pushPrefs[t.key] ?? true} className="size-4 accent-brand" /> Telefon</label>
+                    <label className="flex items-center gap-1.5"><input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-brand" /> E-posta</label>
+                  </span>
+                </fieldset>
+              ) : (
+                <label key={t.key} className="flex items-center gap-2 text-sm">
+                  <input type="hidden" name="types" value={t.key} />
+                  <input type="checkbox" name={`email_${t.key}`} defaultChecked={prefs[t.key] ?? true} className="size-4 accent-brand" /> {t.label}
+                </label>
+              ),
+            )}
           </div>
           {!isAdmin && <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
             <input type="hidden" name="marketingShown" value="1" />

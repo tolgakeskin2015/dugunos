@@ -14,7 +14,7 @@ import { cancelQuoteRequest, respondToBid } from "@/server/actions/quotes";
 import { bidFields, dateText, formOf, peopleText, quoteRows } from "@/lib/quote-forms";
 import { QuoteFacts } from "@/components/quotes/quote-fields";
 import { requireCouple } from "@/server/authz";
-import { getCoupleRequest, getThread, markRead } from "@/server/queries/quotes";
+import { conversationBlock, getCoupleRequest, getThread, markRead } from "@/server/queries/quotes";
 
 export const metadata = { title: "Teklif talebi" };
 
@@ -35,6 +35,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
   for (const i of r.items) itemsBy.set(i.bidId, [...(itemsBy.get(i.bidId) ?? []), i]);
   const active = firma && byBiz.has(firma) ? firma : (compared[0]?.businessId ?? r.tenders[0]?.business.id);
   const thread = active ? await getThread(r.r.id, active) : null;
+  const block = active ? await conversationBlock(ctx.coupleId, active) : null;
   if (thread) await markRead(thread.conversationId, ctx.viewer.id);
   const activeBiz = active ? byBiz.get(active) : null;
   const form = formOf(r.details, r);
@@ -193,7 +194,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
           {activeBiz && thread ? (
             <>
               <h2 className="mb-3 font-semibold">{activeBiz.business.name} ile yazışma</h2>
-              <MessageThread messages={thread.messages} viewerId={ctx.viewer.id} requestId={r.r.id} businessId={activeBiz.business.id} businessName={activeBiz.business.name} canSend={canWrite && activeBiz.t.status !== "declined"} contactOpen={accepted?.businessId === activeBiz.business.id} />
+              <MessageThread messages={thread.messages} block={block} viewerSide="couple" viewerId={ctx.viewer.id} requestId={r.r.id} businessId={activeBiz.business.id} businessName={activeBiz.business.name} canSend={canWrite && activeBiz.t.status !== "declined"} contactOpen={accepted?.businessId === activeBiz.business.id} />
             </>
           ) : (
             <p className="text-sm text-muted">Yazışmak için bir işletme seçin.</p>
