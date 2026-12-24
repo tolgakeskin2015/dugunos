@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "335037089115",
+    "project_id": "dugunos",
+    "storage_bucket": "dugunos.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:335037089115:android:4561b85cf5163af1c9067e",
+        "android_client_info": { "package_name": "com.dugunos.app" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyDqTRBcqp8b_D7gD-UbmhQXAXahIPYZw0k" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

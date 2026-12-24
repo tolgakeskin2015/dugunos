@@ -53,7 +53,7 @@ jobs:
         run: ./gradlew --no-daemon lintDebug
 
   ios:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

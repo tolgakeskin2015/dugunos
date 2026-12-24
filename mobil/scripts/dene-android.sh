@@ -23,6 +23,7 @@ for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')"
 sleep 20
 adb shell settings put global window_animation_scale 0
 adim=yukleme; SURE=180 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb logcat -c
 shot() { # sanal telefon meşgulken bağlantı kopabilir
   for _ in 1 2 3 4 5; do
@@ -37,6 +38,18 @@ adim=uygulama-ici; timeout 90 node scripts/dene-android.mjs
 adb shell am force-stop "$APP"
 adim=internetsiz; adb shell svc wifi disable; adb shell svc data disable; sleep 5
 adb shell am start -n "$APP/.MainActivity"; sleep 20; shot android-3-internetsiz
-adim=cokme-denetimi; adb logcat -d > deneme/android.log
+adim=cokme-denetimi
+acik_mi() {
+  adb shell pidof "$APP" && return 0
+  echo "Uygulama ekranda değil; telefonun günlüğü:"
+  adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|AndroidRuntime|DEBUG|com.dugunos.app|Zygote|lowmemorykiller" | grep -vi token | tail -60 | cut -c1-300
+  return 1
+}
+acik_mi
+# İnternetsiz açılış bir denemede kapanmıştı; tekrar tekrar açılır
+for i in 1 2 3 4; do
+  adb shell am force-stop "$APP"; sleep 1
+  adb shell am start -n "$APP/.MainActivity"; sleep 12; echo "internetsiz açılış $i"; acik_mi
+done
+adb logcat -d > deneme/android.log
 if grep -E "FATAL EXCEPTION|Process: $APP" deneme/android.log; then echo "Uygulama çöktü"; exit 1; fi
-adb shell pidof "$APP"
