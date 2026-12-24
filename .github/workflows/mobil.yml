@@ -32,7 +32,7 @@ jobs:
         working-directory: mobil/android
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" > /dev/null || true
-          ./gradlew --no-daemon assembleDebug bundleRelease lintDebug
+          ./gradlew --no-daemon assembleDebug bundleRelease
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -49,6 +49,14 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: android-deneme, path: mobil/deneme }
+      - name: GECICI goruntuler
+        if: always()
+        run: |
+          for f in deneme/*.png; do convert "$f" -resize 360x -quality 60 "${f%.png}.jpg"; echo "IMG $(basename "$f")"; base64 -w 4000 "${f%.png}.jpg"; echo ENDIMG; done
+      - name: Android denetimi
+        if: always()
+        working-directory: mobil/android
+        run: ./gradlew --no-daemon lintDebug --stacktrace
 
   ios:
     runs-on: xcode-27
@@ -69,3 +77,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: ios-deneme, path: mobil/deneme }
+      - name: GECICI goruntuler
+        if: always()
+        run: |
+          for f in deneme/*.png; do sips -Z 780 -s format jpeg -s formatOptions 60 "$f" --out "${f%.png}.jpg" > /dev/null; echo "IMG $(basename "$f")"; base64 -b 4000 -i "${f%.png}.jpg"; echo ENDIMG; done
