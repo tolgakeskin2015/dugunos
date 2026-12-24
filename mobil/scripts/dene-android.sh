@@ -2,7 +2,7 @@
 # Sanal Android telefonda uygulamayı açar: açılış, internetsiz ekran ve çökme denetimi. Görüntüler deneme/ klasörüne yazılır.
 set -eu
 cd "$(dirname "$0")/.."
-SDK="$ANDROID_HOME"; IMG="system-images;android-36;google_apis;x86_64"; APP=com.dugunos.app
+SDK="$ANDROID_HOME"; IMG="system-images;android-34;google_apis;x86_64"; APP=com.dugunos.app
 mkdir -p deneme
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 adim=kurulum
@@ -16,7 +16,7 @@ trap bitir EXIT
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n tel -k "$IMG" -d pixel_7 --force > /dev/null
 "$SDK/emulator/emulator" -avd tel -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -memory 4096 > deneme/emulator.log 2>&1 &
 # Sanal telefon kapanırsa adb sonsuza kadar bekler; her komutun süresi sınırlıdır
-adb() { timeout "${SURE:-60}" "$SDK/platform-tools/adb" "$@"; }
+adb() { timeout "${SURE:-120}" "$SDK/platform-tools/adb" "$@"; }
 adim=acilis; SURE=120 adb wait-for-device
 for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 20
@@ -30,12 +30,12 @@ shot() { # sanal telefon meşgulken bağlantı kopabilir
   done
   return 1
 }
-adim=uygulama; adb shell am start -W -n "$APP/.MainActivity"; sleep 3; shot android-1-acilis
-sleep 22; shot android-2-baslangic
+adim=uygulama; adb shell am start -n "$APP/.MainActivity"; sleep 6; shot android-1-acilis
+sleep 40; shot android-2-baslangic
 timeout 90 node scripts/dene-android.mjs || echo "::warning::Uygulama içi denetim tamamlanamadı"
 adb shell am force-stop "$APP"
 adim=internetsiz; adb shell svc wifi disable; adb shell svc data disable; sleep 5
-adb shell am start -W -n "$APP/.MainActivity"; sleep 8; shot android-3-internetsiz
+adb shell am start -n "$APP/.MainActivity"; sleep 20; shot android-3-internetsiz
 adim=cokme-denetimi; adb logcat -d > deneme/android.log
 if grep -E "FATAL EXCEPTION|Process: $APP" deneme/android.log; then echo "Uygulama çöktü"; exit 1; fi
 adb shell pidof "$APP"
