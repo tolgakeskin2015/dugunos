@@ -1,10 +1,10 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { reportText, type DailyReport } from "@/lib/daily-report";
 import { formatDate } from "@/lib/dates";
-import { notify } from "@/server/notify";
+import { notifyAdmins } from "@/server/admins";
 import { SECTIONS } from "./bolumler";
 import { addDays } from "./traffic";
 
@@ -44,15 +44,8 @@ export async function runDailyReport(now = new Date()): Promise<boolean> {
   // Aynı anda iki zamanlayıcı çalışırsa e-postayı yalnızca satırı yazan gönderir
   const [mine] = await db.insert(s.dailyReports).values({ day, data }).onConflictDoNothing().returning({ day: s.dailyReports.day });
   if (!mine) return false;
-  const admins = await db
-    .selectDistinct({ id: s.users.id })
-    .from(s.users)
-    .innerJoin(s.userRoles, eq(s.userRoles.userId, s.users.id))
-    .innerJoin(s.rolePermissions, eq(s.rolePermissions.roleId, s.userRoles.roleId))
-    .innerJoin(s.permissions, eq(s.permissions.id, s.rolePermissions.permissionId))
-    .where(and(eq(s.permissions.key, "admin.auto.view"), eq(s.users.accountType, "admin"), eq(s.users.status, "active")));
   const n = { type: "daily_report", title: `Sabah özeti: ${formatDate(data.covers, { day: "numeric", month: "long", weekday: "long" })}`, body: reportText(data), link: "/yonetim/otomatik" };
-  for (const a of admins) await notify(a.id, n).catch((e) => console.error("[ozet] bildirim gönderilemedi", e instanceof Error ? e.message : e));
+  await notifyAdmins("admin.auto.view", n);
   return true;
 }
 

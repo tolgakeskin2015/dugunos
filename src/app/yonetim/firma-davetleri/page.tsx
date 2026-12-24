@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import { CityDistrictFields } from "@/components/home/district-select";
 import { InviteShare } from "@/components/invite/invite-share";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Label, Select, SubmitButton, Textarea, inputClass } from "@/components/ui/form";
@@ -199,14 +200,15 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                       <td className="pt-2.5 text-right">
                         <div className="flex justify-end gap-2">
                           {inv.email && !inv.registeredAt && (
-                            <form action={adminSendInvite}>
+                            <ActionForm action={adminSendInvite} className="max-w-56 space-y-1">
                               <input type="hidden" name="code" value={inv.code} />
-                              <button className="whitespace-nowrap rounded-full bg-powder px-3 py-1.5 text-xs font-semibold text-plum hover:bg-brand hover:text-white">{inv.emailSentAt ? "Tekrar e-posta" : "E-posta gönder"}</button>
-                            </form>
+                              <SubmitButton size="sm" variant="soft" pendingText="Gönderiliyor…">{inv.emailSentAt ? "Tekrar e-posta" : "E-posta gönder"}</SubmitButton>
+                              <FormAlert />
+                            </ActionForm>
                           )}
                           <form action={adminDeleteInvite}>
                             <input type="hidden" name="id" value={inv.id} />
-                            <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-700">Sil</button>
+                            <ConfirmButton question="Davet silinsin mi?" className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-700">Sil</ConfirmButton>
                           </form>
                         </div>
                       </td>

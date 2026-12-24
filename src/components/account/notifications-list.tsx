@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/dates";
-import { markNotificationsRead } from "@/server/actions/account";
+import { markNotificationsRead, openNotification } from "@/server/actions/account";
 
 export async function NotificationsList({ userId }: { userId: string }) {
   const list = await db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt)).limit(100);
@@ -26,8 +25,13 @@ export async function NotificationsList({ userId }: { userId: string }) {
           <ul className="divide-y divide-line">
             {list.map((n) => (
               <li key={n.id} className={`px-5 py-4 ${n.readAt ? "" : "bg-powder-50/60"}`}>
-                {n.link ? <Link href={n.link} className="font-semibold text-ink hover:text-brand">{n.title}</Link> : <p className="font-semibold text-ink">{n.title}</p>}
-                {n.body && <p className="text-sm text-muted">{n.body}</p>}
+                {n.link || !n.readAt ? (
+                  <form action={openNotification}>
+                    <input type="hidden" name="id" value={n.id} />
+                    <button className="text-left font-semibold text-ink hover:text-brand" title={n.link ? undefined : "Okundu yap"}>{n.title}</button>
+                  </form>
+                ) : <p className="font-semibold text-ink">{n.title}</p>}
+                {n.body && <p className="text-sm break-words whitespace-pre-line text-muted">{n.body}</p>}
                 <p className="mt-1 text-xs text-muted">{formatDate(n.createdAt, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
               </li>
             ))}

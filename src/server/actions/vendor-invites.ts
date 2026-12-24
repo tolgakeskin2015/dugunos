@@ -174,10 +174,15 @@ export async function adminImportInvites(_: ActionState, fd: FormData): Promise<
   }
 }
 
-export async function adminSendInvite(fd: FormData) {
-  await assertAdmin("admin.businesses.manage");
-  await sendInviteEmail(z.string().parse(fd.get("code")));
-  revalidatePath("/yonetim/firma-davetleri");
+export async function adminSendInvite(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await assertAdmin("admin.businesses.manage");
+    const r = await sendInviteEmail(z.string().max(32).parse(fd.get("code")));
+    revalidatePath("/yonetim/firma-davetleri");
+    return r.ok ? { ok: true, message: "Davet gönderildi." } : { error: r.message };
+  } catch (e) {
+    return fail(e);
+  }
 }
 
 /** İYS denetiminden geçmiş, henüz gönderilmemiş davetleri günlük sınıra kadar hemen gönderir. */

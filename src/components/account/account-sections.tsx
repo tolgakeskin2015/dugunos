@@ -4,12 +4,15 @@ import { userProfiles } from "@/db/schema";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
-import { requestAccountDeletion, saveNotificationPrefs } from "@/server/actions/account";
+import { marketingConsent } from "@/server/queries/consent";
+import { changePassword, requestAccountDeletion, saveNotificationPrefs } from "@/server/actions/account";
 import type { Viewer } from "@/lib/auth/session";
 import { TwoFactorSettings } from "./security-settings";
 
 export async function AccountSections({ viewer }: { viewer: Viewer }) {
   const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, viewer.id));
+  const isAdmin = viewer.accountType === "admin";
+  const marketing = isAdmin ? false : await marketingConsent(viewer.id);
   const types = NOTIFICATION_TYPES.filter((t) => t.audience.includes(viewer.accountType));
   const prefs = profile?.notificationPrefs?.email ?? {};
   return (
@@ -19,10 +22,21 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
         <div className="px-5 pb-5">
           <TwoFactorSettings enabled={viewer.totpEnabled} />
         </div>
+        <ActionForm action={changePassword} resetOnSuccess className="grid gap-3 border-t border-line px-5 py-5 sm:grid-cols-3">
+          <div className="sm:col-span-3">
+            <p className="font-semibold text-ink">Şifre değiştir</p>
+            <p className="text-sm text-muted">Değiştirdiğinizde diğer cihazlardaki oturumlar kapanır, bu cihaz açık kalır.</p>
+          </div>
+          <Field label="Mevcut şifre" name="currentPassword"><Input name="currentPassword" type="password" autoComplete="current-password" /></Field>
+          <Field label="Yeni şifre" name="newPassword"><Input name="newPassword" type="password" autoComplete="new-password" /></Field>
+          <Field label="Yeni şifre (tekrar)" name="newPassword2"><Input name="newPassword2" type="password" autoComplete="new-password" /></Field>
+          <div className="sm:col-span-3"><FormAlert /></div>
+          <SubmitButton className="sm:justify-self-start">Şifreyi değiştir</SubmitButton>
+        </ActionForm>
       </Card>
       <Card>
         <CardHeader title="Bildirim tercihleri" icon="Bell" />
-        <ActionForm action={saveNotificationPrefs} className="px-5 pb-5">
+        <ActionForm action={saveNotificationPrefs} keepValues className="px-5 pb-5">
           <FormAlert />
           <p className="mb-3 text-sm text-muted">Sistem içi bildirimler her zaman panelinizde görünür. Aşağıdan hangi bildirimlerin e-posta ile de gönderileceğini seçin.</p>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -33,10 +47,11 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
               </label>
             ))}
           </div>
-          <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
-            <input type="checkbox" name="marketing" className="mt-0.5 size-4 accent-brand" />
+          {!isAdmin && <label className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-sm">
+            <input type="hidden" name="marketingShown" value="1" />
+            <input type="checkbox" name="marketing" defaultChecked={marketing} className="mt-0.5 size-4 accent-brand" />
             <span>Kampanya ve duyurular için ticari elektronik ileti almak istiyorum <span className="text-muted">(ayrı izin; istediğiniz zaman geri alabilirsiniz)</span></span>
-          </label>
+          </label>}
           <SubmitButton className="mt-4">Kaydet</SubmitButton>
         </ActionForm>
       </Card>
@@ -47,7 +62,7 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
           <a href="/api/v1/hesap/verilerim" download className="inline-flex rounded-full bg-white px-4 py-2 font-semibold text-ink ring-1 ring-line hover:bg-powder-50">Verilerimi indir</a>
         </div>
       </Card>
-      <Card>
+      {!isAdmin && <Card>
         <CardHeader title="Hesabı kapat ve verilerimi sil" icon="Trash2" />
         <ActionForm action={requestAccountDeletion} className="space-y-3 px-5 pb-5">
           <p className="text-sm text-muted">
@@ -57,7 +72,7 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
           <Field label="Onaylamak için şifreniz" name="password"><Input name="password" type="password" autoComplete="current-password" className="max-w-sm" /></Field>
           <SubmitButton variant="danger">Hesabımı Kapat</SubmitButton>
         </ActionForm>
-      </Card>
+      </Card>}
     </>
   );
 }

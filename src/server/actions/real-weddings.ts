@@ -11,6 +11,7 @@ import { maskContactInfo } from "@/lib/quotes";
 import { slugify } from "@/lib/slug";
 import { cleanStyleTags } from "@/lib/styles";
 import { AuthzError, assertAdmin, assertCouple } from "@/server/authz";
+import { notifyAdminsLater } from "@/server/admins";
 import { notify } from "@/server/notify";
 import { eligibleVendors } from "@/server/queries/real-weddings";
 import { UploadError, storeUpload } from "@/server/storage";
@@ -88,6 +89,7 @@ export async function saveRealWedding(_: ActionState, fd: FormData): Promise<Act
       await tx.delete(s.realWeddingVendors).where(eq(s.realWeddingVendors.realWeddingId, id!));
       if (vendorIds.length) await tx.insert(s.realWeddingVendors).values(vendorIds.map((businessId) => ({ realWeddingId: id!, businessId })));
     });
+    if ("status" in values && existing?.status !== "submitted") notifyAdminsLater("admin.content.manage", { type: "admin_review", title: `Gerçek düğün hikâyesi onay bekliyor: ${d.title}`, link: "/yonetim/gercek-dugunler?durum=submitted" });
     refresh();
     return { ok: true, message: d.op === "submit" ? "Hikâyeniz incelemeye gönderildi. Onaylanınca yayınlanacak." : existing?.status === "published" ? "Kaydedildi. Değişiklikler onaylanana kadar hikâye yayından kaldırıldı." : "Taslak kaydedildi." };
   } catch (e) {

@@ -12,6 +12,7 @@ import type { ActionState } from "@/lib/action";
 import { zodFieldErrors } from "@/lib/action";
 import { parseTRYToKurus } from "@/lib/money";
 import { audit } from "@/lib/audit";
+import { notifyAdminsLater } from "@/server/admins";
 import { ACTIVE_BUSINESS_COOKIE, AuthzError, assertBusiness, getViewer } from "@/server/authz";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
 import { notify } from "@/server/notify";
@@ -354,8 +355,14 @@ export async function uploadBusinessDocument(_: ActionState, fd: FormData): Prom
     const asset = await storeUpload(file, { purpose: "license", ownerUserId: ctx.viewer.id, businessId: ctx.businessId, accessLevel: "private", allow: ["image", "pdf"] });
     await db.insert(s.documents).values({ businessId: ctx.businessId, assetId: asset.id, docType, title: file.name.slice(0, 200) });
     await cleanup();
-    revalidatePath("/isletme/belgeler");
-    return { ok: true, message: "Belge yüklendi; doğrulama ekibi inceleyecek." };
+    // Eksiği tamamlanan başvuru yeniden onay sırasına girer
+    const [again] = await db.update(s.businesses).set({ status: "pending", rejectionReason: null }).where(and(eq(s.businesses.id, ctx.businessId), eq(s.businesses.status, "rejected"))).returning({ id: s.businesses.id });
+    if (again) {
+      await audit({ actorUserId: ctx.viewer.id, action: "business.resubmit", entityType: "business", entityId: ctx.businessId });
+      notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Eksik belge tamamlandı: ${ctx.business.displayName}`, body: "Düzeltme istediğiniz firma yeni belge yükledi, başvurusu yeniden onayınızı bekliyor.", link: "/yonetim/isletme-onaylari" });
+    }
+    revalidatePath("/isletme", "layout");
+    return { ok: true, message: again ? "Belge yüklendi ve başvurunuz yeniden incelemeye alındı." : "Belge yüklendi; doğrulama ekibi inceleyecek." };
   } catch (e) {
     return fail(e);
   }

@@ -5,6 +5,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { sha256 } from "@/lib/crypto";
 import { htmlToText, isReplySubject, messageIds, snippetOf, subjectKey, type MailAddress } from "@/lib/mail-center";
+import { adminIds } from "@/server/admins";
 import { deleteStored, storeMailFile } from "@/server/storage";
 import { getMailSettings } from "./settings";
 
@@ -60,13 +61,8 @@ async function findThread(mail: Email, contact: string, subject: string) {
 }
 
 async function notifyAdmins(title: string, body: string, threadId: string) {
-  const admins = await db
-    .selectDistinct({ id: s.userRoles.userId })
-    .from(s.userRoles)
-    .innerJoin(s.rolePermissions, eq(s.rolePermissions.roleId, s.userRoles.roleId))
-    .innerJoin(s.permissions, eq(s.permissions.id, s.rolePermissions.permissionId))
-    .where(eq(s.permissions.key, "admin.mail.manage"));
-  if (admins.length) await db.insert(s.notifications).values(admins.map((a) => ({ userId: a.id, type: "mail_received", title: title.slice(0, 200), body, link: `/yonetim/e-posta?k=${threadId}`, channels: { email: "skipped" } })));
+  const admins = await adminIds("admin.mail.manage");
+  if (admins.length) await db.insert(s.notifications).values(admins.map((userId) => ({ userId, type: "mail_received", title: title.slice(0, 200), body, link: `/yonetim/e-posta?k=${threadId}`, channels: { email: "skipped" } })));
 }
 
 /** Gelen iletiyi çözer, doğru yazışmaya ekler, eklerini saklar. Aynı ileti ikinci kez gelirse yok sayılır. */

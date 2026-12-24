@@ -15,6 +15,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { requestMeta } from "@/lib/request";
 import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
+import { notifyAdminsLater } from "@/server/admins";
 import { sendMail } from "@/server/mail";
 import { markInviteRegistered } from "@/server/vendor-invites";
 import { sendVerificationEmail } from "@/server/email-verification";
@@ -185,6 +186,7 @@ async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState
   const inviteCode = String(fd.get("inviteCode") ?? "").slice(0, 16) || null;
   await markInviteRegistered(inviteCode, business.id, d.businessEmail).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
   await recordSignup("business", fd.get("kaynak"), { invited: !!inviteCode });
+  notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Yeni firma başvurusu: ${d.displayName}`, body: `${category.name}, ${district.name}. Belgelerini inceleyip onaylayın ya da düzeltme isteyin.`, link: "/yonetim/isletme-onaylari" });
 
   try {
     for (const f of licenseFiles) {
@@ -270,11 +272,12 @@ export async function requestPasswordReset(_: ActionState, fd: FormData): Promis
   if (user && user.status === "active") {
     const token = randomToken(32);
     await db.insert(s.authTokens).values({ userId: user.id, purpose: "password_reset", tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3600_000) });
-    await sendMail({
+    const sent = await sendMail({
       to: user.email,
       subject: "DüğünOS şifre sıfırlama",
       text: `Şifrenizi sıfırlamak için bağlantı (1 saat geçerlidir):\n${env.APP_URL}/sifre-sifirla/${token}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.`,
-    });
+    }).catch((e) => (console.error("[mail] şifre sıfırlama e-postası gönderilemedi", e instanceof Error ? e.message : e), null));
+    if (!sent) return { error: "E-posta şu anda gönderilemedi. Lütfen birkaç dakika sonra yeniden deneyin." };
   }
   // Hesabın var olup olmadığını açığa çıkarmamak için her durumda aynı yanıt
   return { ok: true, message: "Bu e-posta ile kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderildi." };

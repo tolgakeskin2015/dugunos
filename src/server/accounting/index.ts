@@ -6,6 +6,7 @@ import { nextOccurrence, vatInside } from "@/lib/accounting";
 import { audit } from "@/lib/audit";
 import { todayISO } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
+import { adminIds } from "@/server/admins";
 import { storeUpload } from "@/server/storage";
 import * as parasut from "./parasut";
 import { ParasutError } from "./parasut";
@@ -19,13 +20,8 @@ export const invoiceRef = (id: string) => `DOS-${id.replaceAll("-", "").slice(0,
 const patch = async (id: string, v: Partial<typeof s.companyInvoices.$inferInsert>) => void (await db.update(s.companyInvoices).set(v).where(eq(s.companyInvoices.id, id)));
 
 async function notifyAccounting(title: string, body: string, link: string) {
-  const admins = await db
-    .selectDistinct({ id: s.userRoles.userId })
-    .from(s.userRoles)
-    .innerJoin(s.rolePermissions, eq(s.rolePermissions.roleId, s.userRoles.roleId))
-    .innerJoin(s.permissions, eq(s.permissions.id, s.rolePermissions.permissionId))
-    .where(eq(s.permissions.key, "admin.accounting.manage"));
-  if (admins.length) await db.insert(s.notifications).values(admins.map((a) => ({ userId: a.id, type: "accounting", title: title.slice(0, 200), body, link, channels: { email: "skipped" } })));
+  const admins = await adminIds("admin.accounting.manage");
+  if (admins.length) await db.insert(s.notifications).values(admins.map((userId) => ({ userId, type: "accounting", title: title.slice(0, 200), body, link, channels: { email: "skipped" } })));
 }
 
 /** Kesilen belgenin PDF'ini saklar: yasal saklama süresi muhasebe programındaki üyelikten uzundur. */
