@@ -9,6 +9,7 @@ import * as s from "@/db/schema";
 import { BOOKING, bookingFromSettings } from "@/lib/booking";
 import { todayISO } from "@/lib/dates";
 import { professionOf } from "@/server/queries/profession";
+import { mediaImg } from "@/lib/media-variants";
 
 type P = { params: Promise<{ slug: string }> };
 
@@ -35,7 +36,7 @@ export default async function BookingPage({ params }: P) {
         <header className="text-center">
           {b.logoAssetId && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/media/${b.logoAssetId}`} alt="" className="mx-auto mb-4 size-20 rounded-2xl bg-white object-cover ring-1 ring-line" />
+            <img {...mediaImg(b.logoAssetId, "80px")} alt="" className="mx-auto mb-4 size-20 rounded-2xl bg-white object-cover ring-1 ring-line" />
           )}
           <h1 className="font-display text-3xl font-semibold text-plum">{b.displayName}</h1>
           <p className="mt-1 text-muted">{kind.title}. Gün ve hizmeti seçin, işletme sizi arayıp saati kesinleştirsin.</p>

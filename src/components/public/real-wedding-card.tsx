@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DemoBadge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/dates";
 import { STYLE_TAGS, isStyleTag } from "@/lib/styles";
+import { mediaImg } from "@/lib/media-variants";
 
 export type RealWeddingCardData = { slug: string; title: string; story: string; coverMediaId: string | null; weddingDate: string | null; styleTags: string[]; city: string | null; isDemo: boolean };
 
@@ -10,7 +11,7 @@ export function RealWeddingCard({ r }: { r: RealWeddingCardData }) {
     <Link href={`/gercek-dugunler/${r.slug}`} className="group block overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition hover:-translate-y-0.5">
       {r.coverMediaId ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/v1/media/${r.coverMediaId}`} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+        <img {...mediaImg(r.coverMediaId, "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw")} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
       ) : (
         <div className="aspect-[4/3] w-full bg-powder-50" />
       )}

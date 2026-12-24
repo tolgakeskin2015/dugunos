@@ -18,6 +18,7 @@ import { MiniCalendar } from "@/components/business/mini-calendar";
 import { businessInsights } from "@/server/queries/business-assistant";
 import { responsiveImg } from "@/lib/responsive-image";
 import { businessSetup } from "@/server/queries/business-setup";
+import { mediaImg } from "@/lib/media-variants";
 
 function Delta({ now, prev }: { now: number; prev: number }) {
   if (!prev) return null;
@@ -191,7 +192,7 @@ export default async function BusinessOverview() {
                     <Link href={`/isletme/urunler?sekme=paketler&duzenle=${p.id}`} className="block hover:bg-powder-50">
                       <span className="relative block">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img {...(p.image ? { src: `/api/v1/media/${p.image}` } : responsiveImg(packageStockImage(p.kind, p.tier), "(min-width: 1024px) 240px, 50vw"))} alt="" className="aspect-[4/3] w-full object-cover" />
+                        <img {...(p.image ? mediaImg(p.image, "(min-width: 1024px) 160px, 50vw") : responsiveImg(packageStockImage(p.kind, p.tier), "(min-width: 1024px) 240px, 50vw"))} alt="" className="aspect-[4/3] w-full object-cover" />
                         <span className="brand-gradient absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold text-white">{packageBadge(p.kind, p.tier).label}</span>
                       </span>
                       <span className="line-clamp-2 block px-2 pt-1.5 text-xs leading-snug text-muted" title={p.name}>{p.name}</span>

@@ -42,6 +42,7 @@ import { readVideos, videoEmbedUrl } from "@/lib/video";
 import { formatDate } from "@/lib/dates";
 import { shareImage } from "@/lib/share-image";
 import { firmImageSql } from "@/server/queries/firm-photo";
+import { mediaImg } from "@/lib/media-variants";
 
 type P = { params: Promise<{ slug: string }>; searchParams?: Promise<{ tarih?: string }> };
 
@@ -159,7 +160,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
         <div className="relative h-36 bg-gradient-to-br from-plum via-plum-800 to-brand sm:h-52">
           {heroImg && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/v1/media/${heroImg}`} alt={`${b.displayName} kapak fotoğrafı`} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+            <img {...mediaImg(heroImg, "(min-width: 1200px) 1160px, 100vw")} alt={`${b.displayName} kapak fotoğrafı`} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
           <div className="absolute top-3 right-3"><FavoriteButton businessId={b.id} active={isFav} canUse={viewer?.accountType === "couple"} loginHref={`/giris?next=/firma/${b.slug}`} /></div>
@@ -168,7 +169,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
             {b.logoAssetId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/v1/media/${b.logoAssetId}`} alt={`${b.displayName} logosu`} className="relative z-10 -mt-12 size-24 shrink-0 rounded-2xl bg-white object-cover ring-4 ring-white shadow-md sm:-mt-14 sm:size-28" />
+              <img {...mediaImg(b.logoAssetId, "112px")} alt={`${b.displayName} logosu`} className="relative z-10 -mt-12 size-24 shrink-0 rounded-2xl bg-white object-cover ring-4 ring-white shadow-md sm:-mt-14 sm:size-28" />
             ) : (
               <span className="relative z-10 -mt-12 grid size-24 shrink-0 place-items-center rounded-2xl bg-powder font-display text-4xl font-bold text-brand ring-4 ring-white shadow-md sm:-mt-14 sm:size-28">{b.displayName.slice(0, 1)}</span>
             )}
@@ -274,7 +275,7 @@ export default async function BusinessProfile({ params, searchParams }: P) {
                 {r.gallery.map((g, i) => (
                   <a key={g.id} href={`/api/v1/media/${g.id}`} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:ring-brand">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/v1/media/${g.id}`} alt={`${b.displayName} – fotoğraf ${i + 1}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition hover:scale-[1.02]" />
+                    <img {...mediaImg(g.id, "(min-width: 640px) 260px, 50vw")} alt={`${b.displayName} – fotoğraf ${i + 1}`} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover transition hover:scale-[1.02]" />
                   </a>
                 ))}
               </div>

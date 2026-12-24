@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { PACKAGE_TIERS } from "@/lib/catalog";
 import { formatMoney, getKind } from "@/lib/package-kinds";
 import type { PublicPackage } from "@/server/queries/catalog";
+import { mediaImg } from "@/lib/media-variants";
 
 /** Paket fiyatı: "₺45.000'den başlayan · kişi başı" ya da "Fiyat için teklif alın". */
 export function PackagePrice({
@@ -80,7 +81,7 @@ export function PackageCard({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/v1/media/${p.image}`}
+            {...mediaImg(p.image, "(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw")}
             alt={p.cover ? `${p.name} – ${p.details.photos[0].label}` : p.businessName}
             loading="lazy"
             className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"

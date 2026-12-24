@@ -6,6 +6,7 @@ import { styleLabel } from "@/lib/model-styles";
 import { formatTRY } from "@/lib/money";
 import { toggleModelFavorite } from "@/server/actions/models";
 import type { PublicModel } from "@/server/queries/models";
+import { mediaImg } from "@/lib/media-variants";
 
 export function ModelFavoriteButton({ id, active, canUse, loginHref, size = "sm" }: { id: string; active: boolean; canUse: boolean; loginHref: string; size?: "sm" | "lg" }) {
   const cls = size === "lg" ? "inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ring-1 ring-brand/30 text-brand bg-white hover:bg-powder-50" : "grid size-9 place-items-center rounded-full bg-white/95 text-brand shadow-sm ring-1 ring-line hover:bg-powder-50";
@@ -50,10 +51,10 @@ export function ModelCard({ m, fav, canFav, loginHref, showStore = true }: { m: 
         {cover ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/v1/media/${cover.id}`} alt={`${m.name} – ${cover.label}`} loading="lazy" className="absolute inset-0 size-full object-cover transition-opacity duration-300" />
+            <img {...mediaImg(cover.id, "(min-width: 1024px) 280px, 50vw")} alt={`${m.name} – ${cover.label}`} loading="lazy" className="absolute inset-0 size-full object-cover transition-opacity duration-300" />
             {second && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/v1/media/${second.id}`} alt="" loading="lazy" aria-hidden className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <img {...mediaImg(second.id, "(min-width: 1024px) 280px, 50vw")} alt="" loading="lazy" aria-hidden className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             )}
           </>
         ) : (
