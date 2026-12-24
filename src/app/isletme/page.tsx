@@ -80,6 +80,8 @@ export default async function BusinessOverview() {
                   ["Bugünün işleri", "/isletme/bugun"],
                   ["Yeni Rezervasyon", "/isletme/takvim#yeni"],
                   ["Müşteri Ekle", "/isletme/musteriler#yeni"],
+                  ["Müşteri Davet Et", "/isletme/davet"],
+                  ["Firma Davet Et", "/isletme/davet/firma"],
                   ["Tahsilat Kaydet", "/isletme/finans#yeni"],
                   ["Görev Ekle", "/isletme/operasyon"],
                 ].map(([l, h]) => (

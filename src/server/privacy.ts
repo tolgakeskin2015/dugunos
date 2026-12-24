@@ -71,6 +71,8 @@ export async function eraseUser(userId: string, adminId: string): Promise<{ ok: 
       await tx.update(s.couples).set({ displayName: "Silinmiş hesap" }).where(inArray(s.couples.id, couples));
       await tx.update(s.reservations).set({ inviteEmail: null }).where(inArray(s.reservations.coupleId, couples));
     }
+    if (solo.length) await tx.delete(s.customerInvites).where(inArray(s.customerInvites.businessId, solo));
+    await tx.update(s.customerInvites).set({ fullName: "Silinmiş hesap", partnerName: null, email: null, phone: null, userId: null }).where(eq(s.customerInvites.userId, userId));
     if (solo.length) await tx.update(s.businesses).set({ status: "suspended", contactName: "Silinmiş hesap", phone: "", email: "", address: "", website: null, settings: sql`${s.businesses.settings} - 'links'` }).where(inArray(s.businesses.id, solo));
     await tx.delete(s.sessions).where(eq(s.sessions.userId, userId));
     await tx.delete(s.authTokens).where(eq(s.authTokens.userId, userId));

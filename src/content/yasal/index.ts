@@ -50,6 +50,7 @@ Verileri; üyelik, teklif, randevu ve destek formlarına yazdıklarınızdan, y�
 | IP adresi, tarayıcı bilgisi, giriş ve işlem kayıtları, hata kayıtları | Hesap güvenliği, kötüye kullanımı önleme, arızayı giderme | Hukuki yükümlülük (m. 5/2-ç), meşru menfaat (m. 5/2-f) |
 | Telefon uygulaması kullanıyorsanız bildirim adresi, telefonun türü (Android veya iPhone) ve uygulama sürümü | İzin verdiyseniz bildirim göndermek | Sözleşmenin ifası (m. 5/2-c) |
 | Davet edilen işletmenin adı, yetkilisi, e-postası, telefonu | İşletmeyi DüğünOS'a davet etmek, ret bildirimini uygulamak | Meşru menfaat (m. 5/2-f) |
+| Hizmet aldığınız işletmenin sizi davet ederken yazdığı ad, telefon ve e-posta | Daveti hazırlamak, istenirse e-postayla iletmek, ret bildirimini uygulamak | Meşru menfaat (m. 5/2-f) |
 | Kampanya iletisi izni | İzin verdiyseniz duyuru göndermek | Açık rıza (m. 5/1), [onay metni](/yasal/ticari-ileti-onay-metni) |
 | Analitik ve pazarlama tercihi, geldiğiniz kaynak | İzin verdiyseniz kaynağı hatırlamak | Açık rıza (m. 5/1), [Çerez Politikası](/yasal/cerez-politikasi) |
 
@@ -57,7 +58,7 @@ Sağlık, din veya biyometrik veri gibi özel nitelikli veri istemeyiz. Not, mes
 
 ## Kimlerle paylaşıyoruz
 - **Eşiniz ve davet ettikleriniz:** Ortak plan eşinizle paylaşılır. Aile üyeleri ve planlayıcı yalnızca sizin seçtiğiniz bölümleri görür. Özel notlarınız ve özel harcamalarınız yalnızca size görünür.
-- **İşletmeler:** Teklif istediğinizde ihtiyacınız ve düğün bilgileriniz ilgili işletmelere gider. Telefon ve e-postanız, siz bir teklifi kabul edene kadar gösterilmez. Randevu bağlantısından yazdıklarınız doğrudan o işletmeye iletilir.
+- **İşletmeler:** Teklif istediğinizde ihtiyacınız ve düğün bilgileriniz ilgili işletmelere gider. Telefon ve e-postanız, siz bir teklifi kabul edene kadar gösterilmez. Randevu bağlantısından yazdıklarınız doğrudan o işletmeye iletilir. Bir işletmenin davetiyle katılırsanız o işletme yalnızca adınızı ve daveti kabul ettiğinizi görür.
 - **Herkes:** Onaylı işletme profilleri, yayımlanan değerlendirmeler (ad ve soyadın baş harfi) ve yayımlanmasını istediğiniz düğün hikâyeleri herkese açıktır.
 - **Yetkili kurumlar:** Mevzuatın zorunlu kıldığı hâllerde mahkeme, savcılık ve kamu kurumları.
 - **Hizmet sağlayıcılarımız:** Aşağıdaki tabloda yazılı şirketler, yalnızca bize hizmet vermek için.

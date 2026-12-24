@@ -84,13 +84,16 @@ const ACTIONS: Record<string, string> = {
   "user.suspend": "Hesap askıya alındı",
   "vendor_invite.create": "Firma daveti oluşturuldu",
   "vendor_invite.delete": "Firma daveti silindi",
+  "vendor_invite.reward": "Firma daveti ödülü verildi",
+  "vendor_invite.reward_skipped": "Firma daveti ödülü verilmedi",
+  "customer_invite.create": "Müşteri daveti oluşturuldu",
   "vendor_invite.send_pending": "Firma davetleri gönderildi",
 };
 
 const ENTITIES: Record<string, string> = {
   bid: "Teklif", business: "Firma", category: "Kategori", city: "İl", company_invoice: "Fatura", company_ledger: "Muhasebe", content_page: "Sayfa", contract: "Sözleşme", couple: "Çift", district: "İlçe",
   mail_message: "E-posta", mail_thread: "Yazışma", media_asset: "Dosya", package: "Paket", real_wedding: "Gerçek düğün", request: "Teklif talebi", reservation: "Rezervasyon", review: "Değerlendirme",
-  service: "Hizmet", site_content: "Site içeriği", social_account: "Sosyal hesap", social_post: "Paylaşım", support_chat: "Destek sohbeti", support_ticket: "Talep", system_error: "Hata kaydı", user: "Üye", vendor_invite: "Firma daveti",
+  service: "Hizmet", site_content: "Site içeriği", social_account: "Sosyal hesap", social_post: "Paylaşım", support_chat: "Destek sohbeti", support_ticket: "Talep", system_error: "Hata kaydı", user: "Üye", customer_invite: "Müşteri daveti", vendor_invite: "Firma daveti",
 };
 
 export const auditLabel = (action: string) => ACTIONS[action] ?? action;

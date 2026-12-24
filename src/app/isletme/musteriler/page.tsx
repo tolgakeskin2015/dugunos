@@ -16,7 +16,7 @@ import { ModuleHeader } from "@/components/panel/module-tabs";
 
 export const metadata = { title: "Müşteri Yönetimi" };
 const STAGES = { lead: "Aday", offer: "Teklif verildi", won: "Kazanıldı", lost: "Kaybedildi", completed: "Tamamlandı" } as const;
-const SOURCE: Record<string, string> = { manual: "Manuel", dugunos: "DüğünOS", referral: "Referans", link: "Randevu linki" };
+const SOURCE: Record<string, string> = { manual: "Manuel", dugunos: "DüğünOS", referral: "Referans", link: "Randevu linki", invite: "Davetiniz" };
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ asama?: string; temsilci?: string }> }) {
   const ctx = await requireBusiness();
@@ -41,6 +41,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <Link href={q("temsilci", "yok")} className={`rounded-full px-2.5 py-1 font-semibold ${temsilci === "yok" ? "bg-powder text-plum" : "text-muted hover:bg-powder-50"}`}>Atanmamış</Link>
           </div>
         )}
+        {ctx.role !== "accountant" && ctx.business.status === "approved" && <Link href="/isletme/davet" className={buttonClass("primary", "sm")}><Icon name="Send" className="size-4" />Müşteri davet et</Link>}
         {canAssign && <Link href="/isletme/musteriler/aktar" className={buttonClass("outline", "sm")}><Icon name="FileUp" className="size-4" />Excel&apos;den aktar</Link>}
       </ModuleHeader>
       <div className="flex flex-wrap gap-2">

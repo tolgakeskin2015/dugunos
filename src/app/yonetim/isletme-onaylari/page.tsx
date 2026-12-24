@@ -23,6 +23,10 @@ export default async function ApprovalsPage() {
     .where(eq(s.businesses.status, "pending"))
     .orderBy(asc(s.businesses.createdAt));
   const docs = list.length ? await db.select().from(s.documents).where(inArray(s.documents.businessId, list.map((l) => l.b.id))) : [];
+  // Firmayı DüğünOS'taki başka bir firma davet ettiyse onayla birlikte ona öne çıkma süresi verilir
+  const invitedBy = list.length
+    ? await db.select({ id: s.vendorInvites.businessId, name: s.businesses.displayName }).from(s.vendorInvites).innerJoin(s.businesses, eq(s.businesses.id, s.vendorInvites.inviterBusinessId)).where(inArray(s.vendorInvites.businessId, list.map((l) => l.b.id))).orderBy(asc(s.vendorInvites.registeredAt), asc(s.vendorInvites.createdAt))
+    : [];
   // Mükerrer / sahte firma kontrolü: aynı vergi numarası, e-posta veya telefonla kayıtlı başka işletmeler
   const all = list.length
     ? await db.select({ id: s.businesses.id, name: s.businesses.displayName, status: s.businesses.status, taxNumber: s.businesses.taxNumber, email: s.businesses.email, phone: s.businesses.phone, isDemo: s.businesses.isDemo }).from(s.businesses)
@@ -48,6 +52,7 @@ export default async function ApprovalsPage() {
                   <h2 className="text-lg font-semibold text-ink">{b.displayName}</h2>
                   <p className="text-sm text-muted">{b.legalName} · {category} · {district}/{city}</p>
                   <p className="text-xs text-muted">Başvuru: {formatDate(b.createdAt)}</p>
+                  {invitedBy.some((x) => x.id === b.id) && <p className="mt-1 text-xs font-semibold text-brand">{invitedBy.find((x) => x.id === b.id)!.name} davet etti. Onaylarsanız davet eden firma 30 gün öne çıkar.</p>}
                 </div>
                 {requiresLicense && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Bu kategori yetki belgesi gerektirir</span>}
               </div>

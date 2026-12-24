@@ -25,11 +25,11 @@ function loadAsset(path: string): Promise<ArrayBuffer> {
   return p;
 }
 
-async function dataUri(path: string, mime: string) {
+export async function dataUri(path: string, mime: string) {
   return `data:${mime};base64,${Buffer.from(await loadAsset(path)).toString("base64")}`;
 }
 
-async function fonts() {
+export async function inviteFonts() {
   const list = [
     ["Poppins", 500], ["Poppins", 600], ["Poppins", 700], ["Poppins", 800],
     ["Inter", 400], ["Inter", 500], ["Inter", 600], ["Inter", 700],
@@ -46,7 +46,7 @@ export function categoryPhoto(imageUrl: string | null | undefined) {
   return `/og/kategori/${m && KNOWN_PHOTOS.includes(m[1]) ? m[1] : "salon"}.jpg`;
 }
 
-function QrSvg({ text, size, color }: { text: string; size: number; color: string }) {
+export function QrSvg({ text, size, color }: { text: string; size: number; color: string }) {
   const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
   let d = "";
@@ -58,7 +58,7 @@ function QrSvg({ text, size, color }: { text: string; size: number; color: strin
   );
 }
 
-function Check({ size, color }: { size: number; color: string }) {
+export function Check({ size, color }: { size: number; color: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
       <circle cx="12" cy="12" r="12" fill={color} />
@@ -69,7 +69,7 @@ function Check({ size, color }: { size: number; color: string }) {
 
 const C = BRAND.colors;
 /** Uzun firma adlarında yazı boyunu küçültür. */
-const nameSize = (name: string, base: number) => Math.round(base * Math.min(1, Math.max(0.62, 20 / Math.max(name.length, 1))));
+export const nameSize = (name: string, base: number) => Math.round(base * Math.min(1, Math.max(0.62, 20 / Math.max(name.length, 1))));
 
 type Assets = { logo: string; logoWhite: string; symbol: string; symbolWhite: string; photo: string };
 
@@ -214,7 +214,7 @@ export async function renderInviteImage(iv: InviteView, size: InviteSize, opts: 
     dataUri("/og/symbol.png", "image/png"),
     dataUri("/og/symbol-white.png", "image/png"),
     iv.design === "foto" ? dataUri(opts.photoPath ?? "/og/kategori/salon.jpg", "image/jpeg") : Promise.resolve(""),
-    fonts(),
+    inviteFonts(),
   ]);
   const a: Assets = { logo, logoWhite, symbol, symbolWhite, photo };
   const url = inviteUrl(env.APP_URL, iv.code);

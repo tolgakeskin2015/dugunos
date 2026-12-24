@@ -106,7 +106,7 @@ const clean = (v: unknown, max: number) =>
 const at = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
 /** Gizli anahtar ya da kişi bilgisi taşıyabilen adresler: yalnızca bölüm adı saklanır. */
-const PRIVATE_SECTIONS: Record<string, string> = { "/dugun": "davetiye", "/d": "firma-davet", "/davet": "es-davet", "/randevu": "firma-baglantisi", "/secim": "firma-baglantisi", "/sarki": "firma-baglantisi", "/ozet": "firma-baglantisi", "/akis": "firma-baglantisi" };
+const PRIVATE_SECTIONS: Record<string, string> = { "/dugun": "davetiye", "/d": "firma-davet", "/hosgeldin": "musteri-davet", "/davet": "es-davet", "/randevu": "firma-baglantisi", "/secim": "firma-baglantisi", "/sarki": "firma-baglantisi", "/ozet": "firma-baglantisi", "/akis": "firma-baglantisi" };
 /** Zaten üye olanların döndüğü sayfalar ziyaret sayılmaz. */
 const NOT_COUNTED = ["/panel", "/isletme", "/yonetim", "/giris", "/sifre-sifirla", "/sifremi-unuttum", "/e-posta-dogrula", "/abonelikten-cik"];
 export const isCountedPath = (path: string) => !NOT_COUNTED.some((p) => at(path, p));

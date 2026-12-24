@@ -7,6 +7,7 @@ import { formatTRY } from "@/lib/money";
 import { PRICE_UNIT_LABEL } from "@/lib/search";
 import type { SearchResult } from "@/server/queries/search";
 import { toggleFavorite } from "@/server/actions/favorites";
+import { FeaturedBadge } from "@/components/public/featured-firms";
 import { mediaImg } from "@/lib/media-variants";
 
 export function FavoriteButton({ businessId, active, canUse, loginHref }: { businessId: string; active: boolean; canUse: boolean; loginHref: string }) {
@@ -39,7 +40,7 @@ export function ResultCard({ r, date, fav, canFav, loginHref, extra }: { r: Sear
           )}
         </Link>
         <div className="min-w-0 flex-1">
-          <Link href={`/firma/${r.slug}`} className="line-clamp-2 font-semibold hover:text-brand">{r.displayName}</Link> {r.isDemo && <DemoBadge />}
+          <Link href={`/firma/${r.slug}`} className="line-clamp-2 font-semibold hover:text-brand">{r.displayName}</Link> {r.featured && <FeaturedBadge />} {r.isDemo && <DemoBadge />}
           <p className="text-sm text-muted">{r.categoryName} · {r.districtName}, {r.cityName}</p>
         </div>
         <FavoriteButton businessId={r.id} active={fav} canUse={canFav} loginHref={loginHref} />

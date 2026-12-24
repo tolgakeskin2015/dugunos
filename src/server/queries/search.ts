@@ -13,6 +13,8 @@ export type SearchResult = {
   displayName: string;
   description: string | null;
   isDemo: boolean;
+  /** Firma daveti ödülü sürüyor (yalnızca etiket; sıralamaya girmez) */
+  featured: boolean;
   cityName: string;
   districtName: string;
   categoryName: string;
@@ -120,7 +122,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
   const offset = (f.sayfa - 1) * PAGE_SIZE;
   const [rows, [{ total }]] = await Promise.all([
     db.execute<Record<string, unknown>>(sql`
-      select b.id, b.slug, b.display_name, b.description, b.is_demo, c.name as city_name, d.name as district_name, k.name as category_name,
+      select b.id, b.slug, b.display_name, b.description, b.is_demo, coalesce(b.featured_until > now(), false) as featured, c.name as city_name, d.name as district_name, k.name as category_name,
              coalesce(m.id::text, ${firmImageSql(sql`b.id`)}) as thumb_id, x.rating, x.review_count, b.price_from, b.price_unit, x.capacity, x.has_calendar, x.response_hours, b.style_tags
       ${base} order by ${order} limit ${PAGE_SIZE} offset ${offset}`),
     db.execute<{ total: number }>(sql`select count(*)::int as total ${base}`),
@@ -131,6 +133,7 @@ export async function searchBusinesses(f: SearchFilters, ctx: { categoryIds?: st
     displayName: String(r.display_name),
     description: (r.description as string) ?? null,
     isDemo: Boolean(r.is_demo),
+    featured: Boolean(r.featured),
     cityName: String(r.city_name),
     districtName: String(r.district_name),
     categoryName: String(r.category_name),

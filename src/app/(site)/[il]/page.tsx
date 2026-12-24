@@ -5,6 +5,7 @@ import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "@/co
 import { getCategoryTree } from "@/server/queries/public";
 import { getCityBySlug } from "@/server/queries/listing";
 import { firmCountsByDistrict, firmCountsByParentCategory, firmTotal, getCityDistricts, getRegionCities, getSeoText } from "@/server/queries/geo-seo";
+import { FeaturedStrip } from "@/components/public/featured-firms";
 import { PlaceExtras } from "@/components/public/geo-place-extras";
 import { CityMarriageCard, marriageFaq } from "@/components/public/geo-tuik";
 import { loadPlaceGuide, PlaceGuide } from "@/components/public/geo-rehber";
@@ -56,6 +57,7 @@ export default async function CityPage({ params }: P) {
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}`} />
+      <FeaturedStrip city={city} total={total} />
       {marriage && <CityMarriageCard m={marriage} citySlug={city.slug} districtNames={districtNames} />}
       <LinkCloud
         title={`${city.name} ilçeleri`}

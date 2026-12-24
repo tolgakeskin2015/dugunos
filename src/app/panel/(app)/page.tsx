@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Donut, ProgressBar } from "@/components/ui/charts";
 import { EmptyState } from "@/components/ui/empty-state";
+import { InvitingFirms } from "@/components/couple/inviting-firms";
 import { Icon } from "@/components/ui/icon";
 import { countdown } from "@/lib/budget";
 import { formatDate, formatTime, relativeDue, todayISO } from "@/lib/dates";
@@ -145,6 +146,8 @@ export default async function CoupleOverview({ searchParams }: { searchParams: P
           </div>
         </Card>
       </div>
+
+      <InvitingFirms coupleId={ctx.coupleId} sinceDays={30} />
 
       {/* Kategori karoları */}
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-10">

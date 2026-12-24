@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { and, desc, eq, isNotNull, isNull, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { CityDistrictFields } from "@/components/home/district-select";
@@ -11,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FormAlert, Input, Label, Select, SubmitButton, Textarea, inputClass } from "@/components/ui/form";
 import { formatDate } from "@/lib/dates";
 import { env } from "@/lib/env";
-import { INVITE_DESIGNS, formatPhone, inviteMessage, inviteUrl, isInviteDesign } from "@/lib/vendor-invite";
+import { INVITE_DESIGNS, formatPhone, inviteMessage, inviteSource, inviteUrl, isInviteDesign } from "@/lib/vendor-invite";
 import { adminCreateInvite, adminDeleteInvite, adminImportInvites, adminSendInvite, adminSendPending } from "@/server/actions/vendor-invites";
 import { requireAdmin } from "@/server/authz";
 import { leafCategories } from "@/lib/categories";
@@ -21,12 +22,15 @@ import { DAILY_INVITE_EMAIL_LIMIT, inviteStats, invitesEmailedToday } from "@/se
 export const metadata = { title: "Firma Davetleri" };
 export const dynamic = "force-dynamic";
 
+const inviter = alias(s.businesses, "inviter_business");
+
 const FILTERS = {
   "": "Tümü",
   bekleyen: "E-posta gönderilmedi",
   acildi: "Açıldı",
   kaydoldu: "Kaydoldu",
   cift: "Çiftlerin davetleri",
+  firma: "Firmaların davetleri",
 } as const;
 
 function DesignPicker() {
@@ -55,6 +59,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
   if (durum === "acildi") where.push(isNotNull(s.vendorInvites.openedAt));
   if (durum === "kaydoldu") where.push(isNotNull(s.vendorInvites.registeredAt));
   if (durum === "cift") where.push(eq(s.vendorInvites.source, "couple"));
+  if (durum === "firma") where.push(eq(s.vendorInvites.source, "business"));
 
   const [stats, today, cities, tree, list] = await Promise.all([
     inviteStats(),
@@ -62,13 +67,14 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
     getCities(),
     getCategoryTree(),
     db
-      .select({ inv: s.vendorInvites, category: s.categories.name, city: s.cities.name, district: s.districts.name, couple: s.couples.displayName, bizSlug: s.businesses.slug })
+      .select({ inv: s.vendorInvites, category: s.categories.name, city: s.cities.name, district: s.districts.name, couple: s.couples.displayName, bizSlug: s.businesses.slug, inviter: inviter.displayName })
       .from(s.vendorInvites)
       .leftJoin(s.categories, eq(s.categories.id, s.vendorInvites.categoryId))
       .leftJoin(s.cities, eq(s.cities.id, s.vendorInvites.cityId))
       .leftJoin(s.districts, eq(s.districts.id, s.vendorInvites.districtId))
       .leftJoin(s.couples, eq(s.couples.id, s.vendorInvites.coupleId))
       .leftJoin(s.businesses, eq(s.businesses.id, s.vendorInvites.businessId))
+      .leftJoin(inviter, eq(inviter.id, s.vendorInvites.inviterBusinessId))
       .where(where.length ? and(...where) : undefined)
       .orderBy(desc(s.vendorInvites.createdAt))
       .limit(300),
@@ -172,15 +178,16 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                 </tr>
               </thead>
               <tbody>
-                {list.map(({ inv, category, city, district, couple, bizSlug }) => {
+                {list.map(({ inv, category, city, district, couple, bizSlug, inviter: inviterName }) => {
                   const url = inviteUrl(base, inv.code);
-                  const view = { code: inv.code, source: inv.source === "couple" ? ("couple" as const) : ("admin" as const), businessName: inv.businessName, contactName: inv.contactName, categoryName: category, cityName: city, districtName: district, coupleName: couple, design: isInviteDesign(inv.design) ? inv.design : ("foto" as const) };
+                  const view = { code: inv.code, source: inviteSource(inv.source), businessName: inv.businessName, contactName: inv.contactName, categoryName: category, cityName: city, districtName: district, coupleName: couple, inviterName, design: isInviteDesign(inv.design) ? inv.design : ("foto" as const) };
                   return (
                     <tr key={inv.id} className="border-b border-line/60 align-top">
                       <td className="py-3 pr-3">
                         <Link href={`/d/${inv.code}`} target="_blank" className="font-semibold hover:text-brand">{inv.businessName}</Link>
                         <span className="block text-xs text-muted">{[inv.contactName, inv.email, inv.phone && formatPhone(inv.phone)].filter(Boolean).join(" · ") || "İletişim bilgisi yok"}</span>
                         {inv.source === "couple" && <span className="mt-1 block text-xs text-brand">Çift davet etti: {couple}</span>}
+                        {inv.source === "business" && <span className="mt-1 block text-xs text-brand">Firma davet etti: {inviterName}{inv.rewardedAt ? " (30 gün öne çıkma verildi)" : ""}</span>}
                         <span className="block text-xs text-muted">{formatDate(inv.createdAt, { day: "numeric", month: "short", year: "numeric" })}</span>
                       </td>
                       <td className="pr-3 pt-3">{category ?? "—"}<span className="block text-xs text-muted">{[district, city].filter(Boolean).join(", ") || "—"}</span></td>

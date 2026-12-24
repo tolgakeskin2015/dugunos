@@ -1,19 +1,21 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { type ActionState, zodFieldErrors } from "@/lib/action";
 import { audit } from "@/lib/audit";
+import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
 import { MERGED_CATEGORIES } from "@/lib/categories";
-import { isInviteDesign, matchKey, newInviteCode, normalizeEmail, normalizePhone, parseInviteRows, type InviteDesign } from "@/lib/vendor-invite";
-import { AuthzError, assertAdmin, assertCouple, getViewer } from "@/server/authz";
+import { inviteMessage, inviteUrl, isInviteDesign, matchKey, normalizeEmail, normalizePhone, parseInviteRows, type InviteDesign } from "@/lib/vendor-invite";
+import { AuthzError, assertAdmin, assertBusiness, assertCouple, getBusinessContext, getViewer } from "@/server/authz";
 import { companyReady } from "@/lib/auto-invite";
 import { sendQueuedInvites } from "@/server/auto-invite";
+import { freshInviteCode } from "@/server/invite-code";
 import { getAutoInviteSettings } from "@/server/auto-invite-settings";
-import { DAILY_INVITE_EMAIL_LIMIT, invitesEmailedToday, isOptedOut, sendInviteEmail } from "@/server/vendor-invites";
+import { DAILY_INVITE_EMAIL_LIMIT, invitesEmailedToday, isOptedOut, loadInvite, sendInviteEmail } from "@/server/vendor-invites";
 
 function fail(e: unknown): ActionState {
   if (e instanceof AuthzError) return { error: e.message };
@@ -41,15 +43,6 @@ const inviteSchema = z.object({
   cityId: optInt,
   districtId: optInt,
 });
-
-async function uniqueCode() {
-  for (let i = 0; i < 5; i++) {
-    const code = newInviteCode();
-    const [hit] = await db.select({ id: s.vendorInvites.id }).from(s.vendorInvites).where(eq(s.vendorInvites.code, code)).limit(1);
-    if (!hit) return code;
-  }
-  throw new Error("Davet kodu üretilemedi.");
-}
 
 /** Aynı firma daha önce kaydolmuş ya da davet edilmiş mi? (e-posta/telefon üzerinden) */
 async function existingFor(email: string | null, phone: string | null) {
@@ -79,7 +72,7 @@ export async function adminCreateInvite(_: ActionState, fd: FormData): Promise<A
     const dup = await existingFor(d.email, phone);
     if (dup === "registered") return { error: "Bu e-posta ile kayıtlı bir firma ya da kullanıcı zaten var." };
     if (dup === "invited") return { error: "Bu firma daha önce davet edilmiş. Listeden tekrar gönderebilirsiniz." };
-    const code = await uniqueCode();
+    const code = await freshInviteCode();
     await db.insert(s.vendorInvites).values({ code, source: "admin", invitedBy: viewer.id, ...d, phone, design: designOf(fd.get("design")) });
     await audit({ actorUserId: viewer.id, action: "vendor_invite.create", entityType: "vendor_invite", metadata: { code } });
     let message = `${d.businessName} için davet oluşturuldu.`;
@@ -144,7 +137,7 @@ export async function adminImportInvites(_: ActionState, fd: FormData): Promise<
       if (r.city && !cityId) warnings.push(`${r.businessName}: "${r.city}" ili bulunamadı.`);
       const districtId = cityId && r.district ? (distBy.get(`${cityId}:${matchKey(r.district)}`) ?? null) : null;
       if (r.phone && !phone) warnings.push(`${r.businessName}: telefon geçersiz, boş bırakıldı.`);
-      const code = await uniqueCode();
+      const code = await freshInviteCode();
       await db.insert(s.vendorInvites).values({
         code,
         source: "admin",
@@ -219,6 +212,9 @@ export async function markInviteWhatsapp(code: string) {
   if (!inv) return;
   if (viewer.accountType === "admin") {
     await assertAdmin("admin.businesses.manage");
+  } else if (viewer.accountType === "business") {
+    const ctx = await getBusinessContext();
+    if (!ctx || ctx.businessId !== inv.inviterBusinessId) return;
   } else {
     const ctx = await assertCouple().catch(() => null);
     if (!ctx || ctx.coupleId !== inv.coupleId) return;
@@ -246,7 +242,7 @@ export async function coupleCreateInvite(_: ActionState, fd: FormData): Promise<
       .where(and(eq(s.vendorInvites.coupleId, ctx.coupleId), or(...[d.email ? eq(s.vendorInvites.email, d.email) : undefined, phone ? eq(s.vendorInvites.phone, phone) : undefined, eq(s.vendorInvites.businessName, d.businessName)].filter(Boolean))))
       .limit(1);
     if (mine) return { ok: true, message: "Bu firmayı zaten davet etmişsiniz. Aşağıdan tekrar paylaşabilirsiniz.", data: { code: mine.code } };
-    const code = await uniqueCode();
+    const code = await freshInviteCode();
     await db.insert(s.vendorInvites).values({ code, source: "couple", invitedBy: ctx.viewer.id, coupleId: ctx.coupleId, ...d, phone, design: designOf(fd.get("design")) });
     let message = `${d.businessName} için davetiyeniz hazır. WhatsApp'tan gönderebilir ya da görseli indirebilirsiniz.`;
     if (bool(fd.get("sendEmail")) && d.email) {
@@ -280,11 +276,96 @@ export async function coupleDeleteInvite(fd: FormData) {
   revalidatePath("/panel/firma-davet");
 }
 
+// ───────────── İşletme (firma daveti) ─────────────
+
+const FIRM_PAGE = "/isletme/davet/firma";
+const FIRM_DAILY_INVITES = 20;
+const FIRM_DAILY_MAILS = 10;
+
+const firmInviter = async () => {
+  const ctx = await assertBusiness(["owner", "manager"]);
+  if (ctx.business.status !== "approved") throw new AuthzError("İşletmeniz onaylandıktan sonra firma davet edebilirsiniz.");
+  return ctx;
+};
+
+async function firmMail(businessId: string, code: string) {
+  if (!(await rateLimit(`vendor-invite:firm-mail:${businessId}`, FIRM_DAILY_MAILS, 86400))) return { ok: false as const, message: "Bugünkü e-posta sınırına ulaştınız; WhatsApp ile gönderin." };
+  return sendInviteEmail(code);
+}
+
+/** Kayıttan hemen sonra formun altında çıkan paylaşım düğmelerinin bilgileri. */
+async function shareData(code: string): Promise<Record<string, string>> {
+  const loaded = await loadInvite(code);
+  const url = inviteUrl(env.APP_URL, code);
+  return { code, name: loaded?.view.businessName ?? "", phone: loaded?.invite.phone ?? "", url, text: loaded ? inviteMessage(loaded.view, url) : url };
+}
+
+export async function businessCreateInvite(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await firmInviter();
+    const parsed = inviteSchema.safeParse(Object.fromEntries(fd));
+    if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error) };
+    const d = parsed.data;
+    const phone = normalizePhone(d.phone);
+    const byMail = bool(fd.get("sendEmail"));
+    if (!d.email && !phone) return { fieldErrors: { phone: "Telefon ya da e-posta yazın; firma kaydolunca davetiniz bununla tanınır." } };
+    if (byMail && !d.email) return { fieldErrors: { email: "E-postayla göndermek için adres yazın." } };
+    if (d.email) {
+      const [biz] = await db.select({ status: s.businesses.status }).from(s.businesses).where(eq(s.businesses.email, d.email)).limit(1);
+      if (biz) return { error: biz.status === "approved" ? "Bu firma zaten DüğünOS'ta. Tedarikçiler & İş Ortakları sayfasından iş ortaklığı önerebilirsiniz." : "Bu firma DüğünOS'a kayıtlı, onay sürecinde." };
+    }
+    const [mine] = await db
+      .select({ code: s.vendorInvites.code })
+      .from(s.vendorInvites)
+      .where(and(eq(s.vendorInvites.inviterBusinessId, ctx.businessId), or(d.email ? eq(s.vendorInvites.email, d.email) : undefined, phone ? eq(s.vendorInvites.phone, phone) : undefined)))
+      .limit(1);
+    if (mine) return { ok: true, message: "Bu firmayı zaten davet etmişsiniz. Davetiyenizi tekrar paylaşabilirsiniz.", data: await shareData(mine.code) };
+    if (!(await rateLimit(`vendor-invite:firm:${ctx.businessId}`, FIRM_DAILY_INVITES, 86400))) return { error: `Bugün en fazla ${FIRM_DAILY_INVITES} firma davet edebilirsiniz. Yarın tekrar deneyin.` };
+    const code = await freshInviteCode();
+    await db.insert(s.vendorInvites).values({ code, source: "business", invitedBy: ctx.viewer.id, inviterBusinessId: ctx.businessId, ...d, phone, design: "foto" });
+    await audit({ actorUserId: ctx.viewer.id, action: "vendor_invite.create", entityType: "vendor_invite", metadata: { code, businessId: ctx.businessId } });
+    let message = `${d.businessName} için davetiye hazır.`;
+    if (byMail) {
+      const r = await firmMail(ctx.businessId, code);
+      message += r.ok ? " E-postayla gönderildi." : ` E-posta gönderilmedi: ${r.message}`;
+    }
+    revalidatePath(FIRM_PAGE);
+    return { ok: true, message, data: await shareData(code) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function businessSendInviteEmail(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await firmInviter();
+    const code = String(fd.get("code") ?? "").slice(0, 16);
+    const [inv] = await db.select({ sent: s.vendorInvites.emailSentAt }).from(s.vendorInvites).where(and(eq(s.vendorInvites.code, code), eq(s.vendorInvites.inviterBusinessId, ctx.businessId))).limit(1);
+    if (!inv) return { error: "Davet bulunamadı." };
+    if (inv.sent) return { error: "Bu davet e-postayla zaten gönderildi." };
+    const r = await firmMail(ctx.businessId, code);
+    revalidatePath(FIRM_PAGE);
+    return r.ok ? { ok: true, message: "E-posta gönderildi." } : { error: r.message };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Kaydolmuş firmanın daveti silinmez; ödül ona bağlıdır. */
+export async function businessDeleteInvite(fd: FormData) {
+  const ctx = await firmInviter();
+  const id = z.string().uuid().parse(fd.get("id"));
+  await db.delete(s.vendorInvites).where(and(eq(s.vendorInvites.id, id), eq(s.vendorInvites.inviterBusinessId, ctx.businessId), isNull(s.vendorInvites.registeredAt)));
+  revalidatePath(FIRM_PAGE);
+}
+
 // ───────────── Abonelikten çık (herkese açık) ─────────────
 
 export async function optOutInvite(_: ActionState, fd: FormData): Promise<ActionState> {
   const code = String(fd.get("code") ?? "").slice(0, 16);
-  const [inv] = await db.select({ email: s.vendorInvites.email, phone: s.vendorInvites.phone }).from(s.vendorInvites).where(eq(s.vendorInvites.code, code)).limit(1);
+  const [firm] = await db.select({ email: s.vendorInvites.email, phone: s.vendorInvites.phone }).from(s.vendorInvites).where(eq(s.vendorInvites.code, code)).limit(1);
+  const [customer] = firm ? [] : await db.select({ email: s.customerInvites.email, phone: s.customerInvites.phone }).from(s.customerInvites).where(eq(s.customerInvites.code, code)).limit(1);
+  const inv = firm ?? customer;
   if (!inv) return { error: "Bağlantı geçersiz." };
   const phone = normalizePhone(inv.phone);
   if (!(await isOptedOut(inv.email, phone))) {

@@ -50,6 +50,7 @@ export const BUSINESS_NAV: NavItem[] = [
   { href: "/isletme/mesajlar", label: "Mesajlar", icon: "MessageSquare", badgeKey: "messages", group: "Satış & Müşteri" },
   { href: "/isletme/whatsapp", label: "WhatsApp Merkezi", icon: "Send", group: "Satış & Müşteri" },
   { href: "/isletme/musteriler", label: "Müşteri Yönetimi (CRM)", icon: "UserRound", group: "Satış & Müşteri" },
+  { href: "/isletme/davet", label: "Davet Et & Kazan", icon: "Gift", group: "Satış & Müşteri" },
   { href: "/isletme/urunler", label: "Paket & Hizmet Yönetimi", icon: "Package", group: "Satış & Müşteri" },
   { href: "/isletme/pazarlama", label: "Kampanyalar", icon: "Megaphone", group: "Satış & Müşteri" },
   { href: "/isletme/yorumlar", label: "Değerlendirmeler", icon: "Star", group: "Satış & Müşteri" },

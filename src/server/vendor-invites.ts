@@ -5,7 +5,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { env } from "@/lib/env";
 import { vendorInviteMailHtml } from "@/lib/mail-template";
-import { INVITE_BENEFITS, inviteCopy, inviteMessage, inviteUrl, isInviteDesign, normalizePhone, type InviteView } from "@/lib/vendor-invite";
+import { INVITE_BENEFITS, inviteCopy, inviteMessage, inviteUrl, inviteSource, isInviteDesign, normalizePhone, type InviteView } from "@/lib/vendor-invite";
 import { getAutoInviteSettings } from "@/server/auto-invite-settings";
 import { senderLine } from "@/lib/auto-invite";
 import { sendMail } from "@/server/mail";
@@ -15,6 +15,7 @@ import { categoryPhoto } from "@/server/vendor-invite-image";
 /** Resend ücretsiz paketi günde 100 e-posta; sistem e-postalarına pay bırakılır. */
 export const DAILY_INVITE_EMAIL_LIMIT = 80;
 
+const inviter = alias(s.businesses, "inviter_business");
 const parentCat = alias(s.categories, "parent_cat");
 
 /** Davet + görselde gereken adlar (kategori, il, ilçe, çift). */
@@ -27,6 +28,7 @@ export async function loadInvite(code: string) {
       cityName: s.cities.name,
       districtName: s.districts.name,
       coupleName: s.couples.displayName,
+      inviterName: inviter.displayName,
     })
     .from(s.vendorInvites)
     .leftJoin(s.categories, eq(s.categories.id, s.vendorInvites.categoryId))
@@ -34,18 +36,20 @@ export async function loadInvite(code: string) {
     .leftJoin(s.cities, eq(s.cities.id, s.vendorInvites.cityId))
     .leftJoin(s.districts, eq(s.districts.id, s.vendorInvites.districtId))
     .leftJoin(s.couples, eq(s.couples.id, s.vendorInvites.coupleId))
+    .leftJoin(inviter, eq(inviter.id, s.vendorInvites.inviterBusinessId))
     .where(eq(s.vendorInvites.code, code))
     .limit(1);
   if (!row) return null;
   const view: InviteView = {
     code: row.inv.code,
-    source: row.inv.source === "couple" ? "couple" : "admin",
+    source: inviteSource(row.inv.source),
     businessName: row.inv.businessName,
     contactName: row.inv.contactName,
     categoryName: row.categoryName,
     cityName: row.cityName,
     districtName: row.districtName,
     coupleName: row.coupleName,
+    inviterName: row.inviterName,
     design: isInviteDesign(row.inv.design) ? row.inv.design : "foto",
   };
   return { invite: row.inv, view, photoPath: categoryPhoto(row.categoryImage) };
@@ -59,12 +63,17 @@ export async function isOptedOut(email: string | null, phone: string | null) {
   return Boolean(r);
 }
 
+/** Son 24 saatte giden firma ve müşteri davetleri (ortak gönderim havuzu). */
 export async function invitesEmailedToday() {
   const [r] = await db
     .select({ n: sql<number>`count(*)`.mapWith(Number) })
     .from(s.vendorInvites)
     .where(gte(s.vendorInvites.emailSentAt, sql`now() - interval '24 hours'`));
-  return r?.n ?? 0;
+  const [c] = await db
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
+    .from(s.customerInvites)
+    .where(gte(s.customerInvites.emailSentAt, sql`now() - interval '24 hours'`));
+  return (r?.n ?? 0) + (c?.n ?? 0);
 }
 
 type SendResult = { ok: true } | { ok: false; reason: "no_email" | "opted_out" | "already_registered" | "daily_limit" | "error" | "temporary"; message: string };
@@ -77,14 +86,15 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
   if (!invite.email) return { ok: false, reason: "no_email", message: "Bu firmanın e-posta adresi yok." };
   if (invite.registeredAt) return { ok: false, reason: "already_registered", message: "Firma zaten kaydoldu." };
   if (await isOptedOut(invite.email, null)) return { ok: false, reason: "opted_out", message: "Bu adres davet e-postası almak istemiyor (abonelikten çıktı)." };
-  if (view.source === "admin" && invite.iysStatus === "ret") return { ok: false, reason: "opted_out", message: "Bu adres İYS'de ret bildirmiş. Davet gönderilemez." };
+  if (view.source !== "couple" && invite.iysStatus === "ret") return { ok: false, reason: "opted_out", message: "Bu adres İYS'de ret bildirmiş. Davet gönderilemez." };
   if (!opts.force && (await invitesEmailedToday()) >= DAILY_INVITE_EMAIL_LIMIT)
     return { ok: false, reason: "daily_limit", message: `Bugünkü davet e-postası sınırına (${DAILY_INVITE_EMAIL_LIMIT}) ulaşıldı. Kalanlar yarın gönderilebilir.` };
 
   const base = env.APP_URL.replace(/\/$/, "");
   const url = inviteUrl(base, code);
   const c = inviteCopy(view);
-  const subject = view.source === "couple" && view.coupleName ? `Müşteriniz ${view.coupleName} sizi DüğünOS'a davet ediyor` : `${view.businessName}, DüğünOS'ta ücretsiz yerinizi ayırdık`;
+  const personal = (view.source === "couple" && view.coupleName) || (view.source === "business" && view.inviterName);
+  const subject = view.source === "couple" && view.coupleName ? `Müşteriniz ${view.coupleName} sizi DüğünOS'a davet ediyor` : view.source === "business" && view.inviterName ? `${view.inviterName} sizi DüğünOS'a davet ediyor` : `${view.businessName}, DüğünOS'ta ücretsiz yerinizi ayırdık`;
   const optoutUrl = `${base}/abonelikten-cik/${code}`;
   const sender = senderLine((await getAutoInviteSettings()).sender);
   const senderText = sender ? `\n\n${sender}` : "";
@@ -97,7 +107,7 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
     imageUrl: `${url}/gorsel?boyut=kare&e=1`,
     optoutUrl,
     greeting: view.contactName ? `Merhaba ${view.contactName},` : `Merhaba ${view.businessName} ekibi,`,
-    intro: view.source === "couple" && view.coupleName ? c.message : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message} ${c.highlight}`,
+    intro: personal ? c.message : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message} ${c.highlight}`,
     benefits: [...INVITE_BENEFITS],
     cta: c.cta,
   });
@@ -124,21 +134,27 @@ export async function markInviteOpened(id: string) {
 
 /**
  * Davetle gelen firma kaydolunca: davet "kaydoldu" olur, aynı e-postaya ait diğer açık davetler de kapanır,
- * firmayı davet eden çifte bildirim gider.
+ * firmayı davet eden çifte ya da firmaya bildirim gider. Bağlantıya dokunmadan kaydolan firma e-posta ya da telefonundan tanınır.
  */
-export async function markInviteRegistered(code: string | null | undefined, businessId: string, businessEmail: string | null) {
+export async function markInviteRegistered(code: string | null | undefined, businessId: string, businessEmail: string | null, businessPhone: string | null = null) {
+  // Kaydın geldiği davet, e-posta/telefondan eşleşenlerden önce sayılır (ödül ilk davete verilir)
+  const now = new Date();
   const updated = code
     ? await db
         .update(s.vendorInvites)
-        .set({ registeredAt: new Date(), businessId })
+        .set({ registeredAt: now, businessId })
         .where(and(eq(s.vendorInvites.code, code), isNull(s.vendorInvites.registeredAt)))
         .returning()
     : [];
-  if (businessEmail)
-    await db
-      .update(s.vendorInvites)
-      .set({ registeredAt: new Date(), businessId })
-      .where(and(eq(s.vendorInvites.email, businessEmail.toLowerCase()), isNull(s.vendorInvites.registeredAt)));
+  const phone = normalizePhone(businessPhone);
+  const same = [businessEmail ? eq(s.vendorInvites.email, businessEmail.toLowerCase()) : undefined, phone ? eq(s.vendorInvites.phone, phone) : undefined].filter(Boolean);
+  const matched = same.length
+    ? await db
+        .update(s.vendorInvites)
+        .set({ registeredAt: new Date(now.getTime() + 1), businessId })
+        .where(and(or(...same), isNull(s.vendorInvites.registeredAt)))
+        .returning()
+    : [];
   for (const inv of updated) {
     if (inv.source === "couple" && inv.invitedBy)
       await notify(inv.invitedBy, {
@@ -146,6 +162,15 @@ export async function markInviteRegistered(code: string | null | undefined, busi
         title: `${inv.businessName} DüğünOS'a katıldı`,
         body: "Davet ettiğiniz firma kaydını tamamladı. Onaylandığında profilini görebilir, teklif isteyebilirsiniz.",
         link: "/panel/firma-davet",
+      }).catch(() => undefined);
+  }
+  for (const inv of [...updated, ...matched]) {
+    if (inv.source === "business" && inv.invitedBy)
+      await notify(inv.invitedBy, {
+        type: "vendor_invite_joined",
+        title: `${inv.businessName} davetinizle kaydoldu`,
+        body: "Belgeleri onaylandığında kazandığınız öne çıkma süresini size bildireceğiz.",
+        link: "/isletme/davet/firma",
       }).catch(() => undefined);
   }
 }

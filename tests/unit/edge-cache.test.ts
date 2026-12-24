@@ -25,6 +25,8 @@ describe("kenar önbelleği", () => {
     expect(isCacheable(new Request("https://dugunos.com/d/xyz", { headers: { cookie: "dos_dv_12345678=1" } }))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/firma/a", { headers: { cookie: "dos_biz=1" } }))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/panel"))).toBe(false);
+    expect(isCacheable(new Request("https://dugunos.com/hosgeldin/ABCD2345"))).toBe(false);
+    expect(isCacheable(new Request("https://dugunos.com/kayit/cift?davet=ABCD2345"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/isletme/takvim"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/api/health"))).toBe(false);
     expect(isCacheable(new Request("https://dugunos.com/giris/dogrulama"))).toBe(false);

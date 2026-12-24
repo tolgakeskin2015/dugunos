@@ -18,6 +18,8 @@ import { slugify } from "@/lib/slug";
 import { audit } from "@/lib/audit";
 import { notifyAdminsLater } from "@/server/admins";
 import { sendMail } from "@/server/mail";
+import { claimCustomerInvite } from "@/server/customer-invites";
+import { isInviteCode } from "@/lib/vendor-invite";
 import { markInviteRegistered } from "@/server/vendor-invites";
 import { afterResponse } from "@/server/after-response";
 import { sendVerificationEmail } from "@/server/email-verification";
@@ -75,7 +77,10 @@ export async function registerCouple(_: ActionState, fd: FormData): Promise<Acti
   await recordConsents(user.id, fd, ip);
   await createSession(user.id, { mfaPassed: true });
   await audit({ actorUserId: user.id, action: "user.register", entityType: "user", entityId: user.id, metadata: { accountType: "couple" } });
-  await recordSignup("couple", fd.get("kaynak"));
+  // Firmanın müşteri davetiyle gelen çift: davet "katıldı" olur. Davet hatası kaydı bozmaz.
+  const inviteCode = String(fd.get("inviteCode") ?? "");
+  const claimed = isInviteCode(inviteCode) ? await claimCustomerInvite(inviteCode, user.id).catch((e) => (console.error("[musteri-davet]", e instanceof Error ? e.message : e), { ok: false })) : { ok: false };
+  await recordSignup("couple", fd.get("kaynak"), { invited: claimed.ok });
   await afterResponse(() => sendVerificationEmail({ id: user.id, email: user.email, firstName: d.firstName }));
   redirect(afterCoupleSignup(fd.get("next")));
 }
@@ -185,7 +190,7 @@ async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState
   });
   // Davet bağlantısıyla gelen firma: davet "kaydoldu" olur (transaction dışında; Workers'ta tek bağlantı var)
   const inviteCode = String(fd.get("inviteCode") ?? "").slice(0, 16) || null;
-  await markInviteRegistered(inviteCode, business.id, d.businessEmail).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
+  await markInviteRegistered(inviteCode, business.id, d.businessEmail, d.phone).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
   await recordSignup("business", fd.get("kaynak"), { invited: !!inviteCode });
   await notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Yeni firma başvurusu: ${d.displayName}`, body: `${category.name}, ${district.name}. Belgelerini inceleyip onaylayın ya da düzeltme isteyin.`, link: "/yonetim/isletme-onaylari" });
 

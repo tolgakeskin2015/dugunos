@@ -81,6 +81,7 @@ export async function listPublicBusinesses(opts: { categoryIds?: string[]; cityI
       displayName: businesses.displayName,
       description: businesses.description,
       isDemo: businesses.isDemo,
+      featured: sql<boolean>`coalesce(${businesses.featuredUntil} > now(), false)`,
       cityName: cities.name,
       districtName: districts.name,
       categoryName: categories.name,

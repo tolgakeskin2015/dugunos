@@ -239,6 +239,13 @@
       "when": 1798125827030,
       "tag": "0033_business_link_clicks",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798126175479,
+      "tag": "0034_firm_invites",
+      "breakpoints": true
     }
   ]
 }

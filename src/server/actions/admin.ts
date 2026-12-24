@@ -14,6 +14,7 @@ import { ADMIN_ROLES } from "@/lib/permissions";
 import { slugify } from "@/lib/slug";
 import { AuthzError, assertAdmin } from "@/server/authz";
 import { sendMail } from "@/server/mail";
+import { rewardInviter } from "@/server/firm-referral";
 import { notify } from "@/server/notify";
 import { eraseUser } from "@/server/privacy";
 import { collectFormFiles, storeUpload, UploadError } from "@/server/storage";
@@ -44,6 +45,8 @@ export async function reviewBusiness(_: ActionState, fd: FormData): Promise<Acti
       await db.update(s.businesses).set({ status: "rejected", rejectionReason: reason, verifiedBy: viewer.id }).where(eq(s.businesses.id, id));
     }
     await audit({ actorUserId: viewer.id, action: `business.${decision}`, entityType: "business", entityId: id, metadata: reason ? { reason } : {} });
+    // Firmayı davet eden firma ödülünü alır; ödül hatası onayı durdurmaz
+    if (decision === "approve") await rewardInviter(id).catch((e) => console.error("[firma-davet-odul]", e instanceof Error ? e.message : e));
     const owners = await db.select({ userId: s.businessMembers.userId }).from(s.businessMembers).where(and(eq(s.businessMembers.businessId, id), eq(s.businessMembers.role, "owner")));
     for (const o of owners)
       await notify(o.userId, decision === "approve"

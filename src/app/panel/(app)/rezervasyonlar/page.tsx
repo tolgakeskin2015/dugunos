@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { Badge } from "@/components/ui/badge";
+import { InvitingFirms } from "@/components/couple/inviting-firms";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActionForm, Field, FieldError, FormAlert, FormIncomplete, Input, SubmitButton, Textarea } from "@/components/ui/form";
@@ -48,6 +49,8 @@ export default async function ReservationsPage() {
         <h1 className="font-display text-3xl font-semibold text-plum">Rezervasyonlarım</h1>
         <p className="text-muted">Kabul ettiğiniz teklifler ve işletmelerin sizin için açtığı rezervasyonlar burada görünür. Teklif kabulü kesin rezervasyon değildir: önce firma onaylar, gerekiyorsa kapora istenir, ardından rezervasyon kesinleşir.</p>
       </div>
+
+      <InvitingFirms coupleId={ctx.coupleId} />
 
       {invites.length > 0 && (
         <Card className="space-y-3 p-5">

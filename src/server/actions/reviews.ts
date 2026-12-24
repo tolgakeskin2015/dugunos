@@ -36,12 +36,28 @@ async function notifyBusinessManagers(businessId: string, n: { type: string; tit
  * İşletme, rezervasyonu DüğünOS hesabı olan çifte bağlamak için e-posta daveti gönderir.
  * Çift kendi hesabından kabul etmeden rezervasyon hesabına bağlanmaz ve değerlendirme yazılamaz.
  */
+/** Rezervasyonun müşteri kartı bir çift hesabına bağlıysa eşlerden birinin adresi. */
+async function linkedCoupleEmail(businessId: string, reservationId: string) {
+  const [u] = await db
+    .select({ email: s.users.email })
+    .from(s.reservations)
+    .innerJoin(s.customers, eq(s.customers.id, s.reservations.customerId))
+    .innerJoin(s.coupleMembers, and(eq(s.coupleMembers.coupleId, s.customers.coupleId), eq(s.coupleMembers.role, "partner")))
+    .innerJoin(s.users, eq(s.users.id, s.coupleMembers.userId))
+    .where(and(eq(s.reservations.id, reservationId), eq(s.reservations.businessId, businessId)))
+    .orderBy(s.coupleMembers.createdAt)
+    .limit(1);
+  return u?.email.toLowerCase();
+}
+
 export async function inviteCoupleToReservation(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await assertBusiness(["owner", "manager"]);
-    const parsed = z.object({ id: uuid, email: z.string().trim().toLowerCase().email("Geçerli bir e-posta girin.").max(320) }).safeParse({ id: fd.get("id"), email: fd.get("email") });
-    if (!parsed.success) return { fieldErrors: { email: parsed.error.issues[0].message } };
-    const { id, email } = parsed.data;
+    const typed = String(fd.get("email") ?? "").trim();
+    const id = uuid.parse(fd.get("id"));
+    // Davetle katılmış müşteride adres yazılmaz: istek çiftin kendi hesabına gider, adres firmaya gösterilmez
+    const email = typed ? z.string().toLowerCase().email().max(320).safeParse(typed).data : await linkedCoupleEmail(ctx.businessId, id);
+    if (!email) return { fieldErrors: { email: "Geçerli bir e-posta girin." } };
     const [r] = await db.select().from(s.reservations).where(and(eq(s.reservations.id, id), eq(s.reservations.businessId, ctx.businessId)));
     if (!r) return { error: "Rezervasyon bulunamadı." };
     if (r.status === "cancelled") return { error: "İptal edilmiş rezervasyon için davet gönderilemez." };
