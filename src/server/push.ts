@@ -46,6 +46,29 @@ async function accessToken(a: Account): Promise<string> {
   return body.access_token;
 }
 
+const post = (a: Account, token: string, body: object) =>
+  fetch(`https://fcm.googleapis.com/v1/projects/${a.project_id}/messages:send`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+
+/** Anahtarın bildirim göndermeye yettiğini Google'a sorar; kimseye bildirim gitmez (validate_only). */
+export async function checkPush(): Promise<{ ok: boolean; message: string }> {
+  if (!env.FCM_SERVICE_ACCOUNT) return { ok: false, message: "Bildirim anahtarı tanımlı değil." };
+  const a = account();
+  if (!a) return { ok: false, message: "Bildirim anahtarı okunamadı. Dosyanın tamamı yapıştırılmamış olabilir." };
+  try {
+    const res = await post(a, await accessToken(a), { validate_only: true, message: { topic: "baglanti-denetimi", notification: { title: "Denetim" } } });
+    if (res.ok) return { ok: true, message: "Bildirim bağlantısı çalışıyor." };
+    return { ok: false, message: `Google bildirimi kabul etmedi (${res.status}).` };
+  } catch (e) {
+    console.error("[telefon-bildirimi] denetim", e instanceof Error ? e.message : e);
+    return { ok: false, message: "Bildirim anahtarı Google'da doğrulanamadı." };
+  }
+}
+
 /** Kişinin bildirim izni verdiği bütün telefonlarına gönderir. Uygulamanın silindiği telefonların kaydı temizlenir. */
 export async function sendPush(userId: string, n: PushNotice): Promise<number> {
   const a = account();
@@ -56,19 +79,14 @@ export async function sendPush(userId: string, n: PushNotice): Promise<number> {
   const notification = pushText(n);
   let sent = 0;
   for (const d of devices) {
-    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${a.project_id}/messages:send`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        message: {
-          token: d.token,
-          notification,
-          data: { link: pushPath(n.link), type: n.type },
-          android: { priority: "HIGH", notification: { channel_id: "genel" } },
-          apns: { payload: { aps: { sound: "default", badge: unread } } },
-        },
-      }),
-      signal: AbortSignal.timeout(10_000),
+    const res = await post(a, token, {
+      message: {
+        token: d.token,
+        notification,
+        data: { link: pushPath(n.link), type: n.type },
+        android: { priority: "HIGH", notification: { channel_id: "genel" } },
+        apns: { payload: { aps: { sound: "default", badge: unread } } },
+      },
     });
     if (res.ok) {
       sent++;

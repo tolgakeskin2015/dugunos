@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
 import { env } from "@/lib/env";
 import { destroySession, renewSession } from "@/lib/auth/session";
-import { saveNotificationPrefs } from "@/server/actions/account";
+import { saveNotificationPrefs, testPush } from "@/server/actions/account";
 import { sendMessage } from "@/server/actions/quotes";
 import { reportConversation, toggleConversationBlock } from "@/server/actions/trust";
 import { getViewer } from "@/server/authz";
 import { notify } from "@/server/notify";
 import { offlineSummary } from "@/server/queries/offline-summary";
-import { sendPush } from "@/server/push";
+import { checkPush, sendPush } from "@/server/push";
 import { and, createBusiness, createCouple, createUser, db, eq, form, loginAs, s } from "../support/factory";
 import { cookieJar } from "../support/jar";
 
@@ -41,6 +41,28 @@ describe("telefon bildirimi", () => {
     const u = await createUser("couple");
     await phone(u.id);
     expect(await sendPush(u.id, { type: "new_message", title: "Merhaba" })).toBe(0);
+  });
+
+  it("bağlantı denetimi kimseye bildirim göndermez; anahtar bozuksa söyler", async () => {
+    expect((await checkPush()).ok).toBe(false);
+    env.FCM_SERVICE_ACCOUNT = "{yarım";
+    expect((await checkPush()).message).toContain("okunamadı");
+    fakeGoogle();
+    expect((await checkPush()).ok).toBe(true);
+    const send = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes("messages:send"));
+    expect(JSON.parse(String(send?.[1]?.body)).validate_only).toBe(true);
+  });
+
+  it("deneme bildirimi yalnızca kişinin kendi telefonuna gider", async () => {
+    const other = await createUser("couple");
+    await phone(other.id);
+    const u = await createUser("couple");
+    await loginAs(u.id);
+    const sent = fakeGoogle();
+    expect((await testPush())?.error).toBeTruthy();
+    const { device } = await phone(u.id);
+    expect((await testPush())?.ok).toBe(true);
+    expect(sent.map((m) => m.token)).toEqual([device.token]);
   });
 
   it("kişinin bütün telefonlarına gider, tutar yazılmaz, bağlantı taşınır", async () => {

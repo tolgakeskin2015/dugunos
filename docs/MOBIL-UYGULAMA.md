@@ -19,7 +19,7 @@
 Yazışmada bildir ve engelle, hakaret süzgeci, `/hesap-silme` sayfası, uygulamada yalnızca zorunlu çerez. Bunlar kaldırılırsa uygulama mağazadan geri çevrilebilir.
 
 ## Derleme
-Node 24, Java 21, Android SDK 37, Xcode 27 gerekir. `Telefon uygulaması` iş akışı (`.github/workflows/mobil.yml`) `mobil/` değiştiğinde ikisini de derler, sanal telefonda açar, dosyaları ve ekran görüntülerini "Artifacts" bölümüne koyar.
+Node 24, Java 21, Android SDK 37, Xcode 26.6 veya üstü gerekir. `Telefon uygulaması` iş akışı (`.github/workflows/mobil.yml`) `mobil/` değiştiğinde ikisini de derler, sanal telefonda açar, dosyaları ve ekran görüntülerini "Artifacts" bölümüne koyar.
 
 ```
 cd mobil && npm ci && npx cap sync
@@ -31,6 +31,7 @@ Yeni sürümde `mobil/capacitor.config.ts` içindeki sürüm, `android/app/build
 ## Bildirimler
 Firebase projesi: `dugunos` (ücretsiz Spark planı, Analytics kapalı). `google-services.json` ve `GoogleService-Info.plist` uygulamanın içinde herkese giden istemci ayarlarıdır, gizli değildir; bildirim göndermeye yetmezler.
 - Gönderim yetkisi hizmet hesabı anahtarındadır (JSON). Yalnızca Cloudflare'de `FCM_SERVICE_ACCOUNT` gizli değişkenine yazılır, depoya konmaz. Yoksa site telefon bildirimi göndermez; e-posta ve site içi bildirim sürer.
+- Yönetim > Hesap Ayarları > "Bağlantıyı denetle" anahtarın Google'da çalıştığını kimseye bildirim göndermeden denetler. Telefonu bağlı kişi aynı yerden kendine deneme bildirimi gönderir.
 - iPhone için Apple hesabı açılınca APNs anahtarı (.p8) Firebase'e yüklenir.
 
 ## İmza
