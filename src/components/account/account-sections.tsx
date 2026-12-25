@@ -6,7 +6,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { ActionForm, Field, FormAlert, Input, SubmitButton } from "@/components/ui/form";
 import { NOTIFICATION_TYPES } from "@/lib/notification-types";
 import { marketingConsent } from "@/server/queries/consent";
-import { changePassword, requestAccountDeletion, saveNotificationPrefs } from "@/server/actions/account";
+import { changePassword, requestAccountDeletion, saveNotificationPrefs, testPush } from "@/server/actions/account";
 import type { Viewer } from "@/lib/auth/session";
 import { TwoFactorSettings } from "./security-settings";
 
@@ -70,6 +70,13 @@ export async function AccountSections({ viewer }: { viewer: Viewer }) {
           </label>}
           <SubmitButton className="mt-4">Kaydet</SubmitButton>
         </ActionForm>
+        {(hasPhone || isAdmin) && (
+          <ActionForm action={testPush} className="space-y-3 border-t border-line px-5 py-5">
+            <p className="text-sm text-muted">{hasPhone ? "Telefonunuza bildirim gelip gelmediğini deneyebilirsiniz." : "Telefon bildirimi bağlantısının çalıştığını denetler."}</p>
+            <FormAlert />
+            <SubmitButton variant="outline" pendingText="Deneniyor…">{hasPhone ? "Deneme bildirimi gönder" : "Bağlantıyı denetle"}</SubmitButton>
+          </ActionForm>
+        )}
       </Card>
       <Card>
         <CardHeader title="Verilerimi indir" icon="FileText" />

@@ -15,6 +15,7 @@ import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { notifyAdminsLater } from "@/server/admins";
 import { getViewer } from "@/server/authz";
+import { checkPush, sendPush } from "@/server/push";
 import { soloBusinesses } from "@/server/privacy";
 import { marketingConsent } from "@/server/queries/consent";
 
@@ -57,6 +58,20 @@ export async function disableTotp(_: ActionState, fd: FormData): Promise<ActionS
   await audit({ actorUserId: v.id, action: "auth.2fa_disabled", entityType: "user", entityId: v.id });
   revalidatePath("/", "layout");
   return { ok: true, message: "İki aşamalı doğrulama kapatıldı." };
+}
+
+/** Kişinin kendi telefonlarına deneme bildirimi gönderir. Telefonu olmayan yönetici yalnızca bağlantıyı denetler. */
+export async function testPush(): Promise<ActionState> {
+  const v = await me();
+  if (!(await rateLimit(`push-test:${v.id}`, 5, 600))) return { error: "Çok fazla deneme. 10 dakika sonra yeniden deneyin." };
+  const phones = await db.$count(s.pushDevices, eq(s.pushDevices.userId, v.id));
+  if (!phones) {
+    if (v.accountType !== "admin") return { error: "Uygulamada bildirimlere izin verdiğiniz bir telefon yok." };
+    const r = await checkPush();
+    return r.ok ? { ok: true, message: `${r.message} Hesabınıza bağlı telefon olmadığı için bildirim gönderilmedi.` } : { error: r.message };
+  }
+  const sent = await sendPush(v.id, { type: "test", title: "Deneme bildirimi: telefonunuz bağlı" }).catch(() => 0);
+  return sent ? { ok: true, message: "Deneme bildirimi gönderildi. Birkaç saniye içinde telefonunuza düşer." } : { error: "Bildirim gönderilemedi. Uygulamayı açıp kapatın ve yeniden deneyin." };
 }
 
 /** Şifre değiştirme: bu cihaz açık kalır, diğer bütün oturumlar ve bekleyen sıfırlama bağlantıları kapanır. */
