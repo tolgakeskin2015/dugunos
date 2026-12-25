@@ -141,7 +141,7 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
           <div className="px-5 pb-5"><ReservationHistory events={events} /></div>
         </Card>
         </div>
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           {(status === "pending" || status === "awaiting_deposit") && ctx.role !== "accountant" && (
             <Card>
               <CardHeader title="Opsiyon süresi" icon="Hourglass" />
@@ -173,10 +173,12 @@ export default async function BusinessReservationDetail({ params }: { params: Pr
                 <ul className="divide-y divide-line rounded-xl ring-1 ring-line">
                   {schedule.map((x) => (
                     <li key={x.id} className="flex items-center gap-2 px-3 py-2 text-xs">
-                      <span className="w-20 text-muted">{formatDate(x.dueDate, { day: "numeric", month: "short" })}</span>
-                      <span className="min-w-0 flex-1 truncate whitespace-nowrap">{x.label}</span>
+                      <span className="min-w-0 flex-1 break-words">
+                        {x.label}
+                        <span className="block text-muted">{formatDate(x.dueDate, { day: "numeric", month: "short" })}</span>
+                      </span>
                       {x.status === "paid" ? <Badge tone="success">Ödendi</Badge> : x.status === "cancelled" ? <Badge tone="neutral">İptal</Badge> : isOverdue(x.dueDate) ? <Badge tone="danger">Gecikti</Badge> : <Badge tone="warning">Bekliyor</Badge>}
-                      <span className="w-24 text-right font-semibold">{formatTRY(x.amount)}</span>
+                      <span className="shrink-0 text-right font-semibold">{formatTRY(x.amount)}</span>
                     </li>
                   ))}
                 </ul>
