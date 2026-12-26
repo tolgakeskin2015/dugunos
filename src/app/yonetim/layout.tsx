@@ -1,4 +1,5 @@
 import { AppTabs } from "@/components/native/app-tabs";
+import { PushPrompt } from "@/components/native/push-prompt";
 import { notFound } from "next/navigation";
 import { count, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -55,6 +56,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       }
     >
+      <PushPrompt text="Yeni firma başvurusu, destek talebi ve yönetim uyarıları telefonunuza gelsin." />
       {isProd && !viewer.totpEnabled ? (
         <Card className="mx-auto max-w-2xl p-6">
           <h1 className="font-display text-2xl font-semibold text-plum">İki adımlı doğrulama zorunlu</h1>
