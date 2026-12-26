@@ -61,7 +61,7 @@ export default async function CategoriesAdmin() {
               {all.filter((c) => c.parentId === r.id).map((c) => (
                 <li key={c.id} className="py-2">
                   <details>
-                    <summary className="flex cursor-pointer items-center gap-3 text-sm">
+                    <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                       <span className="font-medium">{c.name}</span>
                       <code className="text-xs text-muted">/{c.slug}</code>
                       {!c.isActive && <span className="text-xs text-muted">pasif</span>}

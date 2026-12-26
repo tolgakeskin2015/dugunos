@@ -142,7 +142,7 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="metin" className="text-sm font-medium text-ink">Metin</label>
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {threadId && !body.trim() && (
             <button
               type="button"
@@ -169,7 +169,7 @@ export function Composer({ threadId, draft, initial, others, carried = [], conta
                 if (t) setBody((b) => (b.trim() ? `${b.trimEnd()}\n\n${t.body}` : t.body));
                 area.current?.focus();
               }}
-              className="rounded-full border border-line bg-white px-3 py-1 text-[13px] font-semibold text-brand"
+              className="min-w-0 rounded-full border border-line bg-white px-3 py-1 text-[13px] font-semibold text-brand"
             >
               <option value="">Hazır yanıt ekle</option>
               {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}

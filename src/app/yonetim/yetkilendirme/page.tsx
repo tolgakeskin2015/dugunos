@@ -30,19 +30,19 @@ export default async function AuthzAdmin() {
       <Card>
         <CardHeader title="Yöneticiler" icon="KeyRound" />
         <div className="overflow-x-auto px-5 pb-5">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="card-table w-full min-w-[860px] text-sm">
             <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Kişi</th><th className="font-medium">Son giriş</th><th className="font-medium">2FA</th><th className="font-medium">Rol</th><th className="font-medium">Durum</th></tr></thead>
             <tbody>
               {admins.map((a) => (
                 <tr key={a.id} className="border-b border-line/60">
                   <td className="py-2.5"><span className="font-medium">{a.firstName} {a.lastName}</span><span className="block text-xs text-muted">{a.email}</span></td>
-                  <td className="text-xs text-muted">
+                  <td data-label="Son giriş" className="text-xs text-muted">
                     {a.lastLoginAt ? formatDate(a.lastLoginAt) : a.status === "active" && a.id !== viewer.id ? (
                       <ActionForm action={resendAdminInvite} className="space-y-1"><input type="hidden" name="userId" value={a.id} /><SubmitButton size="sm" variant="soft" pendingText="Gönderiliyor…">Daveti yeniden gönder</SubmitButton><FormAlert /></ActionForm>
                     ) : "Giriş yapmadı"}
                   </td>
-                  <td><Badge tone={a.totp ? "success" : "warning"}>{a.totp ? "Açık" : "Kapalı"}</Badge></td>
-                  <td>
+                  <td data-label="2FA"><Badge tone={a.totp ? "success" : "warning"}>{a.totp ? "Açık" : "Kapalı"}</Badge></td>
+                  <td data-label="Rol">
                     {a.id === viewer.id ? ADMIN_ROLES[roleOf(a.id)]?.name ?? "—" : (
                       <form action={setAdminRole} className="flex gap-2">
                         <input type="hidden" name="userId" value={a.id} />
@@ -51,7 +51,7 @@ export default async function AuthzAdmin() {
                       </form>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Durum">
                     {a.id === viewer.id ? <span className="text-xs text-muted">Siz</span> : (
                       <form action={setUserSuspended}>
                         <input type="hidden" name="userId" value={a.id} />

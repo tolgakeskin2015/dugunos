@@ -6,7 +6,7 @@ type Variant = "primary" | "outline" | "ghost" | "soft" | "danger" | "white";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
   primary: "brand-gradient text-white shadow-[0_6px_16px_-6px_rgb(220_0_82/0.45)] hover:brightness-95",
   outline: "border border-brand/40 text-brand bg-white hover:bg-brand-50",

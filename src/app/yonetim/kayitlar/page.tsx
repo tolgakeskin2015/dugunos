@@ -52,17 +52,17 @@ export default async function AuditAdmin({ searchParams }: { searchParams: Promi
       </form>
       {logs.length === 0 && <Card><EmptyState icon="Activity" title="Kayıt bulunamadı" /></Card>}
       {logs.length > 0 && <Card className="overflow-x-auto p-5">
-        <table className="w-full min-w-[900px] text-sm">
+        <table className="card-table w-full min-w-[900px] text-sm">
           <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Zaman</th><th className="font-medium">Kişi</th><th className="font-medium">İşlem</th><th className="font-medium">Kayıt</th><th className="font-medium">IP</th><th className="font-medium">Ayrıntı</th></tr></thead>
           <tbody>
             {logs.map(({ l, email }) => (
               <tr key={l.id} className={`border-b border-line/60 ${l.sensitive ? "bg-amber-50/50" : ""}`}>
                 <td className="py-2 whitespace-nowrap">{formatDate(l.createdAt, { day: "2-digit", month: "2-digit", year: "numeric" })} {formatTime(l.createdAt)}</td>
-                <td>{email ?? "sistem"}</td>
-                <td><span title={l.action}>{auditLabel(l.action)}</span></td>
-                <td><Link href={`?tur=${l.entityType}`} className="text-brand">{entityLabel(l.entityType)}</Link> <span className="text-xs text-muted">{l.entityId?.slice(0, 8)}</span></td>
-                <td className="text-xs">{l.ip ?? "—"}</td>
-                <td className="max-w-72 truncate text-xs text-muted">{Object.keys(l.metadata).length ? JSON.stringify(l.metadata) : ""}</td>
+                <td data-label="Kişi">{email ?? "sistem"}</td>
+                <td data-label="İşlem"><span title={l.action}>{auditLabel(l.action)}</span></td>
+                <td data-label="Kayıt"><Link href={`?tur=${l.entityType}`} className="text-brand">{entityLabel(l.entityType)}</Link> <span className="text-xs text-muted">{l.entityId?.slice(0, 8)}</span></td>
+                <td data-label="IP" className="text-xs">{l.ip ?? "—"}</td>
+                <td data-label="Ayrıntı" className="max-w-72 truncate text-xs text-muted">{Object.keys(l.metadata).length ? JSON.stringify(l.metadata) : ""}</td>
               </tr>
             ))}
           </tbody>

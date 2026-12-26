@@ -59,16 +59,16 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             <EmptyState icon="UserPlus" title="Henüz müşteri yok" text="Görüştüğünüz çiftleri ekleyin; aşamalarını takip edin, rezervasyon ve tahsilatlarla ilişkilendirin. DüğünOS üzerinden size gelen teklif talepleri de buraya kendiliğinden düşer ve teklif verip kazandıkça aşaması güncellenir." />
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
-              <table className="w-full min-w-[860px] text-sm">
+              <table className="card-table w-full min-w-[860px] text-sm">
                 <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Müşteri</th><th className="font-medium">İletişim</th><th className="font-medium">Etkinlik</th><th className="font-medium">Kaynak</th><th className="font-medium">Temsilci</th><th className="font-medium">Aşama</th></tr></thead>
                 <tbody>
                   {list.map((c) => (
                     <tr key={c.id} className="border-b border-line/60 align-top">
                       <td className="py-2.5"><Link href={`/isletme/musteriler/${c.id}`} className="font-medium hover:text-brand">{c.fullName}</Link>{c.partnerName && <span className="block text-xs text-muted">& {c.partnerName}</span>}{c.notes && <span className="mt-1 block max-w-xs text-xs text-muted line-clamp-2">{c.notes}</span>}</td>
-                      <td className="text-xs">{c.phone && <span className="block">{c.phone}</span>}{c.email && <span className="block text-muted">{c.email}</span>}</td>
-                      <td>{c.eventDate ? formatDate(c.eventDate) : "—"}</td>
-                      <td>{SOURCE[c.source] ?? c.source}</td>
-                      <td>
+                      <td data-label="İletişim" className="text-xs">{c.phone && <span className="block">{c.phone}</span>}{c.email && <span className="block text-muted">{c.email}</span>}</td>
+                      <td data-label="Etkinlik">{c.eventDate ? formatDate(c.eventDate) : "—"}</td>
+                      <td data-label="Kaynak">{SOURCE[c.source] ?? c.source}</td>
+                      <td data-label="Temsilci">
                         {canAssign ? (
                           <form action={assignCustomer} className="flex items-center gap-1">
                             <input type="hidden" name="id" value={c.id} />
@@ -82,7 +82,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                           <span className="text-xs">{(() => { const m = members.find((x) => x.id === c.assignedUserId); return m ? `${m.firstName} ${m.lastName}` : "—"; })()}</span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Aşama">
                         <form action={setCustomerStage} className="flex flex-wrap gap-1">
                           <input type="hidden" name="id" value={c.id} />
                           {(Object.keys(STAGES) as (keyof typeof STAGES)[]).map((k) => (

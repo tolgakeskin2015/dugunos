@@ -53,7 +53,7 @@ export default async function PaymentPlanPage({ searchParams }: { searchParams: 
             <EmptyState icon="CalendarCheck" title={open.length ? "Bu filtrede vade yok" : "Henüz ödeme planı yok"} text="Bir rezervasyon seçip kapora sonrası kalan tutarı taksitlere bölün. Vadesi gelen ve geçen ödemeler burada ve WhatsApp merkezinde listelenir." />
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
-              <table className="w-full min-w-[860px] text-sm [&_td]:pr-3 [&_th]:pr-3">
+              <table className="card-table w-full min-w-[860px] text-sm [&_td]:pr-3 [&_th]:pr-3">
                 <thead>
                   <tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Vade</th><th className="font-medium">Taksit</th><th className="font-medium">Rezervasyon</th><th className="font-medium">Müşteri</th><th className="text-right font-medium">Tutar</th><th className="text-right font-medium">İşlem</th></tr>
                 </thead>
@@ -64,11 +64,11 @@ export default async function PaymentPlanPage({ searchParams }: { searchParams: 
                     return (
                       <tr key={r.id} className="border-b border-line/60 align-middle">
                         <td className="py-2.5 whitespace-nowrap">{formatDate(r.dueDate, { day: "numeric", month: "short", year: "numeric" })} {due && <Badge tone={due.tone} className="ml-1">{due.label}</Badge>}</td>
-                        <td>{r.label}</td>
-                        <td>{r.reservationId ? <Link href={`/isletme/rezervasyonlar/${r.reservationId}`} className="font-medium hover:text-brand">{r.resTitle}</Link> : "—"}</td>
-                        <td>{r.customerName ?? "—"}</td>
-                        <td className="text-right font-semibold">{formatTRY(r.amount)}</td>
-                        <td className="py-2">
+                        <td data-label="Taksit">{r.label}</td>
+                        <td data-label="Rezervasyon">{r.reservationId ? <Link href={`/isletme/rezervasyonlar/${r.reservationId}`} className="font-medium hover:text-brand">{r.resTitle}</Link> : "—"}</td>
+                        <td data-label="Müşteri">{r.customerName ?? "—"}</td>
+                        <td data-label="Tutar" className="text-right font-semibold">{formatTRY(r.amount)}</td>
+                        <td data-label="İşlem" className="py-2">
                           <div className="flex items-center justify-end gap-1.5">
                             <a href={waLink(r.customerPhone, text)} target="_blank" rel="noopener noreferrer" className="grid size-7 place-items-center rounded-full bg-green-50 text-success hover:bg-green-100" aria-label="WhatsApp ile hatırlat" title={r.customerPhone ? "WhatsApp ile hatırlat" : "Müşteri telefonu kayıtlı değil; WhatsApp'ta kişi seçerek gönderin"}>
                               <Icon name="Send" className="size-3.5" />

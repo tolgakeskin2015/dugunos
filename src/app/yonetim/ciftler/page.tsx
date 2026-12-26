@@ -41,16 +41,16 @@ export default async function CouplesAdmin({ searchParams }: { searchParams: Pro
       <Card>
         {list.length === 0 ? <EmptyState icon="Heart" title={q ? "Kayıt bulunamadı" : "Henüz çift hesabı yok"} /> : (
           <div className="overflow-x-auto p-5">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="card-table w-full min-w-[640px] text-sm">
               <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Çift</th><th className="font-medium">Üye</th><th className="font-medium">Düğün tarihi</th><th className="font-medium">İl</th><th className="font-medium">Kayıt</th></tr></thead>
               <tbody>
                 {list.map(({ c, members, weddingDate, city }) => (
                   <tr key={c.id} className="border-b border-line/60">
                     <td className="py-2.5 font-medium">{maskName(c.displayName)} {c.isDemo && <DemoBadge />}</td>
-                    <td>{members}</td>
-                    <td>{weddingDate ? formatDate(weddingDate, { month: "long", year: "numeric" }) : "—"}</td>
-                    <td>{city ?? "—"}</td>
-                    <td>{formatDate(c.createdAt, { day: "numeric", month: "short", year: "numeric" })}</td>
+                    <td data-label="Üye">{members}</td>
+                    <td data-label="Düğün tarihi">{weddingDate ? formatDate(weddingDate, { month: "long", year: "numeric" }) : "—"}</td>
+                    <td data-label="İl">{city ?? "—"}</td>
+                    <td data-label="Kayıt">{formatDate(c.createdAt, { day: "numeric", month: "short", year: "numeric" })}</td>
                   </tr>
                 ))}
               </tbody>

@@ -35,7 +35,7 @@ export default async function PaymentsPage() {
         ) : (
           <ul className="divide-y divide-line px-5 pb-2">
             {upcoming.map(({ e, f }) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 py-3">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
                 <span>
                   <span className="font-medium">{e.title}</span>
                   <span className="block text-xs text-muted">{formatDate(e.dueDate)}{e.payerLabel ? ` · Ödeyen: ${e.payerLabel}` : ""}</span>
@@ -56,7 +56,7 @@ export default async function PaymentsPage() {
         ) : (
           <ul className="divide-y divide-line px-5 pb-2">
             {payments.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-sm">
                 <span>
                   <span className="font-medium">{title.get(p.expenseId ?? "") ?? "Harcama"}</span>
                   <span className="block text-xs text-muted">{KIND[p.kind] ?? p.kind} · {formatDate(p.paidAt)}{p.payerLabel ? ` · ${p.payerLabel}` : ""}</span>

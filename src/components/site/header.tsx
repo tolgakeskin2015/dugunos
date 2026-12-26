@@ -10,7 +10,7 @@ export async function SiteHeader() {
   const viewer = await getViewer();
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-6 px-4 max-[380px]:gap-2 max-[380px]:px-3 sm:px-6 lg:px-10">
         <Logo />
         <nav aria-label="Ana menü" className="hidden items-center gap-0.5 xl:flex">
           {PUBLIC_NAV.map((item) =>
@@ -38,7 +38,7 @@ export async function SiteHeader() {
             ),
           )}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[380px]:gap-1">
           <Link href="/kategoriler" aria-label="Kategorilerde ara" className="hidden size-10 place-items-center rounded-full text-ink hover:bg-powder-50 sm:grid">
             <Icon name="Search" className="size-5" />
           </Link>
@@ -56,7 +56,7 @@ export async function SiteHeader() {
                   Giriş Yap
                 </ButtonLink>
               </span>
-              <ButtonLink href="/kayit" className="px-4 sm:px-5">
+              <ButtonLink href="/kayit" className="px-4 max-[380px]:px-3 sm:px-5">
                 <span className="sm:hidden">Kayıt Ol</span>
                 <span className="hidden sm:inline">Ücretsiz Kayıt Ol</span>
               </ButtonLink>

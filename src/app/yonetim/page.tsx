@@ -85,7 +85,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
             {d.recent.map((r) => (
               <li key={r.id} className="flex items-center gap-3 py-2">
                 <span className="min-w-0 truncate">{auditLabel(r.action)}</span>
-                <span className="shrink-0 text-xs text-muted">{entityLabel(r.entityType)}</span>
+                <span className="min-w-0 truncate text-xs text-muted">{entityLabel(r.entityType)}</span>
                 {r.sensitive && <span className="rounded-full bg-amber-50 px-2 text-xs text-amber-700">hassas</span>}
                 <span className="ml-auto shrink-0 text-xs text-muted">{formatDate(r.createdAt, { day: "numeric", month: "short" })} {formatTime(r.createdAt)}</span>
               </li>

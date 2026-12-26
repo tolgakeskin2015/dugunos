@@ -46,7 +46,7 @@ export default async function BusinessesAdmin({ searchParams }: { searchParams: 
       <Card>
         {list.length === 0 ? <EmptyState icon="Store" title="Kayıt bulunamadı" /> : (
           <div className="overflow-x-auto p-5">
-            <table className="w-full min-w-[860px] text-sm">
+            <table className="card-table w-full min-w-[860px] text-sm">
               <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">İşletme</th><th className="font-medium">Kategori</th><th className="font-medium">İl</th><th className="font-medium">Kayıt</th><th className="font-medium">Durum</th><th /></tr></thead>
               <tbody>
                 {list.map(({ b, city, category }) => {
@@ -54,10 +54,10 @@ export default async function BusinessesAdmin({ searchParams }: { searchParams: 
                   return (
                     <tr key={b.id} className="border-b border-line/60">
                       <td className="py-2.5"><Link href={`/yonetim/isletmeler/${b.id}`} className="font-medium hover:text-brand">{b.displayName}</Link> {b.isDemo && <DemoBadge />}<span className="block text-xs text-muted">{b.legalName}</span></td>
-                      <td>{category}</td>
-                      <td>{city}</td>
-                      <td>{formatDate(b.createdAt, { day: "numeric", month: "short", year: "numeric" })}</td>
-                      <td><Badge tone={t}>{l}</Badge>{b.rejectionReason && (b.status === "rejected" || b.status === "suspended") && <span className="block max-w-56 text-xs text-muted">{b.rejectionReason}</span>}</td>
+                      <td data-label="Kategori">{category}</td>
+                      <td data-label="İl">{city}</td>
+                      <td data-label="Kayıt">{formatDate(b.createdAt, { day: "numeric", month: "short", year: "numeric" })}</td>
+                      <td data-label="Durum"><Badge tone={t}>{l}</Badge>{b.rejectionReason && (b.status === "rejected" || b.status === "suspended") && <span className="block max-w-56 text-xs text-muted">{b.rejectionReason}</span>}</td>
                       <td className="text-right">
                         <Link href={b.status === "pending" ? "/yonetim/isletme-onaylari" : `/yonetim/isletmeler/${b.id}`} className="rounded-full bg-powder-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-brand hover:bg-powder">{b.status === "pending" ? "İncele" : "Yönet"}</Link>
                       </td>

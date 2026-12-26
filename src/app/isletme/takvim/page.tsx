@@ -102,15 +102,15 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               <EmptyState icon="CalendarX" title="Bu ay rezervasyon yok" text="Yeni rezervasyon formunu doldurun ya da panoda boş bir güne dokunun. Aynı kaynak için çakışan saatlere sistem izin vermez." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[720px] text-sm">
+                <table className="card-table w-full min-w-[720px] text-sm">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Başlık</th><th className="font-medium">Kaynak</th><th className="font-medium">Müşteri</th><th className="font-medium">Tutar</th><th className="font-medium">Durum</th><th /></tr></thead>
                   <tbody>
                     {cal.res.map((r) => (
                       <tr key={r.id} className="border-b border-line/60 align-top">
                         <td className="py-2.5 whitespace-nowrap">{formatDate(r.startsAt, { day: "numeric", month: "short" })}<span className="block text-xs text-muted">{formatTime(r.startsAt)}–{formatTime(r.endsAt)}</span></td>
-                        <td className="font-medium"><Link href={`/isletme/rezervasyonlar/${r.id}`} className="hover:text-brand">{r.title}</Link><span className="block text-xs font-normal text-muted">{r.code}</span></td>
-                        <td>{r.resourceName ?? "—"}</td>
-                        <td>
+                        <td data-label="Başlık" className="font-medium"><Link href={`/isletme/rezervasyonlar/${r.id}`} className="hover:text-brand">{r.title}</Link><span className="block text-xs font-normal text-muted">{r.code}</span></td>
+                        <td data-label="Kaynak">{r.resourceName ?? "—"}</td>
+                        <td data-label="Müşteri">
                           {r.customerName ?? "—"}
                           {r.coupleId ? (
                             <span className="mt-1 flex items-center gap-1 text-xs text-success"><Icon name="ShieldCheck" className="size-3.5" />Çift hesabından onaylandı</span>
@@ -137,8 +137,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                             </details>
                           ) : null}
                         </td>
-                        <td>{r.totalAmount ? formatTRY(r.totalAmount) : "—"}</td>
-                        <td><Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge></td>
+                        <td data-label="Tutar">{r.totalAmount ? formatTRY(r.totalAmount) : "—"}</td>
+                        <td data-label="Durum"><Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge></td>
                         <td className="text-right">
                           <Link href={`/isletme/rezervasyonlar/${r.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">{canManage ? "Yönet" : "Görüntüle"}</Link>
                         </td>

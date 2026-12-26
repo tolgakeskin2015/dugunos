@@ -85,17 +85,17 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
               <EmptyState icon="Receipt" title="Bu ay gider kaydı yok" text="Malzeme alımı, personel, kira, fatura gibi giderleri kaydedin. Stok girişlerinde 'gider olarak da kaydet' seçerseniz burada kendiliğinden görünür." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[760px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+                <table className="card-table w-full min-w-[760px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Açıklama</th><th className="font-medium">Kategori</th><th className="font-medium">Tedarikçi</th><th className="font-medium">Etkinlik</th><th className="text-right font-medium">Tutar</th><th /></tr></thead>
                   <tbody>
                     {list.map(({ e, resTitle, supplier }) => (
                       <tr key={e.id} className="border-b border-line/60">
                         <td className="py-2.5 whitespace-nowrap">{formatDate(e.spentOn, { day: "numeric", month: "short" })}</td>
-                        <td className="font-medium">{e.title}{e.note && <span className="block text-xs font-normal text-muted">{e.note}</span>}</td>
-                        <td>{EXPENSE_CATEGORY[e.category as keyof typeof EXPENSE_CATEGORY] ?? e.category}</td>
-                        <td>{supplier ?? "—"}</td>
-                        <td>{e.reservationId ? <Link href={`/isletme/rezervasyonlar/${e.reservationId}`} className="hover:text-brand">{resTitle}</Link> : "—"}</td>
-                        <td className="text-right font-semibold">{formatTRY(e.amount)}</td>
+                        <td data-label="Açıklama" className="font-medium">{e.title}{e.note && <span className="block text-xs font-normal text-muted">{e.note}</span>}</td>
+                        <td data-label="Kategori">{EXPENSE_CATEGORY[e.category as keyof typeof EXPENSE_CATEGORY] ?? e.category}</td>
+                        <td data-label="Tedarikçi">{supplier ?? "—"}</td>
+                        <td data-label="Etkinlik">{e.reservationId ? <Link href={`/isletme/rezervasyonlar/${e.reservationId}`} className="hover:text-brand">{resTitle}</Link> : "—"}</td>
+                        <td data-label="Tutar" className="text-right font-semibold">{formatTRY(e.amount)}</td>
                         <td className="text-right">
                           <form action={deleteExpense}>
                             <input type="hidden" name="id" value={e.id} />

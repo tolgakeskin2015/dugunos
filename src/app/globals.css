@@ -91,8 +91,8 @@ html[data-app]:has(:is(textarea, select, input:not([type="checkbox"], [type="rad
     display: none;
   }
   .stat-grid .text-2xl {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
+    font-size: 1.125rem;
+    line-height: 1.625rem;
   }
 }
 
@@ -238,6 +238,78 @@ body {
   th, td { padding-inline: 0.5rem; }
   th:first-child, td:first-child { padding-inline-start: 0; }
   th:last-child, td:last-child { padding-inline-end: 0; }
+  /* Boşluksuz uzun metin (e-posta, adres) kutusundan taşmaz, alt satıra bölünür */
+  body { overflow-wrap: break-word; }
+  /* Sütunu yazılmamış ızgara, uzun seçenekli liste kutusu ve dosya düğmesi dar ekranı genişletmesin */
+  @media (max-width: 1023.98px) {
+    .grid { grid-auto-columns: minmax(0, 1fr); }
+    .flex-1 { min-width: 0; }
+    label { overflow-wrap: anywhere; }
+    select, input[type="file"] { max-width: 100%; }
+  }
+}
+
+/* ───────── Telefonda tablo ─────────
+   card-table: her satır bir kart olur; sütun adı hücrenin data-label değerinden gelir.
+   Diğer geniş tablolar (aylık rapor, karşılaştırma) yana kayar ve ilk sütunu yerinde kalır. */
+@media (max-width: 767.98px) {
+  table.card-table {
+    min-width: 0;
+  }
+  .card-table,
+  .card-table :is(tbody, tfoot, tr, td) {
+    display: block;
+  }
+  .card-table thead {
+    display: none;
+  }
+  .card-table tr {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .card-table tbody:last-child tr:last-child {
+    border-bottom: 0;
+  }
+  .card-table td {
+    position: relative;
+    max-width: none;
+    padding: 0.1875rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .card-table td[data-label] {
+    min-height: 1.625rem;
+    padding-left: 7.25rem;
+  }
+  .card-table td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 6.75rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .card-table td :is(button, a, select, [class*="rounded-full"]) {
+    overflow-wrap: normal;
+  }
+  .card-table td :is(form, div).flex {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .card-table td:empty {
+    display: none;
+  }
+  .overflow-x-auto > table:not(.card-table) :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 9.5rem;
+    white-space: normal;
+    background: #fff;
+  }
 }
 
 /* ───────── Davetiye zarfı (düğün sitesi) ───────── */
