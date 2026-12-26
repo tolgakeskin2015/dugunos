@@ -46,6 +46,12 @@ html[data-app] .app-hide {
 html[data-app]:has(.app-tabs) {
   --app-tabs: 3.75rem;
 }
+@keyframes bildirim {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
 html[data-app] body {
   padding-bottom: var(--app-tabs);
   -webkit-tap-highlight-color: transparent;

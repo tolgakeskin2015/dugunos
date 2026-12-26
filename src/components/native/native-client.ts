@@ -101,7 +101,10 @@ function patchBrowser(app: NativeApp) {
 
 let app: NativeApp | null = null;
 
-export function startNative(go: (href: string) => void) {
+export type InAppNotice = { title: string; body: string; href: string };
+const linkOf = (data: unknown) => pushPath((data as { link?: string } | undefined)?.link);
+
+export function startNative(go: (href: string) => void, show: (n: InAppNotice) => void) {
   const handles: Promise<{ remove(): Promise<void> }>[] = [];
   const platform = document.documentElement.dataset.app === "ios" ? "ios" : "android";
   patchBrowser({ platform, version: "" });
@@ -119,7 +122,11 @@ export function startNative(go: (href: string) => void) {
     Dugun.pushConfigured().then(({ value }) => {
       if (!value) return;
       handles.push(
-        Messaging.addListener("notificationActionPerformed", (e) => go(pushPath((e.notification.data as { link?: string } | undefined)?.link))),
+        Messaging.addListener("notificationActionPerformed", (e) => go(linkOf(e.notification.data))),
+        // Android, uygulama ekranda açıkken gelen bildirimi kendisi göstermez; iPhone gösterir (presentationOptions)
+        Messaging.addListener("notificationReceived", ({ notification: n }) => {
+          if (platform === "android" && n.title) show({ title: n.title, body: n.body ?? "", href: linkOf(n.data) });
+        }),
         Messaging.addListener("tokenReceived", ({ token }) => {
           if (app && PANEL.test(location.pathname)) quiet(register(app, token));
         }),
