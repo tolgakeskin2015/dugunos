@@ -14,6 +14,7 @@ export const Messaging = registerPlugin<{
   createChannel(o: { id: string; name: string; description?: string; importance?: number }): Promise<void>;
   removeAllDeliveredNotifications(): Promise<void>;
   addListener(event: "tokenReceived", fn: (e: { token: string }) => void): Promise<PluginListenerHandle>;
+  addListener(event: "notificationReceived", fn: (e: { notification: { title?: string; body?: string; data?: unknown } }) => void): Promise<PluginListenerHandle>;
   addListener(event: "notificationActionPerformed", fn: (e: { notification: { data?: unknown } }) => void): Promise<PluginListenerHandle>;
 }>("FirebaseMessaging");
 

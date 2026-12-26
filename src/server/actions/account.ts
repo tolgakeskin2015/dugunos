@@ -13,6 +13,7 @@ import { generateTotpSecret, otpauthUrl, verifyTotp } from "@/lib/auth/totp";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
+import { afterResponse } from "@/server/after-response";
 import { notifyAdminsLater } from "@/server/admins";
 import { getViewer } from "@/server/authz";
 import { checkPush, sendPush } from "@/server/push";
@@ -71,7 +72,13 @@ export async function testPush(): Promise<ActionState> {
     return r.ok ? { ok: true, message: `${r.message} Hesabınıza bağlı telefon olmadığı için bildirim gönderilmedi.` } : { error: r.message };
   }
   const sent = await sendPush(v.id, { type: "test", title: "Deneme bildirimi: telefonunuz bağlı" }).catch(() => 0);
-  return sent ? { ok: true, message: "Deneme bildirimi gönderildi. Birkaç saniye içinde telefonunuza düşer." } : { error: "Bildirim gönderilemedi. Uygulamayı açıp kapatın ve yeniden deneyin." };
+  // Uygulama açıkken bildirim uygulamanın içinde görünür; ikincisi, telefonun kendi bildirim ekranını denemek içindir
+  if (sent)
+    await afterResponse(async () => {
+      await new Promise((r) => setTimeout(r, 10_000));
+      await sendPush(v.id, { type: "test", title: "İkinci deneme: bildirimler çalışıyor" });
+    });
+  return sent ? { ok: true, message: "Birinci bildirim gönderildi, şimdi ekranın üstünde görünür. İkincisi 10 saniye sonra gelecek: hemen telefonun ana ekranına dönün ve bekleyin." } : { error: "Bildirim gönderilemedi. Uygulamayı açıp kapatın ve yeniden deneyin." };
 }
 
 /** Şifre değiştirme: bu cihaz açık kalır, diğer bütün oturumlar ve bekleyen sıfırlama bağlantıları kapanır. */
