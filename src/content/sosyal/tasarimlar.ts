@@ -367,4 +367,141 @@ export const DESIGNS: ReadyDesign[] = [
         "Dürüst olalım 😅 Düğün bütçesinde sizi en çok hangisi zorluyor?\n\nMekân mı, kıyafetler mi, fotoğraf mı, yoksa sonradan çıkan küçük küçük masraflar mı?\n\nYorumlara yazın, bir sonraki gönderide en çok yazılanı konuşalım.\n\n#düğünbütçesi #düğünhazırlığı #evleniyoruz #gelin #damat #düğünos",
     },
   },
+  // 27 Aralık 2026 - 2 Ocak 2027: günde üç gönderi
+  {
+    key: "2026-12-kac-ay-kala",
+    title: "Düğüne kaç ay kala ne yapılır?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Düğüne kaç ay kaldı? ⏳\n\nHer şeyi aynı anda düşünmeyin. Önce mekân ve tarih, sonra fotoğrafçı ve kıyafet, en son davetiye ve oturma düzeni. Bu gönderiyi kaydedin, sırası gelince bakarsınız.\n\nTarihinizi yazınca listeniz kendiliğinden hazırlansın isterseniz: dugunos.com\n\n#düğünhazırlığı #düğünplanı #evleniyoruz #düğüntakvimi #nişanlıyız #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "kir-dugunu", eyebrow: "Kaydedin", title: "Düğüne kaç ay kala ne yapılır?", text: "Sıra belli olunca telaş azalır." },
+        { layout: "liste", title: "12 ay ile 6 ay arası", items: ["Bütçeyi ve davetli sayısını konuşun", "Mekânı gezip tarihi kesinleştirin", "Fotoğrafçı ve müzik için görüşün", "Gelinlik ve damatlık bakmaya başlayın"] },
+        { layout: "liste", title: "Son 6 ay", items: ["Davetiyenizi seçin", "Nikâh belgelerini hazırlayın", "Provaları tamamlayın", "Yanıtlara göre masaları yerleştirin"] },
+        { layout: "kapanis", title: "Listeniz tarihinize göre hazır olsun", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-kurumsal-cift-hesabi",
+    title: "Kurumsal: Çift hesabında neler var?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Düğün hazırlığı genelde üç defter, iki telefon ve bir sürü ekran görüntüsüyle yürüyor.\n\nDüğünOS çift hesabında yapılacaklar, bütçe, davetliler, masa planı ve gelen teklifler aynı yerde duruyor. Eşiniz de kendi hesabıyla aynı plana giriyor.\n\nHesap açmak ücretsiz: dugunos.com\n\n#düğünos #düğünplanlama #düğünhazırlığı #evleniyoruz #nişanlıyız",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "mutlu-cift", eyebrow: "Çiftler için", title: "Çift hesabında neler var?", text: "Hazırlığın tamamı tek hesapta." },
+        { layout: "kart", photo: "nikah-masasi", eyebrow: "Plan", title: "Sırada ne var, hep görün", text: "Yapılacaklar düğün tarihinize göre sıralanır." },
+        { layout: "kart", photo: "yemekli-salon", eyebrow: "Davetliler", title: "Kim geliyor, nerede oturuyor?", text: "Yanıtları toplayın, masaları aynı listeden yerleştirin." },
+        { layout: "kart", photo: "alyans", eyebrow: "Bütçe", title: "Ne harcadınız, ne kaldı?", text: "Ödemelerinizi kalem kalem takip edin." },
+        { layout: "kapanis", title: "Hesabınızı bugün açın", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-kina-gecesi",
+    title: "Kına gecesi hazırlık listesi",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Kına gecesinde en çok ne unutuluyor? Genelde küçük şeyler 🌿\n\nListeyi kaydedin, kına günü bir arkadaşınıza verin. Siz o akşam yalnızca eğlenin.\n\nEksik gördüğünüz bir şey varsa yorumlara yazın, birlikte tamamlayalım 👇\n\n#kınagecesi #kınahazırlığı #gelin #bindallı #düğünhazırlığı #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "bahce", eyebrow: "Kına gecesi", title: "Kına gecesinde bunlar eksik kalmasın", text: "Listeyi bir arkadaşınıza emanet edin." },
+        { layout: "liste", title: "Kına listesi", items: ["Kına, tepsi ve mumlar", "Bindallı ve örtü", "Kına eldiveni ya da kesesi", "Misafirlere küçük hediyeler", "Çalınacak şarkıların sırası"] },
+        { layout: "soz", eyebrow: "Küçük not", title: "Fotoğrafları kimin çekeceğini baştan konuşun", text: "O akşam herkes eğlenirken kimse aklına getirmiyor." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-ceyiz-listesi",
+    title: "Çeyiz alışverişine başlamadan önce",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Çeyiz alışverişine çıkmadan önce evdekileri bir yazın 🎁\n\nAynı tencere takımından iki tane olmasın. Alınanları işaretleyin, hediye gelecekleri ayırın, kalanı sırayla alın.\n\nDüğünOS'ta çeyiz listenizi hazırlayıp eksikleri WhatsApp'tan ailenize gönderebilirsiniz: dugunos.com\n\nSizin listenizde ilk sırada ne var?\n\n#çeyiz #çeyizlistesi #çeyizhazırlığı #evleniyoruz #yeniev #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "ceyiz", eyebrow: "Çeyiz", title: "Alışverişe çıkmadan önce liste yapın", text: "Aynı şeyi iki kez almayın." },
+        { layout: "liste", title: "Üç küçük kural", items: ["Önce evde olanları yazın", "Hediye gelecekleri ayrı işaretleyin", "Büyük parçalar için evin ölçüsünü alın"] },
+        { layout: "kart", photo: "salon-ev", eyebrow: "Kolay yol", title: "Eksikleri ailenizle paylaşın", text: "Listenizi hazırlayın, alınacakları WhatsApp'tan gönderin." },
+        { layout: "kapanis", title: "Çeyiz listenizi oluşturun", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2026-12-hangi-ay",
+    title: "Soru: 2027'de hangi ay evleniyorsunuz?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "2027'de evlenecekler, el kaldırsın 🙋‍♀️🙋‍♂️\n\nDüğününüz hangi ayda? Yorumlara yazın, aynı ayda evlenenler birbirini bulsun.\n\n#2027gelinleri #2027düğünü #evleniyoruz #nişanlıyız #gelin #damat #düğünos",
+    },
+    spec: { size: "dikey", slides: [{ layout: "foto", photo: "deniz-dugunu", eyebrow: "2027 gelinleri ve damatları", title: "Düğününüz hangi ayda?", text: "Yorumlara yazın, aynı ayda evlenenler tanışsın." }] },
+  },
+  {
+    key: "2026-12-mutlu-yillar",
+    title: "Yeni yıl kutlaması",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Yeni yıla sevdiklerinizle, sağlıkla ve bol kahkahayla girin ✨\n\nBu yıl \"evet\" diyecek bütün çiftlere ve onların en güzel gününü hazırlayan bütün firmalara mutlu yıllar.\n\nDüğünOS\n\n#mutluyıllar #hoşgeldin2027 #yeniyıl #düğünos",
+    },
+    spec: { size: "dikey", slides: [{ layout: "foto", photo: "hero-cift", eyebrow: "Hoş geldin 2027", title: "Mutlu yıllar", text: "Bu yıl evet diyecek bütün çiftlere sevgiyle." }] },
+  },
+  {
+    key: "2027-01-ocak-listesi",
+    title: "2027'de evleniyorsanız ocakta yapılacaklar",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Bu yıl evleniyorsanız ocak ayı güzel bir başlangıç 🗓️\n\nHepsini bir haftada bitirmeniz gerekmiyor. Haftada bir madde, ay sonunda işin en zor kısmı geride.\n\nKaydedin ve eşinize gönderin.\n\nMekânlardan ücretsiz teklif istemek için: dugunos.com\n\n#2027düğünü #düğünhazırlığı #evleniyoruz #düğünplanı #nişanlıyız #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "nikah-toreni", eyebrow: "Yılın ilk listesi", title: "2027'de evleniyorsanız ocakta ne yapmalı?", text: "Haftada bir madde yeter." },
+        { layout: "liste", title: "Ocak listesi", items: ["1. hafta: Bütçeyi birlikte konuşun", "2. hafta: Davetli listesini çıkarın", "3. hafta: İki üç uygun tarih seçin", "4. hafta: Mekânlardan teklif isteyin"] },
+        { layout: "kapanis", title: "İlk teklifinizi isteyin", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2027-01-masa-plani",
+    title: "Masa planı yaparken",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Masa planı küçük bir bulmaca gibi 🧩\n\nKim kiminle rahat eder, büyükler nereye otursun, çocuklu aileler kapıya yakın mı olsun? Önce yanıtları toplayın, sonra yerleştirin.\n\nDüğünOS'ta masaları davetli listenizden seçerek doldurabilirsiniz: dugunos.com\n\nSizde en zor masa hangisi oldu?\n\n#masaplanı #oturmadüzeni #düğünhazırlığı #düğünmasası #evleniyoruz #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "yemekli-salon", eyebrow: "Masa planı", title: "Kim nereye otursun?", text: "Akşamın keyfi biraz da masada belli olur." },
+        { layout: "liste", title: "Yerleştirirken", items: ["Büyükleri hoparlörden uzak oturtun", "Çocuklu ailelere geçişi rahat masa verin", "Kimseyi tanımayan misafiri yalnız bırakmayın", "Son anda gelenler için birkaç yer ayırın"] },
+        { layout: "kapanis", title: "Masalarınızı listeden yerleştirin", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2027-01-balayi-sorusu",
+    title: "Soru: Balayında deniz mi, şehir mi?",
+    platforms: RESIM,
+    captions: {
+      ortak:
+        "Tartışma başlasın 😄 Balayında deniz kenarında dinlenmek mi, yeni bir şehri gezmek mi?\n\nEşinizi etiketleyin, bakalım aynı cevabı verecek misiniz 👇\n\n#balayı #balayıtatili #evleniyoruz #yenievli #gelin #damat #düğünos",
+    },
+    spec: { size: "dikey", slides: [{ layout: "foto", photo: "balayi", eyebrow: "Eşinizi etiketleyin", title: "Balayında deniz mi, şehir mi?", text: "Bakalım aynı cevabı verecek misiniz?" }] },
+  },
 ];
