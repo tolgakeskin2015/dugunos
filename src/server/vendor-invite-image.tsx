@@ -40,7 +40,7 @@ export async function inviteFonts() {
 }
 
 /** Kategori görseli: /images/kategori/x.webp → /og/kategori/x.jpg (Satori webp okuyamaz). */
-const KNOWN_PHOTOS = ["balayi", "beyaz-esya", "ceyiz", "fotograf", "gelin-arabasi", "gelinlik", "kir-dugunu", "kuyumcu", "mobilya", "organizasyon", "salon", "transfer", "villa"];
+const KNOWN_PHOTOS = ["balayi", "beyaz-esya", "ceyiz", "danismanlik", "davetiye", "fotograf", "gelin-arabasi", "gelinlik", "kiralama", "kir-dugunu", "kuafor", "kuyumcu", "mobilya", "muzik", "organizasyon", "salon", "transfer", "villa"];
 export function categoryPhoto(imageUrl: string | null | undefined) {
   const m = imageUrl?.match(/\/images\/kategori\/([a-z-]+)\.webp$/);
   return `/og/kategori/${m && KNOWN_PHOTOS.includes(m[1]) ? m[1] : "salon"}.jpg`;

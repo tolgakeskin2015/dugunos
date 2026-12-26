@@ -4,6 +4,7 @@ import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { businessCategories, businesses, categories, cities, couples, districts, mediaAssets, siteContent } from "@/db/schema";
 import { DEFAULT_SITE_CONTENT } from "@/db/seed/site-content";
+import { withCategoryPhoto } from "@/lib/category-photos";
 import { isDemoEnv } from "@/lib/env";
 import { firmImageSql } from "./firm-photo";
 
@@ -27,12 +28,12 @@ export async function getDistricts(cityId: number) {
 export const getCategoryTree = cache(async () => {
   const rows = await db.select().from(categories).where(eq(categories.isActive, true)).orderBy(asc(categories.sortOrder), asc(categories.name));
   const parents = rows.filter((r) => !r.parentId);
-  return parents.map((p) => ({ ...p, children: rows.filter((c) => c.parentId === p.id) }));
+  return parents.map((p) => ({ ...withCategoryPhoto(p), children: rows.filter((c) => c.parentId === p.id) }));
 });
 
 export async function getCategoryBySlug(slug: string) {
   const [row] = await db.select().from(categories).where(and(eq(categories.slug, slug), eq(categories.isActive, true))).limit(1);
-  return row ?? null;
+  return row ? withCategoryPhoto(row) : null;
 }
 
 /** Gerçek platform istatistikleri. Yöneticinin belirlediği eşiğin altındakiler gösterilmez. */

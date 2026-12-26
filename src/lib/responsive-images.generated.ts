@@ -30,6 +30,22 @@ export const RESPONSIVE_IMAGES: Record<string, { w: number; variants: number[] }
       480
     ]
   },
+  "/images/kategori/danismanlik.webp": {
+    "w": 900,
+    "variants": [
+      320,
+      480,
+      768
+    ]
+  },
+  "/images/kategori/davetiye.webp": {
+    "w": 900,
+    "variants": [
+      320,
+      480,
+      768
+    ]
+  },
   "/images/kategori/fotograf.webp": {
     "w": 600,
     "variants": [
@@ -60,6 +76,22 @@ export const RESPONSIVE_IMAGES: Record<string, { w: number; variants: number[] }
       768
     ]
   },
+  "/images/kategori/kiralama.webp": {
+    "w": 900,
+    "variants": [
+      320,
+      480,
+      768
+    ]
+  },
+  "/images/kategori/kuafor.webp": {
+    "w": 900,
+    "variants": [
+      320,
+      480,
+      768
+    ]
+  },
   "/images/kategori/kuyumcu.webp": {
     "w": 600,
     "variants": [
@@ -72,6 +104,14 @@ export const RESPONSIVE_IMAGES: Record<string, { w: number; variants: number[] }
     "variants": [
       320,
       480
+    ]
+  },
+  "/images/kategori/muzik.webp": {
+    "w": 900,
+    "variants": [
+      320,
+      480,
+      768
     ]
   },
   "/images/kategori/organizasyon.webp": {

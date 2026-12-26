@@ -44,3 +44,11 @@ Mobil uygulama ikonu: pembe (#FF005E) zemin üzerinde beyaz amblem, yazısız, o
 
 ## Vektörleştirme notu
 Orijinal logo 1536 × 512 px raster olarak geldi. SVG'ler bu görselden izlenerek elde edilen **gerçek vektör yollarıdır** (içlerinde gömülü PNG yoktur). Biçimler ve harfler birebir izlendi; renk geçişleri doğrusal gradyanlarla yeniden kuruldu, sonsuzluk şeridindeki yumuşak gölgelendirme bir SVG bulanıklık filtresiyle verildi. Normal boyutlarda orijinalden ayırt edilmez; çok büyük baskıda (tabela) şerit içindeki gölge geçişleri orijinalden çok az farklı olabilir. Profesyonel matbaa işi için tasarımcıdan alınacak ana vektör dosyası (AI/EPS/PDF) gelirse `public/brand/` dosyaları onunla değiştirilmelidir.
+
+## Hazır kategori fotoğraflarının kaynağı
+Unsplash lisansı (ücretsiz, ticari kullanım serbest, isim yazmak zorunlu değil). Kırpılarak `public/images/kategori` altına kondu.
+- kuafor: https://unsplash.com/photos/bride-getting-makeup-applied-before-wedding-ceremony-S08VfhoKhQI
+- davetiye: https://unsplash.com/photos/a-wedding-suite-with-flowers-and-a-ribbon-lxHHTpPfA4w
+- muzik: https://unsplash.com/photos/a-white-grand-piano-sits-outdoors-with-floral-arrangements-KaDrapnTaxI
+- kiralama: https://unsplash.com/photos/elegant-wedding-dresses-displayed-in-a-modern-bridal-boutique-w1_Q8k9hyWg
+- danismanlik: https://unsplash.com/photos/man-and-woman-holding-hands-ELnxUDFs6ec
