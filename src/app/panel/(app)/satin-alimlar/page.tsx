@@ -57,7 +57,7 @@ export default async function PurchasesPage() {
         <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><Icon name="TriangleAlert" className="mt-0.5 size-4 shrink-0" />{late.length} siparişin teslim tarihi geçti: {late.map((l) => l.title).join(", ")}. Satıcıyla iletişime geçin.</p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <Card className="p-4"><p className="text-xs text-muted">DüğünOS hizmetleri</p><p className="mt-1 text-lg font-bold text-ink">{reservations.length}</p><p className="text-xs text-muted">Toplam {formatTRY(resTotal)}</p></Card>
         <Card className="p-4"><p className="text-xs text-muted">Siparişler</p><p className="mt-1 text-lg font-bold text-ink">{items.length}</p><p className="text-xs text-muted">{items.filter((i) => i.status === "delivered").length} teslim alındı</p></Card>
         <Card className="p-4"><p className="text-xs text-muted">Sipariş tutarı</p><p className="mt-1 text-lg font-bold text-ink">{formatTRY(totals.total)}</p><p className="text-xs text-muted">Teslim bekleyen {formatTRY(totals.open)}</p></Card>

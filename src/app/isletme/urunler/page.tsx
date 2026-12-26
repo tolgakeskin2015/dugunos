@@ -127,7 +127,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         {ctx.business.status === "approved" && <Link href={`/firma/${ctx.business.slug}#paketler`} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"><Icon name="ExternalLink" className="size-4" />Profilimde gör</Link>}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         {[
           ["Yayındaki hizmet", activeSv, "ListChecks"],
           ["Taslak hizmet", liveServices.length - activeSv, "PencilLine"],

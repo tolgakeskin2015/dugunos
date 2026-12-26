@@ -42,7 +42,7 @@ export default async function HomeSetupPage({ searchParams }: { searchParams: Pr
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <Card className="p-4">
           <p className="text-xs text-muted">Alınanlar</p>
           <p className="mt-1 text-lg font-bold text-ink">{doneCount} / {items.length}</p>

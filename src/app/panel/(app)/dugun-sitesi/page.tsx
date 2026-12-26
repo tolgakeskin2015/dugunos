@@ -89,7 +89,7 @@ export default async function WeddingSitePage() {
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         {[
           ["Davetli hane", sum.invitedHouseholds, "Users"],
           ["Gelecek kişi", sum.yesPeople, "CheckCircle2"],

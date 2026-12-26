@@ -32,7 +32,7 @@ export default async function SeatingPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         {[
           ["Masa", tables.length, "LayoutGrid"],
           ["Toplam kapasite", sum.capacity, "Armchair"],

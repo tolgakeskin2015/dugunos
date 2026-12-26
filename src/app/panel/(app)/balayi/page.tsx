@@ -46,7 +46,7 @@ export default async function HoneymoonPage() {
         <Link href="/kategori/balayi-ve-seyahat" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"><Icon name="Store" className="size-4" />Balayı firmalarını incele</Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         <Card className="p-4">
           <p className="text-xs text-muted">Rota</p>
           <p className="mt-1 truncate text-lg font-bold text-ink">{(info.destination as string) || "Henüz seçilmedi"}</p>

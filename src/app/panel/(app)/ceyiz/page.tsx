@@ -60,7 +60,7 @@ export default async function TrousseauPage({ searchParams }: { searchParams: SP
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         {[
           ["Toplam kalem", sum.total, "Gift"],
           ["Alındı / hediye", sum.done, "CheckCircle2"],

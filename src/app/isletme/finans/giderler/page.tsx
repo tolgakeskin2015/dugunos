@@ -57,7 +57,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         <Link href={`?ay=${r.next}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Sonraki ay"><Icon name="ChevronRight" className="size-4" /></Link>
       </ModuleHeader>
       <ModuleTabs tabs={FINANCE_TABS} active="/isletme/finans/giderler" />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid gap-3 sm:grid-cols-3">
         <Stat label="Bu ayın toplam gideri" value={formatTRY(total)} hint={`${list.length} kayıt`} icon="Receipt" />
         <Stat label="Etkinliğe bağlı gider" value={formatTRY(linked)} icon="CalendarCheck" tone="neutral" />
         <Stat label="En büyük kalem" value={byCat[0]?.label ?? "—"} hint={byCat[0] ? formatTRY(byCat[0].v) : undefined} icon="BarChart3" tone="neutral" />

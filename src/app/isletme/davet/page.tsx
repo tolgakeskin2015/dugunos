@@ -52,7 +52,7 @@ export default async function CustomerInvitesPage({ searchParams }: { searchPara
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <InviteHeader active="/isletme/davet" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat label="Hazırlanan davet" value={stats.sent} icon="Send" />
         <Stat label="Davetiyeye bakan" value={stats.opened} icon="MailOpen" tone="neutral" />
         <Stat label="Katılan çift" value={stats.joined} icon="HeartHandshake" tone="success" hint="Genel bağlantıdan gelenler dahil" />

@@ -43,7 +43,7 @@ export default async function ReminderPage({ searchParams }: { searchParams: SP 
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="stat-grid grid gap-4 sm:grid-cols-4">
             {[
               ["Yanıt bekleyen", sum.pendingHouseholds, "Hourglass"],
               ["Davetiyeyi açıp yanıtlamayan", guests.filter((g) => g.rsvpStatus === "pending" && g.inviteViewedAt).length, "Eye"],

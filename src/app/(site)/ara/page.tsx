@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
+import { Icon } from "@/components/ui/icon";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { inputClass } from "@/components/ui/form";
@@ -73,8 +74,13 @@ export default async function SearchPage({ searchParams }: SP) {
         </p>
       </Card>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <Card className="h-fit p-5">
-          <form action="/ara" method="get" className="space-y-4 text-sm">
+        <Card className="h-fit p-5 max-lg:p-3">
+          {/* Telefonda sonuçlar aşağıda kalmasın: filtreler düğmeyle açılır (JavaScript gerekmez) */}
+          <input type="checkbox" id="filtre-ac" className="peer sr-only" aria-label="Filtreleri göster" />
+          <label htmlFor="filtre-ac" className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-powder-50 text-sm font-semibold text-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand lg:hidden">
+            <Icon name="Filter" className="size-4" /> Filtrele ve sırala{chips.length > 0 && ` (${chips.length})`}
+          </label>
+          <form action="/ara" method="get" className="hidden space-y-4 text-sm peer-checked:block max-lg:px-2 max-lg:pt-4 max-lg:pb-2 lg:block">
             <div>
               <label htmlFor="q" className="mb-1.5 block font-medium">Firma adı</label>
               <input id="q" name="q" defaultValue={f.q ?? ""} className={inputClass} placeholder="Örn. Kristal" />

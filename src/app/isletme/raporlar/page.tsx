@@ -78,7 +78,7 @@ export default async function ReportsPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon="Wallet" label="Son 12 ay net tahsilat" value={formatTRY(year.collected)} hint={`Bu ay ${formatTRY(thisM.collected)}${change !== null ? ` · geçen aya göre ${change >= 0 ? "+" : ""}%${change}` : ""}`} />
         <Kpi icon="CalendarCheck" label="Yeni rezervasyon" value={String(year.booked)} hint={year.bookedValue ? `Toplam ${formatTRY(year.bookedValue)}` : undefined} />
         <Kpi icon="Hourglass" label="Gelecek etkinliklerin tutarı" value={formatTRY(t.upcomingValue)} hint="Bekleyen, kapora bekleyen ve kesinleşen" />

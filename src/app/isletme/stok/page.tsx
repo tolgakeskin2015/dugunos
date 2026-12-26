@@ -94,7 +94,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="Boxes" title={prof.nav["/isletme/stok"] ?? "Stok & Satın Alma"} text="Ekipman ve sarf malzemesi, satın almalar, etkinliğe çıkışlar ve tedarikçiler." />
       <ModuleTabs tabs={[TABS[0], ...(hasPlan ? [PLAN_TAB] : []), ...TABS.slice(1)].map((t, i) => (i === 0 ? { ...t, count: low.length, alert: true } : t))} active={tab === "stok" ? "/isletme/stok" : `/isletme/stok?sekme=${tab}`} />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Stok kalemi" value={items.filter(({ i }) => i.isActive).length} icon="Boxes" />
         <Stat label="Kritik seviyede" value={low.length} hint={low.slice(0, 2).map(({ i }) => i.name).join(", ") || undefined} icon="TriangleAlert" tone={low.length ? "danger" : "neutral"} />
         <Stat label="Stok değeri (son alış)" value={formatTRY(value)} icon="Coins" tone="neutral" />

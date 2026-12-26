@@ -35,7 +35,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         <Link href={`?yil=${year + 1}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Sonraki yıl"><Icon name="ChevronRight" className="size-4" /></Link>
       </ModuleHeader>
       <ModuleTabs tabs={FINANCE_TABS} active={base} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid gap-3 sm:grid-cols-3">
         <Stat label="Fatura bekleyen iş" value={open.length} icon="Hourglass" tone={open.length ? "danger" : "success"} />
         <Stat label="Fatura bekleyen tutar" value={formatTRY(open.reduce((a, r) => a + r.amount - r.invoiced, 0))} icon="FileText" />
         <Stat label="Kesilen toplam" value={formatTRY(all.reduce((a, r) => a + r.invoiced, 0))} icon="CheckCircle2" tone="success" />
