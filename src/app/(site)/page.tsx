@@ -68,6 +68,7 @@ export default async function HomePage() {
               "@type": "WebSite",
               "@id": `${base}/#website`,
               name: BRAND.name,
+              alternateName: ["Düğün OS", "Dugunos", "dugunos.com"],
               url: `${base}/`,
               inLanguage: "tr-TR",
               publisher: { "@id": `${base}/#organization` },

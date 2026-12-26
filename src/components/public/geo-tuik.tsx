@@ -19,7 +19,7 @@ const change = (p: number | null) => (p === null ? undefined : p === 0 ? `${TUIK
 function Source() {
   return (
     <p className="mt-3 text-xs leading-5 text-muted">
-      Kaynak: TÜİK Evlenme İstatistikleri, {TUIK_YIL} (<a href={TUIK_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>) ve Adrese Dayalı Nüfus Kayıt Sistemi, {TUIK_YIL} (<a href={ADNKS_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>). Değişim, sıralama ve bin kişi başına evlenme bu verilerden hesaplanmıştır.
+      Kaynak: TÜİK Evlenme İstatistikleri, {TUIK_YIL} (<a href={TUIK_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>) ve Adrese Dayalı Nüfus Kayıt Sistemi, {TUIK_YIL} (<a href={ADNKS_KAYNAK_URL} className="underline hover:text-brand" rel="nofollow noopener" target="_blank">veri portalı</a>). Değişim, sıralama ve bin kişi başına evlenme bu verilerden hesaplanmıştır. <Link href="/dugun-istatistikleri" className="font-medium text-brand hover:underline">81 ilin düğün istatistikleri</Link>
     </p>
   );
 }

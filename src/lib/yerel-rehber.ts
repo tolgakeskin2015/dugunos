@@ -6,7 +6,8 @@
  * ve işletmelerin kendi girdiği fiyatlar. Hangi paragrafların yazılacağı bu verilere göre seçilir, aynı
  * anlam için birden çok anlatım yer adına göre belirlenir; böylece iki sayfa birbirinin kopyası olmaz.
  *
- * Kural: doğrulanamayan yerel bilgi (mekân adı, belediye adresi, tahmini fiyat, bütçe) yazılmaz.
+ * Kural: doğrulanamayan yerel bilgi (firma adı, belediye adresi, tahmini fiyat, bütçe) yazılmaz. Dış çekim yerleri ve
+ * yöreye özgü notlar elle yazılır (src/content/yerel/notlar), yalnızca yaygın bilinen doğal ve tarihî yerleri anar.
  * Fiyat yalnızca en az 3 işletmenin girdiği veriden gösterilir.
  */
 import { AY_ADLARI, fmtDec, fmtInt, TUIK_YIL, type CityMarriage, type DistrictMarriage } from "./tuik";
@@ -15,6 +16,8 @@ import { PRICE_UNIT_LABEL } from "./search";
 import type { PriceStat } from "./price-stats";
 import type { Faq } from "./geo-faq";
 import { ek } from "./tr-ek";
+import { IL_NOTLARI } from "@/content/yerel/notlar/iller";
+import { ILCE_NOTLARI } from "@/content/yerel/notlar/ilceler";
 
 export type RehberBolum = { id: string; baslik: string; paragraflar: string[]; maddeler?: string[]; baglantilar?: { label: string; href: string }[] };
 export type YerelRehber = { baslik: string; bolumler: RehberBolum[]; sss: Faq[] };
@@ -275,8 +278,12 @@ export function yerelRehber(g: RehberGirdi): YerelRehber {
   const bolumler: RehberBolum[] = [];
   const firma = (k: string) => g.firms[k] ?? 0;
 
+  const ilNotu = IL_NOTLARI[g.citySlug];
+  const ilceNotu = ilce ? ILCE_NOTLARI[g.citySlug]?.[g.slug] : undefined;
+
   /* 1. Genel görünüm */
   const p1: string[] = [];
+  if (!ilce && ilNotu) p1.push(ilNotu.ozet);
   const boyutCumle: Record<Boyut, string[]> = {
     cokBuyuk: [
       `${yer}, ${fmtInt(nufus)} kişilik nüfusuyla ${ilce ? (g.d!.nufusSira <= 3 ? `${ek(g.cityName, "in")} en kalabalık ilçelerinden biri` : `${ek(g.cityName, "in")} nüfusça ${g.d!.nufusSira}. büyük ilçesi`) : "Türkiye'nin en kalabalık illerinden biri"}; düğün hizmetlerinde seçenek bol, rekabet yüksek.`,
@@ -480,6 +487,31 @@ export function yerelRehber(g: RehberGirdi): YerelRehber {
     paragraflar: p6,
     baglantilar: [{ label: `${yer} fotoğraf ve video ekipleri`, href: `${base}/fotograf-ve-video` }],
   });
+
+  /* 6b. Dış çekim yerleri: elle yazılmış yerel notlar */
+  if (ilNotu) {
+    const izin = sec(seed, "izin", [
+      "Müze, ören yeri, park ve koruma alanlarında gelin-damat çekimi izne ya da ücrete bağlı olabilir; gitmeden önce ilgili kurumu arayın.",
+      "Ören yerleri, belediye parkları ve özel bahçelerde düğün çekimi için kurallar değişebilir. Fotoğrafçınızdan izin konusunu önceden netleştirmesini isteyin.",
+      "Çekim günü sürpriz yaşamamak için seçtiğiniz yerin açık olduğunu, çekime izin verdiğini ve aracın nereye kadar yaklaşabildiğini birkaç gün önce öğrenin.",
+    ]);
+    if (ilce) {
+      const yakin = secN(seed, "ilyer", ilNotu.yerler, 2).map(([ad, not]) => `${ad} (${not})`);
+      bolumler.push({
+        id: "cekim",
+        baslik: `${ek(yer, "de")} dış çekim için nereye gidilir?`,
+        paragraflar: [...(ilceNotu ? [ilceNotu] : []), `${ek(g.cityName, "in")} genelinde bilinen çekim yerleri arasında ${yakin.join(" ile ")} var. ${ek(yer, "den")} çıkış saatinizi yol süresine göre ayarlayın.`, izin],
+        baglantilar: [{ label: `${g.cityName} dış çekim yerleri`, href: `/${g.citySlug}#rehber-cekim` }],
+      });
+    } else {
+      bolumler.push({
+        id: "cekim",
+        baslik: `${ek(yer, "de")} düğün fotoğrafı için en güzel yerler`,
+        paragraflar: [izin],
+        maddeler: ilNotu.yerler.map(([ad, not]) => `${ad}: ${not}.`),
+      });
+    }
+  }
 
   /* 7. Gelenekler */
   if (g.region && GELENEK[g.region]) {

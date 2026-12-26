@@ -140,7 +140,8 @@ export function PopularCities({ cities }: { cities: { name: string; slug: string
       </ul>
       <p className="mt-4 text-sm text-muted">
         Şehrinizi göremiyor musunuz? <Link href="/kategoriler" className="font-semibold text-brand hover:underline">Kategorilerden</Link> veya{" "}
-        <Link href="/ara" className="font-semibold text-brand hover:underline">firma aramadan</Link> 81 ilin tamamına ulaşabilirsiniz.
+        <Link href="/ara" className="font-semibold text-brand hover:underline">firma aramadan</Link> 81 ilin tamamına ulaşabilirsiniz. İllerin düğün sayılarını ve en yoğun aylarını{" "}
+        <Link href="/dugun-istatistikleri" className="font-semibold text-brand hover:underline">düğün istatistiklerinde</Link> görebilirsiniz.
       </p>
     </section>
   );
