@@ -35,7 +35,7 @@ export default async function PaymentPlanPage({ searchParams }: { searchParams: 
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="Wallet" title="Ödeme & Finans" text="Taksit vadelerini planlayın, gecikenleri tek tıkla hatırlatın." />
       <ModuleTabs tabs={FINANCE_TABS.map((t) => (t.href === "/isletme/finans/odeme-plani" ? { ...t, count: overdue.length, alert: true } : t))} active="/isletme/finans/odeme-plani" />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid gap-3 sm:grid-cols-3">
         <Stat label="Vadesi geçmiş" value={formatTRY(sum(overdue))} hint={`${overdue.length} taksit`} icon="TriangleAlert" tone={overdue.length ? "danger" : "neutral"} />
         <Stat label="30 gün içinde vadesi gelen" value={formatTRY(sum(upcoming))} hint={`${upcoming.length} taksit`} icon="CalendarClock" />
         <Stat label="Toplam açık vade" value={formatTRY(sum(open))} hint={`${open.length} taksit`} icon="Hourglass" tone="neutral" />

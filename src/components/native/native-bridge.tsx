@@ -25,6 +25,8 @@ export function NativeBridge() {
   }, []);
   useEffect(() => {
     const app = parseNativeApp(navigator.userAgent);
+    // "Bulunamadı" ve hata sayfalarında Next.js <html> etiketini tarayıcıda yeniden kurar; layout'taki işaret silinir
+    if (app) document.documentElement.dataset.app = app.platform;
     if (app) void import("./native-client").then((m) => m.onPage(path, app));
   }, [path]);
   return null;

@@ -81,7 +81,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             {waiting.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                 <span className="w-28 shrink-0 text-muted">{formatDate(r.startsAt, { day: "numeric", month: "short", year: "numeric" })}</span>
-                <Link href={`/isletme/rezervasyonlar/${r.id}`} className="min-w-0 flex-1 font-medium hover:text-brand">{r.title}</Link>
+                <Link href={`/isletme/rezervasyonlar/${r.id}`} className="order-first min-w-0 basis-full font-medium hover:text-brand sm:order-none sm:flex-1 sm:basis-0">{r.title}</Link>
                 <Badge tone={STATUS_TONES[r.status as ReservationStatus] ?? "neutral"}>{STATUS_LABELS[r.status as ReservationStatus] ?? r.status}</Badge>
                 <Link href={`/isletme/rezervasyonlar/${r.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">{canManage ? "Yönet" : "Görüntüle"}</Link>
               </li>

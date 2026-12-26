@@ -38,7 +38,7 @@ export default async function GuestsPage() {
           <Link href="/panel/dugun-sitesi" className={buttonClass("soft", "sm")}><Icon name="MailOpen" className="size-4" />Online davetiye</Link>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         {[
           ["Davetli kişi", sum.invitedPeople, "Users"],
           ["Gelecek kişi", sum.yesPeople, "CheckCircle2"],

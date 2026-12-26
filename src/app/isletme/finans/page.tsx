@@ -45,7 +45,7 @@ export default async function FinancePage() {
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="Wallet" title="Ödeme & Finans" text="Tahsilat, vade, gider ve kârlılık takibi tek yerde." />
       <ModuleTabs tabs={FINANCE_TABS} active="/isletme/finans" />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         {[
           ["Bu ay net tahsilat", formatTRY(month.v), "Wallet"],
           ["Rezervasyon toplamı", formatTRY(contracted.total), "CalendarCheck"],

@@ -48,7 +48,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
           <Link key={k} href={`?donem=${k}`} className={`rounded-full px-3 py-1.5 text-sm font-semibold ${donem === k ? "brand-gradient text-white" : "bg-white text-ink ring-1 ring-line hover:bg-powder-50"}`}>{v}</Link>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Etkinlik cirosu" value={formatTRY(revenue)} hint={`${list.length} etkinlik`} icon="TrendingUp" />
         <Stat label="Doğrudan maliyet" value={formatTRY(direct)} hint="Bağlı gider + stok çıkışı" icon="Receipt" tone="neutral" />
         <Stat label="Brüt kâr" value={formatTRY(revenue - direct)} hint={revenue ? `%${Math.round(((revenue - direct) / revenue) * 100)} marj` : undefined} icon="Coins" tone={revenue - direct >= 0 ? "success" : "danger"} />

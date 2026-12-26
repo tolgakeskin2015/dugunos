@@ -63,7 +63,7 @@ export default async function FirmInvitesPage() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <InviteHeader active="/isletme/davet/firma" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Stat label="Davet ettiğiniz firma" value={list.length} icon="Send" />
         <Stat label="Kaydolan firma" value={joined} icon="Store" tone="neutral" />
         <Stat label="Kazandığınız öne çıkma" value={`${rewards * REWARD_DAYS} gün`} icon="Gift" tone="success" hint={featured ? `${formatDate(until!)} tarihine kadar sürüyor` : undefined} />

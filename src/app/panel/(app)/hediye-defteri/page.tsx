@@ -59,7 +59,7 @@ export default async function GiftLedgerPage({ searchParams }: { searchParams: P
         {totals.total > 0 && <a href="/panel/hediye-defteri/defter.csv" className={buttonClass("soft", "sm")}><Icon name="FileText" className="size-4" /> Excel&apos;e aktar</a>}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
           <p className="text-sm text-muted">Takılar</p>
           {Object.keys(totals.gold).length === 0 ? <p className="mt-1 text-2xl font-semibold text-ink">—</p> : (

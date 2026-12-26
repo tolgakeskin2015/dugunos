@@ -90,7 +90,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         <span className="min-w-32 text-center font-semibold capitalize">{formatDate(from, { month: "long", year: "numeric" })}</span>
         <Link href={`?ay=${monthKey(1)}`} className="rounded-full border border-line bg-white p-2 hover:bg-powder-50" aria-label="Sonraki ay"><Icon name="ChevronRight" className="size-4" /></Link>
       </ModuleHeader>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Aktif personel" value={active.length} icon="UsersRound" />
         <Stat label="Bugün çalışan" value={todayPresent} hint={formatDate(t)} icon="CheckCircle2" tone="success" />
         <Stat label="Bu ay hak ediş" value={formatTRY(totalEarned)} icon="Coins" tone="neutral" />

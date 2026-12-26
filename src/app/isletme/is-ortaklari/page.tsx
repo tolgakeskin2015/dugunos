@@ -87,7 +87,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
         <p className="mt-1 text-sm text-muted">Salon, fotoğrafçı, organizasyon, gelinlik ve diğer işletmelerle iş ortaklığı kurun. Aktif ortaklarınız firma profilinizde “Birlikte çalıştığı işletmeler” olarak görünür; iletişim bilgileri yalnızca kabulden sonra açılır. Çift verisi hiçbir zaman otomatik paylaşılmaz.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         {[["Aktif ortak", active.length, "Handshake"], ["Size gelen talep", incoming.length, "Inbox"], ["Gönderdiğiniz talep", outgoing.length, "Send"]].map(([l, v, i]) => (
           <Card key={l as string} className="flex items-center gap-3 p-4">
             <span className="grid size-10 place-items-center rounded-xl bg-powder-50"><Icon name={i as string} className="size-5 text-brand" /></span>

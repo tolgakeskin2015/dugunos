@@ -58,7 +58,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
       <ModuleHeader icon="ListChecks" title={prof.nav["/isletme/isler"] ?? "İş Takibi"} text="Her işin sıradaki adımı ve hedef günü. Adım bitince işaretleyin, iş bir sonraki adıma geçer." />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stat-grid grid gap-3 sm:grid-cols-3">
         <Stat label="Devam eden iş" value={jobs.length} icon="Layers" />
         <Stat label="Adımı geciken" value={jobs.filter((j) => j.late).length} icon="TriangleAlert" tone={jobs.some((j) => j.late) ? "danger" : "success"} />
         <Stat label="7 gün içinde yapılacak" value={jobs.filter((j) => j.next!.due >= today && j.next!.due <= week).length} icon="CalendarClock" tone="neutral" />
