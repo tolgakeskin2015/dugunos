@@ -41,6 +41,13 @@ adb shell am start -n "$APP/.MainActivity"; sleep 20; shot android-3-internetsiz
 adim=cokme-denetimi
 acik_mi() {
   adb shell pidof "$APP" && return 0
+  # Yeni açılmış sanal telefonda Google Play hizmetleri kendini yenileyip yeniden başlar; Android o sırada ona bağlı
+  # uygulamaları da kapatır ("depends on provider com.google.android.gms"). Yalnızca bu neden yazıyorsa yeniden açılır.
+  adb logcat -d | grep -E "Killing [0-9]+:$APP|am_kill.*$APP|Process $APP .*has died" | tail -5 | tee deneme/kapanma.txt
+  if [ "${1:-}" != son ] && grep -q "depends on provider com.google.android.gms" deneme/kapanma.txt; then
+    echo "Google Play hizmetleri yeniden başladığı için kapandı; yeniden açılıyor"
+    sleep 15; adb shell am start -n "$APP/.MainActivity"; sleep 15; acik_mi son; return
+  fi
   echo "Uygulama ekranda değil; telefonun günlüğü:"
   adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|AndroidRuntime|DEBUG|com.dugunos.app|Zygote|lowmemorykiller" | grep -vi token | tail -60 | cut -c1-300
   return 1
