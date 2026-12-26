@@ -127,6 +127,10 @@ describe("tek adres ve herkese açık görsel önbelleği", () => {
     expect(r?.status).toBe(301);
     expect(r?.headers.get("location")).toBe("https://dugunos.com/kategori/gelinlik?sayfa=2");
     expect(canonicalHostRedirect(new Request("https://dugunos.com/"))).toBeNull();
+    const plain = canonicalHostRedirect(new Request("http://dugunos.com/rehber?sayfa=2"));
+    expect(plain?.status).toBe(301);
+    expect(plain?.headers.get("location")).toBe("https://dugunos.com/rehber?sayfa=2");
+    expect(canonicalHostRedirect(new Request("http://localhost:3000/"))).toBeNull();
   });
 
   it("yalnızca public işaretli görselleri saklar; özel dosyaları asla saklamaz", async () => {

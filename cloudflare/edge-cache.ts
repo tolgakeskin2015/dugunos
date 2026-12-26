@@ -217,12 +217,17 @@ export async function withMediaCache(req: Request, ctx: Ctx, cache: EdgeCache, o
   return new Response(b, { status: 200, headers: out });
 }
 
-/* ───────── Tek adres: www → dugunos.com ───────── */
+/* ───────── Tek adres: www ve http → https://dugunos.com ───────── */
 
-/** www.dugunos.com isteklerini kalıcı (301) olarak ana alan adına yönlendirir; yol ve sorgu korunur. */
+/**
+ * www.dugunos.com ve şifresiz http isteklerini kalıcı (301) olarak https://dugunos.com adresine yönlendirir; yol ve sorgu
+ * korunur. Google aynı sayfayı http ve https olarak iki ayrı adres saymasın diye gereklidir.
+ */
 export function canonicalHostRedirect(req: Request, canonicalHost = "dugunos.com"): Response | null {
   const url = new URL(req.url);
-  if (url.hostname !== `www.${canonicalHost}`) return null;
+  const isWww = url.hostname === `www.${canonicalHost}`;
+  const isPlainHttp = url.hostname === canonicalHost && url.protocol === "http:";
+  if (!isWww && !isPlainHttp) return null;
   url.hostname = canonicalHost;
   url.protocol = "https:";
   return new Response(null, { status: 301, headers: { location: url.toString(), "cache-control": "public, max-age=86400" } });
