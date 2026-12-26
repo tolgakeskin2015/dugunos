@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!city) return {};
   const t = await getSeoText(seoPath(city.slug));
   return {
-    title: t?.title || `${city.name} Düğün ve Evlilik Hizmetleri`,
-    description: t?.metaDescription || `${city.name} ve ilçelerinde düğün mekânı, gelinlik, fotoğrafçı, organizasyon ve diğer evlilik hizmetleri; nikâh başvurusu bilgileri ve ücretsiz düğün planlama.`,
+    title: t?.title || `${city.name} Düğün Rehberi: Salon, Gelinlik, Fotoğrafçı`,
+    description: t?.metaDescription || `${city.name} için düğün rehberi: salon, gelinlik, kuaför ve fotoğrafçı seçimi, dış çekim yerleri, en yoğun düğün ayları ve nikâh başvurusu bilgileri.`,
     alternates: { canonical: `/${city.slug}` },
     robots: geoRobots(isGeoIndexable({ kind: "city", citySeo: city.seoEnabled, minFirms: 1 })),
   };
@@ -53,9 +53,10 @@ export default async function CityPage({ params }: P) {
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
-        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün ve Evlilik Hizmetleri`}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün Rehberi: Salon, Gelinlik, Fotoğrafçı`}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
+      {total === 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
       <CategorySummary tree={tree} counts={counts} base={`/${city.slug}`} />
       <FeaturedStrip city={city} total={total} />
       {marriage && <CityMarriageCard m={marriage} citySlug={city.slug} districtNames={districtNames} />}
@@ -63,7 +64,7 @@ export default async function CityPage({ params }: P) {
         title={`${city.name} ilçeleri`}
         items={districts.map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}`, note: byDistrict.get(d.id) ? `(${byDistrict.get(d.id)})` : undefined }))}
       />
-      {guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
+      {total > 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <NikahInfo place={city.name} />
         <PlanCta />

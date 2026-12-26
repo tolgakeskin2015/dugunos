@@ -134,3 +134,9 @@ export async function priceRows(categoryIds: string[], cityId: number, districtI
       and b.status = 'approved'${demoFilter} and ${areaFilter(cityId, districtId)}`);
   return [...rows].map((r) => ({ businessId: String(r.business_id), amount: Number(r.amount), unit: String(r.unit) }));
 }
+
+/** "il-slug/ilce-slug" → ilçe adı (düğün istatistikleri sayfası). */
+export async function getCityDistrictNames(): Promise<Map<string, string>> {
+  const rows = await db.select({ il: cities.slug, slug: districts.slug, name: districts.name }).from(districts).innerJoin(cities, eq(cities.id, districts.cityId));
+  return new Map(rows.map((r) => [`${r.il}/${r.slug}`, r.name]));
+}

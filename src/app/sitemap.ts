@@ -56,7 +56,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       listLiveDeals({ limit: 1 }),
     ]);
     // Boşken noindex olan sayfalar (kampanyalar, gerçek düğünler) yalnızca içerik varsa eklenir
-    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", ...(deals.length ? ["/kampanyalar"] : []), ...(stories.length ? ["/gercek-dugunler"] : []), "/dugun-planla", "/stil-testi", "/akademi", "/iletisim"];
+    const staticPages = ["", "/kategoriler", "/ciftler-icin", "/isletmeler-icin", "/cozumler", "/paketler", ...(deals.length ? ["/kampanyalar"] : []), ...(stories.length ? ["/gercek-dugunler"] : []), "/dugun-planla", "/dugun-istatistikleri", "/stil-testi", "/akademi", "/iletisim"];
     return [
       ...staticPages.map((p) => ({ url: `${base}${p}` })),
       { url: `${base}/araclar` },

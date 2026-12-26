@@ -99,3 +99,18 @@ export function districtMarriage(citySlug: string, districtSlug: string): Distri
 
 export const fmtInt = (n: number) => new Intl.NumberFormat("tr-TR").format(n);
 export const fmtDec = (n: number) => new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+
+export type IlSatir = { slug: string; il: string; y2024: number; y2025: number; degisim: number | null; oran: number; aylar: string[]; yasKadin: number; yasErkek: number };
+export type IlceSatir = { slug: string; ilSlug: string; il: string; y2024: number; y2025: number; oran: number; nufus: number };
+
+/** Düğün istatistikleri sayfası: bütün iller ve ilçeler, evlenme sayısına göre çoktan aza. */
+export function evlenmeTablosu() {
+  const iller: IlSatir[] = Object.entries(D.iller)
+    .map(([slug, c]) => ({ slug, il: c.il, y2024: c.y2024, y2025: c.y2025, degisim: pctChange(c.y2024, c.y2025), oran: per1000(c.y2025, popOf(c)[0]), aylar: c.aylar.map((m) => AY_ADLARI[m - 1]), yasKadin: c.ilkYasKadin, yasErkek: c.ilkYasErkek }))
+    .sort((a, b) => b.y2025 - a.y2025);
+  const ilceler: IlceSatir[] = Object.entries(D.iller)
+    .flatMap(([ilSlug, c]) => Object.entries(c.ilce).map(([slug, v]) => ({ slug, ilSlug, il: c.il, y2024: v[0], y2025: v[1], oran: per1000(v[1], v[2]), nufus: v[2] })))
+    .sort((a, b) => b.y2025 - a.y2025);
+  const t = D.turkiye;
+  return { iller, ilceler, turkiye: { y2024: t.y2024, y2025: t.y2025, degisim: pctChange(t.y2024, t.y2025), oran: per1000(t.y2025, trPop), aylar: t.aylar.map((m) => AY_ADLARI[m - 1]), yasKadin: t.ilkYasKadin, yasErkek: t.ilkYasErkek } };
+}
