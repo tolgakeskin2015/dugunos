@@ -238,7 +238,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
                             </label>
                           ))}
                         </div>
-                        <div className="w-24 shrink-0"><Input name={`ot_${st.id}`} type="number" min={0} max={24} defaultValue={a?.overtimeHours || ""} placeholder="Mesai sa" aria-label={`${st.fullName} fazla mesai saati`} className="h-9 px-2.5 py-1 text-xs" /></div>
+                        <div className="w-28 shrink-0"><Input name={`ot_${st.id}`} type="number" min={0} max={24} defaultValue={a?.overtimeHours || ""} placeholder="Mesai sa" aria-label={`${st.fullName} fazla mesai saati`} className="h-9 px-2.5 py-1 text-xs" /></div>
                       </div>
                     );
                   })}
@@ -254,10 +254,10 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
             ) : (
               <ul className="divide-y divide-line px-5 pb-3 text-sm">
                 {pays.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 py-2">
-                    <span className="w-20 shrink-0 text-muted">{formatDate(p.paidOn, { day: "numeric", month: "short" })}</span>
-                    <span className="font-medium">{staff.find((x) => x.id === p.staffId)?.fullName}</span>
-                    <span className="text-muted">{STAFF_PAYMENT_KIND[p.kind as keyof typeof STAFF_PAYMENT_KIND] ?? p.kind}{p.note ? ` · ${p.note}` : ""}</span>
+                  <li key={p.id} className="flex items-center gap-3 py-2 max-sm:flex-wrap max-sm:gap-y-0.5">
+                    <span className="w-20 shrink-0 text-muted max-sm:order-1 max-sm:w-auto">{formatDate(p.paidOn, { day: "numeric", month: "short" })}</span>
+                    <span className="font-medium max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[calc(100%-9rem)]">{staff.find((x) => x.id === p.staffId)?.fullName}</span>
+                    <span className="text-muted max-sm:order-1 max-sm:min-w-0 max-sm:flex-1 [overflow-wrap:anywhere]">{STAFF_PAYMENT_KIND[p.kind as keyof typeof STAFF_PAYMENT_KIND] ?? p.kind}{p.note ? ` · ${p.note}` : ""}</span>
                     <span className="ml-auto font-semibold">{formatTRY(p.amount)}</span>
                     <DeleteDialog action={deleteStaffPayment} id={p.id} title="Ödeme kaydını sil" text={`${formatTRY(p.amount)} tutarındaki ödeme silinir ve personelin kalan alacağı yeniden hesaplanır. Aynı ödemeyi giderlere de işlediyseniz onu Giderler sayfasından silin.`} />
                   </li>
@@ -271,16 +271,16 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
               <EmptyState compact icon="UsersRound" title="Personel yok" text="Personel ekle formundan ilk personelinizi ekleyin." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[600px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+                <table className="card-table w-full min-w-[600px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Ad soyad</th><th className="font-medium">Görev</th><th className="font-medium">Telefon</th><th className="font-medium">Ücret</th><th className="font-medium">Başlangıç</th><th /></tr></thead>
                   <tbody>
                     {staff.map((st) => (
                       <tr key={st.id} className={cn("border-b border-line/60", !st.isActive && "text-muted")}>
                         <td className="py-2.5 font-medium">{st.fullName}</td>
-                        <td>{st.title ?? "—"}</td>
-                        <td>{st.phone ? <a href={`tel:${st.phone}`} className="hover:text-brand">{st.phone}</a> : "—"}</td>
-                        <td>{st.wageAmount ? `${formatTRY(st.wageAmount)} ${st.wageType === "daily" ? "/ gün" : "/ ay"}` : "—"}</td>
-                        <td>{st.startDate ? formatDate(st.startDate, { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                        <td data-label="Görev">{st.title ?? "—"}</td>
+                        <td data-label="Telefon">{st.phone ? <a href={`tel:${st.phone}`} className="hover:text-brand">{st.phone}</a> : "—"}</td>
+                        <td data-label="Ücret">{st.wageAmount ? `${formatTRY(st.wageAmount)} ${st.wageType === "daily" ? "/ gün" : "/ ay"}` : "—"}</td>
+                        <td data-label="Başlangıç">{st.startDate ? formatDate(st.startDate, { day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
                         <td className="text-right">
                           {canEdit && (
                             <span className="flex items-center justify-end gap-1.5">

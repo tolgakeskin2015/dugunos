@@ -24,7 +24,7 @@ export default async function PlansAdmin() {
         <div className="grid gap-4 md:grid-cols-3">
           {plans.map((p) => (
             <Card key={p.id} className="p-5">
-              <div className="flex items-center justify-between"><h2 className="font-semibold">{p.name}</h2><Badge tone={p.isBillingEnabled ? "success" : "neutral"}>{p.isBillingEnabled ? "Ücretli" : "Ücretlendirme kapalı"}</Badge></div>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 className="font-semibold">{p.name}</h2><Badge tone={p.isBillingEnabled ? "success" : "neutral"}>{p.isBillingEnabled ? "Ücretli" : "Ücretlendirme kapalı"}</Badge></div>
               <p className="mt-2 text-2xl font-bold">{p.monthlyPrice ? `${formatTRY(p.monthlyPrice)}/ay` : "Ücretsiz"}</p>
               <p className="text-sm text-muted">{n.get(p.id) ?? 0} aktif abone</p>
               <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">{p.features.map((f) => <li key={f}>{f}</li>)}</ul>

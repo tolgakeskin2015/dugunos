@@ -32,7 +32,7 @@ export function EventsCard({
         <p className="text-sm text-muted">Her etkinliği ayrı ekleyin; misafirler davetli oldukları her biri için ayrı yanıt verir. Etkinlik eklemezseniz davetiye tek bir düğün için çalışır.</p>
         {events.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="card-table w-full min-w-[560px] text-sm">
               <thead className="text-left text-xs text-muted">
                 <tr><th className="py-2">Etkinlik</th><th>Zaman</th><th>Davetli</th><th>Gelecek kişi</th><th>Yanıt bekleyen</th><th /></tr>
               </thead>
@@ -45,10 +45,10 @@ export function EventsCard({
                         <p className="font-medium text-ink">{e.title}</p>
                         <p className="text-xs text-muted">{e.allGuests ? "Tüm misafirler" : "Seçili misafirler"}{e.venueName ? ` · ${e.venueName}` : ""}</p>
                       </td>
-                      <td className="text-muted">{eventWhen(e) ?? "—"}</td>
-                      <td>{c.invitedHouseholds} hane / {c.invitedPeople} kişi</td>
-                      <td className="font-semibold text-success">{c.yesPeople}</td>
-                      <td>{c.pendingHouseholds}</td>
+                      <td data-label="Zaman" className="text-muted">{eventWhen(e) ?? "—"}</td>
+                      <td data-label="Davetli">{c.invitedHouseholds} hane / {c.invitedPeople} kişi</td>
+                      <td data-label="Gelecek kişi" className="font-semibold text-success">{c.yesPeople}</td>
+                      <td data-label="Yanıt bekleyen">{c.pendingHouseholds}</td>
                       <td className="text-right">
                         {canEdit && (
                           <form action={deleteWeddingEvent}>

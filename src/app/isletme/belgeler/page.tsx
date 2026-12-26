@@ -77,7 +77,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                   const st = CONTRACT_STATUS[c.status] ?? CONTRACT_STATUS.draft;
                   return (
                     <li key={c.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 max-sm:basis-full">
                         <p className="flex flex-wrap items-center gap-2 font-medium text-ink">{c.title} <Badge tone={st.tone}>{st.label}</Badge></p>
                         <p className="text-xs text-muted">{resTitle ?? "—"}{resCode ? ` · ${resCode}` : ""} · {formatTRY(c.totalAmount)} · {formatDate(c.createdAt, { day: "numeric", month: "short", year: "numeric" })}{c.customerApprovedAt ? ` · onay ${formatDate(c.customerApprovedAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</p>
                       </div>

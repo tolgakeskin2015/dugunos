@@ -92,7 +92,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
               {!project.weddingDate && <p className="text-muted"><Link href="/panel/ayarlar#plan" className="text-brand underline">Düğün tarihinizi</Link> girdiğinizde adımlarınızı tarihe göre sıralarız.</p>}
               {[...focus.overdue.map((t) => ({ t, late: true })), ...focus.soon.map((t) => ({ t, late: false }))].map(({ t, late }) => (
                 <div key={t.id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
-                  <span className="text-ink">{t.title}</span>
+                  <span className="min-w-0 text-ink">{t.title}</span>
                   <span className={`shrink-0 text-xs ${late ? "font-semibold text-red-600" : "text-muted"}`}>{late ? "Gecikti" : relativeDue(t.dueDate!)?.label} · {formatDate(t.dueDate!)}</span>
                 </div>
               ))}

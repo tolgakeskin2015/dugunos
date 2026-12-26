@@ -130,17 +130,17 @@ export default async function CitiesAdmin({ searchParams }: SP) {
       </Card>
 
       <Card className="overflow-x-auto p-5">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="card-table w-full min-w-[720px] text-sm">
           <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Plaka</th><th className="font-medium">İl</th><th className="font-medium">İlçe (SEO açık)</th><th className="font-medium">Onaylı işletme</th><th className="font-medium">Aktif</th><th className="font-medium">İl SEO</th><th /></tr></thead>
           <tbody>
             {cities.map((c) => (
               <tr key={c.id} className={`border-b border-line/60 ${c.id === selected ? "bg-powder-50" : ""}`}>
                 <td className="py-2">{String(c.id).padStart(2, "0")}</td>
-                <td className="font-medium"><Link href={`/${c.slug}`} className="hover:text-brand" target="_blank">{c.name}</Link></td>
-                <td>{d.get(c.id)?.n ?? 0} ({d.get(c.id)?.open ?? 0})</td>
-                <td>{b.get(c.id) ?? 0}</td>
-                <td><Toggle action={setCityFlags} id={c.id} field="isActive" value={c.isActive} label={`${c.name} aktif`} /></td>
-                <td><Toggle action={setCityFlags} id={c.id} field="seoEnabled" value={c.seoEnabled} label={`${c.name} SEO`} /></td>
+                <td data-label="İl" className="font-medium"><Link href={`/${c.slug}`} className="hover:text-brand" target="_blank">{c.name}</Link></td>
+                <td data-label="İlçe (SEO açık)">{d.get(c.id)?.n ?? 0} ({d.get(c.id)?.open ?? 0})</td>
+                <td data-label="Onaylı işletme">{b.get(c.id) ?? 0}</td>
+                <td data-label="Aktif"><Toggle action={setCityFlags} id={c.id} field="isActive" value={c.isActive} label={`${c.name} aktif`} /></td>
+                <td data-label="İl SEO"><Toggle action={setCityFlags} id={c.id} field="seoEnabled" value={c.seoEnabled} label={`${c.name} SEO`} /></td>
                 <td><Link href={`/yonetim/iller?il=${c.id}`} className="text-sm font-medium text-brand">İlçeler</Link></td>
               </tr>
             ))}

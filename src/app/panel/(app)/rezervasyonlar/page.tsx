@@ -66,7 +66,7 @@ export default async function ReservationsPage() {
                   <ActionForm action={respondReservationInvite} className="space-y-2">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="decision" value="accept" />
-                    <SubmitButton size="sm">Benim rezervasyonum, onayla</SubmitButton>
+                    <SubmitButton size="sm">Benimki, onayla</SubmitButton>
                     <FormAlert />
                   </ActionForm>
                   <ActionForm action={respondReservationInvite} className="space-y-2">

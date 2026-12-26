@@ -109,7 +109,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               <EmptyState icon="Boxes" title="Henüz stok kalemi yok" text={prof.stockText} />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[820px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+                <table className="card-table w-full min-w-[820px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Kalem</th><th className="font-medium">Tür</th><th className="text-right font-medium">Mevcut</th><th className="text-right font-medium">Kritik seviye</th><th className="text-right font-medium">Birim maliyet</th><th className="font-medium">Tedarikçi</th><th /></tr></thead>
                   <tbody>
                     {items.map(({ i, supplier }) => {
@@ -117,11 +117,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                       return (
                         <tr key={i.id} className={cn("border-b border-line/60", isLow && "bg-red-50/40")}>
                           <td className="py-2.5 font-medium">{i.name}{!i.isActive && <span className="block text-xs font-normal text-muted">Kullanım dışı</span>}</td>
-                          <td>{STOCK_KIND[i.kind as keyof typeof STOCK_KIND] ?? i.kind}</td>
-                          <td className={cn("text-right font-semibold", isLow && "text-red-700")}>{i.quantity} {i.unit}{isLow && <Badge tone="danger" className="ml-1.5">Sipariş ver</Badge>}</td>
-                          <td className="text-right text-muted">{i.reorderLevel || "—"}</td>
-                          <td className="text-right">{formatTRY(i.unitCost)}</td>
-                          <td>{supplier ?? "—"}</td>
+                          <td data-label="Tür">{STOCK_KIND[i.kind as keyof typeof STOCK_KIND] ?? i.kind}</td>
+                          <td data-label="Mevcut" className={cn("text-right font-semibold", isLow && "text-red-700")}>{i.quantity} {i.unit}{isLow && <Badge tone="danger" className="ml-1.5">Sipariş ver</Badge>}</td>
+                          <td data-label="Kritik seviye" className="text-right text-muted">{i.reorderLevel || "—"}</td>
+                          <td data-label="Birim maliyet" className="text-right">{formatTRY(i.unitCost)}</td>
+                          <td data-label="Tedarikçi">{supplier ?? "—"}</td>
                           <td className="text-right">
                             {canEdit && (
                               <span className="flex items-center justify-end gap-1.5">
@@ -232,17 +232,17 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               <EmptyState icon="Repeat" title="Henüz hareket yok" text="Satın alma girişlerini, etkinliğe çıkışları ve iadeleri kaydedin; stok miktarı otomatik güncellenir." />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[760px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+                <table className="card-table w-full min-w-[760px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Kalem</th><th className="font-medium">Hareket</th><th className="text-right font-medium">Miktar</th><th className="text-right font-medium">Tutar</th><th className="font-medium">Tedarikçi / etkinlik</th></tr></thead>
                   <tbody>
                     {moves.map(({ m, item, unit, supplier, resTitle }) => (
                       <tr key={m.id} className="border-b border-line/60">
                         <td className="py-2.5 whitespace-nowrap">{formatDate(m.movedOn, { day: "numeric", month: "short" })}</td>
-                        <td className="font-medium">{item}{m.note && <span className="block text-xs font-normal text-muted">{m.note}</span>}</td>
-                        <td>{STOCK_DIRECTION[m.direction as keyof typeof STOCK_DIRECTION] ?? m.direction}</td>
-                        <td className={cn("text-right font-semibold", m.quantity < 0 ? "text-red-700" : "text-success")}>{m.quantity > 0 ? "+" : ""}{m.quantity} {unit}</td>
-                        <td className="text-right">{m.unitCost ? formatTRY(Math.abs(m.quantity) * m.unitCost) : "—"}</td>
-                        <td className="text-muted">{[supplier, resTitle].filter(Boolean).join(" · ") || "—"}</td>
+                        <td data-label="Kalem" className="font-medium">{item}{m.note && <span className="block text-xs font-normal text-muted">{m.note}</span>}</td>
+                        <td data-label="Hareket">{STOCK_DIRECTION[m.direction as keyof typeof STOCK_DIRECTION] ?? m.direction}</td>
+                        <td data-label="Miktar" className={cn("text-right font-semibold", m.quantity < 0 ? "text-red-700" : "text-success")}>{m.quantity > 0 ? "+" : ""}{m.quantity} {unit}</td>
+                        <td data-label="Tutar" className="text-right">{m.unitCost ? formatTRY(Math.abs(m.quantity) * m.unitCost) : "—"}</td>
+                        <td data-label="Tedarikçi / etkinlik" className="text-muted">{[supplier, resTitle].filter(Boolean).join(" · ") || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -262,15 +262,15 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
               <EmptyState icon="Truck" title="Henüz tedarikçi yok" text={`${prof.supplierText} DüğünOS'taki işletmelerle ortaklık için İş Ortakları bölümünü kullanın.`} />
             ) : (
               <div className="overflow-x-auto px-5 pb-4">
-                <table className="w-full min-w-[640px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+                <table className="card-table w-full min-w-[640px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
                   <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tedarikçi</th><th className="font-medium">Kategori</th><th className="font-medium">Yetkili</th><th className="font-medium">İletişim</th><th /></tr></thead>
                   <tbody>
                     {suppliers.map((x) => (
                       <tr key={x.id} className="border-b border-line/60 align-top">
                         <td className="py-2.5 font-medium">{x.name}{x.note && <span className="block text-xs font-normal text-muted">{x.note}</span>}</td>
-                        <td>{x.category ?? "—"}</td>
-                        <td>{x.contactName ?? "—"}</td>
-                        <td className="text-xs">{x.phone && <a href={`tel:${x.phone}`} className="block hover:text-brand">{x.phone}</a>}{x.email && <a href={`mailto:${x.email}`} className="block text-muted hover:text-brand">{x.email}</a>}</td>
+                        <td data-label="Kategori">{x.category ?? "—"}</td>
+                        <td data-label="Yetkili">{x.contactName ?? "—"}</td>
+                        <td data-label="İletişim" className="text-xs">{x.phone && <a href={`tel:${x.phone}`} className="block hover:text-brand">{x.phone}</a>}{x.email && <a href={`mailto:${x.email}`} className="block text-muted hover:text-brand">{x.email}</a>}</td>
                         <td className="text-right">
                           {canEdit && (
                             <EditDialog title={x.name}>

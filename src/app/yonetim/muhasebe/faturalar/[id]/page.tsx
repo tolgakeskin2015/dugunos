@@ -52,9 +52,9 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             <dl className="grid h-fit grid-cols-[auto_1fr] gap-x-4 gap-y-1"><dt className="text-muted">{open ? "Hazırlandı" : "Fatura tarihi"}</dt><dd>{formatDate(inv.issueDate)}</dd><dt className="text-muted">Son ödeme</dt><dd>{formatDate(inv.dueDate)}</dd>{inv.provider && inv.status !== "draft" && <><dt className="text-muted">Kesildiği yer</dt><dd>{inv.provider === "parasut" ? "Paraşüt" : "Elle kaydedildi"}</dd></>}</dl>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-sm">
+            <table className="card-table w-full min-w-[460px] text-sm">
               <thead><tr className="border-b border-line text-left text-xs text-muted"><th className="py-2 font-semibold">Hizmet</th><th className="py-2 text-right font-semibold">Adet</th><th className="py-2 text-right font-semibold">Birim fiyat</th><th className="py-2 text-right font-semibold">KDV</th><th className="py-2 text-right font-semibold">Tutar</th></tr></thead>
-              <tbody>{inv.lines.map((l, i) => <tr key={i} className="border-b border-line/60"><td className="py-2.5 pr-3">{l.title}</td><td className="py-2.5 text-right">{l.quantity}</td><td className="py-2.5 text-right whitespace-nowrap">{tl(l.unitPrice)}</td><td className="py-2.5 text-right">%{l.vatRate}</td><td className="py-2.5 text-right whitespace-nowrap">{tl(lineNet(l))}</td></tr>)}</tbody>
+              <tbody>{inv.lines.map((l, i) => <tr key={i} className="border-b border-line/60"><td className="py-2.5 pr-3">{l.title}</td><td data-label="Adet" className="py-2.5 text-right">{l.quantity}</td><td data-label="Birim fiyat" className="py-2.5 text-right whitespace-nowrap">{tl(l.unitPrice)}</td><td data-label="KDV" className="py-2.5 text-right">%{l.vatRate}</td><td data-label="Tutar" className="py-2.5 text-right whitespace-nowrap">{tl(lineNet(l))}</td></tr>)}</tbody>
             </table>
           </div>
           <dl className="mt-4 ml-auto grid w-full max-w-64 grid-cols-2 gap-y-1 text-sm"><dt className="text-muted">KDV hariç</dt><dd className="text-right">{tl(inv.net)}</dd><dt className="text-muted">KDV</dt><dd className="text-right">{tl(inv.vat)}</dd><dt className="font-semibold">Toplam</dt><dd className="text-right text-lg font-bold text-plum">{tl(inv.total)}</dd></dl>

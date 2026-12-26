@@ -65,7 +65,7 @@ export default async function BudgetPage() {
         <ActionForm action={updateBudget} className="px-5 pb-5">
           <FormAlert />
           <div className="overflow-x-auto">
-            <table className="mt-2 w-full min-w-[820px] text-sm">
+            <table className="card-table mt-2 w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="py-2 font-medium">Kategori</th>
@@ -84,15 +84,15 @@ export default async function BudgetPage() {
                     <td className="py-2.5 font-medium text-ink">
                       {c.name} {c.over && <Badge tone="danger">Aşıldı</Badge>}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td data-label="Ayrılan bütçe (₺)" className="py-2 pr-3">
                       {canEdit && fullBudget ? <Input name={`item_${c.id}`} defaultValue={fmtInput(c.allocated)} inputMode="decimal" className="h-9 max-w-40 py-1.5" aria-label={`${c.name} ayrılan bütçe`} /> : formatTRY(c.allocated)}
                     </td>
-                    <td className="py-2 text-right">{formatTRY(c.spent)}</td>
-                    <td className="py-2 text-right">{formatTRY(c.pendingDebt)}</td>
-                    <td className="py-2 text-right">{formatTRY(c.planned)}</td>
-                    <td className="py-2 text-right">{formatTRY(c.deposit)}</td>
-                    <td className={`py-2 text-right font-semibold ${c.remaining < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(c.remaining)}</td>
-                    <td className="py-2 text-right text-muted">{c.nextDue ? formatDate(c.nextDue, { day: "numeric", month: "short" }) : "—"}</td>
+                    <td data-label="Gerçekleşen" className="py-2 text-right">{formatTRY(c.spent)}</td>
+                    <td data-label="Kalan borç" className="py-2 text-right">{formatTRY(c.pendingDebt)}</td>
+                    <td data-label="Planlanan" className="py-2 text-right">{formatTRY(c.planned)}</td>
+                    <td data-label="Kapora" className="py-2 text-right">{formatTRY(c.deposit)}</td>
+                    <td data-label="Kalan" className={`py-2 text-right font-semibold ${c.remaining < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(c.remaining)}</td>
+                    <td data-label="Sonraki ödeme" className="py-2 text-right text-muted">{c.nextDue ? formatDate(c.nextDue, { day: "numeric", month: "short" }) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

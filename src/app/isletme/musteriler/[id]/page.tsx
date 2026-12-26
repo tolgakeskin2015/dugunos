@@ -70,9 +70,9 @@ export default async function CustomerDetail({ params, searchParams }: { params:
     <div className="mx-auto max-w-[1400px] space-y-5">
       <Link href="/isletme/musteriler" className="inline-flex items-center gap-1 text-sm font-semibold text-brand"><Icon name="ChevronLeft" className="size-4" />Müşteri Yönetimi</Link>
       <Card className="flex flex-wrap items-start justify-between gap-4 p-6">
-        <div className="flex items-start gap-4">
-          <span className="brand-gradient grid size-14 shrink-0 place-items-center rounded-2xl font-display text-xl font-bold text-white">{c.fullName.slice(0, 1).toLocaleUpperCase("tr")}</span>
-          <div>
+        <div className="flex min-w-0 max-w-full items-start gap-4 max-sm:gap-3">
+          <span className="brand-gradient grid size-14 max-sm:size-11 shrink-0 place-items-center rounded-2xl font-display text-xl font-bold text-white">{c.fullName.slice(0, 1).toLocaleUpperCase("tr")}</span>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <h1 className="font-display text-2xl font-semibold text-plum">{c.fullName}{c.partnerName ? ` & ${c.partnerName}` : ""}</h1>
             <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
               {c.phone && <a href={`tel:${c.phone}`} className="inline-flex items-center gap-1 hover:text-brand"><Icon name="Phone" className="size-3.5" />{c.phone}</a>}
@@ -82,7 +82,7 @@ export default async function CustomerDetail({ params, searchParams }: { params:
             </p>
             {c.notes && <p className="mt-2 max-w-2xl text-sm">{c.notes}</p>}
             {canQuote && (
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <EditDialog title="Müşteri bilgileri">
                   <EditForm action={updateCustomer} id={c.id}>
                     <Field label="Ad soyad" name="fullName" className="col-span-2"><Input name="fullName" defaultValue={c.fullName} required /></Field>

@@ -55,9 +55,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <div><dt className="text-muted">Ödeme yöntemi</dt><dd className="font-semibold">{p.method ? PAY_METHOD[p.method as keyof typeof PAY_METHOD] : "—"}</dd></div>
           {p.note && <div><dt className="text-muted">Açıklama</dt><dd className="font-semibold">{p.note}</dd></div>}
         </dl>
-        <div className="flex items-center justify-between rounded-2xl bg-powder-50 px-6 py-5 print:bg-white print:ring-1 print:ring-line">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-powder-50 px-6 py-5 print:bg-white print:ring-1 print:ring-line">
           <span className="font-semibold">{p.kind === "refund" ? "İade edilen tutar" : "Alınan tutar"}</span>
-          <span className="font-display text-3xl font-semibold text-plum">{formatTRY(p.amount, { decimals: true })}</span>
+          <span className="font-display text-3xl font-semibold text-plum max-sm:text-2xl">{formatTRY(p.amount, { decimals: true })}</span>
         </div>
         <div className="mt-14 grid grid-cols-2 gap-10 text-center text-sm">
           <div className="border-t border-ink/40 pt-2">Teslim eden</div>

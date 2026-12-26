@@ -183,7 +183,7 @@ export default async function WeddingSitePage() {
               <li>Yanıtlar listeye kendiliğinden işlenir; size bildirim gelir.</li>
             </ol>
             {inv?.isPublic && sum.pendingHouseholds > 0 && (
-              <Link href="/panel/misafirler/hatirlat" className={buttonClass("soft", "sm", "mt-3")}><Icon name="Send" className="size-4" />Yanıt vermeyen {sum.pendingHouseholds} misafire hatırlat</Link>
+              <Link href="/panel/misafirler/hatirlat" className={buttonClass("soft", "sm", "mt-3 h-auto! min-h-8 py-1.5 whitespace-normal!")}><Icon name="Send" className="size-4 shrink-0" /><span className="min-w-0">Yanıt vermeyen {sum.pendingHouseholds} misafire hatırlat</span></Link>
             )}
             <p className="mt-3 text-xs text-muted">Mesajlar sizin telefonunuzdan gönderilir; DüğünOS misafirlerinize toplu SMS veya e-posta göndermez.</p>
           </Card>

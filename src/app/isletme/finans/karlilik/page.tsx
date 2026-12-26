@@ -60,7 +60,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
           <EmptyState icon="TrendingUp" title="Bu dönemde etkinlik yok" text="Rezervasyonlarınıza tutar girip giderleri ve stok çıkışlarını etkinliğe bağladığınızda kârlılık burada hesaplanır." />
         ) : (
           <div className="overflow-x-auto px-5 pb-4">
-            <table className="w-full min-w-[880px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
+            <table className="card-table w-full min-w-[880px] text-sm [&_td]:pr-3 [&_th]:pr-3 [&_th]:whitespace-nowrap">
               <thead>
                 <tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Etkinlik</th><th className="text-right font-medium">Ciro</th><th className="text-right font-medium">Tahsil edilen</th><th className="text-right font-medium">Gider</th><th className="text-right font-medium">Stok maliyeti</th><th className="text-right font-medium">Kâr</th>{perGuest && <th className="text-right font-medium">Kişi başı kâr</th>}</tr>
               </thead>
@@ -70,13 +70,13 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
                   return (
                     <tr key={r.id} className="border-b border-line/60">
                       <td className="py-2.5 whitespace-nowrap">{formatDate(r.startsAt, { day: "numeric", month: "short", year: "numeric" })}</td>
-                      <td><Link href={`/isletme/rezervasyonlar/${r.id}`} className="font-medium hover:text-brand">{r.title}</Link><span className="block text-xs text-muted">{r.code}</span></td>
-                      <td className="text-right">{r.p.revenue ? formatTRY(r.p.revenue) : <span className="text-muted">Tutar yok</span>}</td>
-                      <td className="text-right">{formatTRY(r.p.collected)}</td>
-                      <td className="text-right">{formatTRY(r.p.expenses)}</td>
-                      <td className="text-right">{formatTRY(r.p.stockCost)}</td>
-                      <td className={`text-right font-semibold ${r.p.profit < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(r.p.profit)}{margin !== null && <span className="block text-[11px] font-normal text-muted">%{margin}</span>}</td>
-                      {perGuest && <td className="text-right">{r.guestCount ? formatTRY(Math.round(r.p.profit / r.guestCount)) : "—"}</td>}
+                      <td data-label="Etkinlik"><Link href={`/isletme/rezervasyonlar/${r.id}`} className="font-medium hover:text-brand">{r.title}</Link><span className="block text-xs text-muted">{r.code}</span></td>
+                      <td data-label="Ciro" className="text-right">{r.p.revenue ? formatTRY(r.p.revenue) : <span className="text-muted">Tutar yok</span>}</td>
+                      <td data-label="Tahsil edilen" className="text-right">{formatTRY(r.p.collected)}</td>
+                      <td data-label="Gider" className="text-right">{formatTRY(r.p.expenses)}</td>
+                      <td data-label="Stok maliyeti" className="text-right">{formatTRY(r.p.stockCost)}</td>
+                      <td data-label="Kâr" className={`text-right font-semibold ${r.p.profit < 0 ? "text-red-700" : "text-success"}`}>{formatTRY(r.p.profit)}{margin !== null && <span className="block text-[11px] font-normal text-muted">%{margin}</span>}</td>
+                      {perGuest && <td data-label="Kişi başı kâr" className="text-right">{r.guestCount ? formatTRY(Math.round(r.p.profit / r.guestCount)) : "—"}</td>}
                     </tr>
                   );
                 })}

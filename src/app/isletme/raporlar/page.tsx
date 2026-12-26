@@ -199,18 +199,18 @@ export default async function ReportsPage() {
           <p className="px-5 pb-5 text-sm text-muted">Henüz müşteri kaydı yok. Müşteri kartlarından satış temsilcisi atadığınızda kim kaç müşteriyi kazandı burada görünür.</p>
         ) : (
           <div className="overflow-x-auto px-5 pb-4">
-            <table className="w-full min-w-[640px] text-sm">
+            <table className="card-table w-full min-w-[640px] text-sm">
               <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Temsilci</th><th className="text-right font-medium">Müşteri</th><th className="text-right font-medium">Açık</th><th className="text-right font-medium">Kazanılan</th><th className="text-right font-medium">Kaybedilen</th><th className="text-right font-medium">Kazanma oranı</th><th className="text-right font-medium">Rezervasyon cirosu</th></tr></thead>
               <tbody>
                 {reps.map((r) => (
                   <tr key={r.userId ?? "yok"} className="border-b border-line/60">
                     <td className="py-2.5 font-medium">{r.name}</td>
-                    <td className="text-right">{r.total}</td>
-                    <td className="text-right">{r.open}</td>
-                    <td className="text-right text-success">{r.won}</td>
-                    <td className="text-right text-red-700">{r.lost}</td>
-                    <td className="text-right">{r.won + r.lost ? `%${Math.round((r.won / (r.won + r.lost)) * 100)}` : "—"}</td>
-                    <td className="text-right font-semibold">{formatTRY(r.revenue)}</td>
+                    <td data-label="Müşteri" className="text-right">{r.total}</td>
+                    <td data-label="Açık" className="text-right">{r.open}</td>
+                    <td data-label="Kazanılan" className="text-right text-success">{r.won}</td>
+                    <td data-label="Kaybedilen" className="text-right text-red-700">{r.lost}</td>
+                    <td data-label="Kazanma oranı" className="text-right">{r.won + r.lost ? `%${Math.round((r.won / (r.won + r.lost)) * 100)}` : "—"}</td>
+                    <td data-label="Rezervasyon cirosu" className="text-right font-semibold">{formatTRY(r.revenue)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -13,11 +13,11 @@ export function TemplatePicker({ templates, target }: { templates: FilledTemplat
       </Link>
     );
   return (
-    <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <label className="inline-flex max-w-full items-center gap-1.5 text-xs text-muted">
       <Icon name="Sparkles" className="size-3.5 text-brand" />
       <select
         aria-label="Hazır yanıt ekle"
-        className="rounded-full border border-line bg-white px-2 py-1 text-xs text-ink"
+        className="min-w-0 rounded-full border border-line bg-white px-2 py-1 text-xs text-ink"
         value=""
         onChange={(e) => {
           const t = templates.find((x) => x.id === e.target.value);

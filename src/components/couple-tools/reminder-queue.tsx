@@ -48,8 +48,8 @@ export function ReminderQueue({ guests, coupleTitle, deadlineText, canEdit }: { 
             <p className="text-xs text-muted">Telefonu kayıtlı olanlar önce, daha önce hatırlatılmamış olanlar üstte.{sentCount > 0 && ` Bu oturumda ${sentCount} kişiye açıldı.`}</p>
           </div>
           {next && (
-            <button type="button" onClick={() => open(next)} className={buttonClass("primary", "md")}>
-              <Icon name="Send" className="size-4" />Sıradaki: {next.fullName}
+            <button type="button" onClick={() => open(next)} className={`${buttonClass("primary", "md")} max-w-full`}>
+              <Icon name="Send" className="size-4 shrink-0" /><span className="truncate">Sıradaki: {next.fullName}</span>
             </button>
           )}
           {!next && guests.length > 0 && <span className="text-sm font-semibold text-success">Hepsine açıldı</span>}

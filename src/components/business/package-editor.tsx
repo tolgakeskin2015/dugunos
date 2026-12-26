@@ -141,9 +141,9 @@ function ListEditor({ label, icon, placeholder, value, onChange }: { label: stri
           }}
           placeholder={placeholder}
           aria-label={`${label}: yeni satır`}
-          className={cn(smallInput, "flex-1")}
+          className={cn(smallInput, "min-w-0 flex-1")}
         />
-        <button type="button" onClick={add} className="inline-flex items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand-50"><Icon name="Plus" className="size-4" />Ekle</button>
+        <button type="button" onClick={add} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand-50"><Icon name="Plus" className="size-4" />Ekle</button>
       </div>
       <p className="mt-1 text-xs text-muted">Enter ile ekleyin; madde madde listeyi yapıştırırsanız her satır ayrı eklenir.</p>
     </div>

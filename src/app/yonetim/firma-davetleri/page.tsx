@@ -161,7 +161,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
               <Link key={k} href={k ? `?durum=${k}` : "?"} className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${durum === k ? "bg-plum text-white" : "border border-line bg-white hover:border-brand"}`}>{l}</Link>
             ))}
           </div>
-          <ActionForm action={adminSendPending} className="flex items-center gap-3">
+          <ActionForm action={adminSendPending} className="flex flex-wrap items-center gap-3">
             <FormAlert />
             <span className="text-xs text-muted">Bugün gönderilen: {today}/{DAILY_INVITE_EMAIL_LIMIT}</span>
             <SubmitButton size="sm" pendingText="Gönderiliyor…">İYS onaylı bekleyenleri gönder</SubmitButton>
@@ -171,7 +171,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
           <EmptyState icon="MailOpen" title="Henüz davet yok" text="Yukarıdan tek bir firma ya da bir liste ekleyin." />
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[1100px] text-sm">
+            <table className="card-table w-full min-w-[1100px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-muted">
                   <th className="py-2 font-medium">Firma</th><th className="font-medium">Kategori / Bölge</th><th className="font-medium">Durum</th><th className="font-medium">Paylaş</th><th />
@@ -190,8 +190,8 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                         {inv.source === "business" && <span className="mt-1 block text-xs text-brand">Firma davet etti: {inviterName}{inv.rewardedAt ? " (30 gün öne çıkma verildi)" : ""}</span>}
                         <span className="block text-xs text-muted">{formatDate(inv.createdAt, { day: "numeric", month: "short", year: "numeric" })}</span>
                       </td>
-                      <td className="pr-3 pt-3">{category ?? "—"}<span className="block text-xs text-muted">{[district, city].filter(Boolean).join(", ") || "—"}</span></td>
-                      <td className="pr-3 pt-3">
+                      <td data-label="Kategori / Bölge" className="pr-3 pt-3">{category ?? "—"}<span className="block text-xs text-muted">{[district, city].filter(Boolean).join(", ") || "—"}</span></td>
+                      <td data-label="Durum" className="pr-3 pt-3">
                         <div className="flex flex-wrap gap-1">
                           {inv.registeredAt ? <Badge tone="success">Kaydoldu</Badge> : inv.openedAt ? <Badge tone="brand">Açıldı ({inv.openCount})</Badge> : <Badge tone="neutral">Açılmadı</Badge>}
                           {inv.emailSentAt && <Badge tone="neutral">E-posta</Badge>}
@@ -201,7 +201,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                         {inv.emailError && <span className="mt-1 block max-w-64 text-xs text-red-700">{inv.emailError}</span>}
                         {bizSlug && <Link href={`/firma/${bizSlug}`} className="mt-1 block text-xs font-semibold text-brand">Firma profili</Link>}
                       </td>
-                      <td className="pt-2.5">
+                      <td data-label="Paylaş" className="pt-2.5">
                         {!inv.registeredAt && <InviteShare compact code={inv.code} businessName={inv.businessName} phone={inv.phone} message={inviteMessage(view, url)} url={url} />}
                       </td>
                       <td className="pt-2.5 text-right">

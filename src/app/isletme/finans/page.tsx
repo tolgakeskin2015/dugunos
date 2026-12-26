@@ -65,17 +65,17 @@ export default async function FinancePage() {
             <EmptyState icon="Receipt" title="Henüz tahsilat kaydı yok" text="Kapora, taksit ve tam ödemeleri kaydedin; aylık ciro ve alacaklar otomatik hesaplanır." />
           ) : (
             <div className="overflow-x-auto px-5 pb-4">
-              <table className="w-full min-w-[640px] text-sm">
+              <table className="card-table w-full min-w-[640px] text-sm">
                 <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Tarih</th><th className="font-medium">Tür</th><th className="font-medium">Rezervasyon</th><th className="font-medium">Ödeyen</th><th className="font-medium">Yöntem</th><th className="text-right font-medium">Tutar</th><th /></tr></thead>
                 <tbody>
                   {list.map(({ p, resTitle }) => (
                     <tr key={p.id} className="border-b border-line/60">
                       <td className="py-2.5">{formatDate(p.paidAt, { day: "numeric", month: "short", year: "numeric" })}</td>
-                      <td>{KIND[p.kind as keyof typeof KIND] ?? p.kind}</td>
-                      <td>{resTitle ?? "—"}</td>
-                      <td>{p.payerLabel ?? "—"}</td>
-                      <td>{p.method ? METHOD[p.method as keyof typeof METHOD] : "—"}</td>
-                      <td className={`text-right font-semibold ${p.kind === "refund" ? "text-red-700" : "text-ink"}`}>{p.kind === "refund" ? "−" : ""}{formatTRY(p.amount)}</td>
+                      <td data-label="Tür">{KIND[p.kind as keyof typeof KIND] ?? p.kind}</td>
+                      <td data-label="Rezervasyon">{resTitle ?? "—"}</td>
+                      <td data-label="Ödeyen">{p.payerLabel ?? "—"}</td>
+                      <td data-label="Yöntem">{p.method ? METHOD[p.method as keyof typeof METHOD] : "—"}</td>
+                      <td data-label="Tutar" className={`text-right font-semibold ${p.kind === "refund" ? "text-red-700" : "text-ink"}`}>{p.kind === "refund" ? "−" : ""}{formatTRY(p.amount)}</td>
                       <td className="pl-3"><span className="flex items-center justify-end gap-1"><Link href={`/isletme/finans/makbuz/${p.id}`} className="rounded-full bg-powder-50 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-powder">Makbuz</Link><DeleteDialog action={deleteBusinessPayment} id={p.id} title="Tahsilat kaydını sil" text={`${formatDate(p.paidAt)} tarihli ${formatTRY(p.amount)} tutarındaki kayıt silinir. Ödeme planındaysa taksit yeniden bekliyor durumuna döner. Doğrusunu yeniden kaydedebilirsiniz.`} /></span></td>
                     </tr>
                   ))}
