@@ -19,7 +19,7 @@ const config: CapacitorConfig = {
   plugins: {
     SystemBars: { style: "LIGHT", insetsHandling: "native" },
     SplashScreen: { launchAutoHide: true, launchShowDuration: 400, launchFadeOutDuration: 200, backgroundColor: "#ffffff" },
-    FirebaseMessaging: { presentationOptions: ["banner", "list", "sound", "badge"] },
+    FirebaseMessaging: { presentationOptions: ["alert", "sound", "badge"] },
   },
 };
 
