@@ -6,7 +6,9 @@ import { CategoryArticle, FaqSection, JsonLd, PriceBlock, siteUrl } from "./geo-
 import type { loadListing } from "@/server/queries/listing";
 import { getCategoryTree } from "@/server/queries/public";
 import { getGeoSeoSettings, getSeoText, priceRows } from "@/server/queries/geo-seo";
-import { geoRobots, isGeoIndexable, seoPath } from "@/lib/seo-geo";
+import { geoRobots, isGeoIndexable, rehberliMi, seoPath } from "@/lib/seo-geo";
+import { HIZMET_ACIKLAMA, HIZMET_BASLIK, hizmetRehberi } from "@/lib/yerel-hizmet";
+import { PlaceGuide } from "./geo-rehber";
 import { priceStats } from "@/lib/price-stats";
 import { categoryFaq } from "@/lib/geo-faq";
 import { kategoriYerel, yerlestir } from "@/content/yerel";
@@ -14,7 +16,7 @@ import { CATEGORY_GUIDES } from "@/db/seed/guides";
 import { cityMarriage, districtMarriage, fmtInt, TUIK_YIL } from "@/lib/tuik";
 
 type Listing = NonNullable<Awaited<ReturnType<typeof loadListing>>>;
-type City = { id: number; name: string; slug: string; seoEnabled: boolean };
+type City = { id: number; name: string; slug: string; region: string | null; seoEnabled: boolean };
 type District = { id: number; name: string; slug: string; seoEnabled: boolean };
 
 const lower = (s: string) => s.toLocaleLowerCase("tr");
@@ -31,6 +33,12 @@ function names(city: City, district: District | null, l: Listing, hasPrices: boo
   const baslik = c?.baslik ?? l.category.name;
   const suffix = hasPrices ? " ve Fiyatları" : "";
   const place = district ? `${district.name}, ${city.name}` : city.name;
+  // Bu ilde listelenecek firma azken sayfa bir seçim rehberidir; başlık bunu açıkça söyler
+  const slug = l.category.slug;
+  if (!district && rehberliMi(slug) && l.businesses.length < 3) {
+    const rehber = HIZMET_BASLIK[slug](city.name);
+    return { c, baslik, place, h1: rehber, title: rehber };
+  }
   return {
     c,
     baslik,
@@ -50,6 +58,7 @@ export async function geoCategoryMetadata(city: City, district: District | null,
     districtSeo: district?.seoEnabled,
     firmCount: l.businesses.length,
     hasLocalText: Boolean(text?.intro.trim()),
+    localGuide: !district && rehberliMi(l.category.slug),
     minFirms: cfg.minFirms,
   });
   const count = l.businesses.length > 0 ? `${l.businesses.length} doğrulanmış işletme, ` : "";
@@ -57,6 +66,7 @@ export async function geoCategoryMetadata(city: City, district: District | null,
     title: text?.title || n.title,
     description:
       text?.metaDescription ||
+      (!district && rehberliMi(l.category.slug) && l.businesses.length < 3 ? HIZMET_ACIKLAMA[l.category.slug](city.name) : null) ||
       `${n.place} ${lower(n.baslik)}: ${count}${prices.length ? "gerçek işletme fiyatlarından fiyat aralığı, " : ""}seçim rehberi, sık sorulan sorular ve ücretsiz teklif isteme.`,
     alternates: { canonical: `/${path}` },
     robots: geoRobots(indexable),
@@ -94,13 +104,17 @@ export async function GeoCategoryPage({ city, district, l, districts }: { city: 
     return { label: `${district?.name ?? city.name} ${label}`, href: `${base}/${s}` };
   });
 
+  const slug = l.category.slug;
+  const rehber = !district && cm && rehberliMi(slug) ? hizmetRehberi({ hizmet: slug, il: city.name, slug: city.slug, region: city.region, m: cm, ilceAdlari: new Map(districts.map((d) => [d.slug, d.name])) }) : null;
+  const rehberKutusu = rehber ? <PlaceGuide g={rehber} path={`/${path}`} /> : null;
+
   const faq = categoryFaq({
     place,
     title: baslik,
     firmCount: n,
     prices,
     priceFactors: c?.fiyat ?? [],
-    extra: (c?.sss ?? []).map((f) => ({ s: yerlestir(f.s, place), c: yerlestir(f.c, place) })),
+    extra: [...(rehber?.sss ?? []), ...(c?.sss ?? []).map((f) => ({ s: yerlestir(f.s, place), c: yerlestir(f.c, place) }))],
   });
 
   const serviceLd = {
@@ -126,7 +140,8 @@ export async function GeoCategoryPage({ city, district, l, districts }: { city: 
   };
 
   return (
-    <GeoListing l={l} city={city} district={district ?? undefined} districts={districts} title={text?.title || h1} intro={<LocalIntro custom={text?.intro} fallback={fallback} />}>
+    <GeoListing l={l} city={city} district={district ?? undefined} districts={districts} title={text?.title || h1} intro={<LocalIntro custom={text?.intro} fallback={fallback} />} once={n === 0 ? rehberKutusu : null}>
+      {n > 0 && rehberKutusu}
       <JsonLd data={serviceLd} />
       <PriceBlock place={place} title={baslik} stats={prices} />
       {c && <CategoryArticle c={c} place={place} localTiming={localTiming} />}

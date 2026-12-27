@@ -112,7 +112,7 @@ function firmaCumlesi(seed: string, yer: string, n: number, ne: string, il: stri
 
 /* ---------- bölge bilgisi (genel ve temkinli) ---------- */
 
-const IKLIM: Record<string, { yaz: string; kis: string; acikHava: string; yaz2?: string; kis2?: string }> = {
+export const IKLIM: Record<string, { yaz: string; kis: string; acikHava: string; yaz2?: string; kis2?: string }> = {
   Karadeniz: {
     yaz: "Karadeniz'de yaz aylarında bile yağış ihtimali yüksektir; açık havada planlanan düğün ve çekimler için kapalı ya da çadırlı bir yedek plan şarttır.",
     kis: "Kış aylarında yağış ve kısa günler nedeniyle düğünlerin çoğu kapalı salonlarda yapılır; yayla ve köy yollarında ulaşım önceden düşünülmelidir.",
@@ -164,7 +164,7 @@ const IKLIM: Record<string, { yaz: string; kis: string; acikHava: string; yaz2?:
   },
 };
 
-const GELENEK: Record<string, string[]> = {
+export const GELENEK: Record<string, string[]> = {
   Karadeniz: [
     "Karadeniz düğünlerinde horon, kemençe ve tulum eşliğinde eğlence birçok ailenin vazgeçilmezidir; müzik ekibini seçerken yöresel repertuvarı sormak iyi olur.",
     "Köy düğünlerinde komşu ve akrabaların hazırlığa katılması, yemeklerin birlikte yapılması hâlâ yaygındır.",
@@ -528,6 +528,7 @@ export function yerelRehber(g: RehberGirdi): YerelRehber {
         ]),
       ],
       baglantilar: [
+        { label: `${g.cityName} düğün adetleri ve yemekleri`, href: `/${g.citySlug}/dugun-adetleri` },
         { label: `${yer} kına organizasyonu`, href: `${base}/kina-organizasyonu` },
         { label: `${yer} müzik ve orkestra`, href: `${base}/muzik-ve-orkestra` },
       ],

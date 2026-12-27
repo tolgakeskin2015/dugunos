@@ -19,7 +19,7 @@ const tamAd = (city: City, d: District) => (d.slug === "merkez" ? `${city.name} 
 export async function districtMetadata(city: City, district: District): Promise<Metadata> {
   const t = await getSeoText(seoPath(city.slug, district.slug));
   return {
-    title: t?.title || `${tamAd(city, district)} Düğün Rehberi: Salon, Gelinlik, Fotoğrafçı${district.slug === "merkez" ? "" : ` | ${city.name}`}`,
+    title: t?.title || `${tamAd(city, district)} Düğün Salonu, Kuaför ve Gelinlik Rehberi${district.slug === "merkez" ? "" : ` | ${city.name}`}`,
     description: t?.metaDescription || `${district.name} (${city.name}) için düğün rehberi: salon, gelinlik, kuaför ve fotoğrafçı seçimi, dış çekim yerleri, yoğun aylar ve nikâh başvurusu.`,
     alternates: { canonical: `/${city.slug}/${district.slug}` },
     robots: geoRobots(isGeoIndexable({ kind: "district", citySeo: city.seoEnabled, districtSeo: district.seoEnabled, minFirms: 1 })),
@@ -44,7 +44,7 @@ export async function DistrictLanding({ city, district }: { city: City; district
       ? `DüğünOS'ta ${district.name} bölgesine hizmet veren doğrulanmış işletmeler aşağıda kategori kategori listeleniyor.`
       : `${district.name} için işletme doğrulamaları sürüyor. ${city.name} genelindeki işletmelere göz atabilir, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını kullanabilirsiniz.`);
   const guide = cm ? await loadPlaceGuide({ kind: "district", city, district, tree, counts, firmTotal: total, m: cm, d: dm, districtNames: new Map(siblings.map((x) => [x.slug, x.name])) }) : null;
-  const name = `${tamAd(city, district)} Düğün Rehberi ve Düğün Hizmetleri`;
+  const name = `${tamAd(city, district)} Düğün Salonu, Kuaför ve Gelinlik Rehberi`;
   const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name, href: `/${city.slug}` }, { label: district.name }];
   return (
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
