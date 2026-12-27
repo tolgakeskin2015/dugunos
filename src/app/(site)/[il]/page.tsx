@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!city) return {};
   const t = await getSeoText(seoPath(city.slug));
   return {
-    title: t?.title || `${city.name} Düğün Rehberi: Salon, Gelinlik, Fotoğrafçı`,
+    title: t?.title || `${city.name} Düğün Salonu, Kuaför ve Gelinlik Rehberi`,
     description: t?.metaDescription || `${city.name} için düğün rehberi: salon, gelinlik, kuaför ve fotoğrafçı seçimi, dış çekim yerleri, en yoğun düğün ayları ve nikâh başvurusu bilgileri.`,
     alternates: { canonical: `/${city.slug}` },
     robots: geoRobots(isGeoIndexable({ kind: "city", citySeo: city.seoEnabled, minFirms: 1 })),
@@ -53,7 +53,7 @@ export default async function CityPage({ params }: P) {
     <div className="mx-auto max-w-[1400px] space-y-8 px-4 py-8 sm:px-6 lg:px-10">
       <Breadcrumbs items={crumbs} />
       <header className="space-y-3">
-        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün Rehberi: Salon, Gelinlik, Fotoğrafçı`}</h1>
+        <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün Salonu, Kuaför ve Gelinlik Rehberi`}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
       {total === 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}

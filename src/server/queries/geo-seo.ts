@@ -3,7 +3,7 @@ import { cache } from "react";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { cities, districts, seoTexts } from "@/db/schema";
-import { MIN_INDEXABLE_FIRMS } from "@/lib/seo-geo";
+import { MIN_INDEXABLE_FIRMS, REHBERLI_HIZMETLER } from "@/lib/seo-geo";
 import { isDemoEnv } from "@/lib/env";
 import { getSiteContent } from "./public";
 import type { PriceRow } from "@/lib/price-stats";
@@ -99,7 +99,10 @@ export async function indexableCategoryPaths(city: { id: number; slug: string },
     select z.district_id, r.slug, count(distinct r.bid)::int from roll r join biz z on z.id = r.bid where z.district_id is not null group by 1, 2`);
   const dists = await db.select({ id: districts.id, slug: districts.slug, seoEnabled: districts.seoEnabled }).from(districts).where(eq(districts.cityId, city.id));
   const dmap = new Map(dists.map((d) => [d.id, d]));
-  const out = new Set<string>();
+  const out = new Set<string>([`${city.slug}/dugun-adetleri`]);
+  const acik = await db.execute<{ slug: string }>(sql`select slug from categories where is_active`);
+  const aktif = new Set([...acik].map((r) => r.slug));
+  for (const h of REHBERLI_HIZMETLER) if (aktif.has(h)) out.add(`${city.slug}/${h}`);
   for (const r of rows) {
     if (Number(r.n) < minFirms) continue;
     if (r.district_id == null) out.add(`${city.slug}/${r.slug}`);

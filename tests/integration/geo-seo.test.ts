@@ -60,7 +60,11 @@ describe("il/ilçe SEO yayını", () => {
 
     await setDistrictSeo(form({ id: String(district.id), value: "true" }));
     expect(await indexableCategoryPaths(city, 3)).toContain(`${city.slug}/${district.slug}/gelinlik`);
-    expect(await indexableCategoryPaths(city, 100_000)).not.toContain(`${city.slug}/gelinlik`);
+    // Firma eşiği rehbersiz hizmetlerde geçerlidir; ile özgü rehberi olan hizmet ve adet sayfası her zaman haritadadır
+    const esikli = await indexableCategoryPaths(city, 100_000);
+    expect(esikli).not.toContain(`${city.slug}/gelinlik-ve-damatlik`);
+    expect(esikli).not.toContain(`${city.slug}/${district.slug}/gelinlik`);
+    expect(esikli).toEqual(expect.arrayContaining([`${city.slug}/gelinlik`, `${city.slug}/dugun-adetleri`]));
   });
 
   it("yerel metin yalnızca var olan bir sayfaya yazılır; firma eşiği yoksa sayfayı tek başına indekslenebilir yapmaz", async () => {
