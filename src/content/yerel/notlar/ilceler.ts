@@ -18,6 +18,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     feke: "Göksu vadisi ve dağ yolları doğal bir çekim fonu verir, ancak kalabalık ekiple gidilecekse yakıt ve yemek planı önceden yapılmalıdır.",
     saimbeyli: "Obruk Şelalesi ve kiraz bahçeleri ilçenin iki belirgin yüzüdür; sahile göre serin havası yaz çekimini kolaylaştırır.",
     tufanbeyli: "Şar köyündeki antik kalıntılar yüksek yaylanın ortasında farklı bir fon verir; kış uzun sürdüğü için çekimi yaza bırakın.",
+    imamoglu: "Çukurova'nın kuzey ucundaki tarlalar ilkbaharda yeşil, yaz başında altın sarısıdır; öğle sıcağı ağır olduğundan çekimi akşamüstüne alın.",
   },
   adiyaman: {
     kahta: "Nemrut Dağı, Cendere Köprüsü ve baraj kıyısı aynı ilçededir; gün doğumunu hedefleyen çiftler geceyi yakında geçirmelidir.",
@@ -27,6 +28,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Perre Antik Kenti'nin kaya mezarları şehir merkezine çok yakındır; taş yüzeyler akşamüstü ışığında sıcak renge döner.",
     gerger: "Fırat'a bakan sarp yamaçlar ve kale çevresi etkileyicidir, ancak gelinlikle yürümek zor olduğundan yol kenarındaki seyir noktalarını seçin.",
     celikhan: "Yüksek rakımlı, sulak ve yeşil bir ilçedir; şehir sıcağından kaçan çiftlere yaz ortasında bile rahat bir çekim sağlar.",
+    tut: "Adını dut ağaçlarından alan ilçe, meyve bahçeleriyle dağ yamacında gölgeli köşeler sunar; bahçe için sahibinden izin isteyin.",
   },
   afyonkarahisar: {
     ihsaniye: "Frig Vadisi, Ayazini kaya yerleşimi ve Emre Gölü bu ilçededir; hepsini bir güne sığdırmak için erken yola çıkın.",
@@ -40,6 +42,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bolvadin: "Eber Gölü'nün sazlıkları kuşlar ve su yansımasıyla doğal bir fon verir; kıyıda zemin yumuşak olabileceği için yedek ayakkabı götürün.",
     dazkiri: "Acıgöl'ün açık renkli kıyıları az bilinen, sade bir manzaradır; gölge bulunmadığından öğle saatinden kaçının.",
     basmakci: "Gül bahçeleri ilkbahar sonunda kısa bir süre çiçekte kalır; bahçede çekim için sahibinden izin alın.",
+    bayat: "El dokuması kilimleriyle tanınır; desenli bir Bayat kilimi kır çekiminde hem oturma yeri hem yöresel bir ayrıntı olur.",
+    suhut: "Dağlarla çevrili ova düğünlerde keşkek geleneğini yaşatır; yemek kalabalığa göre erken saatte kurulacağından çekimi sabaha planlayın.",
   },
   agri: {
     dogubayazit: "İshak Paşa Sarayı ve Ağrı Dağı aynı gün görülebilir; dağın bulutsuz olduğu saatler çoğunlukla sabahtır.",
@@ -47,6 +51,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     patnos: "Van Gölü havzasına yakınlığı, çekimi göl kıyısına taşımak isteyen çiftler için kolaylık sağlar.",
     merkez: "Kış uzun ve sert geçtiğinden düğünler yaza toplanır; geniş ova ve dağ manzarası için şehir dışına kısa bir yolculuk yeter.",
     taslicay: "Balık Gölü yüksek dağların arasında kalır; yolun kar durumunu öğrenmeden plan yapmayın.",
+    eleskirt: "Toprakkale'deki sur kalıntıları ve geniş ova birlikte görülür; kış yollarını düşünerek yaz ya da erken sonbahar tarihini seçin.",
+    hamur: "Oyma motifler taşıyan Hamur Kümbeti ilçenin en zarif taş yapısıdır; türbe olduğu için kısa ve saygılı bir çekim uygundur.",
+    tutak: "Murat Nehri'nin geçtiği yüksek ovada yaz ayları yeşil ve serindir; kale kalıntıları uzaktan fon olarak kullanılabilir.",
   },
   amasya: {
     tasova: "Borabay Gölü ve çevresindeki orman, il merkezinden gelen çiftlerin de tercih ettiği sakin bir çekim yeridir.",
@@ -78,6 +85,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bala: "Beynam Ormanı, bozkırın ortasında çam gölgesi arayan çiftlere uygundur; hafta sonu piknikçi kalabalığını hesaba katın.",
     elmadag: "Dağ yamaçları kışın karlı, yazın serin bir çekim ortamı sunar; rüzgâr saç ve duvağı etkileyebilir.",
     sincan: "Harikalar Diyarı parkındaki geniş yeşil alan, merkezden uzaklaşmadan çekim yapmak isteyenlere yeter; belediyeden izin koşullarını sorun.",
+    akyurt: "Havalimanına yakınlığı şehir dışından gelen misafiri rahatlatır; salon seçerken uçuş saatlerini ve servis yolunu birlikte düşünün.",
+    pursaklar: "Havalimanı yolu üzerindeki konumu sayesinde Ankara merkezine de misafir karşılamaya da kolay ulaşılır; akşam trafiğini planınıza ekleyin.",
   },
   antalya: {
     muratpasa: "Kaleiçi, Yat Limanı ve Karaalioğlu Parkı yürüme mesafesindedir; gelin arabasının giremediği sokaklar için rahat ayakkabı bulundurun.",
@@ -127,6 +136,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     kuyucak: "Narenciye bahçeleri ilkbaharda çiçek, sonbahar sonunda meyveyle renklenir; bahçe çekimini hasat takvimine göre planlayın.",
     incirliova: "İncir bahçeleri ilçeye adını verir; yaprakların gür olduğu yaz aylarında gölgeli ve yeşil bir fon oluşur.",
     buharkent: "Termal kaynakları ve incir bahçeleriyle bilinir; Denizli sınırındaki konumu Pamukkale'yi de aynı güne eklemeyi mümkün kılar.",
+    kosk: "İncir bahçeleri ovada, kestanelikler Aydın Dağları'nın yamacındadır; aynı gün iki ayrı yeşil fon kullanılabilir.",
+    yenipazar: "Yörük Ali Efe Müzesi ve pidesiyle bilinir; zeybek seven aileler için efe kıyafetli bir ekip düğüne yakışır.",
   },
   balikesir: {
     ayvalik: "Cunda, Şeytan Sofrası ve Rum evleri aynı ilçededir; yaz akşamlarında adaya geçiş trafiği için pay bırakın.",
@@ -143,6 +154,11 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     sindirgi: "Yağcıbedir halılarıyla bilinen ilçede halı ve dokuma, kına çekiminde yöresel bir fon olabilir.",
     gonen: "Kaplıca otelleri, yaşlı misafirler ve uzaktan gelenler için konaklamalı bir düğünü kolaylaştırır.",
     manyas: "Göl kıyısı ve kuş gözlem alanı ilkbaharda en canlı hâlindedir; koruma kurallarına uyulmalıdır.",
+    balya: "Eski maden yapıları yarı yıkık hâlleriyle farklı bir fon verir; içlerine girmek tehlikeli olabilir, uzaktan çekimle yetinin.",
+    bigadic: "Helvası düğün ikramı için yerel bir fikir olabilir; çevredeki ormanlık tepeler sıcak günlerde gölge sağlar.",
+    kepsut: "Şeftali bahçeleri ilkbaharda pembe çiçek açar; bu kısa dönem için bahçe sahibiyle önceden haberleşin.",
+    savastepe: "Eski köy enstitüsünün bulunduğu ilçede ağaçlı yollar ve bağlar sade bir çekim için yeterlidir.",
+    susurluk: "Ayranıyla ünlü ilçe büyük şehirler arasındaki yol üzerindedir; farklı illerden gelen aileler için ortada bir buluşma noktasıdır.",
   },
   bilecik: {
     sogut: "Ertuğrul Gazi Türbesi ve tarihî camileriyle ilçe, yöresel kıyafetli nişan ve kına çekimlerine anlam katar.",
@@ -158,6 +174,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     karliova: "Yüksek yaylalar yazın çiçeklenir; akşam serinliği temmuzda bile hissedilir.",
     kigi: "Peri Suyu vadisi ve dağ yolları, uzun bir yolu göze alan çiftlere sessiz bir doğa sunar.",
     merkez: "Yaz ayları dışında hava hızla soğur; şehir çevresindeki yüksek yaylalar temiz ışığı ve boş ufkuyla çekime elverişlidir.",
+    genc: "Murat Nehri vadisi ve dağ yamaçları ilçenin doğal fonudur; nehir kenarında akıntıya ve kaygan taşlara dikkat edin.",
   },
   bitlis: {
     ahlat: "Selçuklu mezar taşları, kümbetler ve Van Gölü kıyısı ilçeyi ilin en tarihî çekim yeri yapar.",
@@ -165,6 +182,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     adilcevaz: "Göl kıyısı ile Süphan Dağı aynı karede görünür; ceviz ağaçları sonbaharda sararır.",
     hizan: "Taş medreseler ve dağ vadileri, sakin ve geleneksel bir fon sağlar.",
     merkez: "Kale, taş köprüler ve koyu renkli taş evler dar bir vadide yan yanadır; güneş erken çekildiği için çekimi öğleden sonraya bırakmayın.",
+    guroymak: "Nemrut Krater Gölü'ne giden yola yakın, sulak düzlükleri geniş bir ilçedir; krater için hava ve yol durumunu sorun.",
   },
   bolu: {
     mudurnu: "Ahşap konaklar, çarşı ve Sünnet Gölü yönü küçük bir konak düğünü için birlikte düşünülebilir.",
@@ -183,6 +201,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bucak: "İncirhan Kervansarayı ve Kremna yönü, tarihî ve sakin bir yol üstü çekimi sağlar.",
     golhisar: "Kibyra Antik Kenti ve gölet, açık arazi sevenler için ilçenin en güçlü fonudur.",
     merkez: "Burdur Gölü kıyısı ve eski konaklar aynı yarım günde gezilir; göl çekildiği için kıyı zeminini önceden görün.",
+    altinyayla: "Dirmil adıyla da bilinen ilçe sipsi çalgısı ve oyun havalarıyla tanınır; düğün müziğinde yerel bir sipsi ustası sorulabilir.",
+    tefenni: "Verimli ovası ilkbaharda yeşerir; düz arazi kalabalık aile fotoğrafı için geniş ve engelsiz bir alan bırakır.",
+    kemer: "Yörük kültürünün yaşatıldığı ilçede kıl çadır ve dokuma örtüler kır düğünü süslemesine özgün bir hava verir.",
   },
   bursa: {
     osmangazi: "Tophane, hanlar bölgesi ve Muradiye yürüyerek gezilir; öğleden önce kapalı çarşı çevresi daha rahattır.",
@@ -200,6 +221,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     yenisehir: "Şemaki Evi ve ova manzarası, ilçe merkezinde kısa bir tarihî çekim verir.",
     orhaneli: "Dağ yöresi köyleri ve orman yolları, geleneksel köy düğünlerinin sürdüğü bir çevre sunar.",
     gursu: "Meyve bahçeleri ilkbaharda çiçek açar; şeftali ve armut dalları arasında kısa süreli, yumuşak renkli bir çekim yapılabilir.",
+    buyukorhan: "Dağ yöresinin ormanlık ilçesi yazın Bursa ovasından serindir; virajlı yol için konvoyun mola yerini belirleyin.",
+    harmancik: "Çam ormanlarıyla çevrili dağ ilçesinde sonbahar sisi yumuşak bir ışık yaratır; gün kısa olduğundan çekime erken başlayın.",
   },
   canakkale: {
     merkez: "Kordon, Çimenlik Kalesi ve Aynalı Çarşı yürüyerek gezilir; boğaz rüzgârı için duvağa ek toka alın.",
@@ -221,6 +244,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     eldivan: "Kiraz bahçeleri ilkbaharda çiçeklenir; ilçe il merkezine yakın olduğu için ulaşım kolaydır.",
     merkez: "Yer altındaki tuz mağarası alışılmadık bir çekim yeridir; içerisi serin olduğundan gelinliğin üstüne kalın bir örtü alın.",
     yaprakli: "Büyük Yayla çam ormanı ve açık çayırlarıyla yaz çekimine uygundur; dönüş yolunu karanlığa bırakmayın.",
+    atkaracalar: "Keşkeğin şölenle kutlandığı ilçede düğün yemeği başlı başına bir gelenektir; kazan ve ocak düzeni için aile büyüklerine danışın.",
+    bayramoren: "Tarihî köprüsü ve dere kıyısı küçük ilçede kısa, sakin bir çekime yeter.",
+    kursunlu: "Osmanlı döneminden kalan hamamı gelin hamamı geleneğini akla getirir; kullanım ve çekim koşullarını belediyeye sorun.",
+    orta: "Yaylakent ve Aydos yaylaları çam havası ve açık çayırlarıyla yaz çekimine elverişlidir.",
   },
   corum: {
     bogazkale: "Hattuşa'nın kapıları ve Yazılıkaya geniş bozkırda etkileyici bir fondur; gölge az olduğundan öğleden kaçının.",
@@ -233,6 +260,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Saat kulesi ve çevresindeki çarşı şehir içi çekimin buluşma noktasıdır; kalabalık azalınca, akşam ışıkları yanarken gitmek daha rahattır.",
     sungurlu: "İlçenin tarihî saat kulesi merkezde kolay bulunur; Hattuşa'ya yakınlığı aynı gün antik kent ziyaretine izin verir.",
     oguzlar: "Ceviz ağaçları ve baraj gölü kıyısı ilçenin doğal fonunu oluşturur; yaz sonu en gür dönemidir.",
+    mecitozu: "Dere boyundaki ağaçlar bozkırda yeşil bir hat çizer; Amasya'ya yakınlık nehir kıyısı çekimini aynı güne eklemeyi sağlar.",
+    dodurga: "Obruk Baraj Gölü'ne yakın tepeler su manzarası verir; kıyıya inmeden önce yolu gündüz gözüyle kontrol edin.",
   },
   denizli: {
     pamukkale: "Travertenler ve Hierapolis bu ilçededir; beyaz zeminde gelinlik ayrıntısı kaybolmasın diye fotoğrafçıyla pozlamayı konuşun.",
@@ -250,6 +279,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     cameli: "Yüksek yaylalar ve çam ormanları Denizli'nin yaz sıcağından kaçış sağlar; akşam ince bir ceket gerekir.",
     babadag: "Dokumacılığıyla tanınan ilçe dağ yamacındadır; dik sokaklar ve eski evler belgesel tarzı fotoğraf seven çiftlere uyar.",
     bekilli: "Üzüm bağları yaz sonunda en dolgun hâlini alır; bağ sahibinden izin alıp gün batımında çekim yapmayı düşünün.",
+    baklan: "Boğaziçi köyündeki kalem işi süslemeli eski cami yörenin sanat mirasıdır; içeride çekim için görevliden izin alın.",
+    beyagac: "Topuklu Yaylası ve Kartal Gölü çevresindeki yaşlı karaçamlar yüksek dağ havası taşır; yol yalnız kar kalktığında rahattır.",
+    serinhisar: "Leblebisi ve bıçak ustalarıyla tanınır; leblebi, nikâh şekerinin yanına konacak yerel bir ikram olabilir.",
   },
   diyarbakir: {
     sur: "Surlar, hanlar ve Hevsel Bahçeleri buradadır; bazı sokaklarda çalışma olabileceğinden güzergâhı önceden yürüyün.",
@@ -262,6 +294,11 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     cinar: "Zerzevan Kalesi ovaya hâkim bir tepededir; ziyaret saatleri ve çekim izni önceden öğrenilmelidir.",
     lice: "Birkleyn Mağaraları'nın girişindeki kaya ve su, doğa seven çiftlere güçlü bir fon verir; kaygan zemine dikkat edin.",
     bismil: "Dicle'nin geçtiği geniş ova ilkbaharda yeşile döner; kalabalık düğün yemekleri için serin saatler seçilir.",
+    baglar: "Yoğun nüfuslu şehir ilçesinde salon seçeneği aranırken otopark ve komşu trafiği öne çıkar; çekim için Hevsel ve surlar yakındır.",
+    yenisehir: "Şehrin geniş caddeli bölümünde konaklama ve ulaşım kolaydır; tarihî fon için Suriçi'ne kısa sürede geçilir.",
+    hani: "Hatuniye Medresesi'nin taş süslemeleri ve ilçe içindeki su kaynağı yürüyerek görülebilir.",
+    kulp: "Dağ yamaçları ve dereleriyle ilin yeşil köşesidir; ipek böcekçiliği geçmişi ipek bir şal ya da puşiyle çekime taşınabilir.",
+    dicle: "Baraj gölüne inen tepeler ve geniş ufuk, ilkbaharda otlar yeşilken en güzel hâlini alır.",
   },
   edirne: {
     kesan: "Saros Körfezi'ndeki Erikli ve Yayla sahilleri yaz düğünlerinin deniz seçeneğidir.",
@@ -272,6 +309,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Selimiye, Meriç Köprüsü ve Karaağaç birbirine yakındır; köprüde trafik ve yaya yoğunluğu akşam arttığından sabahı seçin.",
     meric: "Çeltik tarlaları yazın yemyeşil bir düzlük oluşturur; sivrisineklere karşı gün batımında önlem alın.",
     lalapasa: "Kırların ortasındaki dolmenler Trakya'nın en eski taş yapılarındandır; sade ve doğal çekim seven çiftlere farklı gelir.",
+    suloglu: "Baraj gölü çevresi Trakya düzlüğünde su kenarı arayanlara sessiz bir seçenek verir.",
   },
   elazig: {
     sivrice: "Hazar Gölü kıyısındaki tesisler ve kumsal, yaz akşamlarında açık hava davetlerine uygundur.",
@@ -281,6 +319,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     maden: "Yamaca kurulu eski evler, Dicle'nin yukarı vadisinde farklı bir fon verir.",
     merkez: "Harput'un kalesi, eski evleri ve ova manzarası şehrin klasik çekim rotasıdır; tepe akşam serin olur.",
     baskil: "Kayısı bahçeleri ilkbahar başında çiçek açar; Fırat kıyısındaki tepeler aynı gün geniş su manzarası verir.",
+    alacakaya: "Sori Şelalesi ve Demirkapı Hanı ilçenin iki ayrı yüzüdür; mermeriyle ünlü yörede taş yüzeyler doğal fon oluşturur.",
+    karakocan: "Golan Kaplıcaları ve Peri Suyu vadisi misafir için dinlenme, çift için yeşil bir çekim imkânı sunar.",
   },
   erzincan: {
     kemaliye: "Tarihî konaklar, Karanlık Kanyon ve Taş Yol buradadır; merkezden uzaklığı nedeniyle konaklama planlayın.",
@@ -304,6 +344,11 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     hinis: "Hınıs Kanyonu'nun yüksek kayaları ve deresi, yayla ilçesinde beklenmedik bir çekim yeridir; yazın su azken yürümek kolaylaşır.",
     koprukoy: "Çobandede Köprüsü'nün uzun taş kemerleri Aras kıyısında tek başına yeterli bir fondur; akşam ışığı taşı yumuşatır.",
     aziziye: "Ilıca'nın termal tesisleri soğuk aylarda misafir ağırlamayı kolaylaştırır; şehir merkezine yakınlık da ulaşımı rahatlatır.",
+    pazaryolu: "Balı ve karakucak güreşiyle tanınan ilçede Çoruh vadisinin ılıman havası, Erzurum merkezine göre daha uzun bir yaz sağlar.",
+    olur: "Vadilerdeki meyve bahçeleri yüksek yaylalarla çevrilidir; sonbahar renkleri dere boyunda kısa sürede geçer.",
+    horasan: "Aras Nehri'nin geçtiği düzlük demiryolu üzerindedir; istasyon ve tren hattında çekim yalnız görevlinin izniyle yapılmalıdır.",
+    askale: "Kışın uzun ve karlı geçtiği yüksek ilçede düğünler yaza sıkışır; salon ve orkestrayı ilkbahar gelmeden konuşun.",
+    cat: "Yüksek yaylaları yazın çiçekli çayırlara döner; akşam hızla soğuduğu için gelin için kalın bir örtü hazır tutun.",
   },
   eskisehir: {
     odunpazari: "Tarihî evler, cam ve lületaşı atölyeleri buradadır; sokaklar hafta sonu öğleden sonra kalabalıklaşır.",
@@ -327,6 +372,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     islahiye: "Huzurlu yaylaları ve Yesemek heykel atölyesi vardır; depremin ardından mekânları yerinde görün.",
     nurdagi: "Depremden ağır etkilenen ilçede salon ve konaklama seçeneklerinin güncel durumunu mutlaka teyit edin.",
     karkamis: "Antik kent sınır bölgesinde olduğundan ziyaret ve çekim kurallarını önceden sorun; Fırat kıyısı ise daha rahat bir seçenektir.",
+    oguzeli: "Nar bahçeleri sonbaharda kırmızı meyveyle dolar; havalimanına yakınlık uzaktan gelen misafiri de rahatlatır.",
   },
   giresun: {
     dereli: "Mavi Göl, Kuzalan ve Kümbet Yaylası aynı yöndedir; yağmurdan sonra suyun rengi bulanabilir.",
@@ -338,6 +384,12 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Kaleden görünen deniz ve ada manzarası ile Zeytinlik Mahallesi'nin eski evleri aynı yürüyüşe sığar.",
     piraziz: "Fındık bahçeleri denize kadar iner; hasat döneminde aileler yoğun olduğu için düğün tarihi buna göre seçilir.",
     kesap: "Sahil yolu ile fındıklık tepeler arasındaki kısa mesafe, deniz ve yeşili aynı saat içinde çekmeye izin verir.",
+    alucra: "Sahilden farklı olarak yüksek ve kuru bir yayla havası vardır; yağmur ihtimali kıyıya göre daha azdır.",
+    camoluk: "Kelkit vadisindeki ilçe balı ve kuru fasulyesiyle tanınır; Karadeniz kıyısından ayrılan sade bir vadi manzarası sunar.",
+    dogankent: "Harşit Çayı'nın dar ve yeşil vadisinde kurulu ilçede güneş erken çekilir; çekimi öğle ile ikindi arasına yerleştirin.",
+    yaglidere: "Dere boyu, fındıklıklar ve yukarıdaki yaylalar aynı vadi yolunda sıralanır; yağmurdan sonra patikalar çamurlu olur.",
+    eynesil: "Deniz kıyısındaki eski kale kalıntısı ve sahil yolu, Karadeniz manzarasını kısa sürede çekmek isteyenlere uyar.",
+    canakci: "Islıkla haberleşilen Kuşköy bu ilçededir; davetlileri kuş diliyle karşılamak başka yerde bulunmayan bir düğün anısı olur.",
   },
   gumushane: {
     torul: "Kale üzerindeki cam teras ve Limni Gölü yönü ilçenin iki ayrı manzarasıdır.",
@@ -366,6 +418,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     yayladagi: "Ormanlık sınır ilçesi yazın sahile göre serindir; dağ yollarına çıkmadan önce güzergâhı yerel birine sorun.",
     hassa: "Amanos Dağları'nın eteğindeki üzüm bağları yaz sonunda dolgunlaşır; bağ çekimi için sahibinden izin isteyin.",
     reyhanli: "Yenişehir Gölü ağaçları ve su kenarıyla ilçenin en bilinen dinlenme yeridir; hafta içi çekim için daha sakindir.",
+    kirikhan: "Gölbaşı Gölü'nün sazlıkları ve Amanos etekleri birbirine yakındır; su kenarı için sabahın sakin saatlerini seçin.",
+    kumlu: "Amik Ovası'ndaki ilçe Hamamat kaplıcasıyla bilinir; düz tarlalar gün batımında geniş ve sade bir ufuk verir.",
   },
   isparta: {
     egirdir: "Yeşilada, kale ve göl kıyısı akşamüstü çok fotojeniktir; göl rüzgârı saçı etkileyebilir.",
@@ -380,6 +434,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     uluborlu: "Kiraz bahçeleri ilkbaharda beyaza bürünür; eski kale çevresinden bütün vadi görünür.",
     gelendost: "Elma bahçeleri Eğirdir Gölü'ne doğru uzanır; çiçek dönemi ilkbaharda, hasat sonbaharda ayrı renk verir.",
     yenisarbademli: "Pınargözü çevresi buz gibi suyu ve sedir ormanıyla yazın bile serindir; ıslak taşlarda kaymamaya dikkat edin.",
+    senirkent: "Elma bahçeleri ve bağlar dağ eteğinden ovaya uzanır; ilkbahar çiçeği ile sonbahar hasadı iki ayrı çekim mevsimidir.",
   },
   mersin: {
     yenisehir: "Marina ve sahil parkı, kuaförden çıkıp salona geçmeden önce kısa bir deniz çekimine uygundur.",
@@ -394,6 +449,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     mut: "Zeytin ve kayısı bahçeleri ile Alahan Manastırı yönü, iç kesimde sıcak renkler verir.",
     camliyayla: "Namrun Kalesi ve sedirler, yaz düğününü yaylada yapmak isteyen Tarsuslu ailelere yakındır.",
     bozyazi: "Softa Kalesi ve sakin kıyısı, küçük bir deniz kenarı daveti için elverişlidir.",
+    gulnar: "Meydancık Kalesi ve yayla köyleri sahilin nemli havasından uzaktır; kıyıya inen yol virajlı olduğu için süreyi geniş tutun.",
   },
   istanbul: {
     adalar: "Çiçek, pasta ve ses düzeni vapur ya da motorla taşınır; dönüş seferini davetiyeye yazmak misafiri rahatlatır.",
@@ -463,6 +519,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bayindir: "Çiçek üretimiyle tanınır; gelin buketi ve masa çiçeğini üreticiden sormaya değer.",
     beydag: "Kestane bahçeleri ve baraj gölü, sonbaharda sıcak renkler sunar.",
     torbali: "Metropolis Antik Kenti, ovaya bakan tiyatrosuyla kalabalık olmayan bir tarihî çekim yeridir.",
+    gaziemir: "Havalimanı ilçenin içinde sayılır; şehir dışından gelen davetliler için otel ve salonu birbirine yakın seçmek zaman kazandırır.",
+    karabaglar: "Şehir dokusunun yukarısındaki Kavacık köyü üzüm bağlarıyla bilinir; merkezden ayrılmadan kır havası arayanlara uyar.",
+    kiraz: "Küçük Menderes'in yukarı ucundaki dağ köyleri ve bahçeler, sahil ilçelerinden daha sakin ve yeşil bir çekim sağlar.",
+    kinik: "Bakırçay Ovası'ndaki ilçeden Bergama'nın antik tepesine kısa sürede ulaşılır; tarihî fon için iki ilçeyi birlikte planlayın.",
   },
   kars: {
     sarikamis: "Sarıçam ormanı ve kayak otelleri, kar içinde konaklamalı bir düğünü mümkün kılar.",
@@ -485,6 +545,11 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Kale, Nasrullah Meydanı ve ahşap konaklar yürüme mesafesindedir; dar sokaklarda araç beklemek yerine yaya rota çizin.",
     daday: "Çam ormanları, ahşap köy evleri ve at çiftlikleriyle bilinir; atlı çekim için çiftlikle önceden anlaşın.",
     doganyurt: "Karadeniz kıyısındaki küçük ilçe, kalabalıktan uzak yeşil yamaçlar ve koylar sunar; sahil yolu virajlıdır.",
+    arac: "Araç Çayı ve çam ormanları arasındaki Kösen Çayırı Yaylası, piknikli küçük bir kır buluşması için elverişlidir.",
+    bozkurt: "Yaralıgöz Dağı'nın ormanları ile Karadeniz kıyısı arasında kalır; dere yataklarına yakın yerde hava uyarılarını izleyin.",
+    ihsangazi: "Siyez buğdayıyla tanınan ilçede siyez bulguru düğün yemeğine yerel bir lezzet katar; tarlalar yaz ortasında sararır.",
+    devrekani: "Yüksek düzlükteki çayırlar ve çam kümeleri yazın serin kalır; sabah sisi dağılmadan gelen ışık yumuşaktır.",
+    senpazar: "Kuyluç Mağarası ve çevresindeki orman doğa seven çiftlere hitap eder; mağara girişinde kask ve ayakkabı konusunu sorun.",
   },
   kayseri: {
     melikgazi: "Kale, Gevher Nesibe ve Erciyes yolu bu ilçeden başlar; şehir ve dağ çekimi aynı güne sığar.",
@@ -498,6 +563,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     yesilhisar: "Soğanlı Vadisi'nin kaya kiliseleri, Kapadokya manzarasını kalabalık olmadan yaşatır.",
     pinarbasi: "Yüksek yaylaları ve su kaynaklarıyla bilinir; Çerkes ailelerin yaşadığı köylerde düğünde yerel danslar sorulabilir.",
     tomarza: "Kabak çekirdeğiyle tanınan ilçe Erciyes'in uzak manzarasını taşır; geniş tarlalar yaz sonunda sıcak renklere döner.",
+    sariz: "Kilim dokumacılığıyla bilinen yüksek ilçede el dokuması bir kilim, yayla çekiminin en güzel aksesuarıdır.",
+    akkisla: "Yoğurt ve kilim geleneğini şenlikle yaşatan küçük bir ilçedir; yaz başında çayırlar yeşilken çekim yapmak en uygunudur.",
   },
   kirklareli: {
     demirkoy: "İğneada longozu ve sahili buradadır; yağıştan sonra orman yolu çamurlu olabilir.",
@@ -507,12 +574,14 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     pinarhisar: "Kale kalıntısı ve Istranca eteğindeki dereler, sakin bir Trakya manzarası verir.",
     merkez: "Yayla Mahallesi'ndeki eski evler ve istasyon caddesinin ağaçlı yolu şehir içi çekime uygundur.",
     kofcaz: "Istranca ormanlarının meşe ve kayınları sonbaharda renk değiştirir; orman yolunda yerel birinin bilgisi işe yarar.",
+    pehlivankoy: "Sonbaharda kurulan Pavli Panayırı Trakya'nın en renkli buluşmalarındandır; panayır günlerinde yol ve konaklama yoğunluğunu hesaba katın.",
   },
   kirsehir: {
     kaman: "Cevizi ve Japon bahçesiyle tanınır; Hirfanlı kıyısı da yaz akşamı çekimine uygundur.",
     mucur: "Yer altı şehri ve Seyfe Gölü çevresi, düz ve geniş bir bozkır manzarası sunar.",
     cicekdagi: "Tepeleri ilkbaharda kısa süre yeşerir; köy düğünlerinde abdal müziği öne çıkar.",
     merkez: "Cacabey Medresesi'nin süslü taş kapısı şehrin en tanınan fonudur; ibadet saatlerinin dışında gitmeye özen gösterin.",
+    boztepe: "Seyfe Gölü'ne yakın bozkır kuşları ve geniş ufkuyla bilinir; koruma alanına girmeden, yol kenarından çekim yapın.",
   },
   kocaeli: {
     izmit: "Saat Kulesi, Seka Park ve Kapanca Sokağı yürüyüşle tamamlanabilecek üç ayrı fondur.",
@@ -525,6 +594,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     darica: "Bayramoğlu ve Balyanoz kıyısı, deniz kenarında kısa süreli çekim için yakındır.",
     korfez: "Hereke'nin sahildeki köşkü ve halıcılığı, ilçenin en zarif tarihî ayrıntılarıdır.",
     derince: "Çınarlıdere ve kent ormanı, sanayi görüntüsünden uzak yeşil bir fon sunar.",
+    dilovasi: "Körfez ve Osmangazi Köprüsü manzarası uzaktan etkileyicidir; sanayi trafiği nedeniyle konvoy saatini iyi seçin.",
+    cayirova: "İstanbul sınırındaki konumu iki ildeki davetliye de yakındır; salon ararken Gebze ve Tuzla'yı birlikte değerlendirin.",
   },
   konya: {
     meram: "Meram Bağları ve dere boyu yazın gölgelidir; eski bağ evlerinde küçük davetler verilebilir.",
@@ -546,6 +617,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     halkapinar: "İvriz kaya anıtı ile yanındaki su ve ağaçlar bozkırın kenarında serin bir köşe oluşturur.",
     yalihuyuk: "Suğla Gölü çevresi açık ufku ve su yansımasıyla sakindir; su seviyesi mevsime göre değiştiğinden önce yeri görün.",
     derbent: "Aladağ yaylaları Konya ovasının sıcağından kaçan ailelere serinlik verir; akşam için kalın bir şal alın.",
+    huyuk: "Beyşehir Gölü'ne yakın ilçe çilek bahçeleriyle de bilinir; göl kıyısında gün batımı aynı plana kolayca eklenir.",
+    kadinhani: "İlçeye adını veren Selçuklu dönemi hanı, taş duvarlarıyla güçlü bir tarihî fondur; ziyaret durumunu önceden öğrenin.",
+    sarayonu: "Ladik halılarının memleketidir; eski bir Ladik halısı, bozkırda yapılan sade çekime renk ve anlam katar.",
+    altinekin: "Ayçiçeği tarlaları yazın kısa bir süre sarıya döner; çiçeklenme haftasını yerel bir çiftçiden öğrenip izin isteyin.",
   },
   kutahya: {
     cavdarhisar: "Aizanoi'de Zeus Tapınağı ve antik köprüler açık arazide durur; gün batımında gölgeler uzar.",
@@ -556,6 +631,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     domanic: "Hayme Ana çevresi ve kayın ormanları sonbaharda çok renkli olur.",
     merkez: "Germiyan Sokağı'ndaki konaklar ve çini dükkânları renkli kareler verir; kaleden şehrin tamamı görünür.",
     dumlupinar: "Anıtların ve şehitliğin bulunduğu ilçede çekim için sessiz ve saygılı bir tutum beklenir; kırlık alanlar daha uygundur.",
+    saphane: "Şaphane Dağı'nın ormanlık yamaçları ve meyve bahçeleri ilçeyi çevreler; vişne ağaçları ilkbaharda beyaz çiçek açar.",
+    altintas: "Geniş ovası ve havalimanına yakınlığıyla hem kalabalık fotoğrafa hem uzaktan gelen misafire kolaylık sağlar.",
+    aslanapa: "Ova köylerinde düğün alanı için yer sorunu azdır; açık havada rüzgâr perdesi ve gece ışığı planlamak gerekir.",
   },
   malatya: {
     battalgazi: "Eskimalatya'nın Ulu Camii ve kervansarayı buradadır; onarım durumunu gitmeden sorun.",
@@ -568,6 +646,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     dogansehir: "Elma bahçeleri ilçenin geniş ovasını kaplar; ilkbahar çiçeği kısa sürdüğünden bahçe sahibinden haber alın.",
     yazihan: "Kayısı ağaçları ilkbahar başında açar; hasat günlerinde aileler yoğun olur, düğün tarihi çoğu zaman buna göre belirlenir.",
     kale: "Karakaya Baraj Gölü kıyısı ve kayısı bahçeleri yan yanadır; su üstünde gün batımı ilçenin en güzel saatidir.",
+    puturge: "Nemrut Dağı'na Malatya yönünden çıkan yol bu ilçeden geçer; gün doğumu isteyen çift geceyi yakında geçirmelidir.",
+    doganyol: "Fırat üzerindeki baraj gölüne bakan yamaçlar geniş su manzarası verir; dar dağ yolları için gündüz yolculuk yapın.",
   },
   manisa: {
     yunusemre: "Mesir geleneği ve Spil yolu ilçeyi baharda canlı kılar; mesir haftasında trafik artar.",
@@ -586,6 +666,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     ahmetli: "Gediz ovasındaki bağlar ve ağaçlı yollar sade bir kır çekimi sağlar; tarla işinin olduğu günleri önceden sorun.",
     koprubasi: "Demirköprü Barajı'nın kıyıları geniş su manzarası verir; çevrede gölge az olduğundan akşamüstünü bekleyin.",
     kirkagac: "Kavunuyla tanınan ilçe yaz sonunda tarla ve tezgâh renkleriyle canlanır; eğlenceli, doğal bir çekim fikri verir.",
+    saruhanli: "Gediz Ovası'nın bağları yaz boyunca yeşildir; kurutmalık üzümün serildiği günler çekime yöresel bir görüntü ekler.",
   },
   kahramanmaras: {
     onikisubat: "Kent meydanı, baraj yolu ve Yedikuyular'a yakınlık farklı mevsimlere uygun fonlar sağlar.",
@@ -594,6 +675,11 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     andirin: "Kaleleri, çam ormanı ve yaylalarıyla yazın Akdeniz sıcağından uzak kalır.",
     goksun: "Yüksek ovada yaz akşamları serin geçer; elma bahçeleri sonbaharda renklidir.",
     afsin: "Eshab-ı Kehf Külliyesi taş yapısıyla dikkat çeker; ziyaret yeri olduğunu unutmayın.",
+    ekinozu: "İçmeleriyle yaz aylarında ziyaretçi çeken ilçede konaklama bu dönemde dolabilir; misafir odalarını düğünden çok önce ayırtın.",
+    nurhak: "İlçeye adını veren yüksek dağın eteğinde yaz kısa ve serindir; karlı zirve ilkbahar sonunda bile fonda görünür.",
+    pazarcik: "Ovada yetişen kırmızı biber yaz sonunda serilip kurutulur; bu kırmızı görüntü yöresel çekim için eşsiz bir fondur.",
+    turkoglu: "Ovadaki konumu ve ana yollara yakınlığı Gaziantep ile Maraş arasında bölünmüş aileler için uygun bir ortadır.",
+    caglayancerit: "İnce kabuklu ceviziyle tanınır; gür ceviz ağaçları yaz ortasında bile gölgeli bir çekim yeri sağlar.",
   },
   mardin: {
     artuklu: "Eski şehir terasları, Kasımiye ve Zinciriye buradadır; merdivenler için gelinin yanına bir yardımcı verin.",
@@ -655,6 +741,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     kabaduz: "Çambaşı Yaylası bu ilçededir; yazın çayır, kışın kar manzarası verir.",
     golkoy: "Ulugöl'ün çevresindeki orman sonbaharda renk değiştirir; yağmur ihtimaline karşı yedek gün belirleyin.",
     gulyali: "Deniz kıyısındaki ilçe havalimanına yakınlığıyla uzaktan gelen misafirlere kolaylık sağlar; sahil çekimi için rüzgârı kontrol edin.",
+    akkus: "Argan Yaylası ve kayın ormanları denizden uzak, yüksek bir Karadeniz havası verir; sis ani bastırabilir.",
+    korgan: "Yağlı güreşlerin de yapıldığı Korgan Yaylası yaz başında kalabalıklaşır; sakin çekim isteyen çift şenlik günlerinden kaçınmalıdır.",
+    kumru: "Düzoba Yaylası'na çıkan yol fındıklıklardan ormana geçer; yükseldikçe hava serinler, kat kat giyinin.",
   },
   rize: {
     camlihemsin: "Zilkale, Ayder ve Fırtına Deresi buradadır; yaz haftalarında dar yolda trafik oluştuğu için erken çıkın.",
@@ -667,6 +756,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     guneysu: "Dere boyları ve Handüzü Yaylası, merkeze yakın serin bir gün sunar.",
     merkez: "Çay bahçelerinin arasından görünen deniz ve kale çevresi şehrin klasik kareleridir; ani yağmur için şemsiye bulundurun.",
     kalkandere: "Çay bahçeleri ve dere vadisi yıl boyunca yeşil kalır; hasat yapılan bahçede sahibinden izin istemek gerekir.",
+    iyidere: "Derenin denize kavuştuğu küçük sahil ilçesinde çay bahçesi ile deniz aynı karede toplanabilir.",
+    derepazari: "Sahil yolunun hemen üstünde çay bahçeleri başlar; Rize merkezine yakınlık salon ve kuaför seçeneğini artırır.",
   },
   sakarya: {
     sapanca: "Göl kıyısı, Mahmudiye ve bungalov bölgesi küçük düğünleri çeker; hafta sonu otoyol çıkışında gecikme payı bırakın.",
@@ -681,6 +772,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     hendek: "Çiğdem Yaylası ve Dikmen'in ormanları yazın serin kalır.",
     arifiye: "Sapanca Gölü'nün doğu ucu buradadır; otoyola ve trene yakınlık İstanbul'dan gelen misafir için rahatlıktır.",
     kaynarca: "Acarlar Longozu'na yakın konumu, su basar orman ve sahili aynı günde çekmek isteyenlere uyar.",
+    ferizli: "Gölkent çevresi su ve yeşili bir arada isteyenler için kısa bir kaçamaktır; hafta içi daha sakindir.",
+    sogutlu: "Sakarya Nehri'ne yakın düz bahçeler kır düğünü için geniş alan sunar; akşam nemi ve sivrisinek için önlem alın.",
+    erenler: "Adapazarı'yla iç içe geçmiş ilçede salona ulaşım kolaydır; doğa çekimi için Sapanca kısa bir yoldur.",
   },
   samsun: {
     atakum: "Uzun kumsal, yürüyüş yolu ve kafeler gün batımı çekimini kolaylaştırır; rüzgâr öğleden sonra artar.",
@@ -696,6 +790,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     yakakent: "Karadeniz kıyısındaki sakin balıkçı ilçesi, uzun sahili ve iskelesiyle gün batımı çekimine uygundur.",
     tekkekoy: "Kayalara oyulmuş tarihî mağaralar şehir merkezine yakındır; vadinin yeşili sert taşla güzel bir karşıtlık kurar.",
     "19-mayis": "Kızılırmak Deltası'na yakın düzlükler kuşları ve su yollarıyla bilinir; koruma alanında çekim kurallarını önceden sorun.",
+    alacam: "Geyikkoşan sahilindeki kumsal ve ağaçlar denizle gölgeyi bir arada verir; yaz hafta sonları piknikçiler çoğalır.",
+    kavak: "Bekdemir köyündeki eski ahşap cami yörenin değerli yapılarındandır; çevredeki tepeler sahilden daha serindir.",
+    salipazari: "Terme Çayı vadisi, fındıklıklar ve dağ köyleri yeşil bir rota çizer; yağmurdan sonra dere suyu yükselebilir.",
   },
   siirt: {
     tillo: "Gün ışığı düzeneğiyle tanınan türbe ve tepedeki konum, sessiz ve saygılı bir çekim ister.",
@@ -727,6 +824,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     merkez: "Çifte Minareli Medrese, Buruciye ve Gök Medrese taş işçiliğiyle yan yana gezilir; meydan akşam ışıklandırmasıyla güzelleşir.",
     hafik: "Göl kıyısı bozkırın ortasında sakin bir durak olur; kışın buz ve kar, yazın açık gökyüzü çekimi belirler.",
     golova: "Baraj gölü kıyısı küçük ilçenin yeşil köşesidir; kısa yaz mevsiminde tarihleri erken kesinleştirmek gerekir.",
+    dogansar: "Balı ve karakucak güreşiyle anılan ormanlık ilçe, bozkır Sivas'ından farklı bir yeşil sunar.",
+    imranli: "Kızılırmak bu yörenin dağlarından doğar; yüksek çayırlar yaz ortasında çiçeklidir, akşamları ise soğuktur.",
   },
   tekirdag: {
     suleymanpasa: "Sahil, Rakoczi Müzesi sokağı ve Barbaros bağları merkezde ulaşılması kolay fonlardır.",
@@ -736,6 +835,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     malkara: "Peyniri ve ayçiçeği tarlalarıyla bilinen ilçede köy düğünleri uzun ve müzikli geçer.",
     corlu: "Süleymaniye Camii çevresi ve büyük salonlar merkezdedir; havalimanı yolu misafir için kolaylıktır.",
     hayrabolu: "Ayçiçeği yağı üretimiyle bilinir; temmuzda sarı tarlalar yolun iki yanındadır.",
+    cerkezkoy: "Çalışan nüfusun yoğun olduğu ilçede hafta sonu salonları çabuk dolar; hafta içi akşamı daha kolay yer bulunabilir.",
+    kapakli: "Başka illerden göç eden ailelerin birlikte yaşadığı ilçede müzik listesini iki tarafın yöresine göre hazırlamak iyi olur.",
+    ergene: "Ayçiçeği tarlaları yaz ortasında yol boyunca açar; tarlaya girmeden önce sahibinden izin alın.",
+    muratli: "Trakya düzlüğündeki ayçiçeği ve buğday tarlaları mevsimlik fon oluşturur; gölge için yanınızda şemsiye götürün.",
   },
   tokat: {
     niksar: "Kale, Çamiçi Yaylası ve ceviz bahçeleri ilçeyi üç farklı mevsime uygun kılar.",
@@ -747,6 +850,8 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     erbaa: "Yaprağı ünlü bağları ve Kelkit ovası, yaz başında çok yeşildir.",
     merkez: "Taşhan, Sulusokak ve Hıdırlık Köprüsü şehrin tarihî hattını oluşturur; yürüyerek gezmek araçla dolaşmaktan daha hızlıdır.",
     sulusaray: "Sebastopolis Antik Kenti ilçenin içindedir; kaplıcaları da misafir konaklaması için düşünülebilir.",
+    artova: "Yüksek ovadaki ilçe tren hattının üzerindedir; yaz ayları serin geçer, akşam yemeğini kapalı alanda düşünün.",
+    basciftlik: "Çam ormanlarıyla çevrili yüksek ilçede kar uzun kalır; beyaz bir kış çekimi için uygundur, zincirsiz yola çıkmayın.",
   },
   trabzon: {
     ortahisar: "Boztepe, Atatürk Köşkü, surlar ve Ayasofya kısa mesafededir; cumartesi trafiği için süre ekleyin.",
@@ -764,6 +869,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     duzkoy: "Çal Mağarası'nın içi serin ve nemlidir; çevresindeki yeşil yamaçlar ise yaz çekiminde daha rahattır.",
     yomra: "Sahil hattı ile fındıklık tepeler arasında kısa bir yol vardır; şehir merkezine yakınlık misafir ulaşımını kolaylaştırır.",
     arsin: "Sahil ile fındık bahçeleri iç içedir; şehirden çıkmadan deniz ve yeşili birlikte isteyenlere yakın bir seçenektir.",
+    salpazari: "Ağasar vadisinin renkli Çepni kıyafetleri ve kemençesi düğünlerde yaşar; yöresel kıyafetli birkaç kare almadan dönmeyin.",
+    dernekpazari: "Solaklı vadisindeki ilçe Uzungöl yolu üzerindedir; göl çekimine giden konvoy için doğal bir mola yeridir.",
+    koprubasi: "Dere vadisinin iki yanındaki dik yeşil yamaçlar yağmurdan sonra canlanır; ıslak yolda topuklu ayakkabıdan kaçının.",
   },
   tunceli: {
     ovacik: "Munzur Gözeleri ve karlı dağlar aynı karede görünür; yazın bile su çok soğuktur.",
@@ -773,6 +881,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     hozat: "Dağ köyleri ve açık manzarasıyla sade bir gün batımı çekimine uygundur.",
     merkez: "Munzur ve Pülümür çaylarının birleştiği şehirde nehir kenarı yazın canlanır; su soğuk ve hızlıdır, kıyıda dikkatli olun.",
     mazgirt: "Kayalık tepedeki kalesi ve baraj gölü manzarası geniş kareler verir; çıkış için gelinlik yerine sade bir elbise düşünün.",
+    nazimiye: "Düzgün Baba Dağı yöre halkı için kutsaldır; çevresinde çekim düşünülüyorsa ziyaretçilere saygı göstermek ve önceden sormak gerekir.",
   },
   sanliurfa: {
     halfeti: "Eski Halfeti'de tekne çekimi ve siyah gül çok istenir; güllerin açma dönemi kısadır.",
@@ -784,6 +893,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bozova: "Atatürk Baraj Gölü kıyısı yaz akşamlarında serinlik arayan ailelere yakındır.",
     karakopru: "Yeni yapılaşan ilçe salon ve ulaşım açısından rahattır; tarihî fon için Balıklıgöl ve kale çevresi kısa bir yoldur.",
     akcakale: "Ova yazın çok sıcak olur; düğün yemeği ve çekim akşam saatine kaydırılırsa misafirler rahat eder.",
+    viransehir: "Antik dönemden kalan bazalt sütun kalıntıları ilçenin simgesidir; koyu taş, beyaz gelinlikle güçlü bir karşıtlık kurar.",
+    suruc: "Nar bahçeleri sonbaharda meyveyle dolar; yazın kavurucu sıcağı geçtiği için bu dönem düğün için de rahattır.",
+    ceylanpinar: "Ceylanların yetiştirildiği geniş devlet çiftliğiyle bilinir; ziyaret ve çekim yalnız kurumun izniyle mümkündür.",
+    hilvan: "Baraj gölüne yakın düzlükler Şanlıurfa ile Diyarbakır yolu üzerindedir; iki şehirden gelen misafir için ortada kalır.",
   },
   usak: {
     ulubey: "Kanyonun cam terası ilçenin simgesidir; rüzgârlı günde uzun duvak kullanmayın.",
@@ -816,6 +929,10 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     bogazliyan: "Düz ovada kalabalık köy ve salon düğünleri yaygındır; yaz tarihlerini bir yıl önceden konuşun.",
     merkez: "Çamlık Milli Parkı şehrin hemen üstündedir; saat kulesi ve konaklarla birlikte yarım günlük bir rota çıkar.",
     aydincik: "Kazankaya Vadisi kayalıkları ve suyuyla bozkır ilinde şaşırtıcı bir yerdir; dar yollarda büyük araçtan kaçının.",
+    saraykent: "Kaplıcaları misafirlerin dinlenmesi için değerlendirilebilir; düğün haftasında oda durumunu erkenden sorun.",
+    sefaatli: "Karabıyık Köprüsü az bilinen tarihî bir taş fondur, ancak ilçe merkezinden uzaktadır; yolda hizmet yeri az olduğu için su ve yiyecek götürün.",
+    candir: "Şah Sultan Hatun Türbesi zarif taş işçiliğiyle dikkat çeker; kısa ve sessiz bir çekimle yetinmek uygundur.",
+    yerkoy: "Demiryolu ve ana yol üzerindeki konumuyla Ankara ve Kırşehir'den gelen davetlinin kolay ulaştığı bir ilçedir.",
   },
   zonguldak: {
     eregli: "Cehennemağzı Mağaraları, sahil ve Osmanlı çileğiyle bilinir; çilek haziranda kısa sürer.",
@@ -834,6 +951,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     gulagac: "Volkanik kayalar ve yer altı şehirleri, Kapadokya'nın sakin yüzünü gösterir.",
     merkez: "Eğri Minare ve Ulu Cami çevresi şehir içi kısa bir rota verir; Ihlara Vadisi'ne gidecekseniz yarım gün daha ayırın.",
     ortakoy: "Bozkırın geniş ufku gün batımında sade ve güçlü kareler çıkarır; rüzgâra karşı saçı sabitlemeyi unutmayın.",
+    sariyahsi: "Hirfanlı Baraj Gölü kıyısı bozkırda geniş bir su manzarası açar; rüzgârsız sabahlar yansıma için en iyisidir.",
   },
   karaman: {
     ermenek: "Baraj gölü, sarp kayalar ve eski evler buradadır; il merkezinden yol uzun sürer.",
@@ -846,6 +964,9 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     delice: "Kızılırmak'ın kolları ve geniş tarlalar sade bir kır çekimi verir.",
     bahsili: "Kızılırmak kıyısına yakın yeşil alanları il merkezinden kolay ulaşılır.",
     merkez: "Kızılırmak kıyısı sanayi şehrinde nefes aldıran yeşil bir hattır; Ankara'ya yakınlık misafir ve hizmet seçeneğini artırır.",
+    yahsihan: "Kızılırmak kıyısı ve üniversite çevresi canlıdır; Ankara yolu üzerinde olması misafir ulaşımını kolaylaştırır.",
+    karakecili: "Karakeçili Yörüklerinin şenliğiyle tanınır; cirit, yöresel kıyafet ve kıl çadır düğün temasına ilham verebilir.",
+    baliseyh: "Selçuklu döneminden gelen cami ve türbe ilçenin tarihî yüzüdür; ibadet saatlerinin dışında, sade bir çekim yapılabilir.",
   },
   batman: {
     hasankeyf: "Yeni yerleşimdeki kültürel park, taşınan türbe ve baraj gölü bugünkü çekim alanlarıdır.",
@@ -853,6 +974,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     kozluk: "Rabat Kalesi ve vadiler ilkbaharda en yeşil hâlindedir.",
     merkez: "Salon ve ulaşım açısından ilin merkezidir; Hasankeyf'teki yeni yerleşim ve baraj gölü çekim için yakındaki seçenektir.",
     gercus: "Bağlar ve taş evlerle kaplı tepeler Mardin'in havasını taşır; Hasankeyf'e yakınlık iki yeri bir güne sığdırır.",
+    besiri: "Mor Kuryakos Manastırı'nın taş duvarları yörenin çok kültürlü geçmişini taşır; ziyaret durumunu gitmeden önce doğrulayın.",
   },
   sirnak: {
     cizre: "Dicle kıyısı, surlar ve Ulu Cami tarihî bir fon verir; yaz gecesi düğünleri gündüze göre çok daha rahattır.",
@@ -861,6 +983,7 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     uludere: "Dağ manzarası ve yayla şenlikleriyle bilinir; kış yolu zorlaştırır.",
     merkez: "Dağlarla çevrili şehirde yaz akşamları ovaya göre serindir; Cudi yönündeki manzara için gidilebilecek yerleri önceden sorun.",
     silopi: "Ova ilçesinde yaz çok sıcak geçer; düğünü ilkbahar ya da sonbahara almak hem yemek hem çekim için rahatlık sağlar.",
+    guclukonak: "Dicle vadisi ve Finik çevresindeki kaya yerleşimi etkileyicidir; bölgeyi bilen biriyle ve gündüz gitmek gerekir.",
   },
   bartin: {
     amasra: "Küçük Liman, Kemere ve Ağlayan Ağaç birbirine çok yakındır; yaz cumartesisi yerine hafta içi nikâh düşünün.",
@@ -911,12 +1034,15 @@ export const ILCE_NOTLARI: Record<string, Record<string, string>> = {
     yigilca: "Balı ve Saklıkent Şelalesi ile bilinir; orman yolu dar olduğundan küçük ekiple gidin.",
     merkez: "Konuralp'teki antik tiyatro ve taş sokaklar şehir merkezine yakındır; Karadeniz yağmuru için kapalı bir yedek yer belirleyin.",
     cumayeri: "Dokuzdeğirmen'de Büyük Melen kıyısı rafting ile bilinir; çayın sakin bölümleri yeşil bir çekim fonu oluşturur.",
+    gumusova: "Otoyola yakın ilçe İstanbul ve Ankara'dan gelen davetli için kolaydır; fındık bahçeleri yazın gölgeli bir fon verir.",
   },
   bayburt: {
     merkez: "Kale şehrin ve Çoruh'un üstünde yükselir; Baksı Müzesi çağdaş mimarisiyle klasik çekimden ayrılmak isteyenlere uyar.",
     aydintepe: "Yer altı şehri dar geçitlerden oluşur, kabarık gelinlikle gezmek zordur; çekimi giriş çevresinde ve yaylada yapın.",
+    demirozu: "Baraj gölü ve çevresindeki yüksek çayırlar yazın sakindir; kısa sıcak mevsim için tarihi erken belirleyin.",
   },
   kilis: {
     merkez: "Kesme taş evler, hamamlar ve dar sokaklar eski şehirde iç içedir; yaz sıcağında sabah erken saat en doğru zamandır.",
+    musabeyli: "Zeytin ağaçlarıyla kaplı tepeler yıl boyunca yeşil kalır; hasat zamanı sonbaharda aileler tarlada olur.",
   },
 };
