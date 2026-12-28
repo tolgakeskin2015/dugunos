@@ -4,7 +4,7 @@ Her pazartesi sabahı site kontrol edilir, küçük sorunlar düzeltilir, büyü
 
 ## Sıra
 
-1. `node scripts/haftalik-denetim.mjs > denetim.json`: sayfalar, bağlantılar, başlık/açıklama, hız (yaklaşık 30 saniye). Her hafta site haritasının farklı dilimine bakar.
+1. `node scripts/haftalik-denetim.mjs > denetim.json`: sayfalar, bağlantılar, başlık/açıklama, hız (yaklaşık 40 saniye). Her hafta site haritasının farklı dilimine bakar.
 2. `node scripts/haftalik-rapor.mjs`: canlı sitedeki açık hatalar ve sayılar. GitHub'daki "Haftalık rapor" iş akışını çalıştırır.
 3. Google Search Console (`sc-domain:dugunos.com`): dizine eklenme sebepleri, performans, site haritaları. Yalnızca kullanıcının tarayıcısı bağlıysa bakılır; bakılamadıysa "bu hafta bakılamadı" denir, tahmin yazılmaz.
 4. Son haftanın main CI ve "Workers Builds" sonuçları.

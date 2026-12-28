@@ -2,7 +2,7 @@
 // Her hafta site haritasının farklı bir dilimine bakar; yaklaşık bir dakika sürer. Yalnızca okur.
 // Kullanım: node scripts/haftalik-denetim.mjs [https://dugunos.com] [sayfa sayısı]
 const base = new URL(process.argv[2] ?? "https://dugunos.com").origin;
-const limit = Number(process.argv[3] ?? 150);
+const limit = Number(process.argv[3] ?? 400);
 const WEEK = Math.floor(Date.now() / (7 * 864e5));
 const ALWAYS = ["/", "/kategoriler", "/rehber", "/araclar", "/paketler", "/isletmeler-icin", "/ciftler-icin", "/cozumler", "/akademi", "/kampanyalar", "/dugun-planla", "/stil-testi", "/gercek-dugunler", "/ara", "/giris", "/kayit/cift", "/kayit/isletme"];
 
@@ -30,9 +30,17 @@ const attr = (tag, name) => new RegExp(`\\b${name}="([^"]*)"`, "i").exec(tag)?.[
 
 const health = await get(`${base}/api/health`);
 if (health.status !== 200 || !health.body.includes('"ok":true')) add("site-saglik", `${base}/api/health`, `durum ${health.status}`);
-const sitemap = await get(`${base}/sitemap/0.xml`);
-const listed = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replaceAll("&amp;", "&"));
-if (!listed.length) add("site-haritasi-bos", `${base}/sitemap/0.xml`, `durum ${sitemap.status}`);
+// Site haritası il il bölünmüştür: dizindeki bütün dosyalar okunur
+const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replaceAll("&amp;", "&"));
+const index = await get(`${base}/sitemap-index.xml`);
+const listed = [];
+await pool(locs(index.body), 6, async (url) => {
+  const r = await get(url);
+  if (r.status !== 200) add("site-haritasi-acilmiyor", url, `durum ${r.status}`);
+  listed.push(...locs(r.body));
+});
+listed.sort();
+if (!listed.length) add("site-haritasi-bos", `${base}/sitemap-index.xml`, `durum ${index.status}`);
 
 const step = Math.max(1, Math.ceil(listed.length / Math.max(1, limit - ALWAYS.length)));
 const slice = listed.filter((_, i) => i % step === WEEK % step);
