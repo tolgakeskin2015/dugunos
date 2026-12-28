@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { ActionForm, Field, FormAlert, Select, SubmitButton, Textarea } from "@/components/ui/form";
 import { reportBusiness } from "@/server/actions/trust";
+import { firmMetaDescription } from "@/lib/firm-meta";
 import { BUSINESS_REPORT_REASONS } from "@/lib/trust";
 import { Breadcrumbs } from "@/components/public/listing";
 import { env, isDemoEnv } from "@/lib/env";
@@ -80,7 +81,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!r) return { title: "İşletme bulunamadı" };
   return {
     title: `${r.b.displayName} – ${r.category.name}, ${r.district.name}/${r.city.name}`,
-    description: r.b.description?.slice(0, 160) ?? `${r.b.displayName}: ${r.city.name} ${r.category.name.toLocaleLowerCase("tr")} hizmeti.`,
+    description: firmMetaDescription({ name: r.b.displayName, category: r.category.name, district: r.district.name, city: r.city.name, description: r.b.description }),
     alternates: { canonical: `/firma/${r.b.slug}` },
     ...shareImage(r.image ?? r.b.logoAssetId),
     robots: r.b.isDemo || r.preview ? { index: false } : undefined,

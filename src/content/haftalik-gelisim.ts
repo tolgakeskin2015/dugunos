@@ -12,6 +12,14 @@ export type WeeklyEntry = {
 
 export const WEEKLY_LOG: WeeklyEntry[] = [
   {
+    date: "2026-12-28",
+    done: [
+      "390 sayfa ve 299 bağlantı denendi, hepsi açıldı; kayıtlı hata yok.",
+      "Firma sayfalarının Google'da görünen kısa açıklamaları tamamlandı.",
+      "Haftalık tarama artık illerin hizmet ve düğün adetleri sayfalarına da bakıyor.",
+    ],
+  },
+  {
     date: "2026-12-23",
     done: [
       "Haftalık bakım kuruldu: hatalar kaydediliyor, site her hafta taranıyor.",
