@@ -17,6 +17,9 @@ hemen önce `sending` yazılır. Sonuç bilinmiyorsa gönderi kendiliğinden tek
 2. `node scripts/sosyal-uret.mjs` yalnızca eksik olanları üretir (Playwright Chromium ve ffmpeg gerekir). Metin düzeltmesi için `--metin`.
 3. Çıkan görsel ve videolara tek tek bakın, sonra testleri çalıştırın: `npx vitest run tests/unit/sosyal-medya.test.ts`.
 
+Yayın saati: yöneticinin paylaşım onayı verdiği pakette `plan: "2027-01-05T20:30"` (Türkiye saati) yazılırsa gönderi eklenirken o saate
+onaylı yerleşir. Yalnızca ilk eklenişte çalışır; panelden geri çekilen gönderi yeniden sıraya girmez, saati geçmiş paket taslak kalır.
+
 Dışarıda hazırlanan video: tasarımda `spec` yazılmaz; `public/sosyal/hazir/<anahtar>/` içine `video.mp4` (dikey) ve `kapak.jpg`
 konur; aynı dosyalar başka pakette `dosyalar` ile kullanılır, sonra `--metin` çalıştırılır. Dosyalar 25 MB'tan küçük olmalıdır.
 

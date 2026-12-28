@@ -1,12 +1,12 @@
 import "server-only";
 import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
-import { READY_POSTS } from "@/content/sosyal";
+import { READY_POSTS, type ReadyPost } from "@/content/sosyal";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { tagCaption } from "@/lib/traffic";
-import { SOCIAL_PLATFORMS, SOCIAL_SETTINGS_KEY, captionFor, captionProblems, mediaSrc, nextFreeSlot, parseSocialSettings, type SocialMedia, type SocialPlatform } from "@/lib/social";
+import { SOCIAL_PLATFORMS, SOCIAL_SETTINGS_KEY, captionFor, captionProblems, mediaSrc, nextFreeSlot, parseSocialSettings, trLocalToDate, type SocialMedia, type SocialPlatform } from "@/lib/social";
 import { notify } from "@/server/notify";
 import { presignRead } from "@/server/storage";
 import { X_MAX_IMAGES, bufferAssetsReady, bufferCheck, bufferMetrics, bufferPrepare, bufferPublish, bufferResult, viaBuffer } from "./buffer";
@@ -25,10 +25,10 @@ export async function getSocialSettings() {
 // ───────────── Hazır içerikler ─────────────
 
 /** Kodla gelen yeni içerik paketlerini taslak olarak ekler. Panelde düzenlenmiş ya da silinmiş (arşiv) olanlara dokunmaz. */
-export async function syncReadyPosts(): Promise<number> {
-  if (!READY_POSTS.length) return 0;
+export async function syncReadyPosts(now = new Date(), packs: ReadyPost[] = READY_POSTS): Promise<number> {
+  if (!packs.length) return 0;
   const have = new Set((await db.select({ k: s.socialPosts.sourceKey }).from(s.socialPosts).where(isNotNull(s.socialPosts.sourceKey))).map((r) => r.k));
-  const fresh = READY_POSTS.filter((p) => !have.has(p.key));
+  const fresh = packs.filter((p) => !have.has(p.key));
   if (!fresh.length) return 0;
   const base = Date.now();
   // Paket sırası korunur: ilk içerik listenin en üstünde ve ilk planlanan olur
@@ -36,7 +36,13 @@ export async function syncReadyPosts(): Promise<number> {
     .insert(s.socialPosts)
     .values(fresh.map((p, i) => ({ sourceKey: p.key, title: p.title, kind: p.kind, captions: p.captions, media: p.media, platforms: p.platforms, aiMedia: p.aiMedia ?? true, createdAt: new Date(base + i) })))
     .onConflictDoNothing()
-    .returning({ id: s.socialPosts.id });
+    .returning({ id: s.socialPosts.id, key: s.socialPosts.sourceKey });
+  // Yayın saati belli paketler yalnızca ilk eklenişte planlanır; panelden geri çekilen gönderi yeniden sıraya girmez
+  const plans = new Map(fresh.map((p) => [p.key, p.plan]));
+  for (const r of rows) {
+    const at = trLocalToDate(plans.get(r.key!) ?? "");
+    if (at && at > now) await approvePost(r.id, at, null);
+  }
   return rows.length;
 }
 
@@ -393,7 +399,7 @@ export async function checkAccount(platform: SocialPlatform): Promise<{ ok: bool
 
 /** Zamanlayıcının (5 dakikada bir) yaptığı işlerin tamamı. */
 export async function runSocialCron(now = new Date()) {
-  const added = await syncReadyPosts();
+  const added = await syncReadyPosts(now);
   const planned = await autoSchedule(now);
   const published = await publishDue({ now });
   const reminded = await remindManual(now);

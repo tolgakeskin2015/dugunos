@@ -90,7 +90,7 @@ for (const d of DESIGNS) {
   const files = await readdir(dir);
   const media = d.video ? [{ type: "video", url: `${base}/video.mp4`, cover: { url: `${base}/kapak.jpg` } }] : slides.map((s, i) => ({ type: "image", url: `${base}/${i + 1}.jpg`, alt: alt(s) }));
   if (media.some((m) => !files.includes(path.basename(m.url)))) throw new Error(`${d.key}: dosya eksik, yeniden üretin`);
-  packs.push({ key: d.key, title: d.title, kind: d.video ? "video" : media.length > 1 ? "carousel" : "image", captions: d.captions, media, platforms: d.platforms, aiMedia: d.aiMedia ?? true });
+  packs.push({ key: d.key, title: d.title, kind: d.video ? "video" : media.length > 1 ? "carousel" : "image", captions: d.captions, media, platforms: d.platforms, aiMedia: d.aiMedia ?? true, ...(d.plan && { plan: d.plan }) });
 }
 await writeFile(path.join(root, "src/content/sosyal/paketler.json"), JSON.stringify(packs, null, 2) + "\n");
 console.log(`${packs.length} paket yazıldı`);

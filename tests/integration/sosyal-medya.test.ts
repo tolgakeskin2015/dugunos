@@ -208,9 +208,28 @@ describe("sosyal medya merkezi", () => {
     expect((await approvePost(first.id, past(), adminId)).ok).toBe(false);
   });
 
+  it("yayın saati belli paket o saate bir kez yerleşir; geçmiş saatli ve saatsiz paket taslak kalır", async () => {
+    const pack = (key: string, plan?: string) => ({ ...READY_POSTS[0], key, platforms: ["instagram" as const], plan });
+    const packs = [pack("saatli", "2027-03-05T20:30"), pack("gecmis", "2027-02-01T20:30"), pack("saatsiz")];
+    const now = new Date("2027-03-01T09:00:00Z");
+    expect(await syncReadyPosts(now, packs)).toBe(3);
+    const get = async (k: string) => (await db.select().from(s.socialPosts).where(eq(s.socialPosts.sourceKey, k)))[0];
+    const planned = await get("saatli");
+    expect(planned).toMatchObject({ status: "approved", scheduledAt: new Date("2027-03-05T17:30:00Z") });
+    expect((await pubOf(planned.id, "instagram")).status).toBe("planned");
+    expect((await get("gecmis")).status).toBe("draft");
+    expect((await get("saatsiz")).status).toBe("draft");
+    // Panelden geri çekilen gönderi yeniden planlanmaz
+    await setSocialPostStatus(form({ id: planned.id, op: "geri-al" }));
+    expect((await get("saatli")).status).toBe("draft");
+    expect(await syncReadyPosts(now, packs)).toBe(0);
+    expect((await get("saatli")).status).toBe("draft");
+  });
+
   it("onay modunda taslaklar bekler, otomatik modda sıradaki saatlere yerleşir", async () => {
     await runSocialCron();
-    expect((await db.select().from(s.socialPosts).where(eq(s.socialPosts.status, "approved"))).length).toBe(0);
+    const timed = new Set(READY_POSTS.filter((p) => p.plan).map((p) => p.key));
+    expect((await db.select().from(s.socialPosts).where(eq(s.socialPosts.status, "approved"))).filter((p) => !timed.has(p.sourceKey!))).toHaveLength(0);
     expect((await saveSocialSettings(undefined, form({ mode: "otomatik", slotDay: ["1", "4"], slotTime: ["20:30", "12:00"] })))?.ok).toBe(true);
     const r = await runSocialCron();
     expect(r.planned).toBeGreaterThan(1);
