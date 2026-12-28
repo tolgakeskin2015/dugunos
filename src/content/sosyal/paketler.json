@@ -1006,5 +1006,103 @@
       "tiktok"
     ],
     "aiMedia": true
+  },
+  {
+    "key": "2027-01-dugun-gunu-akisi",
+    "title": "Düğün günü saat saat",
+    "kind": "carousel",
+    "captions": {
+      "ortak": "Düğün sabahı telefonunuz hiç susmasın istemiyorsanız akışı önceden yazın 🕰️\n\nGörseldeki saatler akşam düğünü için bir örnek. Kendi mekânınıza ve gün batımına göre kaydırın, sonra fotoğrafçınıza, kuaförünüze ve sağdıcınıza gönderin.\n\nÖrnek programın tamamı: dugunos.com/rehber/dugun-gunu-akisi\n\nKaydedin, son hafta çok işinize yarar.\n\n#düğüngünü #düğünprogramı #düğünhazırlığı #evleniyoruz #gelin #damat #düğünos"
+    },
+    "media": [
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-dugun-gunu-akisi/1.jpg",
+        "alt": "Düğün günü nasıl akmalı?. Akşam düğünü için örnek akış."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-dugun-gunu-akisi/2.jpg",
+        "alt": "Mekâna kadar. 10:00 Gelin kuaförde. 11:00 Damat hazırlanıyor. 13:30 Hazırlık fotoğrafları. 15:00 Dış çekim. 17:30 Mekâna varış ve dinlenme"
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-dugun-gunu-akisi/3.jpg",
+        "alt": "Akşam. 18:30 Misafirler karşılanıyor. 19:00 Giriş ve ilk dans. 19:30 Nikâh. 20:00 Yemek. 21:00 Takı töreni, ardından pasta"
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-dugun-gunu-akisi/4.jpg",
+        "alt": "Araya boşluk bırakın. Trafik, rötuş, son dakika telefonu derken yarım saat hemen geçer."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-dugun-gunu-akisi/5.jpg",
+        "alt": "Gününüzü önceden planlayın. Çiftler için ücretsiz."
+      }
+    ],
+    "platforms": [
+      "instagram",
+      "tiktok"
+    ],
+    "aiMedia": true,
+    "plan": "2027-01-03T20:30"
+  },
+  {
+    "key": "2027-01-kurumsal-dugun-sitesi",
+    "title": "Kurumsal: Kendi düğün siteniz",
+    "kind": "carousel",
+    "captions": {
+      "ortak": "\"Düğün nerede, saat kaçta?\" sorusuna tek bir bağlantıyla cevap verin 💌\n\nDüğünOS'ta her çift kendi düğün sitesini hazırlayabiliyor. Tarih, mekân ve yol tarifi bir arada duruyor, anılarınızı ve fotoğraflarınızı da ekleyebiliyorsunuz. Misafirleriniz gelip gelmeyeceğini kendi davet bağlantısından bildiriyor.\n\nÇiftler için ücretsiz: dugunos.com\n\nSiz sitenize ilk hangi fotoğrafı koyardınız?\n\n#düğünsitesi #dijitaldavetiye #düğündavetiyesi #evleniyoruz #düğünhazırlığı #düğünos"
+    },
+    "media": [
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-kurumsal-dugun-sitesi/1.jpg",
+        "alt": "Kendi düğün siteniz olsun. Misafirleriniz her şeyi tek bağlantıda bulsun."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-kurumsal-dugun-sitesi/2.jpg",
+        "alt": "Anılarınızı ekleyin. Nasıl tanıştınız, nasıl evet dediniz? Fotoğraflarla anlatın."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-kurumsal-dugun-sitesi/3.jpg",
+        "alt": "Geliyor musunuz?. Katılım yanıtları doğrudan davetli listenize işlensin."
+      },
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-kurumsal-dugun-sitesi/4.jpg",
+        "alt": "Düğün sitenizi hazırlayın. Çiftler için ücretsiz."
+      }
+    ],
+    "platforms": [
+      "instagram",
+      "tiktok"
+    ],
+    "aiMedia": true,
+    "plan": "2027-01-05T20:30"
+  },
+  {
+    "key": "2027-01-ilk-dans-sorusu",
+    "title": "Soru: İlk dans şarkınız hangisi?",
+    "kind": "image",
+    "captions": {
+      "ortak": "Işıklar kısıldı, herkes size bakıyor. Hangi şarkı çalıyor? 🎶\n\nİlk dans şarkınızı yorumlara yazın. Hâlâ karar veremeyenler de buradan fikir alsın.\n\n#ilkdans #ilkdansşarkısı #düğünşarkıları #düğünmüziği #evleniyoruz #gelin #damat #düğünos"
+    },
+    "media": [
+      {
+        "type": "image",
+        "url": "/sosyal/hazir/2027-01-ilk-dans-sorusu/1.jpg",
+        "alt": "İlk dans şarkınız hangisi?. Yorumlara yazın, kararsızlara fikir olsun."
+      }
+    ],
+    "platforms": [
+      "instagram",
+      "tiktok"
+    ],
+    "aiMedia": true,
+    "plan": "2027-01-07T20:30"
   }
 ]

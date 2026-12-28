@@ -17,6 +17,11 @@ export type ReadyPost = {
   platforms: SocialPlatform[];
   /** Yapay zekâ ile üretilmiş fotoğraf içeriyor (varsayılan: evet, platformlara bildirilir) */
   aiMedia?: boolean;
+  /**
+   * "2027-01-05T20:30" (Türkiye saati). Gönderi eklenirken bu saate onaylı olarak yerleşir; panelden geri çekilebilir.
+   * Yalnızca yöneticinin paylaşım onayı verdiği içeriklerde yazılır. Saat geçmişse gönderi taslak kalır.
+   */
+  plan?: string;
 };
 
 /** scripts/sosyal-uret.mjs tarafından tasarimlar.ts'ten üretilir; elle düzenlenmez. */

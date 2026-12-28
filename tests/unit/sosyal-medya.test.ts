@@ -52,7 +52,12 @@ describe("sosyal medya: hazır içerikler", () => {
   const pub = path.resolve("public");
   it("bütün tasarımlar üretilmiştir ve metinleri günceldir", () => {
     expect(READY_POSTS.map((p) => p.key)).toEqual(DESIGNS.map((d) => d.key));
-    for (const d of DESIGNS) expect(READY_POSTS.find((p) => p.key === d.key)!.captions).toEqual(d.captions);
+    for (const d of DESIGNS) {
+      const p = READY_POSTS.find((x) => x.key === d.key)!;
+      expect(p.captions).toEqual(d.captions);
+      expect(p.plan).toBe(d.plan);
+      if (d.plan) expect(trLocalToDate(d.plan), d.key).not.toBeNull();
+    }
   });
   it.each(READY_POSTS.map((p) => [p.key, p] as const))("%s paylaşılabilir", (_, p) => {
     expect(captionProblems(p.captions, p.platforms)).toEqual({});

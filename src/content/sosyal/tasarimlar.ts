@@ -548,4 +548,54 @@ export const DESIGNS: ReadyDesign[] = [
         "Albüme bakıp hemen karar vermeyin 📸\n\n1. O gün çekimi kim yapacak?\n2. Albüm ne zaman teslim edilecek?\n3. Ham fotoğraflar da dahil mi?\n\nCevapları sözleşmeye yazdırın. Teklifleri yan yana karşılaştırmak için: dugunos.com\n\nKaydedin, görüşmeye giderken açarsınız.\n\n#düğünfotoğrafçısı #düğünfotoğrafı #dışçekim #düğünhazırlığı #evleniyoruz #düğünos",
     },
   },
+  {
+    key: "2027-01-dugun-gunu-akisi",
+    title: "Düğün günü saat saat",
+    platforms: RESIM,
+    plan: "2027-01-03T20:30",
+    captions: {
+      ortak:
+        "Düğün sabahı telefonunuz hiç susmasın istemiyorsanız akışı önceden yazın 🕰️\n\nGörseldeki saatler akşam düğünü için bir örnek. Kendi mekânınıza ve gün batımına göre kaydırın, sonra fotoğrafçınıza, kuaförünüze ve sağdıcınıza gönderin.\n\nÖrnek programın tamamı: dugunos.com/rehber/dugun-gunu-akisi\n\nKaydedin, son hafta çok işinize yarar.\n\n#düğüngünü #düğünprogramı #düğünhazırlığı #evleniyoruz #gelin #damat #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "gelin-arabasi", eyebrow: "Kaydedin", title: "Düğün günü nasıl akmalı?", text: "Akşam düğünü için örnek akış." },
+        { layout: "liste", title: "Mekâna kadar", items: ["10:00 Gelin kuaförde", "11:00 Damat hazırlanıyor", "13:30 Hazırlık fotoğrafları", "15:00 Dış çekim", "17:30 Mekâna varış ve dinlenme"] },
+        { layout: "liste", title: "Akşam", items: ["18:30 Misafirler karşılanıyor", "19:00 Giriş ve ilk dans", "19:30 Nikâh", "20:00 Yemek", "21:00 Takı töreni, ardından pasta"] },
+        { layout: "soz", eyebrow: "Küçük not", title: "Araya boşluk bırakın", text: "Trafik, rötuş, son dakika telefonu derken yarım saat hemen geçer." },
+        { layout: "kapanis", title: "Gününüzü önceden planlayın", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2027-01-kurumsal-dugun-sitesi",
+    title: "Kurumsal: Kendi düğün siteniz",
+    platforms: RESIM,
+    plan: "2027-01-05T20:30",
+    captions: {
+      ortak:
+        "\"Düğün nerede, saat kaçta?\" sorusuna tek bir bağlantıyla cevap verin 💌\n\nDüğünOS'ta her çift kendi düğün sitesini hazırlayabiliyor. Tarih, mekân ve yol tarifi bir arada duruyor, anılarınızı ve fotoğraflarınızı da ekleyebiliyorsunuz. Misafirleriniz gelip gelmeyeceğini kendi davet bağlantısından bildiriyor.\n\nÇiftler için ücretsiz: dugunos.com\n\nSiz sitenize ilk hangi fotoğrafı koyardınız?\n\n#düğünsitesi #dijitaldavetiye #düğündavetiyesi #evleniyoruz #düğünhazırlığı #düğünos",
+    },
+    spec: {
+      size: "dikey",
+      slides: [
+        { layout: "foto", photo: "kir-dugunu", eyebrow: "DüğünOS'ta", title: "Kendi düğün siteniz olsun", text: "Misafirleriniz her şeyi tek bağlantıda bulsun." },
+        { layout: "kart", photo: "mutlu-cift", eyebrow: "Hikâyeniz", title: "Anılarınızı ekleyin", text: "Nasıl tanıştınız, nasıl evet dediniz? Fotoğraflarla anlatın." },
+        { layout: "kart", photo: "deniz-dugunu", eyebrow: "Misafirleriniz", title: "Geliyor musunuz?", text: "Katılım yanıtları doğrudan davetli listenize işlensin." },
+        { layout: "kapanis", title: "Düğün sitenizi hazırlayın", text: "Çiftler için ücretsiz." },
+      ],
+    },
+  },
+  {
+    key: "2027-01-ilk-dans-sorusu",
+    title: "Soru: İlk dans şarkınız hangisi?",
+    platforms: RESIM,
+    plan: "2027-01-07T20:30",
+    captions: {
+      ortak:
+        "Işıklar kısıldı, herkes size bakıyor. Hangi şarkı çalıyor? 🎶\n\nİlk dans şarkınızı yorumlara yazın. Hâlâ karar veremeyenler de buradan fikir alsın.\n\n#ilkdans #ilkdansşarkısı #düğünşarkıları #düğünmüziği #evleniyoruz #gelin #damat #düğünos",
+    },
+    spec: { size: "dikey", slides: [{ layout: "foto", photo: "balo-salonu", eyebrow: "Size soruyoruz", title: "İlk dans şarkınız hangisi?", text: "Yorumlara yazın, kararsızlara fikir olsun." }] },
+  },
 ];
