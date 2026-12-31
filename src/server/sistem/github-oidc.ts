@@ -1,13 +1,14 @@
 import "server-only";
 
 /**
- * Siteyi çağıran GitHub iş akışının (haftalık rapor, fotoğraf kopyaları) kimliğini doğrular. GitHub her çalışmaya kısa ömürlü,
+ * Siteyi çağıran GitHub iş akışının (haftalık rapor, fotoğraf kopyaları, firma rehberi) kimliğini doğrular. GitHub her çalışmaya kısa ömürlü,
  * imzalı bir belge verir; böylece hiçbir yerde kalıcı şifre saklanmaz.
  */
 const ISSUER = "https://token.actions.githubusercontent.com";
 type Workflow = { audience: string; file: string };
 const REPORT_WORKFLOW: Workflow = { audience: "dugunos-haftalik-rapor", file: "haftalik-rapor.yml" };
 export const PHOTO_WORKFLOW: Workflow = { audience: "dugunos-fotograf-kopyalari", file: "fotograf-kopyalari.yml" };
+export const DIRECTORY_WORKFLOW: Workflow = { audience: "dugunos-firma-rehberi", file: "firma-rehberi.yml" };
 const REPOSITORY_ID = "1499317573";
 
 type Jwk = JsonWebKey & { kid?: string };

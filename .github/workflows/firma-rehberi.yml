@@ -1,0 +1,30 @@
+name: Firma rehberi
+
+# Üye olmayan gerçek düğün firmalarının temel bilgilerini açık harita verisinden (Overture Maps) yeniler.
+# Açıklama ve kurallar: docs/FIRMA-REHBERI.md. Kalıcı şifre yoktur: site, GitHub'ın kısa ömürlü kimliğini doğrular.
+on:
+  schedule:
+    # Overture ayda bir yeni sürüm yayımlar
+    - cron: "17 2 26 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: firma-rehberi
+
+jobs:
+  yenile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet pyarrow==27.0.0 requests==2.34.2 shapely==2.2.0 numpy==2.5.3
+      - run: python scripts/firma-rehberi/cek.py son "$RUNNER_TEMP/rehber"
+      - run: python scripts/firma-rehberi/ayikla.py "$RUNNER_TEMP/rehber/yer.parquet" "$RUNNER_TEMP/rehber/bolge.parquet" src/db/seed/cities.json "$RUNNER_TEMP/rehber/liste.json"
+      - run: python scripts/firma-rehberi/aktar.py "$RUNNER_TEMP/rehber/liste.json" "$RUNNER_TEMP/rehber/surum.txt"

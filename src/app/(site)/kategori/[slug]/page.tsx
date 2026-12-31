@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Breadcrumbs, BusinessGrid, CityFilter } from "@/components/public/listing";
+import { LinkCloud } from "@/components/public/geo-content";
+import { directoryCountsByCity } from "@/server/queries/directory";
 import { getCities } from "@/server/queries/public";
 import { loadListing } from "@/server/queries/listing";
 import { guidesForCategory } from "@/content/rehber";
@@ -46,7 +48,7 @@ export default async function CategoryPage({ params, searchParams }: P) {
   // Liste ile aynı kapsam: ana kategoride kendisi + alt kategoriler, alt kategoride yalnızca kendisi
   const ids = l.parent ? [l.category.id] : [l.category.id, ...l.siblings.map((c) => c.id)];
   const idsKey = ids.join(",");
-  const [priceRowsAll, deals, reviews, offered] = await Promise.all([nationalPriceRows(idsKey), listLiveDeals({ categoryIds: ids, limit: 3 }), categoryReviews(idsKey, 3), offeredCounts(idsKey)]);
+  const [priceRowsAll, deals, reviews, offered, byCity] = await Promise.all([nationalPriceRows(idsKey), listLiveDeals({ categoryIds: ids, limit: 3 }), categoryReviews(idsKey, 3), offeredCounts(idsKey), directoryCountsByCity(ids)]);
   const prices = priceStats(priceRowsAll);
   const yerel = kategoriYerel(l.category.slug, l.parent?.slug);
   const baslik = yerel?.baslik ?? l.category.name;
@@ -79,7 +81,8 @@ export default async function CategoryPage({ params, searchParams }: P) {
           ))}
         </ul>
       )}
-      <BusinessGrid items={l.businesses} emptyTitle={`${l.category.name} kategorisindeki ilk işletmeler yolda`} emptyText="Yalnızca belgeleri doğrulanmış işletmeleri listeleriz. İhtiyacınızı ücretsiz planınıza ekleyin; uygun işletmeler katıldığında haberdar olun." />
+      {(l.businesses.length > 0 || byCity.length === 0) && <BusinessGrid items={l.businesses} emptyTitle={`${l.category.name} kategorisindeki ilk işletmeler yolda`} emptyText="Yalnızca belgeleri doğrulanmış işletmeleri listeleriz. İhtiyacınızı ücretsiz planınıza ekleyin; uygun işletmeler katıldığında haberdar olun." />}
+      <LinkCloud title={`İllere göre ${l.category.name.toLocaleLowerCase("tr")} firmaları`} items={byCity.map((c) => ({ label: c.name, href: `/${c.slug}/${slug}`, note: `(${c.n.toLocaleString("tr-TR")})` }))} />
       <CategoryDeals title={`${l.category.name} kampanyaları`} deals={deals} today={todayISO()} moreHref={`/kampanyalar?kategori=${l.category.slug}`} />
       {modelGuides.map((k) => <ModelTeaser key={k.kategori} k={k} />)}
       {own && <OfferedModels k={own} counts={offered.counts} total={offered.total} />}

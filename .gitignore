@@ -53,3 +53,4 @@ next-env.d.ts
 
 # Derlemede üretilir (scripts/rehber-harita.ts)
 /public/destek/rehber.json
+__pycache__/

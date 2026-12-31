@@ -50,16 +50,22 @@ Verileri; üyelik, teklif, randevu ve destek formlarına yazdıklarınızdan, y�
 | IP adresi, tarayıcı bilgisi, giriş ve işlem kayıtları, hata kayıtları | Hesap güvenliği, kötüye kullanımı önleme, arızayı giderme | Hukuki yükümlülük (m. 5/2-ç), meşru menfaat (m. 5/2-f) |
 | Telefon uygulaması kullanıyorsanız bildirim adresi, telefonun türü (Android veya iPhone) ve uygulama sürümü | İzin verdiyseniz bildirim göndermek | Sözleşmenin ifası (m. 5/2-c) |
 | Davet edilen işletmenin adı, yetkilisi, e-postası, telefonu | İşletmeyi DüğünOS'a davet etmek, ret bildirimini uygulamak | Meşru menfaat (m. 5/2-f) |
+| Üye olmayan firmanın adı, adresi, sabit telefonu, web sitesi ve genel e-postası | Çiftlerin bölgelerindeki düğün firmalarını bulması | Meşru menfaat (m. 5/2-f), ayrıntı [Firma rehberi](#firma-rehberi) bölümünde |
 | Hizmet aldığınız işletmenin sizi davet ederken yazdığı ad, telefon ve e-posta | Daveti hazırlamak, istenirse e-postayla iletmek, ret bildirimini uygulamak | Meşru menfaat (m. 5/2-f) |
 | Kampanya iletisi izni | İzin verdiyseniz duyuru göndermek | Açık rıza (m. 5/1), [onay metni](/yasal/ticari-ileti-onay-metni) |
 | Analitik ve pazarlama tercihi, geldiğiniz kaynak | İzin verdiyseniz kaynağı hatırlamak | Açık rıza (m. 5/1), [Çerez Politikası](/yasal/cerez-politikasi) |
 
 Sağlık, din veya biyometrik veri gibi özel nitelikli veri istemeyiz. Not, mesaj ve dosyalara bu tür bilgiler yazmamanızı rica ederiz.
 
+## Firma rehberi
+DüğünOS üyesi olmayan firmaları da "Henüz DüğünOS üyesi değil" etiketiyle listeleriz. Bilgileri firmalardan değil, herkese açık harita verisi yayımlayan [Overture Maps Foundation](https://overturemaps.org) kaynağından alırız; bu verinin katkıcıları arasında Meta, Microsoft ve Foursquare bulunur. Yalnızca iş yerinin adı, hizmet türü, adresi, sabit ya da kurumsal telefonu, web sitesi ve info@ gibi genel e-posta adresi yer alır. Cep telefonu ve kişiye ait e-posta alınmaz, fotoğraf ve yorum kopyalanmaz.
+
+Firma size aitse kaydın sayfasındaki "Kaydımın kaldırılmasını istiyorum" bölümünden üye olmadan kaydı kaldırabilirsiniz; kayıt hemen yayından kalkar. Yanlış bilgi için aşağıdaki başvuru yollarını kullanabilirsiniz. Kaldırılan kaydın bilgileri 30 gün sonra silinir, yalnızca yeniden listelenmesini önleyen ve firmayı açıkça göstermeyen bir özet kalır. Kaynakta artık bulunmayan firma, rehber yenilendiğinde silinir.
+
 ## Kimlerle paylaşıyoruz
 - **Eşiniz ve davet ettikleriniz:** Ortak plan eşinizle paylaşılır. Aile üyeleri ve planlayıcı yalnızca sizin seçtiğiniz bölümleri görür. Özel notlarınız ve özel harcamalarınız yalnızca size görünür.
 - **İşletmeler:** Teklif istediğinizde ihtiyacınız ve düğün bilgileriniz ilgili işletmelere gider. Telefon ve e-postanız, siz bir teklifi kabul edene kadar gösterilmez. Randevu bağlantısından yazdıklarınız doğrudan o işletmeye iletilir. Bir işletmenin davetiyle katılırsanız o işletme yalnızca adınızı ve daveti kabul ettiğinizi görür.
-- **Herkes:** Onaylı işletme profilleri, yayımlanan değerlendirmeler (ad ve soyadın baş harfi) ve yayımlanmasını istediğiniz düğün hikâyeleri herkese açıktır.
+- **Herkes:** Onaylı işletme profilleri, firma rehberi kayıtları, yayımlanan değerlendirmeler (ad ve soyadın baş harfi) ve yayımlanmasını istediğiniz düğün hikâyeleri herkese açıktır.
 - **Yetkili kurumlar:** Mevzuatın zorunlu kıldığı hâllerde mahkeme, savcılık ve kamu kurumları.
 - **Hizmet sağlayıcılarımız:** Aşağıdaki tabloda yazılı şirketler, yalnızca bize hizmet vermek için.
 
@@ -204,7 +210,7 @@ DüğünOS, çiftlerle düğün işletmelerini buluşturan bir aracı hizmet sa�
 - Para veya hediye karşılığı yorum yazmak ve sahte yorum yasaktır.
 
 ## 7. Arama sıralaması
-Aramada varsayılan sıralama; değerlendirme puanı ve sayısı, tekliflere yanıt hızı ve profilin doluluğuna (başlangıç fiyatı, tanıtım yazısı, logo) göre yapılır. Puana, fiyata veya en yeniye göre de sıralayabilirsiniz. Ücretli öne çıkarma yoktur; eklenirse açıkça "reklam" olarak işaretlenir.
+Aramada varsayılan sıralama; değerlendirme puanı ve sayısı, tekliflere yanıt hızı ve profilin doluluğuna (başlangıç fiyatı, tanıtım yazısı, logo) göre yapılır. Puana, fiyata veya en yeniye göre de sıralayabilirsiniz. Üye olmayan firmalar ayrı bir bölümde ve etiketiyle gösterilir; bu bölümde adres ve telefon bilgisi dolu olan önce gelir. Ücretli öne çıkarma yoktur; eklenirse açıkça "reklam" olarak işaretlenir.
 
 ## 8. İçeriğiniz
 Yüklediğiniz fotoğraf, yazı ve tasarımlar sizindir. Bunları yalnızca seçtiğiniz hizmeti sunmak için saklar ve gösteririz. Düğün hikâyeniz siz ayrıca onay vermeden herkese açık yayımlanmaz. Yalnızca kullanma hakkınız olan içerikleri yükleyin.

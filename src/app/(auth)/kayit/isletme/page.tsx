@@ -10,6 +10,8 @@ import { leafCategories } from "@/lib/categories";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 import { isInviteCode } from "@/lib/vendor-invite";
 import { loadInvite } from "@/server/vendor-invites";
+import { isDirectorySlug } from "@/lib/directory";
+import { getDirectoryFirm } from "@/server/queries/directory";
 
 export const metadata = { title: "İşletme Kaydı" };
 // Kategori/il listesi ve yükleme yöntemi canlı ayarlardan gelir; derleme anında dondurulmaz.
@@ -26,11 +28,13 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   );
 }
 
-export default async function BusinessRegister({ searchParams }: { searchParams: Promise<{ davet?: string }> }) {
-  const { davet } = await searchParams;
-  const [cities, tree, loaded] = await Promise.all([getCities(), getCategoryTree(), davet && isInviteCode(davet) ? loadInvite(davet) : null]);
+export default async function BusinessRegister({ searchParams }: { searchParams: Promise<{ davet?: string; kayit?: string }> }) {
+  const { davet, kayit } = await searchParams;
+  const [cities, tree, loaded, listing] = await Promise.all([getCities(), getCategoryTree(), davet && isInviteCode(davet) ? loadInvite(davet) : null, isDirectorySlug(kayit) ? getDirectoryFirm(kayit) : null]);
   // Davet bağlantısından gelindiyse bilinen bilgiler forma önceden yazılır
-  const inv = loaded && !loaded.invite.registeredAt ? loaded.invite : null;
+  const invite = loaded && !loaded.invite.registeredAt ? loaded.invite : null;
+  // Rehber kaydından ("Firmamı ücretsiz aç") gelindiyse rehberdeki bilgiler yazılır
+  const inv = invite ?? (listing ? { code: null, businessName: listing.name, contactName: null, email: listing.email, phone: /^444/.test(listing.phone ?? "") || /^0850/.test(listing.phone ?? "") ? null : listing.phone, categoryId: listing.categoryId, cityId: listing.cityId, districtId: listing.districtId } : null);
   const [first, ...rest] = (inv?.contactName ?? "").split(" ");
   return (
     <>
@@ -41,7 +45,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
       </p>
       {inv && (
         <p className="mt-4 rounded-2xl border border-brand/20 bg-powder/60 px-4 py-3 text-sm text-plum">
-          <strong>{inv.businessName}</strong> için gönderilen davetle kayıt oluyorsunuz. Bildiğimiz bilgileri sizin için doldurduk, kontrol edip eksikleri tamamlayın.
+          <strong>{inv.businessName}</strong> {invite ? "için gönderilen davetle kayıt oluyorsunuz." : "firmasını açıyorsunuz."} Bildiğimiz bilgileri sizin için doldurduk, kontrol edip eksikleri tamamlayın.
         </p>
       )}
       <div className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm">
@@ -54,7 +58,8 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
         </ul>
       </div>
       <ActionForm action={registerBusiness} keepValues className="mt-8 space-y-5">
-        {inv && <input type="hidden" name="inviteCode" value={inv.code} />}
+        {invite && <input type="hidden" name="inviteCode" value={invite.code} />}
+        {!invite && listing && <input type="hidden" name="rehberKaydi" value={listing.slug} />}
         <FormAlert />
         <SourceField />
         <Section n={1} title="Yetkili kişi ve giriş bilgileri">
@@ -118,7 +123,7 @@ export default async function BusinessRegister({ searchParams }: { searchParams:
             <CityDistrictFields cities={cities} defaultCity={inv?.cityId ?? undefined} defaultDistrict={inv?.districtId ?? undefined} required selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
           </div>
           <Field label="Firma adresi" name="address" hint="(açık adres, en az 10 karakter)">
-            <Input name="address" autoComplete="street-address" required />
+            <Input name="address" autoComplete="street-address" defaultValue={!invite ? (listing?.address ?? undefined) : undefined} required />
           </Field>
           <Field label="Hizmet verilen diğer iller" name="serviceCityIds" hint="(firmanın bulunduğu il otomatik eklenir)">
             <details className="rounded-xl border border-line">
