@@ -5,6 +5,7 @@ import { CategorySummary, LinkCloud, LocalIntro, NikahInfo, PlanCta } from "@/co
 import { getCategoryTree } from "@/server/queries/public";
 import { getCityBySlug } from "@/server/queries/listing";
 import { firmCountsByDistrict, firmCountsByParentCategory, firmTotal, getCityDistricts, getRegionCities, getSeoText } from "@/server/queries/geo-seo";
+import { directoryCountsByParent } from "@/server/queries/directory";
 import { FeaturedStrip } from "@/components/public/featured-firms";
 import { PlaceExtras } from "@/components/public/geo-place-extras";
 import { CityMarriageCard, marriageFaq } from "@/components/public/geo-tuik";
@@ -30,7 +31,7 @@ export default async function CityPage({ params }: P) {
   const { il } = await params;
   const city = await getCityBySlug(il);
   if (!city) notFound();
-  const [tree, counts, total, districts, byDistrict, region, text] = await Promise.all([
+  const [tree, counts, total, districts, byDistrict, region, text, listed] = await Promise.all([
     getCategoryTree(),
     firmCountsByParentCategory(city.id),
     firmTotal(city.id),
@@ -38,14 +39,16 @@ export default async function CityPage({ params }: P) {
     firmCountsByDistrict(city.id),
     getRegionCities(city.region, city.id),
     getSeoText(seoPath(city.slug)),
+    directoryCountsByParent(city.id),
   ]);
+  const rehberde = [...listed.values()].reduce((a, b) => a + b, 0);
   const marriage = cityMarriage(city.slug);
   const fallback =
     `${city.name}${city.region ? `, ${city.region} Bölgesi'nde yer alan ve` : ""} ${districts.length} ilçeden oluşan bir ilimizdir. ` +
     (marriage ? `TÜİK verilerine göre ${TUIK_YIL} yılında ${city.name} için ${fmtInt(marriage.y2025)} evlenme kaydedildi; en yoğun aylar ${marriage.topMonths.join(", ")}. ` : "") +
     (total > 0
       ? `DüğünOS'ta ${city.name} için şu an ${total} doğrulanmış işletme listeleniyor. Aşağıdan kategori ve ilçe seçerek karşılaştırabilir, teklif isteyebilirsiniz.`
-      : `${city.name} için işletme doğrulamaları sürüyor. Bu sayfada ilçe ilçe hizmet kategorilerini, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını bulabilirsiniz.`);
+      : `${city.name} için ${rehberde ? `${fmtInt(rehberde)} düğün firmasının adres ve iletişim bilgisi kategori kategori listeleniyor` : "işletme doğrulamaları sürüyor"}. Bu sayfada ilçe ilçe hizmet kategorilerini, nikâh başvurusu bilgilerini ve ücretsiz planlama araçlarını bulabilirsiniz.`);
   const crumbs = [{ label: "Ana Sayfa", href: "/" }, { label: city.name }];
   const districtNames = new Map(districts.map((d) => [d.slug, d.name]));
   const guide = marriage ? await loadPlaceGuide({ kind: "city", city, tree, counts, firmTotal: total, m: marriage, districtNames }) : null;
@@ -56,15 +59,15 @@ export default async function CityPage({ params }: P) {
         <h1 className="font-display text-4xl font-semibold text-plum">{text?.title || `${city.name} Düğün Salonu, Kuaför ve Gelinlik Rehberi`}</h1>
         <LocalIntro custom={text?.intro} fallback={fallback} />
       </header>
-      {total === 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
-      <CategorySummary tree={tree} counts={counts} base={`/${city.slug}`} />
+      {total + rehberde === 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
+      <CategorySummary tree={tree} counts={counts} listed={listed} base={`/${city.slug}`} />
       <FeaturedStrip city={city} total={total} />
       {marriage && <CityMarriageCard m={marriage} citySlug={city.slug} districtNames={districtNames} />}
       <LinkCloud
         title={`${city.name} ilçeleri`}
         items={districts.map((d) => ({ label: d.name, href: `/${city.slug}/${d.slug}`, note: byDistrict.get(d.id) ? `(${byDistrict.get(d.id)})` : undefined }))}
       />
-      {total > 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
+      {total + rehberde > 0 && guide && <PlaceGuide g={guide} path={`/${city.slug}`} />}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <NikahInfo place={city.name} />
         <PlanCta />

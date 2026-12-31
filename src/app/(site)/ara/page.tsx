@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { inputClass } from "@/components/ui/form";
 import { CityDistrictFields } from "@/components/home/district-select";
 import { Breadcrumbs } from "@/components/public/listing";
+import { DirectorySection } from "@/components/public/directory";
+import { countDirectory, listDirectory } from "@/server/queries/directory";
 import { FeaturedStrip } from "@/components/public/featured-firms";
 import { ResultCard } from "@/components/search/result-card";
 import { formatDate } from "@/lib/dates";
@@ -32,6 +34,9 @@ export default async function SearchPage({ searchParams }: SP) {
   const categoryIds = parent ? [parent.id, ...parent.children.map((c) => c.id)] : child ? [child.id] : undefined;
   const city = f.il ? cities.find((c) => String(c.id) === f.il || c.slug === f.il) : undefined;
   const { items, total } = await searchBusinesses(f, { categoryIds, cityId: city?.id });
+  // Üye olmayan firmalar: yalnızca bilinen bilgiye (yer, hizmet, ad) göre aranırken; tarih, fiyat ve kapasiteleri bilinmez
+  const dirFilter = (f.q || categoryIds || city) && f.sayfa === 1 && !(f.tarih || f.misafir || f.fiyat || f.puan || f.stil || f.yaka || f.etek || f.kol || f.tarz) ? { q: f.q, categoryIds, cityId: city?.id, districtId: city ? f.ilce : undefined } : null;
+  const [dirItems, dirTotal] = dirFilter ? await Promise.all([listDirectory(dirFilter), countDirectory(dirFilter)]) : [[], 0];
   const isCouple = viewer?.accountType === "couple";
   const favs = isCouple && items.length
     ? new Set((await db.select({ id: s.favorites.targetId }).from(s.favorites).where(and(eq(s.favorites.userId, viewer!.id), eq(s.favorites.targetType, "business"), inArray(s.favorites.targetId, items.map((i) => i.id))))).map((x) => x.id))
@@ -175,7 +180,9 @@ export default async function SearchPage({ searchParams }: SP) {
             {(f.misafir || f.fiyat) && <span className="text-xs text-muted">Kapasite veya fiyat bilgisini girmemiş işletmeler bu filtrelerde gösterilmez.</span>}
           </div>
           {city && f.sayfa === 1 && !f.q && <FeaturedStrip city={city} total={total} categoryIds={categoryIds} />}
-          {items.length === 0 ? (
+          {items.length === 0 && dirItems.length > 0 ? (
+            <p className="rounded-2xl bg-powder-50 px-4 py-3 text-sm text-plum">Bu aramada henüz üye firma yok. Aşağıda bölgedeki firmaların adres ve iletişim bilgilerini bulabilirsiniz.</p>
+          ) : items.length === 0 ? (
             <EmptyState icon="Search" title="Bu kriterlere uyan işletme bulunamadı" text="Filtreleri azaltmayı ya da yakın ilçeleri denemeyi öneririz. Dilerseniz talebinizi yazın, bölgedeki işletmeler size teklif göndersin." action={<Link href="/panel/teklifler" className="text-sm font-semibold text-brand">Teklif talebi oluştur</Link>} />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -189,6 +196,7 @@ export default async function SearchPage({ searchParams }: SP) {
               {f.sayfa < pages && <Link href={searchHref(f, { sayfa: f.sayfa + 1 })} className="rounded-full px-4 py-2 ring-1 ring-line">Sonraki</Link>}
             </nav>
           )}
+          <DirectorySection title="Henüz üye olmayan firmalar" items={dirItems} total={dirTotal} more={city && f.kategori && !f.q && dirTotal > dirItems.length ? { href: `/${city.slug}${f.ilce && dirItems[0] ? `/${dirItems[0].districtSlug}` : ""}/${f.kategori}`, label: "Tümünü gör" } : undefined} />
         </div>
       </div>
     </div>

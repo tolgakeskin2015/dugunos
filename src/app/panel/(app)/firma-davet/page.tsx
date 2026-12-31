@@ -13,11 +13,15 @@ import { INVITE_BENEFITS, inviteMessage, inviteUrl, isInviteDesign } from "@/lib
 import { coupleCreateInvite, coupleDeleteInvite, coupleSendInviteEmail } from "@/server/actions/vendor-invites";
 import { requireCouple } from "@/server/authz";
 import { leafCategories } from "@/lib/categories";
+import { isDirectorySlug } from "@/lib/directory";
+import { getDirectoryFirm } from "@/server/queries/directory";
 import { getCategoryTree, getCities } from "@/server/queries/public";
 
 export const metadata = { title: "Firmamı Davet Et" };
 
-export default async function CoupleVendorInvites() {
+export default async function CoupleVendorInvites({ searchParams }: { searchParams: Promise<{ kayit?: string }> }) {
+  const { kayit } = await searchParams;
+  const listing = isDirectorySlug(kayit) ? await getDirectoryFirm(kayit) : null;
   const ctx = await requireCouple();
   const [project] = ctx.projectId ? await db.select({ cityId: s.weddingProjects.cityId }).from(s.weddingProjects).where(eq(s.weddingProjects.id, ctx.projectId)) : [];
   const [cities, tree, list] = await Promise.all([
@@ -51,13 +55,13 @@ export default async function CoupleVendorInvites() {
             <ActionForm action={coupleCreateInvite} resetOnSuccess className="space-y-4">
               <FormAlert />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Firma adı" name="businessName"><Input name="businessName" required placeholder="Örn. Işık Fotoğraf" /></Field>
+                <Field label="Firma adı" name="businessName"><Input name="businessName" required defaultValue={listing?.name} placeholder="Örn. Işık Fotoğraf" /></Field>
                 <Field label="Yetkili adı" name="contactName" hint="(isteğe bağlı)"><Input name="contactName" /></Field>
                 <Field label="Telefon" name="phone" hint="(WhatsApp için)"><Input name="phone" type="tel" placeholder="05xx xxx xx xx" /></Field>
                 <Field label="E-posta" name="email" hint="(isteğe bağlı)"><Input name="email" type="email" /></Field>
               </div>
               <Field label="Firmanın hizmeti" name="categoryId">
-                <Select name="categoryId" defaultValue="">
+                <Select name="categoryId" defaultValue={listing?.categoryId ?? ""}>
                   <option value="">Seçin</option>
                   {tree.map((g) => (
                     <optgroup key={g.id} label={g.name}>
@@ -67,7 +71,7 @@ export default async function CoupleVendorInvites() {
                 </Select>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <CityDistrictFields cities={cities} defaultCity={project?.cityId ?? undefined} selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
+                <CityDistrictFields cities={cities} defaultCity={listing?.cityId ?? project?.cityId ?? undefined} defaultDistrict={listing?.districtId} selectClass={inputClass} cityLabel={<Label htmlFor="cityId">İl</Label>} districtLabel={<Label htmlFor="districtId">İlçe</Label>} />
               </div>
               <input type="hidden" name="design" value="foto" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sendEmail" className="size-4 accent-brand" /> E-posta adresi yazdıysam davetiyeyi e-postayla da gönder</label>

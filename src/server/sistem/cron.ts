@@ -5,6 +5,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { runAccountingCron } from "@/server/accounting";
 import { runAutoInvites } from "@/server/auto-invite";
+import { purgeRemovedDirectory } from "@/server/directory";
 import { purgeOldMail, releaseStuckMail } from "@/server/mailbox/purge";
 import { retryNotificationMails } from "@/server/notify";
 import { runDailyReport } from "@/server/otomatik/rapor";
@@ -64,5 +65,6 @@ export async function purgeExpired(now = Date.now()) {
   await db.delete(s.rateLimits).where(lt(s.rateLimits.windowStart, old));
   // Aydınlatma metnindeki süre: işlem kayıtlarındaki IP adresi 2 yıl sonra silinir, kaydın kendisi kalır
   await db.update(s.auditLogs).set({ ip: null }).where(and(isNotNull(s.auditLogs.ip), lt(s.auditLogs.createdAt, new Date(now - 730 * 864e5))));
+  await purgeRemovedDirectory(now);
   await purgeOldErrors(now);
 }

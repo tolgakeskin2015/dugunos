@@ -76,7 +76,7 @@ export function LinkCloud({ title, items }: { title: string; items: { label: str
 type TreeNode = { id: string; slug: string; name: string; icon: string | null; children: { id: string; slug: string; name: string }[] };
 
 /** Bölgedeki kategoriler ve gerçek işletme sayıları. */
-export function CategorySummary({ tree, counts, base }: { tree: TreeNode[]; counts: Map<string, number>; base: string }) {
+export function CategorySummary({ tree, counts, listed, base }: { tree: TreeNode[]; counts: Map<string, number>; listed?: Map<string, number>; base: string }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {tree.map((p) => {
@@ -86,7 +86,8 @@ export function CategorySummary({ tree, counts, base }: { tree: TreeNode[]; coun
             <Link href={`${base}/${p.slug}`} className="flex items-center gap-3 font-semibold hover:text-brand">
               <Icon name={p.icon ?? "Tag"} className="size-5 text-brand" />
               <span className="flex-1">{p.name}</span>
-              {n > 0 && <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-success">{n} işletme</span>}
+              {n > 0 && <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-success">{n} üye</span>}
+              {(listed?.get(p.id) ?? 0) > 0 && <span className="rounded-full bg-powder-50 px-2 py-0.5 text-xs font-medium text-muted">{listed!.get(p.id)!.toLocaleString("tr-TR")} firma</span>}
             </Link>
             <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
               {p.children.map((c) => <li key={c.id}><Link href={`${base}/${c.slug}`} className="hover:text-brand">{c.name}</Link></li>)}

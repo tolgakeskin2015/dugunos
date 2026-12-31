@@ -86,6 +86,9 @@ const ACTIONS: Record<string, string> = {
   "vendor_invite.delete": "Firma daveti silindi",
   "vendor_invite.reward": "Firma daveti ödülü verildi",
   "vendor_invite.reward_skipped": "Firma daveti ödülü verilmedi",
+  "directory.removal_request": "Firma rehberi: kaldırma isteği",
+  "directory.remove": "Firma rehberi: kayıt kaldırıldı",
+  "directory.restore": "Firma rehberi: kayıt geri alındı",
   "customer_invite.create": "Müşteri daveti oluşturuldu",
   "vendor_invite.send_pending": "Firma davetleri gönderildi",
 };

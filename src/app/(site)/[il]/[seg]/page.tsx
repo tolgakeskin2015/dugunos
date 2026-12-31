@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { GeoCategoryPage, geoCategoryMetadata } from "@/components/public/geo-category-page";
 import { DistrictLanding, districtMetadata } from "@/components/public/district-landing";
+import { pageOf } from "@/components/ui/pager";
 import { getDistricts } from "@/server/queries/public";
 import { getCityBySlug, getDistrictById, getDistrictBySlug, loadListing } from "@/server/queries/listing";
 
-type P = { params: Promise<{ il: string; seg: string }>; searchParams: Promise<{ ilce?: string }> };
+type P = { params: Promise<{ il: string; seg: string }>; searchParams: Promise<{ ilce?: string; sayfa?: string }> };
 
 /** /{il}/{seg}: seg bir kategori ise il+kategori listesi, değilse ilçe ana sayfası. */
 async function load(il: string, seg: string) {
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function CitySegmentPage({ params, searchParams }: P) {
   const { il, seg } = await params;
-  const { ilce } = await searchParams;
+  const { ilce, sayfa } = await searchParams;
   const r = await load(il, seg);
   if (!r) notFound();
   if (r.kind === "district") return <DistrictLanding city={r.city} district={r.district} />;
@@ -36,5 +37,5 @@ export default async function CitySegmentPage({ params, searchParams }: P) {
     if (d && d.cityId === r.city.id) redirect(`/${r.city.slug}/${d.slug}/${r.l.category.slug}`);
   }
   const districts = await getDistricts(r.city.id);
-  return <GeoCategoryPage city={r.city} district={null} l={r.l} districts={districts} />;
+  return <GeoCategoryPage city={r.city} district={null} l={r.l} districts={districts} page={pageOf(sayfa)} />;
 }
