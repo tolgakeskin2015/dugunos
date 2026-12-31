@@ -19,6 +19,7 @@ export const NOTIFICATION_TYPES: { key: string; label: string; audience: ("coupl
   { key: "review_status", label: "Değerlendirme durumu", audience: ["couple"] },
   { key: "new_review", label: "Yeni değerlendirme", audience: ["business"] },
   { key: "admin_business", label: "Yeni firma başvurusu", audience: ["admin"] },
+  { key: "directory_request", label: "Üye olmayan firmadan teklif istendiğinde", audience: ["admin"] },
   { key: "admin_case", label: "Şikâyet, itiraz, anlaşmazlık ve veri silme talebi", audience: ["admin"] },
   { key: "admin_review", label: "Onay bekleyen yorum ve düğün hikâyesi", audience: ["admin"] },
   { key: "support_chat", label: "Destek hattında yanıt bekleyen soru", audience: ["admin"] },

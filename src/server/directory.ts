@@ -1,10 +1,11 @@
 import "server-only";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { REMOVED_KEEP_DAYS, isDirectorySlug } from "@/lib/directory";
 import { slugify } from "@/lib/slug";
+import { normalizePhone } from "@/lib/vendor-invite";
 
 /** Bir istekte aktarılacak en çok kayıt (scripts/firma-rehberi/aktar.py ile aynı). */
 export const DIRECTORY_BATCH = 400;
@@ -62,14 +63,14 @@ export async function importDirectory(d: z.infer<typeof batchSchema>) {
 
 /**
  * Aktarma bitti: kaynakta artık olmayan kayıtlar silinir. Yarım kalmış aktarma rehberi boşaltmasın diye
- * yeni sürüm, yayındaki kaydın en az %70'ini taşımıyorsa hiçbir şey silinmez.
+ * yeni sürüm, yayındaki kaydın en az %70'ini taşımıyorsa hiçbir şey silinmez. Çiftin teklif istediği firma da silinmez.
  */
 export async function finishImport(release: string) {
   const [c] = await db.execute<{ total: number; fresh: number }>(sql`select count(*)::int as total, count(*) filter (where release = ${release})::int as fresh from directory_firms where status = 'listed'`);
   const total = Number(c.total);
   const fresh = Number(c.fresh);
   const ok = fresh > 0 && fresh >= total * 0.7;
-  const gone = ok ? await db.delete(s.directoryFirms).where(and(eq(s.directoryFirms.status, "listed"), isNull(s.directoryFirms.businessId), sql`${s.directoryFirms.release} <> ${release}`)).returning({ id: s.directoryFirms.id }) : [];
+  const gone = ok ? await db.delete(s.directoryFirms).where(and(eq(s.directoryFirms.status, "listed"), isNull(s.directoryFirms.businessId), sql`${s.directoryFirms.release} <> ${release}`, sql`not exists (select 1 from directory_requests dr where dr.firm_id = directory_firms.id)`)).returning({ id: s.directoryFirms.id }) : [];
   await purgeRemovedDirectory();
   return { ok, listed: fresh, deleted: gone.length };
 }
@@ -92,4 +93,29 @@ export async function linkDirectoryFirm(slug: unknown, businessId: string) {
     .update(s.directoryFirms)
     .set({ businessId })
     .where(and(eq(s.directoryFirms.slug, slug), sql`(${s.directoryFirms.businessId} is null or not exists (select 1 from businesses b where b.id = ${s.directoryFirms.businessId} and b.status = 'approved'))`));
+}
+
+/**
+ * Rehber sayfasından geçmeden kaydolan firmanın kaydı: önce davet bağlantısından, yoksa aynı ildeki tek eşleşen
+ * telefon ya da e-postadan bulunur. Böylece bekleyen teklif talepleri kaybolmaz ve firma iki kez listelenmez.
+ */
+export async function matchDirectoryFirm(businessId: string, inviteCode: string | null) {
+  const f = s.directoryFirms;
+  const [has] = await db.select({ id: f.id }).from(f).where(eq(f.businessId, businessId)).limit(1);
+  if (has) return;
+  const [inv] = inviteCode ? await db.select({ firmId: s.vendorInvites.directoryFirmId }).from(s.vendorInvites).where(eq(s.vendorInvites.code, inviteCode)) : [];
+  let firmId = inv?.firmId ?? null;
+  if (!firmId) {
+    const [b] = await db.select({ phone: s.businesses.phone, email: s.businesses.email, cityId: s.businesses.cityId }).from(s.businesses).where(eq(s.businesses.id, businessId));
+    if (!b) return;
+    const local = normalizePhone(b.phone)?.slice(2);
+    const found = await db
+      .select({ id: f.id })
+      .from(f)
+      .where(and(eq(f.cityId, b.cityId), eq(f.status, "listed"), isNull(f.businessId), or(eq(f.email, b.email.toLowerCase()), local ? eq(f.phone, `0${local}`) : undefined)))
+      .limit(2);
+    if (found.length !== 1) return;
+    firmId = found[0].id;
+  }
+  await db.update(f).set({ businessId }).where(and(eq(f.id, firmId), isNull(f.businessId)));
 }

@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/dates";
 import { env } from "@/lib/env";
 import { INVITE_DESIGNS, formatPhone, inviteMessage, inviteSource, inviteUrl, isInviteDesign } from "@/lib/vendor-invite";
 import { adminCreateInvite, adminDeleteInvite, adminImportInvites, adminSendInvite, adminSendPending } from "@/server/actions/vendor-invites";
+import { hasWaitingRequest } from "@/server/directory-requests";
 import { requireAdmin } from "@/server/authz";
 import { leafCategories } from "@/lib/categories";
 import { getCategoryTree, getCities } from "@/server/queries/public";
@@ -67,7 +68,7 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
     getCities(),
     getCategoryTree(),
     db
-      .select({ inv: s.vendorInvites, category: s.categories.name, city: s.cities.name, district: s.districts.name, couple: s.couples.displayName, bizSlug: s.businesses.slug, inviter: inviter.displayName })
+      .select({ inv: s.vendorInvites, category: s.categories.name, city: s.cities.name, district: s.districts.name, couple: s.couples.displayName, bizSlug: s.businesses.slug, inviter: inviter.displayName, requested: hasWaitingRequest })
       .from(s.vendorInvites)
       .leftJoin(s.categories, eq(s.categories.id, s.vendorInvites.categoryId))
       .leftJoin(s.cities, eq(s.cities.id, s.vendorInvites.cityId))
@@ -178,9 +179,9 @@ export default async function VendorInvitesAdmin({ searchParams }: { searchParam
                 </tr>
               </thead>
               <tbody>
-                {list.map(({ inv, category, city, district, couple, bizSlug, inviter: inviterName }) => {
+                {list.map(({ inv, category, city, district, couple, bizSlug, inviter: inviterName, requested }) => {
                   const url = inviteUrl(base, inv.code);
-                  const view = { code: inv.code, source: inviteSource(inv.source), businessName: inv.businessName, contactName: inv.contactName, categoryName: category, cityName: city, districtName: district, coupleName: couple, inviterName, design: isInviteDesign(inv.design) ? inv.design : ("foto" as const) };
+                  const view = { code: inv.code, source: inviteSource(inv.source), businessName: inv.businessName, contactName: inv.contactName, categoryName: category, cityName: city, districtName: district, coupleName: couple, inviterName, requested, design: isInviteDesign(inv.design) ? inv.design : ("foto" as const) };
                   return (
                     <tr key={inv.id} className="border-b border-line/60 align-top">
                       <td className="py-3 pr-3">

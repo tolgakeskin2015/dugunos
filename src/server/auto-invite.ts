@@ -1,9 +1,10 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, notInArray, or } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, notInArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { IYS_VALID_DAYS, type IysRow, invitesDueNow, trDayStart } from "@/lib/auto-invite";
 import { getAutoInviteSettings } from "./auto-invite-settings";
+import { hasWaitingRequest } from "./directory-requests";
 import { notifyOnce } from "./once-notice";
 import { DAILY_INVITE_EMAIL_LIMIT, invitesEmailedToday, sendInviteEmail } from "./vendor-invites";
 
@@ -11,8 +12,8 @@ const v = s.vendorInvites;
 const LINK = "/yonetim/otomatik/tanitim";
 const optedOut = () => db.select({ email: s.marketingOptouts.email }).from(s.marketingOptouts).where(isNotNull(s.marketingOptouts.email));
 
-/** Yönetimin eklediği, e-postası olan ve henüz gönderilmemiş davetler (çiftlerin davetleri sıraya girmez). */
-const waiting = () => and(eq(v.source, "admin"), isNotNull(v.email), isNull(v.emailSentAt), isNull(v.registeredAt), isNull(v.emailError), notInArray(v.email, optedOut()));
+/** Yönetimin eklediği ya da bir çiftin teklif istediği, e-postası olan ve henüz gönderilmemiş davetler (çiftlerin davetleri sıraya girmez). */
+const waiting = () => and(eq(v.source, "admin"), isNotNull(v.email), isNull(v.emailSentAt), isNull(v.registeredAt), isNull(v.emailError), notInArray(v.email, optedOut()), or(isNull(v.directoryFirmId), hasWaitingRequest));
 const freshFrom = (now: Date) => new Date(now.getTime() - IYS_VALID_DAYS * 86_400_000);
 /** Gönderilebilir: İYS'de onaylı ve denetimi eskimemiş. */
 const sendable = (now: Date) => and(waiting(), eq(v.iysStatus, "onay"), gte(v.iysCheckedAt, freshFrom(now)));
@@ -50,9 +51,9 @@ export async function applyIysResult(rows: IysRow[], now = new Date()) {
   return count;
 }
 
-/** Sıradaki davetleri gönderir. Her satır önce üstlenilir; aynı anda iki süreç çalışsa da firmaya tek e-posta gider. */
+/** Sıradaki davetleri gönderir; kendisinden teklif beklenen firma önce gelir. Her satır önce üstlenilir; aynı anda iki süreç çalışsa da firmaya tek e-posta gider. */
 export async function sendQueuedInvites(limit: number, now = new Date()): Promise<{ sent: number; failed: number; stopped: string | null }> {
-  const rows = await db.select({ id: v.id, code: v.code }).from(v).where(sendable(now)).orderBy(asc(v.createdAt), asc(v.id)).limit(limit);
+  const rows = await db.select({ id: v.id, code: v.code }).from(v).where(sendable(now)).orderBy(sql`${v.directoryFirmId} is null`, asc(v.createdAt), asc(v.id)).limit(limit);
   let sent = 0;
   let failed = 0;
   for (const r of rows) {

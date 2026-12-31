@@ -11,8 +11,10 @@ import { formatTRY } from "@/lib/money";
 import { BID_STATUS, REQUEST_STATUS, compareBids } from "@/lib/quotes";
 import { REJECT_REASONS } from "@/lib/deals";
 import { cancelQuoteRequest, respondToBid } from "@/server/actions/quotes";
-import { bidFields, dateText, formOf, peopleText, quoteRows } from "@/lib/quote-forms";
+import { bidFields, dateText, formOf, peopleText, quoteRows, requestSummary } from "@/lib/quote-forms";
 import { QuoteFacts } from "@/components/quotes/quote-fields";
+import { DirectoryFirmCard } from "@/components/quotes/directory-firm-card";
+import { requestDirectoryFirms } from "@/server/directory-requests";
 import { requireCouple } from "@/server/authz";
 import { conversationBlock, getCoupleRequest, getThread, markRead } from "@/server/queries/quotes";
 
@@ -27,6 +29,8 @@ export default async function RequestDetail({ params, searchParams }: P) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const r = await getCoupleRequest(ctx.coupleId, id);
   if (!r) notFound();
+  const firms = await requestDirectoryFirms(id);
+  const waitingFirms = firms.filter((f) => !f.deliveredAt);
   const isPartner = ctx.role === "partner";
   const canWrite = isPartner || ctx.canEdit;
   const byBiz = new Map(r.tenders.map((t) => [t.business.id, t]));
@@ -49,7 +53,8 @@ export default async function RequestDetail({ params, searchParams }: P) {
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <Link href="/panel/teklifler" className="text-sm text-muted hover:text-brand">← Tekliflerim</Link>
-      {gonderildi && <p className="rounded-xl bg-green-50 p-3 text-sm text-success">Talebiniz {r.tenders.length} işletmeye iletildi. Teklif geldikçe bildirim alacaksınız.</p>}
+      {gonderildi && <p className="rounded-xl bg-green-50 p-3 text-sm text-success">{r.tenders.length ? `Talebiniz ${r.tenders.length} işletmeye iletildi. Teklif geldikçe bildirim alacaksınız.` : "Talebiniz kaydedildi. Aşağıdaki hazır mesajla firmaya haber verebilirsiniz."}</p>}
+      {waitingFirms.map((f) => <DirectoryFirmCard key={f.id} firm={f} summary={requestSummary(form, r.r, r.details)} open={r.r.status === "open"} />)}
       <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="min-w-0 flex-1 space-y-1">
           <h1 className="font-display text-3xl font-semibold text-plum">{r.category}</h1>
@@ -79,7 +84,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
       <Card>
         <CardHeader title={`Teklifler (${r.bids.filter((b) => b.status !== "expired").length})`} icon="Scale" />
         {compared.length === 0 ? (
-          <p className="px-5 pb-5 text-sm text-muted">Henüz teklif gelmedi. İşletmeler talebinizi inceliyor; sorularınızı aşağıdan yazabilirsiniz.</p>
+          <p className="px-5 pb-5 text-sm text-muted">{r.tenders.length ? "Henüz teklif gelmedi. İşletmeler talebinizi inceliyor; sorularınızı aşağıdan yazabilirsiniz." : "Henüz teklif gelmedi."}</p>
         ) : (
           <div className="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
             {compared.map((b) => {
@@ -176,7 +181,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      {r.tenders.length > 0 && <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="p-3">
           <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">İletilen işletmeler</p>
           <ul className="space-y-1">
@@ -200,7 +205,7 @@ export default async function RequestDetail({ params, searchParams }: P) {
             <p className="text-sm text-muted">Yazışmak için bir işletme seçin.</p>
           )}
         </Card>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { formatDate, formatTime } from "@/lib/dates";
 import { formatTRY } from "@/lib/money";
 import { toggleBusinessTask } from "@/server/actions/business";
+import { waitingForBusiness } from "@/server/directory-requests";
 import { requireBusiness } from "@/server/authz";
 import { getBusinessDashboard, getBusinessTasks, getCalendarItems, getPartnerships, monthStart } from "@/server/queries/business";
 import { getBusinessPackages } from "@/server/queries/catalog";
@@ -31,7 +32,7 @@ export default async function BusinessOverview() {
   const id = ctx.businessId;
   const m0 = monthStart();
   const m1 = monthStart(new Date(), 1);
-  const [dash, cal, tasks, partners, pkgs, insights, setup] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), businessInsights(ctx), businessSetup(ctx)]);
+  const [dash, cal, tasks, partners, pkgs, insights, setup, waiting] = await Promise.all([getBusinessDashboard(id), getCalendarItems(id, m0, m1), getBusinessTasks(id, 4), getPartnerships(id), getBusinessPackages(id), businessInsights(ctx), businessSetup(ctx), ctx.business.status === "approved" ? 0 : waitingForBusiness(id)]);
   const setupDone = setup.filter((x) => x.done).length;
   // Bugün yapılabilecek, gerçek veriye dayalı işler (kural tabanlı İşletme Asistanı)
   const todayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
@@ -92,6 +93,13 @@ export default async function BusinessOverview() {
           </div>
         </div>
       </Card>
+
+      {waiting > 0 && (
+        <Card className="border-l-4 border-l-brand p-5">
+          <p className="font-semibold text-ink">{waiting === 1 ? "Bir çift sizden teklif bekliyor" : `${waiting} çift sizden teklif bekliyor`}</p>
+          <p className="mt-1 text-sm text-muted">Başvurunuz onaylanınca talep, Teklif Talepleri sayfanızda açılır. Belgeleriniz eksiksiz olursa onay daha hızlı sonuçlanır.</p>
+        </Card>
+      )}
 
       {setupDone < setup.length && ctx.role !== "accountant" && (
         <Card>

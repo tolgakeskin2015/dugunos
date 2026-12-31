@@ -28,6 +28,7 @@ export function DirectoryCards({ items }: { items: DirectoryFirm[] }) {
             <p className="text-sm text-muted">{f.category}</p>
             <p className="mt-2 flex items-start gap-1.5 text-sm text-muted"><Icon name="MapPin" className="mt-0.5 size-3.5 shrink-0" /><span className="min-w-0 break-words">{f.address ? `${f.address}, ` : ""}{f.district}/{f.city}</span></p>
             {f.phone && <p className="mt-1 flex items-center gap-1.5 text-sm"><Icon name="Phone" className="size-3.5 text-muted" /><a href={`tel:${f.phone}`} className="relative z-10 font-medium text-ink hover:text-brand">{formatDirectoryPhone(f.phone)}</a></p>}
+            <p className="mt-auto pt-3"><Link href={`${directoryHref(f.slug)}#teklif-al`} prefetch={false} rel="nofollow" className="relative z-10 text-sm font-semibold text-brand hover:underline">Bu firmadan teklif iste</Link></p>
           </Card>
         </li>
       ))}

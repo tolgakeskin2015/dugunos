@@ -6,6 +6,7 @@ import { categories } from "./catalog";
 import { cities, districts } from "./geo";
 import { businesses, customers } from "./business";
 import { couples } from "./couple";
+import { directoryFirms } from "./directory";
 
 /**
  * Firma daveti: yönetim ekibinin, bir çiftin ya da kayıtlı bir firmanın henüz DüğünOS'ta olmayan bir firmayı davet etmesi.
@@ -30,6 +31,8 @@ export const vendorInvites = pgTable(
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     cityId: smallint("city_id").references(() => cities.id, { onDelete: "set null" }),
     districtId: integer("district_id").references(() => districts.id, { onDelete: "set null" }),
+    /** Rehberdeki firmadan bir çift teklif istedi: davet bunu söyler ve yalnızca talep açıkken gönderilir */
+    directoryFirmId: uuid("directory_firm_id").references(() => directoryFirms.id, { onDelete: "cascade" }),
     /** foto (varsayılan) | murdum | pudra */
     design: varchar("design", { length: 12 }).notNull().default("foto"),
     emailSentAt: ts("email_sent_at"),
@@ -47,7 +50,7 @@ export const vendorInvites = pgTable(
     rewardedAt: ts("rewarded_at"),
     createdAt: createdAt(),
   },
-  (t) => [index("vendor_invites_created_idx").on(t.createdAt), index("vendor_invites_email_idx").on(t.email), index("vendor_invites_couple_idx").on(t.coupleId), index("vendor_invites_inviter_idx").on(t.inviterBusinessId), index("vendor_invites_business_idx").on(t.businessId)],
+  (t) => [index("vendor_invites_created_idx").on(t.createdAt), index("vendor_invites_email_idx").on(t.email), index("vendor_invites_couple_idx").on(t.coupleId), index("vendor_invites_inviter_idx").on(t.inviterBusinessId), index("vendor_invites_business_idx").on(t.businessId), index("vendor_invites_directory_idx").on(t.directoryFirmId)],
 );
 
 /** Tanıtım/davet iletisi istemeyen adresler (KVKK / İYS: "abonelikten çık"). Bu adreslere davet e-postası gönderilmez. */

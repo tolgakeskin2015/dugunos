@@ -1,9 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { directoryFirms } from "@/db/schema";
+import { directoryFirms, directoryRequests } from "@/db/schema";
 import type { ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { isDirectorySlug } from "@/lib/directory";
@@ -27,6 +27,15 @@ export async function requestDirectoryRemoval(_: ActionState, fd: FormData): Pro
   await audit({ actorUserId: null, action: "directory.removal_request", entityType: "directory_firm", entityId: f.id });
   await notifyAdminsLater("admin.businesses.manage", { type: "admin_case", title: `Rehberden kaldırıldı: ${f.name}`, body: "Firma adına kaldırma isteği geldi ve kayıt yayından kalktı. İstek gerçek değilse geri alabilirsiniz.", link: "/yonetim/firma-rehberi?durum=removed" });
   return { ok: true, message: "Kaydınız yayından kaldırıldı. Arama motorlarındaki kopyanın silinmesi birkaç gün sürebilir." };
+}
+
+/** Yönetici: firma arandı; bekleyen taleplerine not düşer. */
+export async function markDirectoryContacted(fd: FormData) {
+  const { viewer } = await assertAdmin("admin.businesses.manage");
+  const d = z.object({ id: z.uuid(), note: z.string().trim().max(300).default("") }).parse(Object.fromEntries(fd));
+  await db.update(directoryRequests).set({ contactedAt: new Date(), contactNote: d.note || null }).where(and(eq(directoryRequests.firmId, d.id), isNull(directoryRequests.deliveredAt)));
+  await audit({ actorUserId: viewer.id, action: "directory.contacted", entityType: "directory_firm", entityId: d.id });
+  revalidatePath("/yonetim/firma-rehberi/talepler");
 }
 
 /** Yönetici: kaydı kaldırır ya da geri alır. */

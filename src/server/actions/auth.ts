@@ -19,7 +19,7 @@ import { audit } from "@/lib/audit";
 import { notifyAdminsLater } from "@/server/admins";
 import { sendMail } from "@/server/mail";
 import { claimCustomerInvite } from "@/server/customer-invites";
-import { linkDirectoryFirm } from "@/server/directory";
+import { linkDirectoryFirm, matchDirectoryFirm } from "@/server/directory";
 import { isInviteCode } from "@/lib/vendor-invite";
 import { markInviteRegistered } from "@/server/vendor-invites";
 import { afterResponse } from "@/server/after-response";
@@ -193,6 +193,7 @@ async function submitBusiness(_: ActionState, fd: FormData): Promise<ActionState
   const inviteCode = String(fd.get("inviteCode") ?? "").slice(0, 16) || null;
   await markInviteRegistered(inviteCode, business.id, d.businessEmail, d.phone).catch((e) => console.error("[davet]", e instanceof Error ? e.message : e));
   await linkDirectoryFirm(fd.get("rehberKaydi"), business.id).catch((e) => console.error("[rehber]", e instanceof Error ? e.message : e));
+  await matchDirectoryFirm(business.id, inviteCode).catch((e) => console.error("[rehber]", e instanceof Error ? e.message : e));
   await recordSignup("business", fd.get("kaynak"), { invited: !!inviteCode });
   await notifyAdminsLater("admin.businesses.review", { type: "admin_business", title: `Yeni firma başvurusu: ${d.displayName}`, body: `${category.name}, ${district.name}. Belgelerini inceleyip onaylayın ya da düzeltme isteyin.`, link: "/yonetim/isletme-onaylari" });
 
