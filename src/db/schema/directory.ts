@@ -1,9 +1,10 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, smallint, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, smallint, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { createdAt, id, ts } from "./_common";
 import { categories } from "./catalog";
 import { cities, districts } from "./geo";
 import { businesses } from "./business";
+import { requests } from "./marketplace";
 
 /**
  * Firma rehberi: DüğünOS üyesi OLMAYAN gerçek firmaların açık harita verisinden (Overture Maps) gelen temel bilgileri.
@@ -47,4 +48,24 @@ export const directoryFirms = pgTable(
     index("directory_firms_source_idx").on(t.sourceId),
     index("directory_firms_business_idx").on(t.businessId),
   ],
+);
+
+/**
+ * Çiftin üye olmayan firmadan istediği teklif. Talep (requests) her zamanki gibi açılır, firmaya ise ancak
+ * hesabını açıp onaylanınca iletilir (tenders). Kurallar: docs/FIRMA-REHBERI.md
+ */
+export const directoryRequests = pgTable(
+  "directory_requests",
+  {
+    id: id(),
+    requestId: uuid("request_id").notNull().references(() => requests.id, { onDelete: "cascade" }),
+    firmId: uuid("firm_id").notNull().references(() => directoryFirms.id, { onDelete: "cascade" }),
+    /** Firma onaylandı ve talep paneline düştü */
+    deliveredAt: ts("delivered_at"),
+    /** Yönetici firmayı aradı */
+    contactedAt: ts("contacted_at"),
+    contactNote: varchar("contact_note", { length: 300 }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("directory_requests_uq").on(t.requestId, t.firmId), index("directory_requests_firm_idx").on(t.firmId)],
 );

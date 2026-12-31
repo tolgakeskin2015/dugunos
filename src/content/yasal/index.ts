@@ -60,6 +60,8 @@ Sağlık, din veya biyometrik veri gibi özel nitelikli veri istemeyiz. Not, mes
 ## Firma rehberi
 DüğünOS üyesi olmayan firmaları da "Henüz DüğünOS üyesi değil" etiketiyle listeleriz. Bilgileri firmalardan değil, herkese açık harita verisi yayımlayan [Overture Maps Foundation](https://overturemaps.org) kaynağından alırız; bu verinin katkıcıları arasında Meta, Microsoft ve Foursquare bulunur. Yalnızca iş yerinin adı, hizmet türü, adresi, sabit ya da kurumsal telefonu, web sitesi ve info@ gibi genel e-posta adresi yer alır. Cep telefonu ve kişiye ait e-posta alınmaz, fotoğraf ve yorum kopyalanmaz.
 
+Bir çift üye olmayan bir firmadan teklif isterse talep, firma hesabını açıp onaylanınca ona iletilir. Bu arada firmaya kurumsal telefonundan ya da genel e-postasından haber verebiliriz; bu haberde çiftin adı ve iletişim bilgisi yer almaz. Firma kaydını kaldırdıysa ya da ileti almak istemediğini bildirdiyse haber verilmez.
+
 Firma size aitse kaydın sayfasındaki "Kaydımın kaldırılmasını istiyorum" bölümünden üye olmadan kaydı kaldırabilirsiniz; kayıt hemen yayından kalkar. Yanlış bilgi için aşağıdaki başvuru yollarını kullanabilirsiniz. Kaldırılan kaydın bilgileri 30 gün sonra silinir, yalnızca yeniden listelenmesini önleyen ve firmayı açıkça göstermeyen bir özet kalır. Kaynakta artık bulunmayan firma, rehber yenilendiğinde silinir.
 
 ## Kimlerle paylaşıyoruz

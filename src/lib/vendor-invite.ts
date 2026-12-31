@@ -41,6 +41,8 @@ export type InviteView = {
   coupleName?: string | null;
   /** source = business: davet eden firmanın adı */
   inviterName?: string | null;
+  /** Rehberdeki firmadan bir çift gerçekten teklif istedi ve talep hâlâ açık */
+  requested?: boolean;
   design: InviteDesign;
 };
 
@@ -96,6 +98,16 @@ export function inviteCopy(v: InviteView) {
       cta: "Profilinizi ücretsiz açın",
     };
   }
+  if (v.requested) {
+    return {
+      badge: "TEKLİF TALEBİ",
+      kicker: "Bir çift sizden teklif istiyor",
+      meta,
+      message: "Düğün hazırlığı yapan bir çift, DüğünOS'taki firma kaydınızdan sizden fiyat teklifi istedi.",
+      highlight: "Hesabınız onaylanınca talep panelinizde açılır.",
+      cta: "Hesabınızı ücretsiz açın",
+    };
+  }
   const who = v.categoryName ? `${trLower(v.categoryName)} firmalarını` : "sizin gibi firmaları";
   return {
     badge: "ÖZEL DAVET",
@@ -124,6 +136,8 @@ export function inviteMessage(v: InviteView, url: string) {
       ? `Müşteriniz ${v.coupleName}, düğün hazırlıklarını DüğünOS'ta sizinle birlikte yönetmek istiyor.`
       : v.source === "business" && v.inviterName
         ? `${v.inviterName} olarak düğün firmalarını çiftlerle buluşturan DüğünOS'u kullanıyoruz. Siz de katılın, profillerimizde birbirimizi "birlikte çalıştığımız firmalar" arasında gösterelim.`
+      : v.requested
+        ? `${c.message} ${c.highlight}`
       : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message}`,
     "",
     "Neden DüğünOS?",

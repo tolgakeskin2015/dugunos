@@ -7,7 +7,8 @@ import { env } from "@/lib/env";
 import { vendorInviteMailHtml } from "@/lib/mail-template";
 import { INVITE_BENEFITS, inviteCopy, inviteMessage, inviteUrl, inviteSource, isInviteDesign, normalizePhone, type InviteView } from "@/lib/vendor-invite";
 import { getAutoInviteSettings } from "@/server/auto-invite-settings";
-import { senderLine } from "@/lib/auto-invite";
+import { IYS_VALID_DAYS, companyReady, senderLine } from "@/lib/auto-invite";
+import { hasWaitingRequest } from "@/server/directory-requests";
 import { sendMail } from "@/server/mail";
 import { notify } from "@/server/notify";
 import { categoryPhoto } from "@/server/vendor-invite-image";
@@ -29,6 +30,7 @@ export async function loadInvite(code: string) {
       districtName: s.districts.name,
       coupleName: s.couples.displayName,
       inviterName: inviter.displayName,
+      requested: hasWaitingRequest,
     })
     .from(s.vendorInvites)
     .leftJoin(s.categories, eq(s.categories.id, s.vendorInvites.categoryId))
@@ -50,6 +52,7 @@ export async function loadInvite(code: string) {
     districtName: row.districtName,
     coupleName: row.coupleName,
     inviterName: row.inviterName,
+    requested: row.requested,
     design: isInviteDesign(row.inv.design) ? row.inv.design : "foto",
   };
   return { invite: row.inv, view, photoPath: categoryPhoto(row.categoryImage) };
@@ -87,6 +90,12 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
   if (invite.registeredAt) return { ok: false, reason: "already_registered", message: "Firma zaten kaydoldu." };
   if (await isOptedOut(invite.email, null)) return { ok: false, reason: "opted_out", message: "Bu adres davet e-postası almak istemiyor (abonelikten çıktı)." };
   if (view.source !== "couple" && invite.iysStatus === "ret") return { ok: false, reason: "opted_out", message: "Bu adres İYS'de ret bildirmiş. Davet gönderilemez." };
+  // Rehberdeki firmayla ilk teması biz kurarız: şirketin kaydı ve adresin güncel İYS onayı olmadan tek tek de gönderilmez
+  if (invite.directoryFirmId) {
+    if (!view.requested) return { ok: false, reason: "error", message: "Bu firmayı bekleyen açık bir teklif talebi kalmadı." };
+    const fresh = invite.iysStatus === "onay" && invite.iysCheckedAt && invite.iysCheckedAt.getTime() > Date.now() - IYS_VALID_DAYS * 86_400_000;
+    if (!fresh || !companyReady((await getAutoInviteSettings()).sender)) return { ok: false, reason: "opted_out", message: "Bu adres İYS'de denetlenmeden e-posta gönderilemez (Tanıtım ve Davet ekranı)." };
+  }
   if (!opts.force && (await invitesEmailedToday()) >= DAILY_INVITE_EMAIL_LIMIT)
     return { ok: false, reason: "daily_limit", message: `Bugünkü davet e-postası sınırına (${DAILY_INVITE_EMAIL_LIMIT}) ulaşıldı. Kalanlar yarın gönderilebilir.` };
 
@@ -94,7 +103,7 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
   const url = inviteUrl(base, code);
   const c = inviteCopy(view);
   const personal = (view.source === "couple" && view.coupleName) || (view.source === "business" && view.inviterName);
-  const subject = view.source === "couple" && view.coupleName ? `Müşteriniz ${view.coupleName} sizi DüğünOS'a davet ediyor` : view.source === "business" && view.inviterName ? `${view.inviterName} sizi DüğünOS'a davet ediyor` : `${view.businessName}, DüğünOS'ta ücretsiz yerinizi ayırdık`;
+  const subject = view.requested ? `${view.businessName}, bir çift sizden teklif istiyor` : view.source === "couple" && view.coupleName ? `Müşteriniz ${view.coupleName} sizi DüğünOS'a davet ediyor` : view.source === "business" && view.inviterName ? `${view.inviterName} sizi DüğünOS'a davet ediyor` : `${view.businessName}, DüğünOS'ta ücretsiz yerinizi ayırdık`;
   const optoutUrl = `${base}/abonelikten-cik/${code}`;
   const sender = senderLine((await getAutoInviteSettings()).sender);
   const senderText = sender ? `\n\n${sender}` : "";
@@ -107,7 +116,7 @@ export async function sendInviteEmail(code: string, opts: { force?: boolean } = 
     imageUrl: `${url}/gorsel?boyut=kare&e=1`,
     optoutUrl,
     greeting: view.contactName ? `Merhaba ${view.contactName},` : `Merhaba ${view.businessName} ekibi,`,
-    intro: personal ? c.message : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message} ${c.highlight}`,
+    intro: personal ? c.message : view.requested ? `${c.message} ${c.highlight}` : `DüğünOS, Türkiye'nin yeni düğün planlama platformu. ${c.message} ${c.highlight}`,
     benefits: [...INVITE_BENEFITS],
     cta: c.cta,
   });

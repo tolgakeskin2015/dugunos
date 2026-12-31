@@ -20,6 +20,10 @@ import { AuthzError, assertBusiness, assertCouple, getViewer, hasCoupleScope, lo
 import { notify } from "@/server/notify";
 import { logReservationEvent } from "@/server/reservations";
 import { hasAbusiveText } from "@/lib/abusive-text";
+import { DIRECTORY_REQUEST_DAYS, isDirectorySlug } from "@/lib/directory";
+import { notifyAdminsLater } from "@/server/admins";
+import { coupleHasWaiting, queueDirectoryInvite } from "@/server/directory-requests";
+import { getDirectoryFirm } from "@/server/queries/directory";
 import { conversationBlock } from "@/server/queries/quotes";
 import { getCategoryTree, listPublicBusinesses } from "@/server/queries/public";
 import { addReservationExpense } from "@/server/reservation-budget";
@@ -81,6 +85,14 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
     const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.requests).where(and(eq(s.requests.coupleId, ctx.coupleId), gte(s.requests.createdAt, new Date(Date.now() - 86400_000))));
     if (n + wanted.length > MAX_REQUESTS_PER_DAY) return { error: n >= MAX_REQUESTS_PER_DAY ? "Bugün için talep sınırına ulaştınız. Yarın tekrar deneyin." : `Bugün en fazla ${MAX_REQUESTS_PER_DAY - n} hizmet için daha talep oluşturabilirsiniz.` };
 
+    // Üye olmayan firma (rehber): talep açılır, firmaya ancak üye olup onaylanınca iletilir
+    const firmSlug = fd.get("rehberKaydi");
+    const firm = firmSlug === null ? null : isDirectorySlug(firmSlug) ? await getDirectoryFirm(firmSlug) : null;
+    if (firmSlug !== null && !firm) return { error: "Bu firmanın kaydı artık yayında değil. Bölgenizdeki diğer firmalardan teklif isteyebilirsiniz." };
+    if (firm && (chosen.length || extra.length || d.categoryId !== firm.categoryId)) return { error: "Kategori bulunamadı." };
+    if (firm && (await coupleHasWaiting(ctx.coupleId, firm.id))) return { error: "Bu firmadan zaten teklif istediniz. Talebiniz Tekliflerim sayfasında duruyor." };
+    const toMembers = !firm || fd.get("uyelereDe") === "on";
+
     const tree = await getCategoryTree();
     const findCat = (id: string) => tree.find((p) => p.id === id) ?? tree.flatMap((p) => p.children).find((c) => c.id === id);
     if (!findCat(d.categoryId)) return { error: "Kategori bulunamadı." };
@@ -131,11 +143,13 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
           .from(s.businesses)
           .where(and(inArray(s.businesses.id, chosen.slice(0, MAX_BUSINESSES_PER_REQUEST)), eq(s.businesses.status, "approved"), isDemoEnv ? undefined : eq(s.businesses.isDemo, false)));
         targets = rows.map((r) => r.id);
+      } else if (!toMembers) {
+        targets = [];
       } else {
         const matched = await listPublicBusinesses({ categoryIds, cityId: d.cityId, districtId: d.districtId, limit: MAX_BUSINESSES_PER_REQUEST });
         targets = matched.map((b) => b.id);
       }
-      if (!targets.length) {
+      if (!targets.length && !firm) {
         skipped.push(cat.name);
         continue;
       }
@@ -160,11 +174,12 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
             notes: notes || null,
             status: "open",
             publishedAt: new Date(),
-            closesAt: new Date(Date.now() + REQUEST_OPEN_DAYS * 86400_000),
+            closesAt: new Date(Date.now() + (firm ? DIRECTORY_REQUEST_DAYS : REQUEST_OPEN_DAYS) * 86400_000),
           })
           .returning({ id: s.requests.id });
         const [item] = await tx.insert(s.requestItems).values({ requestId: req.id, categoryId, budget: itemBudget, details: ask.details }).returning({ id: s.requestItems.id });
-        await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
+        if (firm) await tx.insert(s.directoryRequests).values({ requestId: req.id, firmId: firm.id });
+        if (targets.length) await tx.insert(s.tenders).values(targets.map((businessId) => ({ requestId: req.id, businessId, matchedItemIds: [item.id], notifiedAt: new Date() })));
         await syncCrm(tx, { businessIds: targets, coupleId: ctx.coupleId, stage: "lead", eventDate: ask.eventDate, note: "DüğünOS teklif talebi" });
         return req.id;
       });
@@ -172,7 +187,8 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
       const body = `${summary}${itemBudget ? ` · Bütçe ${formatTRY(itemBudget)}` : ""}`;
       for (const b of targets) await notifyBusiness(b, { type: "new_request", title: `Yeni teklif talebi: ${cat.name}`, body, link: "/isletme/teklifler" });
       await sendAutoReplies(requestId, targets, ctx.coupleId, { eventDate: ask.eventDate, guestCount: ask.people, tarihYok: templateDate(form) });
-      await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length } });
+      await audit({ actorUserId: ctx.viewer.id, action: "request.create", entityType: "request", entityId: requestId, metadata: { businesses: targets.length, ...(firm ? { rehber: firm.slug } : {}) } });
+      if (firm) await announceDirectoryRequest(firm, summary);
       created.push(requestId);
     }
     if (!created.length) return { error: "Bu bölge ve kategoride şu an doğrulanmış işletme yok. Farklı bir ilçe ya da il seçebilirsiniz." };
@@ -182,6 +198,12 @@ export async function createQuoteRequest(_: ActionState, fd: FormData): Promise<
   }
   if (created.length === 1 && !skipped.length) redirect(`/panel/teklifler/${created[0]}?gonderildi=1`);
   redirect(`/panel/teklifler?gonderildi=${created.length}${skipped.length ? `&eslesmeyen=${encodeURIComponent(skipped.join(", "))}` : ""}`);
+}
+
+/** Yönetime haber verir ve firmanın e-postası varsa davet sırasına ekler (İYS denetimi olmadan gönderilmez). Çiftin adı yazılmaz. */
+async function announceDirectoryRequest(f: { id: string; name: string; district: string; city: string }, summary: string) {
+  await queueDirectoryInvite(f.id).catch((e) => console.error("[rehber-talep]", e instanceof Error ? e.message : e));
+  await notifyAdminsLater("admin.businesses.manage", { type: "directory_request", title: `Üye olmayan firmadan teklif istendi: ${f.name}`, body: `${f.district}/${f.city}. ${summary}`, link: "/yonetim/firma-rehberi/talepler" });
 }
 
 /** Hazır yanıtlarda tarih yoksa yazılacak karşılık. */

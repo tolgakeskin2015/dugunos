@@ -48,7 +48,8 @@ export default async function DirectoryAdmin({ searchParams }: { searchParams: P
     <div className="mx-auto max-w-[1400px] space-y-5">
       <div>
         <h1 className="font-display text-3xl font-semibold text-plum">Firma Rehberi</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted">Üye olmayan gerçek firmalar. Sitede “Henüz DüğünOS üyesi değil” etiketiyle görünür, teklif alamaz. Firma hesabını açıp onaylanınca kaydı buradan otomatik çıkar.</p>
+        <p className="mt-1 max-w-3xl text-sm text-muted">Üye olmayan gerçek firmalar. Sitede “Henüz DüğünOS üyesi değil” etiketiyle görünür, çift teklif isterse talep firma üye olana kadar bekler. Firma hesabını açıp onaylanınca kaydı buradan otomatik çıkar.</p>
+        <p className="mt-2 text-sm"><Link href="/yonetim/firma-rehberi/talepler" className="font-semibold text-brand hover:underline">Teklif bekleyen firmalar</Link></p>
         <p className="mt-2 text-sm">Yayında <strong>{n(sums.listed)}</strong>, kaldırılan <strong>{n(sums.removed)}</strong>, sahiplenilen <strong>{n(sums.claimed)}</strong>{sums.release ? `, veri sürümü ${sums.release.slice(0, 10)}` : ""}.</p>
       </div>
       <form className="flex flex-wrap gap-2">

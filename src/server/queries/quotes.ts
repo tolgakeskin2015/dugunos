@@ -19,6 +19,8 @@ export async function listCoupleRequests(coupleId: string) {
       category: s.categories.name,
       city: s.cities.name,
       invited: sql<number>`(select count(*)::int from tenders t where t.request_id = ${s.requests.id})`,
+      /** Üye olması beklenen rehber firması */
+      waitingFirm: sql<string | null>`(select f.name from directory_requests dr join directory_firms f on f.id = dr.firm_id where dr.request_id = ${s.requests.id} and dr.delivered_at is null limit 1)`,
       bids: sql<number>`(select count(*)::int from bids b where b.request_id = ${s.requests.id} and b.status in ('submitted','accepted'))`,
     })
     .from(s.requests)

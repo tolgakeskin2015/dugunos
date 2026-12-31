@@ -55,7 +55,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Promi
             <Link key={r.id} href={`/panel/teklifler/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-powder-50">
               <div>
                 <p className="font-semibold">{r.category} · {r.city}</p>
-                <p className="text-sm text-muted">{requestSummary(formOf(r.details, r), r, r.details)} · {r.invited} işletmeye iletildi · Talep {formatDate(r.createdAt)}</p>
+                <p className="text-sm text-muted">{requestSummary(formOf(r.details, r), r, r.details)} · {[r.waitingFirm && `${r.waitingFirm} üye olunca iletilecek`, (r.invited > 0 || !r.waitingFirm) && `${r.invited} işletmeye iletildi`].filter(Boolean).join(", ")} · Talep {formatDate(r.createdAt)}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Badge tone={r.bids > 0 ? "brand" : "neutral"}>{r.bids} teklif</Badge>
